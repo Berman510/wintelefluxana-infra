@@ -27,9 +27,9 @@ Related: [iam/README.md](../iam/README.md) (roles and policies), [decommission.m
 | `prevent_destroy` on the site bucket, distribution and validation record | Pin the policies and remove the bootstrap policies (step 6) |
 | Read-only AWS inventory (`scripts/inventory-aws.sh`) | Repository hardening settings (step 7), AWS Budget (step 8) |
 
-At the time of writing the stack is **not deployed**. Only the state bucket, the GitHub OIDC provider and the
-role `wtfa-site-github-deploy` exist; since 2026-12-09 that role has no policies (the over-broad inline policy
-from an earlier setup was deleted).
+**Status (2026-12-10): deployed.** Steps 1-7 are done: the first deployment ran from CI (`apply`), the roles
+carry only their pinned policies (`wtfa-site-plan`, `wtfa-site-deploy`), and a `publish` run on the pinned
+policies succeeded. Step 8 (AWS Budget) is still open.
 
 **Lifecycle.** The first deployment is done by CI, not locally. Only two steps need the owner's admin identity,
 because nothing can grant itself permissions: the one-time IAM grant before it (step 3) and pinning after it
@@ -88,7 +88,7 @@ update/delete/invalidation and `acm:DeleteCertificate` on `*`, which reached the
 distributions and certificates. The bootstrap policy (step 3) and then the pinned policy (step 6, same name
 `wtfa-site-deploy`) replace it.
 
-**Done 2026-12-09**: the policy was deleted and the role currently has no policies. The commands are kept for
+**Done 2026-12-09**: the policy was deleted (the role later received the bootstrap and then the pinned policy). The commands are kept for
 reference and to confirm the state before step 3 (both list commands should print empty lists):
 
 ```bash
@@ -289,12 +289,16 @@ python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 47 cases; expect "
 # Optional: compare with the deploy job summary ("Steady-state IAM policies"); they must be identical.
 
 R=../wtfa-iam-rendered
+# Swap one role at a time: delete the bootstrap policy, then put the pinned one. IAM limits a role's inline
+# policies to 10,240 characters in total, and bootstrap + pinned deploy policies together exceed it, so
+# "put first" fails for the deploy role. The role has no permissions for a few seconds; do this while no
+# deployment is running. Each line runs only if the previous one succeeded.
+aws iam delete-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan-bootstrap &&
 aws iam put-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan \
-  --policy-document file://$R/plan-policy.json
+  --policy-document file://$R/plan-policy.json &&
+aws iam delete-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy-bootstrap &&
 aws iam put-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy \
   --policy-document file://$R/deploy-policy.json
-aws iam delete-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan-bootstrap
-aws iam delete-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy-bootstrap
 for r in wtfa-site-github-plan wtfa-site-github-deploy; do   # only wtfa-site-plan / wtfa-site-deploy remain
   aws iam list-role-policies --role-name $r; aws iam list-attached-role-policies --role-name $r
 done

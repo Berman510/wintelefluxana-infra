@@ -118,9 +118,9 @@ None.
   `test_plan_policy_is_read_only_except_the_lock`, `test_trust_policy_is_exact_repository_environment`,
   `test_bootstrap_wildcards_are_create_only_and_conditioned`, `test_bootstrap_never_modifies_existing_cloudfront_or_acm`,
   `test_bootstrap_certificate_request_is_limited_to_the_site`, `test_bootstrap_plan_policy_is_read_only`.
-- **Status:** Fixed in PR, owner must apply. **Live exposure removed:** the broad inline policy `wtfa-site-deploy`
-  was deleted from `wtfa-site-github-deploy` on 2026-12-09; the role currently has no permissions. Remaining
-  owner steps: the one-time bootstrap grant, then pinning after the first CI deployment (section 6).
+- **Status:** Fixed and applied. The broad inline policy was deleted on 2026-12-09; after the first CI deployment
+  (2026-12-10) both roles carry only the pinned policies (rendered from Terraform outputs, Access Analyzer: no
+  findings, simulation: 0 unexpected decisions), and a `publish` run on them succeeded.
 
 #### H-2 Destroy in the everyday production workflow
 
@@ -350,11 +350,7 @@ already exists and is shared; alias queries to CloudFront are free. S3 Standard 
 
 ## 8. Production readiness verdict
 
-**Ready for a CI first deployment after section 6, steps 1-3.** No Critical findings remain open, every
-code-level finding is fixed in this PR, and the live H-1 exposure was removed on 2026-12-09 (the deploy role has
-no permissions). Until steps 1-3 are done the workflows deliberately fail closed.
-
-No local administrative deployment is needed: once the owner has applied the state bucket policy, made the
-one-time bootstrap IAM grant and configured the GitHub environments (including a required reviewer on
-`production`), the first deployment runs from CI (step 4). The owner then pins the policies (step 5), which ends
-the bootstrap window described in section 5; steps 6-7 are recommended hardening.
+**In production (2026-12-10).** No Critical findings remain open and every finding is fixed. The first
+deployment ran from CI. The bootstrap window is closed: both roles now carry only the pinned policies, and a
+`publish` run on them succeeded. Section 6 steps 1-6 are done; the remaining open item is the AWS Budget
+alert (step 7). Section 5 lists the accepted residual risks.
