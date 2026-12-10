@@ -1,4 +1,5 @@
 name: Validate website and infrastructure
+# Credential-free: no AWS access, no secrets, no id-token. Safe for pull requests from forks.
 on:
   pull_request:
   push:
@@ -6,28 +7,53 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The job name "validate" is the required status check in the master ruleset; keep it.
+    name: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Validate static site
-        run: python3 scripts/check-site.py
-      - name: Check scripts
+          fetch-depth: 0 # full history for the secret scan
+      - name: Install pinned, checksum-verified tools
         run: |
-          bash -n scripts/bootstrap-state.sh
-          bash -n scripts/publish.sh
+          bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Secret scan (full history)
+        run: gitleaks git --no-banner --redact --exit-code 1 .
+      - name: Static site
+        run: python3 scripts/check-site.py
+      - name: Unit and negative-path tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Shell scripts
+        run: |
+          shellcheck --severity=style scripts/*.sh scripts/ci/*.sh
           node --check site/assets/site.js
+      - name: Workflows
+        run: actionlint -shellcheck "$RUNNER_TEMP/bin/shellcheck"
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: '1.15.5'
           terraform_wrapper: false
-      - name: Terraform format and validate (no AWS access)
+      - name: Terraform format, validate and guard tests (no AWS access)
         working-directory: infra
         run: |
           terraform fmt -check -recursive
-          terraform init -backend=false -input=false
+          terraform init -backend=false -input=false -lockfile=readonly
           terraform validate
+          terraform test
+      - name: TFLint
+        working-directory: infra
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; avoids API rate limits when fetching the pinned ruleset
+        run: |
+          tflint --init
+          tflint --format compact
+      - name: IaC misconfiguration scan (Trivy, embedded checks only)
+        run: trivy config --skip-check-update --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL --ignorefile .trivyignore.yaml infra

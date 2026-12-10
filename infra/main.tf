@@ -1,14 +1,37 @@
 data "aws_caller_identity" "current" {}
 
+# Look the zone up by its explicit ID and prove it is the intended public zone before any record is planned.
 data "aws_route53_zone" "site" {
-  count        = local.explicit_zone ? 0 : 1
-  name         = var.hosted_zone_name
-  private_zone = false
+  zone_id = var.hosted_zone_id
+
+  lifecycle {
+    postcondition {
+      # private_zone is a lookup input, not a returned fact; only public zones have a delegation set (name servers).
+      condition     = trimsuffix(self.name, ".") == var.hosted_zone_name && length(coalesce(self.name_servers, [])) > 0
+      error_message = "hosted_zone_id must be the public ${var.hosted_zone_name} zone."
+    }
+  }
+}
+
+check "hostname_inside_zone" {
+  assert {
+    condition     = endswith(var.domain_name, ".${var.hosted_zone_name}")
+    error_message = "domain_name must be a name inside hosted_zone_name."
+  }
 }
 
 resource "aws_s3_bucket" "site" {
   bucket        = local.bucket_name
   force_destroy = false
+
+  lifecycle {
+    # Decommissioning is a deliberate, reviewed code change (docs/decommission.md), never a side effect.
+    prevent_destroy = true
+    precondition {
+      condition     = data.aws_caller_identity.current.account_id == var.aws_account_id
+      error_message = "Credentials belong to a different AWS account than aws_account_id."
+    }
+  }
 }
 
 resource "aws_s3_bucket_ownership_controls" "site" {
@@ -35,10 +58,42 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
   }
 }
 
+# Versioning keeps replaced/deleted website objects for a bounded time: a cheap content rollback path.
+resource "aws_s3_bucket_versioning" "site" {
+  bucket = aws_s3_bucket.site.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+
+  rule {
+    id     = "bounded-rollback-history"
+    status = "Enabled"
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.noncurrent_version_retention_days
+    }
+    expiration {
+      expired_object_delete_marker = true
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.site]
+}
+
 resource "aws_acm_certificate" "site" {
   provider          = aws.use1
   domain_name       = var.domain_name
   validation_method = "DNS"
+  key_algorithm     = "RSA_2048"
+
   lifecycle {
     create_before_destroy = true
   }
@@ -46,11 +101,17 @@ resource "aws_acm_certificate" "site" {
 
 resource "aws_route53_record" "certificate" {
   # Single-domain certificate: use a known key at plan time, not an ACM-generated record name.
-  zone_id = local.zone_id
-  name    = one(aws_acm_certificate.site.domain_validation_options).resource_record_name
-  type    = one(aws_acm_certificate.site.domain_validation_options).resource_record_type
-  records = [one(aws_acm_certificate.site.domain_validation_options).resource_record_value]
-  ttl     = 300
+  # ACM managed renewal re-uses this record, so it must outlive every renewal.
+  zone_id         = local.zone_id
+  name            = one(aws_acm_certificate.site.domain_validation_options).resource_record_name
+  type            = one(aws_acm_certificate.site.domain_validation_options).resource_record_type
+  records         = [one(aws_acm_certificate.site.domain_validation_options).resource_record_value]
+  ttl             = 300
+  allow_overwrite = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_acm_certificate_validation" "site" {
@@ -91,6 +152,7 @@ resource "aws_cloudfront_cache_policy" "site" {
 resource "aws_cloudfront_response_headers_policy" "site" {
   name = "wtfa-site-${data.aws_caller_identity.current.account_id}"
   security_headers_config {
+    # Keep in sync with scripts/wtfa_common.py (EXPECTED_HEADERS); tests/test_repository.py enforces it.
     content_security_policy {
       content_security_policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
       override                = true
@@ -119,18 +181,24 @@ resource "aws_cloudfront_response_headers_policy" "site" {
       value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
       override = true
     }
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      value    = "same-origin"
+      override = true
+    }
   }
 }
 
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
-  comment             = "WTFA project website"
+  comment             = "WTFA project website (Berman510/wintelefluxana-infra)"
   aliases             = [var.domain_name]
   default_root_object = "index.html"
   price_class         = var.price_class
   http_version        = "http2and3"
   wait_for_deployment = true
+  retain_on_delete    = false
 
   origin {
     domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
@@ -172,9 +240,13 @@ resource "aws_cloudfront_distribution" "site" {
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
-# Only this CloudFront distribution may read the site's objects anonymously via OAC.
+# Only this CloudFront distribution may read the site's objects, via OAC.
 resource "aws_s3_bucket_policy" "site" {
   bucket = aws_s3_bucket.site.id
   policy = jsonencode({
@@ -202,10 +274,11 @@ resource "aws_s3_bucket_policy" "site" {
 }
 
 resource "aws_route53_record" "site" {
-  for_each = toset(["A", "AAAA"])
-  zone_id  = local.zone_id
-  name     = var.domain_name
-  type     = each.value
+  for_each        = toset(["A", "AAAA"])
+  zone_id         = local.zone_id
+  name            = var.domain_name
+  type            = each.value
+  allow_overwrite = false
   alias {
     name                   = aws_cloudfront_distribution.site.domain_name
     zone_id                = aws_cloudfront_distribution.site.hosted_zone_id

@@ -1,0 +1,27 @@
+# Reviewed exceptions for `trivy config` (CI). Each is scoped to one check in infra/main.tf, justified, and
+# expires so it is reviewed again. Rationale: docs/security-review.md (findings I-3 .. I-6).
+misconfigurations:
+  - id: AWS-0010
+    paths: ["main.tf"]
+    statement: >-
+      CloudFront access logging is off on purpose: the site promises no analytics, logs would hold visitor
+      IP addresses, and they add storage cost. Enable temporarily during an incident (docs/operations.md).
+    expired_at: 2027-12-31
+  - id: AWS-0089
+    paths: ["main.tf"]
+    statement: >-
+      S3 server access logging on the private website bucket adds cost and a second bucket to secure for
+      little value: only CloudFront (OAC) and the deploy role can reach it. CloudTrail covers management events.
+    expired_at: 2027-12-31
+  - id: AWS-0011
+    paths: ["main.tf"]
+    statement: >-
+      No WAF: a static, read-only site with no forms or backend. WAF costs at least ~$5/month plus request
+      fees; abuse is handled by budget alerts and the incident runbook (docs/operations.md#unexpected-charges).
+    expired_at: 2027-12-31
+  - id: AWS-0132
+    paths: ["main.tf"]
+    statement: >-
+      Public website content is encrypted with SSE-S3. A customer-managed KMS key adds monthly cost and
+      CloudFront key-policy complexity without protecting data that is published to everyone anyway.
+    expired_at: 2027-12-31

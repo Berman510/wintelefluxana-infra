@@ -1,0 +1,2 @@
+# Fake access-key fixture in an earlier commit of tests/test_check_site.py (now built at runtime). Not a credential.
+d24ed8cdb4b76a3475bb9e1840c21b6a11da72a808aa08326e1c7484106ebe3c:tests/test_check_site.py:aws-access-token:47

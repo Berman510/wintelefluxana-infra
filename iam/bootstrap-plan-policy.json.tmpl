@@ -1,0 +1,70 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StateBucketPreflightRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketVersioning",
+        "s3:GetBucketPolicy",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketOwnershipControls"
+      ],
+      "Resource": "arn:aws:s3:::${STATE_BUCKET}"
+    },
+    {
+      "Sid": "StateObjectRead",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::${STATE_BUCKET}/wtfa-site/production.tfstate"
+    },
+    {
+      "Sid": "StateLockFile",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::${STATE_BUCKET}/wtfa-site/production.tfstate.tflock"
+    },
+    {
+      "Sid": "SiteBucketConfigurationRead",
+      "Effect": "Allow",
+      "Action": ["s3:Get*", "s3:List*"],
+      "Resource": "arn:aws:s3:::${SITE_BUCKET}"
+    },
+    {
+      "Sid": "CloudFrontRead",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:GetOriginAccessControl",
+        "cloudfront:GetOriginAccessControlConfig",
+        "cloudfront:GetCachePolicy",
+        "cloudfront:GetCachePolicyConfig",
+        "cloudfront:GetResponseHeadersPolicy",
+        "cloudfront:GetResponseHeadersPolicyConfig"
+      ],
+      "Resource": [
+        "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/*",
+        "arn:aws:cloudfront::${ACCOUNT_ID}:origin-access-control/*",
+        "arn:aws:cloudfront::${ACCOUNT_ID}:cache-policy/*",
+        "arn:aws:cloudfront::${ACCOUNT_ID}:response-headers-policy/*"
+      ]
+    },
+    {
+      "Sid": "CertificateRead",
+      "Effect": "Allow",
+      "Action": ["acm:DescribeCertificate", "acm:ListTagsForCertificate"],
+      "Resource": "arn:aws:acm:us-east-1:${ACCOUNT_ID}:certificate/*"
+    },
+    {
+      "Sid": "HostedZoneRead",
+      "Effect": "Allow",
+      "Action": ["route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:ListTagsForResource"],
+      "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}"
+    }
+  ]
+}
