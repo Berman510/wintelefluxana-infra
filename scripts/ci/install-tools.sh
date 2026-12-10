@@ -38,8 +38,8 @@ fetch tflint https://github.com/terraform-linters/tflint/releases/download/v0.66
 fetch trivy https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
   c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 trivy
 
-"$dest/actionlint" -version | head -1
+"$dest/actionlint" -version | sed -n 1p
 "$dest/shellcheck" --version | sed -n 2p
 "$dest/gitleaks" version
-"$dest/tflint" --version | head -1
-"$dest/trivy" --version | head -1
+"$dest/tflint" --version | sed -n 1p
+"$dest/trivy" --version | sed -n 1p
