@@ -1,28 +1,90 @@
 name: Manage production website
+# Manual only. Two jobs, two identities:
+#   plan   - environment production-plan, read-only role: state preflight, plan, plan guard (prints the plan).
+#   deploy - environment production (required reviewer), deploy role: re-plans, refuses anything that differs
+#            from the reviewed plan, applies, then publishes site/ and verifies the live revision.
+# There is deliberately no destroy operation: see docs/decommission.md.
 on:
   workflow_dispatch:
     inputs:
       operation:
-        description: 'Plan only, deploy, or destroy the website'
+        description: 'plan = review only; publish = site content only (no pending infra changes); apply = infrastructure then content'
         type: choice
-        options: [plan, deploy, destroy]
+        options: [plan, publish, apply]
         default: plan
         required: true
-      confirm_destroy:
-        description: 'For destroy only, type wtfa.bermanoc.net'
-        type: string
-        required: false
-permissions:
-  contents: read
+permissions: {}
 concurrency:
   group: wtfa-site-production
   cancel-in-progress: false
+env:
+  OPERATION: ${{ inputs.operation }}
+  AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+  TF_STATE_REGION: ${{ vars.TF_STATE_REGION }}
+  ROUTE53_ZONE_ID: ${{ vars.ROUTE53_ZONE_ID }}
+  TF_VAR_aws_account_id: ${{ vars.AWS_ACCOUNT_ID }}
+  TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+  TF_VAR_hosted_zone_id: ${{ vars.ROUTE53_ZONE_ID }}
+  TF_IN_AUTOMATION: 'true'
+  TF_INPUT: 'false'
 jobs:
-  manage:
-    # No privileged run from an arbitrary branch or pull request.
+  plan:
     if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production-plan
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ROLE_ARN: ${{ vars.AWS_PLAN_ROLE_ARN }}
+    outputs:
+      digest: ${{ steps.guard.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check deployment settings
+        run: python3 scripts/check_deploy_settings.py
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: '1.15.5'
+          terraform_wrapper: false
+      - name: AWS credentials (read-only plan role, OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          role-session-name: wtfa-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          role-duration-seconds: 1800
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
+      - name: State bucket preflight (fails closed)
+        run: python3 scripts/state_preflight.py
+      - name: Terraform init (committed provider lock only)
+        working-directory: infra
+        run: terraform init -input=false -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
+      - name: Plan (shown here for review; never uploaded as an artifact)
+        working-directory: infra
+        run: |
+          terraform plan -lock-timeout=5m -out=review.tfplan
+          terraform show -json review.tfplan > "$RUNNER_TEMP/review.json"
+      - name: Plan guard
+        id: guard
+        run: >
+          python3 scripts/plan_guard.py "$RUNNER_TEMP/review.json" --mode "$OPERATION"
+          --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID"
+          --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Remove plan files
+        if: always()
+        run: rm -f infra/review.tfplan "$RUNNER_TEMP/review.json"
+
+  deploy:
+    needs: plan
+    if: github.ref == 'refs/heads/master' && inputs.operation != 'plan'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     environment:
       name: production
       url: https://wtfa.bermanoc.net
@@ -30,100 +92,45 @@ jobs:
       contents: read
       id-token: write
     env:
-      AWS_REGION: ${{ vars.AWS_REGION || 'us-west-2' }}
-      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
-      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
-      TF_STATE_REGION: ${{ vars.TF_STATE_REGION || 'us-west-2' }}
-      TF_VAR_aws_region: ${{ vars.AWS_REGION || 'us-west-2' }}
-      TF_VAR_hosted_zone_id: ${{ vars.ROUTE53_ZONE_ID || '' }}
-      TF_IN_AUTOMATION: 'true'
-      TF_INPUT: 'false'
-      OPERATION: ${{ inputs.operation }}
-      CONFIRM_DESTROY: ${{ inputs.confirm_destroy }}
+      ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      REVIEWED_DIGEST: ${{ needs.plan.outputs.digest }}
     steps:
-      - name: Check deployment settings
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$AWS_ACCOUNT_ID" =~ ^[0-9]{12}$ ]]
-          [[ -n "$TF_STATE_BUCKET" ]]
-          [[ "$OPERATION" =~ ^(plan|deploy|destroy)$ ]]
-          if [[ "$OPERATION" == destroy && "$CONFIRM_DESTROY" != wtfa.bermanoc.net ]]; then
-            echo 'Destroy requires the exact hostname confirmation.' >&2; exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Validate site
-        run: python3 scripts/check-site.py
+      - name: Check deployment settings
+        run: python3 scripts/check_deploy_settings.py
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: '1.15.5'
           terraform_wrapper: false
-      - name: AWS credentials (recommended OIDC)
-        if: vars.AWS_ROLE_ARN != ''
+      - name: AWS credentials (deploy role, OIDC)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          role-session-name: wtfa-site-${{ github.run_id }}
+          role-to-assume: ${{ env.ROLE_ARN }}
+          role-session-name: wtfa-deploy-${{ github.run_id }}-${{ github.run_attempt }}
+          role-duration-seconds: 3600
           aws-region: ${{ env.AWS_REGION }}
           allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
-      - name: AWS credentials (access key fallback)
-        if: vars.AWS_ROLE_ARN == ''
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
-          aws-region: ${{ env.AWS_REGION }}
-          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
-      - name: Verify account and initialize remote state
+      - name: State bucket preflight (fails closed)
+        run: python3 scripts/state_preflight.py
+      - name: Terraform init (committed provider lock only)
         working-directory: infra
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$(aws sts get-caller-identity --query Account --output text)" == "$AWS_ACCOUNT_ID" ]]
-          aws s3api head-bucket --bucket "$TF_STATE_BUCKET" --expected-bucket-owner "$AWS_ACCOUNT_ID" --region "$TF_STATE_REGION"
-          [[ "$(aws s3api get-bucket-versioning --bucket "$TF_STATE_BUCKET" --expected-bucket-owner "$AWS_ACCOUNT_ID" --region "$TF_STATE_REGION" --query Status --output text)" == Enabled ]]
-          terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
-          terraform validate
-      - name: Plan
+        run: terraform init -input=false -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
+      - name: Re-plan and require the reviewed change set
         working-directory: infra
-        shell: bash
         run: |
-          set -euo pipefail
-          if [[ "$OPERATION" == destroy ]]; then
-            terraform plan -destroy -lock-timeout=5m -out=production.tfplan
-          else
-            terraform plan -lock-timeout=5m -out=production.tfplan
-          fi
-          # Do not publish plan/state as downloadable artifacts; they can contain sensitive values.
+          terraform plan -lock-timeout=5m -out=production.tfplan
+          terraform show -json production.tfplan > "$RUNNER_TEMP/production.json"
+          python3 ../scripts/plan_guard.py "$RUNNER_TEMP/production.json" --mode "$OPERATION" \
+            --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID" \
+            --expect-digest "$REVIEWED_DIGEST"
       - name: Apply infrastructure
-        if: inputs.operation == 'deploy'
+        if: inputs.operation == 'apply'
         working-directory: infra
-        shell: bash
-        run: |
-          set -euo pipefail
-          # A normal deploy must not delete or replace infrastructure unexpectedly.
-          terraform show -json production.tfplan | python3 -c 'import json,sys; p=json.load(sys.stdin); bad=[r["address"] for r in p.get("resource_changes",[]) if "delete" in r["change"]["actions"]]; sys.exit("Refusing deploy with delete/replace: "+", ".join(bad) if bad else 0)'
-          terraform apply -input=false -lock-timeout=5m production.tfplan
-      - name: Publish and verify HTTPS
-        if: inputs.operation == 'deploy'
-        run: scripts/publish.sh
-      - name: Destroy website (keeps remote state bucket)
-        if: inputs.operation == 'destroy'
-        working-directory: infra
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$CONFIRM_DESTROY" == wtfa.bermanoc.net ]]
-          bucket="$(terraform output -raw website_bucket 2>/dev/null || true)"
-          if [[ -n "$bucket" ]]; then
-            [[ "$bucket" == "wtfa-site-${AWS_ACCOUNT_ID}-${AWS_REGION}" && "$bucket" != "$TF_STATE_BUCKET" ]]
-            aws s3api head-bucket --bucket "$bucket" --expected-bucket-owner "$AWS_ACCOUNT_ID"
-            aws s3 rm "s3://$bucket/" --recursive --only-show-errors
-          fi
-          terraform apply -input=false -lock-timeout=5m production.tfplan
-      - name: Remove local plan file
+        run: terraform apply -input=false -lock-timeout=5m production.tfplan
+      - name: Publish site and verify the live revision
+        run: python3 scripts/publish.py
+      - name: Remove plan files
         if: always()
-        run: rm -f infra/production.tfplan
+        run: rm -f infra/production.tfplan "$RUNNER_TEMP/production.json"
