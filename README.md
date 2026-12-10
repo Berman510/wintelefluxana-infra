@@ -85,12 +85,14 @@ Do this once in AWS IAM with your own trusted administrative identity. Create or
     "Condition": {
       "StringEquals": {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:Berman510/wintelefluxana-infra:environment:production"
+        "token.actions.githubusercontent.com:sub": "repo:Berman510@103206092/wintelefluxana-infra@1490854678:environment:production"
       }
     }
   }]
 }
 ```
+
+This repository uses GitHub's immutable OIDC subject format (`repo:OWNER@OWNER_ID/REPO@REPO_ID:...`), so a renamed or re-created repository cannot match the role. Check the exact prefix with `gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub` (`sub_claim_prefix`); a trust policy that uses the plain `repo:OWNER/REPO:...` form fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
 
 Use the `production` environment's branch restrictions as well: the environment-based subject does not contain the branch name. [GitHub's AWS OIDC guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws). Set `AWS_ROLE_ARN`; no static AWS secrets are necessary.
 
