@@ -1,0 +1,6 @@
+# Defaults already match the initial deployment. Copy to terraform.tfvars only to customize.
+aws_region       = "us-west-2"
+domain_name      = "wtfa.bermanoc.net"
+hosted_zone_name = "bermanoc.net"
+price_class      = "PriceClass_100"
+# hosted_zone_id = "Z..."  # only if needed

@@ -1,0 +1,33 @@
+name: Validate website and infrastructure
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate static site
+        run: python3 scripts/check-site.py
+      - name: Check scripts
+        run: |
+          bash -n scripts/bootstrap-state.sh
+          bash -n scripts/publish.sh
+          node --check site/assets/site.js
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: '1.15.5'
+          terraform_wrapper: false
+      - name: Terraform format and validate (no AWS access)
+        working-directory: infra
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
