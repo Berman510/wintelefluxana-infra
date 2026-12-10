@@ -48,6 +48,19 @@ jobs:
           terraform init -backend=false -input=false -lockfile=readonly
           terraform validate
           terraform test
+      - name: Terragrunt format and configuration (no AWS access)
+        env:
+          TG_TF_PATH: terraform
+          TG_NON_INTERACTIVE: 'true'
+        run: |
+          terragrunt hcl fmt --check
+          cd infra
+          if env -u AWS_ACCOUNT_ID terragrunt render --format json >/dev/null 2>&1; then
+            echo "root.hcl must fail when a setting is missing" >&2; exit 1
+          fi
+          AWS_ACCOUNT_ID=111111111111 AWS_REGION=us-west-2 ROUTE53_ZONE_ID=Z0000000000000 \
+            TF_STATE_BUCKET=wtfa-tfstate-111111111111-us-west-2 TF_STATE_REGION=us-west-2 \
+            terragrunt render --format json > /dev/null
       - name: TFLint
         working-directory: infra
         env:

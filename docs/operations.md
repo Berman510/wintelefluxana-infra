@@ -107,9 +107,28 @@ Trust boundaries, least to most trusted:
 
 ## Prerequisites and owner configuration checklist
 
-Tools: AWS CLI v2, Terraform 1.15.5 (as pinned in the workflows), Python 3.11+, Git, `gh`. Do steps 1-6 in
-order; steps 7 and 8 are independent of them. Step 9 applies only to the stack that was deployed before the
-publisher role existed; a fresh setup gets the publisher role in steps 3 and 4.
+Tools: AWS CLI v2, Terraform 1.15.5 and Terragrunt 1.2.4 (as pinned in the workflows), Python 3.11+, Git,
+`gh`. Do steps 1-6 in order; steps 7 and 8 are independent of them. Step 9 applies only to the stack that was
+deployed before the publisher role existed; a fresh setup gets the publisher role in steps 3 and 4.
+
+Install Terragrunt v1.2.4 from its GitHub release and check the binary against the release's `SHA256SUMS`
+before use (CI pins the same version and hash in `scripts/ci/install-tools.sh`). Every operational Terraform
+command against the production state (`init`, `plan`, `apply`, `show`, `output`, `state`, `force-unlock`,
+`import`, `destroy`) runs through Terragrunt: `root.hcl` and `infra/terragrunt.hcl` supply the backend bucket
+and region (`-backend-config`), `-lockfile=readonly` and `-input=false` on `init`, `-lock-timeout=5m` on
+`plan`/`apply`, and the module inputs. The state key stays `wtfa-site/production.tfstate` and Terragrunt never
+creates or changes the state bucket (no `remote_state` block). Inputs come only from these environment
+variables, with no defaults: a missing one stops Terragrunt before Terraform runs (`TF_VAR_*` are not used):
+
+```bash
+export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID>
+export TF_STATE_BUCKET=wtfa-tfstate-$AWS_ACCOUNT_ID-us-west-2 TF_STATE_REGION=us-west-2
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true   # raw Terraform output, no auto-init
+```
+
+Run from `infra/` (`cd infra && terragrunt plan`) or from the repository root with
+`terragrunt --working-dir infra <command>`. `terraform fmt`, `validate` and `test` (no backend, no AWS) stay
+plain Terraform.
 
 ### 1. Interim: remove the over-broad deploy policy
 
@@ -298,23 +317,22 @@ git switch master && git pull --ff-only && git status --short   # clean checkout
 export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2
 export TF_STATE_BUCKET=wtfa-tfstate-$AWS_ACCOUNT_ID-us-west-2 TF_STATE_REGION=us-west-2
 export ROUTE53_ZONE_ID=<ZONE_ID>
-export TF_VAR_aws_account_id=$AWS_ACCOUNT_ID TF_VAR_aws_region=$AWS_REGION TF_VAR_hosted_zone_id=$ROUTE53_ZONE_ID
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
 
 # The hostname must be unused (allow_overwrite = false makes Terraform fail rather than replace a record).
 aws route53 list-resource-record-sets --hosted-zone-id "$ROUTE53_ZONE_ID" \
   --query "ResourceRecordSets[?contains(Name, 'wtfa.bermanoc.net')]"
 
 python3 scripts/state_preflight.py
-terraform -chdir=infra init -lockfile=readonly \
-  -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
+terragrunt --working-dir infra init     # committed lock file only (-lockfile=readonly from root.hcl)
 mkdir -p ../wtfa-work
-# -chdir makes -out relative to infra/: ../../wtfa-work is the same directory as ../wtfa-work below.
-terraform -chdir=infra plan -lock-timeout=5m -out=../../wtfa-work/first.tfplan
-terraform -chdir=infra show -json ../../wtfa-work/first.tfplan > ../wtfa-work/first.json
+# Terraform runs in infra/, so -out is relative to it: ../../wtfa-work is the same directory as ../wtfa-work below.
+terragrunt --working-dir infra plan -out=../../wtfa-work/first.tfplan
+terragrunt --working-dir infra show -json ../../wtfa-work/first.tfplan > ../wtfa-work/first.json
 python3 scripts/plan_guard.py ../wtfa-work/first.json --mode apply \
   --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID"
 # Review: 16 resources to add, 0 to change, 0 to destroy; only wtfa-site-* names and the two DNS names.
-terraform -chdir=infra apply -lock-timeout=5m ../../wtfa-work/first.tfplan
+terragrunt --working-dir infra apply ../../wtfa-work/first.tfplan
 python3 scripts/publish.py --dry-run
 python3 scripts/publish.py
 ```
@@ -331,9 +349,11 @@ Admin identity; render locally from the Terraform outputs:
 
 ```bash
 aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
-terraform -chdir=infra init -lockfile=readonly \
-  -backend-config="bucket=wtfa-tfstate-<ACCOUNT_ID>-us-west-2" -backend-config="region=us-west-2"
-terraform -chdir=infra output -json > ../wtfa-outputs.json
+export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID>
+export TF_STATE_BUCKET=wtfa-tfstate-$AWS_ACCOUNT_ID-us-west-2 TF_STATE_REGION=us-west-2
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
+terragrunt --working-dir infra init
+terragrunt --working-dir infra output -json > ../wtfa-outputs.json
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate
@@ -447,9 +467,11 @@ read; the `aws iam` commands and `gh variable set` change things.
 aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
 git status --short                   # clean checkout of the reviewed PR branch
 REPO=Berman510/wintelefluxana-infra
-terraform -chdir=infra init -lockfile=readonly \
-  -backend-config="bucket=wtfa-tfstate-<ACCOUNT_ID>-us-west-2" -backend-config="region=us-west-2"
-terraform -chdir=infra output -json > ../wtfa-outputs.json
+export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID>
+export TF_STATE_BUCKET=wtfa-tfstate-$AWS_ACCOUNT_ID-us-west-2 TF_STATE_REGION=us-west-2
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
+terragrunt --working-dir infra init
+terragrunt --working-dir infra output -json > ../wtfa-outputs.json
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate                                                # expect no Access Analyzer findings
@@ -514,7 +536,7 @@ environment again is covered in [decommission.md](decommission.md).
 1. Change `site/` in a PR; CI `validate` must pass; merge to `master`.
 2. Actions -> **Manage production website** -> Run workflow on `master`, operation `publish`
    (or `gh workflow run deploy.yml --repo Berman510/wintelefluxana-infra --ref master -f operation=publish`).
-3. **plan** job (read-only role): settings check, state preflight, `terraform init -lockfile=readonly`, plan
+3. **plan** job (read-only role): settings check, state preflight, `terragrunt init` (committed lock file only), plan
    printed to the log, `plan_guard.py --mode publish`, which fails if any infrastructure change is pending (use
    `apply` then). The plan is never uploaded as an artifact. There is no `apply` job for `publish`.
 4. **publish** job, environment `production-publish`: if a reviewer is configured, read the plan job log, then
@@ -650,7 +672,8 @@ aws s3api list-object-versions --bucket $S --prefix $K --expected-bucket-owner $
 aws s3api get-object --bucket $S --key $K --version-id <VERSION_ID> --expected-bucket-owner $A ../wtfa-work/state-restore.json
 # Inspect: serial, lineage, resources. Make sure no workflow is running (see stale lock), then:
 aws s3api put-object --bucket $S --key $K --body ../wtfa-work/state-restore.json --expected-bucket-owner $A
-terraform -chdir=infra plan -lock-timeout=5m     # reconcile; expect only drift you can explain
+# With the environment from Prerequisites (five settings + TG_* variables):
+terragrunt --working-dir infra init && terragrunt --working-dir infra plan   # reconcile; expect only drift you can explain
 rm ../wtfa-work/state-restore.json
 ```
 
@@ -660,17 +683,19 @@ rm ../wtfa-work/state-restore.json
 
 ```bash
 gh run list --repo Berman510/wintelefluxana-infra --workflow deploy.yml --status in_progress
-# Also make sure no local terraform process is running. Read who holds the lock:
+# Also make sure no local terraform/terragrunt process is running. Read who holds the lock:
 aws s3 cp s3://<STATE_BUCKET>/wtfa-site/production.tfstate.tflock -
-terraform -chdir=infra force-unlock <LOCK_ID>
+# With the environment from Prerequisites; keep Terraform's confirmation prompt (interactive):
+TG_NON_INTERACTIVE=false terragrunt --working-dir infra force-unlock <LOCK_ID>
 # or: aws s3api delete-object --bucket <STATE_BUCKET> --key wtfa-site/production.tfstate.tflock --expected-bucket-owner <ACCOUNT_ID>
 ```
 
 **Interrupted apply** (timeout, cancelled run): Terraform writes state as resources complete, so run `apply`
 again and review the plan; it resumes. If a resource exists in AWS but not in state (for example
 `CNAMEAlreadyExists` on the distribution), find it with `scripts/inventory-aws.sh` and import it locally with
-the admin identity after review (the plan guard rejects imports in automation). Never use `terraform state rm`
-or disable a guard to make a plan pass.
+the admin identity after review (`terragrunt --working-dir infra import <ADDRESS> <ID>`, then review a plan; the
+plan guard rejects imports in automation). Never use `terragrunt state rm` (or `terraform state rm`) or disable a
+guard to make a plan pass.
 
 ## State bucket bootstrap
 
@@ -830,7 +855,7 @@ error, or names the revision to roll back to manually if the restore failed (see
 ### Terraform state corruption
 
 Stop all runs (`gh workflow disable deploy.yml`), restore the last good version (see State recovery), run
-`plan` locally, re-enable the workflow.
+`terragrunt plan` locally (environment from Prerequisites), re-enable the workflow.
 
 ### Emergency credential revocation summary
 
@@ -898,6 +923,6 @@ No AWS credentials needed:
 ```bash
 python -m unittest discover -s tests
 python scripts/check-site.py
-terraform -chdir=infra init -backend=false -lockfile=readonly && terraform -chdir=infra test
+terraform -chdir=infra init -backend=false -lockfile=readonly && terraform -chdir=infra test   # plain Terraform, no backend
 python -m http.server 8000 --directory site      # preview at http://localhost:8000
 ```

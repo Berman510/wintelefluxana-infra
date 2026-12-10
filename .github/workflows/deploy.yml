@@ -28,11 +28,13 @@ env:
   TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
   TF_STATE_REGION: ${{ vars.TF_STATE_REGION }}
   ROUTE53_ZONE_ID: ${{ vars.ROUTE53_ZONE_ID }}
-  TF_VAR_aws_account_id: ${{ vars.AWS_ACCOUNT_ID }}
-  TF_VAR_aws_region: ${{ vars.AWS_REGION }}
-  TF_VAR_hosted_zone_id: ${{ vars.ROUTE53_ZONE_ID }}
   TF_IN_AUTOMATION: 'true'
   TF_INPUT: 'false'
+  # Terragrunt (root.hcl, infra/terragrunt.hcl) supplies the backend settings and inputs from the variables above.
+  TG_TF_PATH: terraform
+  TG_NON_INTERACTIVE: 'true'
+  TG_NO_AUTO_INIT: 'true'
+  TG_TF_FORWARD_STDOUT: 'true'
 jobs:
   plan:
     if: github.ref == 'refs/heads/master'
@@ -56,6 +58,10 @@ jobs:
         with:
           terraform_version: '1.15.5'
           terraform_wrapper: false
+      - name: Install Terragrunt (pinned, checksum-verified)
+        run: |
+          bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin" terragrunt
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: AWS credentials (read-only plan role, OIDC)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
@@ -66,14 +72,14 @@ jobs:
           allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
       - name: State bucket preflight (fails closed)
         run: python3 scripts/state_preflight.py
-      - name: Terraform init (committed provider lock only)
+      - name: Init (committed provider lock only; root.hcl adds -lockfile=readonly and the backend settings)
         working-directory: infra
-        run: terraform init -input=false -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
+        run: terragrunt init
       - name: Plan (shown here for review; never uploaded as an artifact)
         working-directory: infra
         run: |
-          terraform plan -lock-timeout=5m -out=review.tfplan
-          terraform show -json review.tfplan > "$RUNNER_TEMP/review.json"
+          terragrunt plan -out=review.tfplan
+          terragrunt show -json review.tfplan > "$RUNNER_TEMP/review.json"
       - name: Plan guard
         id: guard
         run: >
@@ -108,6 +114,10 @@ jobs:
         with:
           terraform_version: '1.15.5'
           terraform_wrapper: false
+      - name: Install Terragrunt (pinned, checksum-verified)
+        run: |
+          bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin" terragrunt
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: AWS credentials (infrastructure role, OIDC)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
@@ -118,20 +128,20 @@ jobs:
           allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
       - name: State bucket preflight (fails closed)
         run: python3 scripts/state_preflight.py
-      - name: Terraform init (committed provider lock only)
+      - name: Init (committed provider lock only; root.hcl adds -lockfile=readonly and the backend settings)
         working-directory: infra
-        run: terraform init -input=false -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
+        run: terragrunt init
       - name: Re-plan and require the reviewed change set
         working-directory: infra
         run: |
-          terraform plan -lock-timeout=5m -out=production.tfplan
-          terraform show -json production.tfplan > "$RUNNER_TEMP/production.json"
+          terragrunt plan -out=production.tfplan
+          terragrunt show -json production.tfplan > "$RUNNER_TEMP/production.json"
           python3 ../scripts/plan_guard.py "$RUNNER_TEMP/production.json" --mode "$OPERATION" \
             --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID" \
             --expect-digest "$REVIEWED_DIGEST"
       - name: Apply infrastructure
         working-directory: infra
-        run: terraform apply -input=false -lock-timeout=5m production.tfplan
+        run: terragrunt apply production.tfplan
       - name: Remove plan files
         if: always()
         run: rm -f infra/production.tfplan "$RUNNER_TEMP/production.json"

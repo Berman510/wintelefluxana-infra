@@ -3,8 +3,8 @@
 Static landing page and infrastructure for **https://wtfa.bermanoc.net**, the website of
 **WTFA / Windows Telemetry & Failure Analysis**, published from
 [`Berman510/wintelefluxana`](https://github.com/Berman510/wintelefluxana). This repository hosts the public
-website only: a private S3 bucket behind CloudFront, deployed with Terraform from a manual GitHub Actions
-workflow that uses three separate OIDC identities (plan, infrastructure, publisher). It does not install, host or receive telemetry from the monitoring application.
+website only: a private S3 bucket behind CloudFront, deployed with Terraform through Terragrunt from a manual
+GitHub Actions workflow that uses three separate OIDC identities (plan, infrastructure, publisher). It does not install, host or receive telemetry from the monitoring application.
 
 > **Status**
 >
@@ -29,8 +29,8 @@ workflow that uses three separate OIDC identities (plan, infrastructure, publish
 >    the publisher policy (no resource IDs, unchanged after deployment) on the publisher role; configure the
 >    GitHub environments and variables.
 > 2. First deployment from CI: **Manage production website**, operation `apply`.
-> 3. Pin (one-time, owner/admin): render the pinned policies **locally** from `terraform output -json`
->    (they are not printed to the public job summary) and replace the bootstrap policies. From then on
+> 3. Pin (one-time, owner/admin): render the pinned policies **locally** from `terragrunt output -json`
+>    (run in `infra/`, see [Running Terragrunt locally](#running-terragrunt-locally); they are not printed to the public job summary) and replace the bootstrap policies. From then on
 >    publishing and infrastructure updates run only from CI.
 >
 > See [docs/operations.md](docs/operations.md) and [iam/README.md](iam/README.md).
@@ -75,20 +75,29 @@ create them on first deployment).
   ID. The zone itself is never created or changed; records use `allow_overwrite = false`.
 - State: `wtfa-tfstate-<ACCOUNT_ID>-us-west-2`, key `wtfa-site/production.tfstate`, native S3 lockfile.
   Created once by `scripts/bootstrap-state.sh`, outside Terraform.
+- Terragrunt: `root.hcl` (repo root) and `infra/terragrunt.hcl` run the module in `infra/` in place (no
+  `source`, committed lock file, same state key). There is deliberately no `remote_state` block, so Terragrunt
+  never creates or changes the state bucket; the partial `backend "s3"` block stays in `infra/versions.tf` and
+  Terragrunt only adds `-backend-config` bucket/region, `-lockfile=readonly` and `-input=false` on `init`, and
+  `-lock-timeout=5m` on `plan`/`apply`. Inputs come from `AWS_ACCOUNT_ID`, `AWS_REGION`, `ROUTE53_ZONE_ID`,
+  `TF_STATE_BUCKET` and `TF_STATE_REGION`, with no defaults: a missing one stops Terragrunt before Terraform
+  runs. `TF_VAR_*` variables are not used.
 - Guards: `allowed_account_ids` on both providers; `prevent_destroy` on the site bucket, distribution and
   validation record (removal is a deliberate local code change, see docs/decommission.md).
 
 ## Deploy workflow (`.github/workflows/deploy.yml`)
 
-Manual `workflow_dispatch` on `master` only, AWS access via GitHub OIDC only (no access keys). Each job
+Manual `workflow_dispatch` on `master` only. The plan and apply jobs install the pinned, checksum-verified
+Terragrunt v1.2.4 (`scripts/ci/install-tools.sh`) and run `terragrunt init|plan|show|apply` in `infra/` with
+raw Terraform output (`TG_TF_FORWARD_STDOUT`); Terragrunt needs no extra AWS permissions. AWS access via GitHub OIDC only (no access keys). Each job
 assumes its own role through its own GitHub environment: `production-plan` (`AWS_PLAN_ROLE_ARN`),
 `production` (`AWS_ROLE_ARN`) and `production-publish` (`AWS_PUBLISH_ROLE_ARN`). Role trust policies match GitHub's *immutable* subject (`repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:ENV`); the plain `repo:OWNER/REPO` form is rejected for this repository. See [iam/README.md](iam/README.md).
 
 | Operation | Effect |
 | --- | --- |
-| `plan` | Plan job only: settings check, state bucket preflight, `terraform init -lockfile=readonly`, plan printed to the log (never uploaded), `plan_guard.py` |
+| `plan` | Plan job only: settings check, state bucket preflight, `terragrunt init` (adds `-lockfile=readonly` and the backend settings), plan printed to the log (never uploaded), `plan_guard.py` |
 | `publish` | Plan job (must show no pending infrastructure changes), then publish job: `publish.py` uploads `site/`, invalidates and smoke-tests, restoring the previous revision on failure |
-| `apply` | Plan job, then apply job (required reviewer): re-plan must match the reviewed digest; `terraform apply` of that re-plan; then the publish job. Also used for the first deployment. Nothing is rendered into the job summary; render pinned IAM policies locally |
+| `apply` | Plan job, then apply job (required reviewer): re-plan must match the reviewed digest; `terragrunt apply` of that re-plan; then the publish job. Also used for the first deployment. Nothing is rendered into the job summary; render pinned IAM policies locally |
 
 There is **no destroy operation**. The plan guard rejects deletes, replacements, imports, moves, forgets,
 resources outside its allowlist, and changes that break production invariants (Terraform variables, DNS
@@ -116,7 +125,10 @@ by `scripts/ci/install-tools.sh`.
 - `python -m unittest discover -s tests` (plan guard, publish and restore, smoke test, state preflight
   including negative paths, settings, repository consistency)
 - shellcheck, `node --check site/assets/site.js`, actionlint
-- `terraform fmt -check`, `init -backend=false -lockfile=readonly`, `validate`, `test`
+- `terraform fmt -check`, `init -backend=false -lockfile=readonly`, `validate`, `test` (plain Terraform, no
+  backend)
+- `terragrunt hcl fmt --check`; `terragrunt render` must fail when a setting is missing and succeed with
+  placeholder values (no AWS access)
 - tflint with the AWS ruleset
 - `trivy config` with four justified, expiring exceptions in `.trivyignore.yaml`
 
@@ -135,8 +147,33 @@ terraform -chdir=infra validate
 terraform -chdir=infra test
 ```
 
+Module development (`fmt`, `validate`, `test`, `providers lock`) uses plain `terraform`: no backend, no AWS.
+
 Edit `site/index.html`, `site/404.html` and `site/assets/`. Only `site/` is uploaded; `publish.py` accepts a
 fixed set of file extensions, no hidden files or symlinks, and at most 5 MB per file.
+
+## Running Terragrunt locally
+
+Every operation against the production state (`init`, `plan`, `apply`, `show`, `output`, `state`, `import`,
+`force-unlock`, `destroy`) goes through Terragrunt, never plain `terraform` with `-backend-config` or
+`TF_VAR_*`. Install Terragrunt **v1.2.4** and verify the binary against the release's `SHA256SUMS` before use
+(`root.hcl` requires `>= 1.2.4, < 2.0.0`). Deployments still run only from CI; locally use read-only commands
+unless a runbook in [docs/operations.md](docs/operations.md) or [docs/decommission.md](docs/decommission.md)
+says otherwise.
+
+```bash
+# Set once per shell (replace the placeholders; nothing has a default)
+export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID>
+export TF_STATE_BUCKET=wtfa-tfstate-<ACCOUNT_ID>-us-west-2 TF_STATE_REGION=us-west-2
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
+
+cd infra
+terragrunt init
+terragrunt plan -lock=false       # read-only: does not take the state lock
+terragrunt output -json           # e.g. for iam/render.py; never commit or paste the output
+terragrunt state list
+# Equivalent without cd: terragrunt --working-dir infra <command>
+```
 
 ## Changing the domain
 
@@ -169,8 +206,9 @@ Update all of these in one PR:
    git add infra/.terraform.lock.hcl
    ```
 
-3. **CI tool versions** in `scripts/ci/install-tools.sh` are pinned with SHA-256 checksums and are not covered
-   by Dependabot. Review them monthly and update version and checksum together.
+3. **CI tool versions** in `scripts/ci/install-tools.sh` (including Terragrunt, used by the deploy workflow) are
+   pinned with SHA-256 checksums and are not covered by Dependabot. Review them monthly and update version and
+   checksum together; keep `terragrunt_version_constraint` in `root.hcl` consistent with the Terragrunt pin.
 4. **Never commit** state, plan files, rendered IAM policies or `*.tfvars` (render IAM output outside the repo).
 
 ## Repo map
@@ -181,6 +219,7 @@ Update all of these in one PR:
   workflows/ci.yml           credential-free validation (required check "validate")
   workflows/deploy.yml       manual plan | publish | apply (jobs plan, apply, publish)
 .trivyignore.yaml            justified, expiring Trivy exceptions
+root.hcl                     shared Terragrunt settings: backend bucket/region, inputs, locking (from env)
 iam/
   trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)
   plan-policy.json.tmpl      read-only plan role
@@ -193,6 +232,7 @@ iam/
   simulate.py                IAM policy simulation cases (--bootstrap for bootstrap policies)
 infra/
   versions.tf  main.tf  variables.tf  outputs.tf
+  terragrunt.hcl             production unit: includes root.hcl, runs this module in place
   .terraform.lock.hcl        committed provider lock
   .tflint.hcl                tflint config (AWS ruleset)
   terraform.tfvars.example
@@ -208,7 +248,7 @@ scripts/
   smoke_test.py              live hashes, MIME types, headers on every file, revision, 404, redirect
   inventory-aws.sh / inventory_aws.py  read-only AWS inventory
   wtfa_common.py             shared constants (HOSTNAME, ZONE_NAME)
-  ci/install-tools.sh        pinned, checksum-verified CI tools
+  ci/install-tools.sh        pinned, checksum-verified CI tools (including Terragrunt)
 site/
   index.html  404.html  robots.txt  sitemap.xml
   assets/                    logo.svg, site.css, site.js
