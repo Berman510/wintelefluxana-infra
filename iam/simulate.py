@@ -6,6 +6,7 @@ and changes nothing in the account (the caller needs iam:SimulateCustomPolicy). 
 the rendered files, so it can run before the resources exist.
 
   python3 iam/simulate.py --rendered ../wtfa-iam-rendered
+  python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap
 """
 from __future__ import annotations
 
@@ -27,6 +28,97 @@ def ctx(names, types, actions):
             entries.append({"ContextKeyName": f"route53:ChangeResourceRecordSets{key}",
                             "ContextKeyValues": vals, "ContextKeyType": "stringList"})
     return entries
+
+
+def tag(key, value, kind="aws:RequestTag"):
+    return {"ContextKeyName": f"{kind}/{key}", "ContextKeyValues": [value], "ContextKeyType": "string"}
+
+
+def cert_ctx(domains, method="DNS", algorithm="RSA_2048", project="wtfa-site"):
+    entries = [{"ContextKeyName": "acm:ValidationMethod", "ContextKeyValues": [method], "ContextKeyType": "string"},
+               {"ContextKeyName": "acm:KeyAlgorithm", "ContextKeyValues": [algorithm], "ContextKeyType": "string"}]
+    if domains is not None:
+        entries.append({"ContextKeyName": "acm:DomainNames", "ContextKeyValues": domains, "ContextKeyType": "stringList"})
+    if project:
+        entries.append(tag("Project", project))
+    return entries
+
+
+def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
+    acct, zone, host = p["account"], p["zone"], p["host"]
+    zone_arn = f"arn:aws:route53:::hostedzone/{zone}"
+    new_dist = f"arn:aws:cloudfront::{acct}:distribution/ENEWDIST000000"
+    other_dist = f"arn:aws:cloudfront::{acct}:distribution/EOTHERDIST00000"
+    cert = f"arn:aws:acm:us-east-1:{acct}:certificate/00000000-0000-0000-0000-000000000000"
+    site, state = p["site_bucket"], p["state_bucket"]
+    state_key = f"arn:aws:s3:::{state}/wtfa-site/production.tfstate"
+    b, r = "bootstrap", "bootstrap-plan"
+    rr = "route53:ChangeResourceRecordSets"
+    own = [tag("Project", "wtfa-site", "aws:ResourceTag")]
+    return [
+        (b, "ALLOW create tagged distribution", "cloudfront:CreateDistribution", "*", [tag("Project", "wtfa-site")]),
+        (b, "DENY create untagged distribution", "cloudfront:CreateDistribution", "*", []),
+        (b, "DENY create distribution for another project", "cloudfront:CreateDistribution", "*", [tag("Project", "other")]),
+        (b, "ALLOW tag new distribution", "cloudfront:TagResource", new_dist, [tag("Project", "wtfa-site")]),
+        (b, "DENY tag distribution for another project", "cloudfront:TagResource", other_dist, [tag("Project", "other")]),
+        (b, "ALLOW create origin access control", "cloudfront:CreateOriginAccessControl", "*", []),
+        (b, "ALLOW create cache policy", "cloudfront:CreateCachePolicy", "*", []),
+        (b, "ALLOW create response headers policy", "cloudfront:CreateResponseHeadersPolicy", "*", []),
+        (b, "DENY update a project-tagged distribution", "cloudfront:UpdateDistribution", new_dist, own),
+        (b, "DENY update another distribution", "cloudfront:UpdateDistribution", other_dist, []),
+        (b, "DENY update a cache policy", "cloudfront:UpdateCachePolicy", f"arn:aws:cloudfront::{acct}:cache-policy/x", []),
+        (b, "DENY update a response headers policy", "cloudfront:UpdateResponseHeadersPolicy",
+         f"arn:aws:cloudfront::{acct}:response-headers-policy/x", []),
+        (b, "DENY untag a distribution", "cloudfront:UntagResource", other_dist, []),
+        (b, "ALLOW invalidate project-tagged distribution", "cloudfront:CreateInvalidation", new_dist, own),
+        (b, "DENY invalidate untagged distribution", "cloudfront:CreateInvalidation", other_dist, []),
+        (b, "DENY delete a distribution", "cloudfront:DeleteDistribution", new_dist, own),
+        (b, "ALLOW request site certificate", "acm:RequestCertificate", "*", cert_ctx([host])),
+        (b, "DENY certificate for another name", "acm:RequestCertificate", "*", cert_ctx(["shop.bermanoc.net"])),
+        (b, "DENY certificate with an extra SAN", "acm:RequestCertificate", "*", cert_ctx([host, "bermanoc.net"])),
+        (b, "DENY wildcard certificate", "acm:RequestCertificate", "*", cert_ctx(["*.bermanoc.net"])),
+        (b, "DENY certificate without domain context", "acm:RequestCertificate", "*", cert_ctx(None)),
+        (b, "DENY email-validated certificate", "acm:RequestCertificate", "*", cert_ctx([host], method="EMAIL")),
+        (b, "DENY untagged certificate", "acm:RequestCertificate", "*", cert_ctx([host], project=None)),
+        (b, "DENY delete a certificate", "acm:DeleteCertificate", cert, []),
+        (b, "DENY remove certificate tags", "acm:RemoveTagsFromCertificate", cert, []),
+        (b, "ALLOW create website bucket", "s3:CreateBucket", f"arn:aws:s3:::{site}", []),
+        (b, "DENY create another bucket", "s3:CreateBucket", "arn:aws:s3:::some-other-bucket", []),
+        (b, "ALLOW set website public access block", "s3:PutBucketPublicAccessBlock", f"arn:aws:s3:::{site}", []),
+        (b, "DENY change another bucket's public access block", "s3:PutBucketPublicAccessBlock",
+         "arn:aws:s3:::some-other-bucket", []),
+        (b, "DENY change another bucket's versioning", "s3:PutBucketVersioning", f"arn:aws:s3:::{state}", []),
+        (b, "DENY delete website bucket", "s3:DeleteBucket", f"arn:aws:s3:::{site}", []),
+        (b, "DENY delete website object versions", "s3:DeleteObjectVersion", f"arn:aws:s3:::{site}/index.html", []),
+        (b, "ALLOW publish website object", "s3:PutObject", f"arn:aws:s3:::{site}/index.html", []),
+        (b, "ALLOW write state", "s3:PutObject", state_key, []),
+        (b, "DENY delete state object", "s3:DeleteObject", state_key, []),
+        (b, "ALLOW create site A record", rr, zone_arn, ctx([host], ["A"], ["CREATE"])),
+        (b, "ALLOW create ACM validation CNAME", rr, zone_arn, ctx([f"_0123abcd.{host}"], ["CNAME"], ["CREATE"])),
+        (b, "DENY delete site A record", rr, zone_arn, ctx([host], ["A"], ["DELETE"])),
+        (b, "DENY apex MX record", rr, zone_arn, ctx(["bermanoc.net"], ["MX"], ["UPSERT"])),
+        (b, "DENY request without record context", rr, zone_arn, []),
+        (b, "DENY create IAM role", "iam:CreateRole", "*", []),
+        (b, "DENY assume another role", "sts:AssumeRole", "*", []),
+        (r, "ALLOW bootstrap plan reads a distribution", "cloudfront:GetDistribution", new_dist, []),
+        (r, "ALLOW bootstrap plan reads state", "s3:GetObject", state_key, []),
+        (r, "DENY bootstrap plan writes state", "s3:PutObject", state_key, []),
+        (r, "DENY bootstrap plan creates a distribution", "cloudfront:CreateDistribution", "*", [tag("Project", "wtfa-site")]),
+        (r, "DENY bootstrap plan requests a certificate", "acm:RequestCertificate", "*", cert_ctx([host])),
+        (r, "DENY bootstrap plan creates the bucket", "s3:CreateBucket", f"arn:aws:s3:::{site}", []),
+        (r, "DENY bootstrap plan changes DNS", rr, zone_arn, ctx([host], ["A"], ["UPSERT"])),
+    ]
+
+
+def bootstrap_params(rendered: Path) -> dict:
+    doc = json.loads((rendered / "bootstrap-deploy-policy.json").read_text())
+    text = json.dumps(doc)
+    host = next(s for s in doc["Statement"] if s["Sid"] == "DnsSiteAliasRecordsOnly")[
+        "Condition"]["ForAllValues:StringEquals"]["route53:ChangeResourceRecordSetsNormalizedRecordNames"][0]
+    return {"account": re.search(r"arn:aws:cloudfront::(\d{12}):", text).group(1),
+            "zone": re.search(r"hostedzone/(Z[A-Z0-9]+)", text).group(1),
+            "state_bucket": re.search(r"arn:aws:s3:::(wtfa-tfstate-[^/\"]+)", text).group(1),
+            "site_bucket": re.search(r"arn:aws:s3:::(wtfa-site-[^/\"]+)", text).group(1), "host": host}
 
 
 def cases(p: dict) -> list[tuple[str, str, str, str, list]]:
@@ -126,12 +218,19 @@ def simulate(policy_text: str, action: str, resource: str, context: list) -> str
 def main(argv=None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--rendered", required=True)
+    p.add_argument("--bootstrap", action="store_true", help="test the one-time bootstrap policies")
     a = p.parse_args(argv)
     rendered = Path(a.rendered)
-    policies = {"deploy": (rendered / "deploy-policy.json").read_text(),
-                "plan": (rendered / "plan-policy.json").read_text()}
+    if a.bootstrap:
+        policies = {"bootstrap": (rendered / "bootstrap-deploy-policy.json").read_text(),
+                    "bootstrap-plan": (rendered / "bootstrap-plan-policy.json").read_text()}
+        selected = bootstrap_cases(bootstrap_params(rendered))
+    else:
+        policies = {"deploy": (rendered / "deploy-policy.json").read_text(),
+                    "plan": (rendered / "plan-policy.json").read_text()}
+        selected = cases(params(rendered))
     failures = 0
-    for role, desc, action, resource, context in cases(params(rendered)):
+    for role, desc, action, resource, context in selected:
         decision = simulate(policies[role], action, resource, context)
         want_allow = desc.startswith("ALLOW")
         ok = (decision == ALLOWED) == want_allow

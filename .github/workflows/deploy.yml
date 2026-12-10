@@ -131,6 +131,26 @@ jobs:
         run: terraform apply -input=false -lock-timeout=5m production.tfplan
       - name: Publish site and verify the live revision
         run: python3 scripts/publish.py
+      - name: Show steady-state IAM policies pinned to these resources
+        # After the first (bootstrap) deployment, replace the one-time bootstrap policies with these.
+        # Rendering only: nothing is applied, and the CI roles have no IAM permissions.
+        if: inputs.operation == 'apply'
+        env:
+          SUB_PREFIX: repo:${{ github.repository_owner }}@${{ github.repository_owner_id }}/${{ github.event.repository.name }}@${{ github.repository_id }}
+        run: |
+          terraform -chdir=infra output -json > "$RUNNER_TEMP/outputs.json"
+          python3 iam/render.py --out "$RUNNER_TEMP/iam" --terraform-outputs "$RUNNER_TEMP/outputs.json" \
+            --region "$AWS_REGION" --state-region "$TF_STATE_REGION" --github-sub-prefix "$SUB_PREFIX"
+          {
+            echo "## Steady-state IAM policies"
+            echo "If the roles still carry the one-time bootstrap policies, replace them (see iam/README.md#after-the-first-deployment-pin-the-policies)."
+            for f in deploy-policy plan-policy; do
+              echo "### $f.json"
+              echo '```json'
+              cat "$RUNNER_TEMP/iam/$f.json"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove plan files
         if: always()
-        run: rm -f infra/production.tfplan "$RUNNER_TEMP/production.json"
+        run: rm -rf infra/production.tfplan "$RUNNER_TEMP/production.json" "$RUNNER_TEMP/outputs.json" "$RUNNER_TEMP/iam"

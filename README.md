@@ -9,12 +9,20 @@ workflow. It does not install, host or receive telemetry from the monitoring app
 > **Status**
 >
 > Implemented and verified: CI checks below pass; `terraform test` guard tests (mock providers); IAM
-> policies simulated with `iam/simulate.py` (47 cases, 0 unexpected decisions) and checked with IAM Access
-> Analyzer; a credentialed `terraform plan` succeeded before hardening.
+> policies simulated with `iam/simulate.py` (47 steady-state and 49 bootstrap cases, 0 unexpected
+> decisions) and checked with IAM Access Analyzer; a credentialed `terraform plan` succeeded before hardening.
 >
-> Requires owner action: **the stack is not deployed yet.** The first creation is a one-time local bootstrap
-> with an administrative identity, followed by rendering and applying the pinned IAM policies, the state
-> bucket policy and the GitHub environment settings. See [docs/operations.md](docs/operations.md).
+> Requires owner action: **the stack is not deployed yet.** Lifecycle, all deployments from CI:
+>
+> 1. One-time IAM grant (owner/admin): render the bootstrap policies with
+>    `iam/render.py --bootstrap`, simulate them, apply the state bucket policy, create the plan role and put
+>    the bootstrap policies on both roles; configure the GitHub environments and variables.
+> 2. First deployment from CI: **Manage production website**, operation `apply`. The job summary shows the
+>    steady-state policies pinned to the created resources.
+> 3. Pin (one-time, owner/admin): replace the bootstrap policies with the pinned policies. From then on
+>    publishing and infrastructure updates run only from CI.
+>
+> See [docs/operations.md](docs/operations.md) and [iam/README.md](iam/README.md).
 
 | Document | Use it for |
 | --- | --- |
@@ -59,7 +67,7 @@ Manual `workflow_dispatch` on `master` only, AWS access via GitHub OIDC only (no
 | --- | --- |
 | `plan` | Plan job only: settings check, state bucket preflight, `terraform init -lockfile=readonly`, plan printed to the log (never uploaded), `plan_guard.py` |
 | `publish` | Plan job, then deploy job: re-plan must match the reviewed digest and contain no infrastructure changes; `publish.py` uploads `site/`, invalidates and smoke-tests |
-| `apply` | Plan job, then deploy job: re-plan must match the reviewed digest; `terraform apply` of that re-plan, then `publish.py` |
+| `apply` | Plan job, then deploy job: re-plan must match the reviewed digest; `terraform apply` of that re-plan, then `publish.py`; also used for the first deployment, and renders the pinned IAM policies into the job summary (applies nothing to IAM) |
 
 There is **no destroy operation**. The plan guard rejects deletes, replacements, imports, moves, forgets,
 resources outside its allowlist, and changes that break production invariants (Terraform variables, DNS
@@ -145,9 +153,11 @@ iam/
   trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)
   plan-policy.json.tmpl      read-only plan role
   deploy-policy.json.tmpl    deploy role, pinned to resource ARNs
+  bootstrap-plan-policy.json.tmpl    one-time plan role policy for the first deployment
+  bootstrap-deploy-policy.json.tmpl  one-time deploy role policy for the first deployment
   state-bucket-policy.json.tmpl  TLS-only + DenyStateDeletion
-  render.py                  render templates from terraform outputs
-  simulate.py                IAM policy simulation cases
+  render.py                  render templates (--bootstrap, or from terraform outputs)
+  simulate.py                IAM policy simulation cases (--bootstrap for bootstrap policies)
 infra/
   versions.tf  main.tf  variables.tf  outputs.tf
   .terraform.lock.hcl        committed provider lock

@@ -1,0 +1,229 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StateBucketPreflightRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketVersioning",
+        "s3:GetBucketPolicy",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketOwnershipControls"
+      ],
+      "Resource": "arn:aws:s3:::${STATE_BUCKET}"
+    },
+    {
+      "Sid": "StateObjectReadWrite",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::${STATE_BUCKET}/wtfa-site/production.tfstate"
+    },
+    {
+      "Sid": "StateLockFile",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::${STATE_BUCKET}/wtfa-site/production.tfstate.tflock"
+    },
+    {
+      "Sid": "SiteBucketCreateAndConfigure",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:Get*",
+        "s3:List*",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:PutBucketOwnershipControls",
+        "s3:PutBucketVersioning",
+        "s3:PutBucketPolicy",
+        "s3:PutEncryptionConfiguration",
+        "s3:PutLifecycleConfiguration",
+        "s3:PutBucketTagging"
+      ],
+      "Resource": "arn:aws:s3:::${SITE_BUCKET}"
+    },
+    {
+      "Sid": "SiteObjectsPublish",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::${SITE_BUCKET}/*"
+    },
+    {
+      "Sid": "CloudFrontCreateTaggedDistribution",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateDistribution",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {"aws:RequestTag/Project": "wtfa-site"}
+      }
+    },
+    {
+      "Sid": "CloudFrontTagNewDistribution",
+      "Effect": "Allow",
+      "Action": "cloudfront:TagResource",
+      "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/*",
+      "Condition": {
+        "StringEquals": {"aws:RequestTag/Project": "wtfa-site"},
+        "ForAllValues:StringEquals": {"aws:TagKeys": ["Project", "Environment", "ManagedBy", "Repository"]}
+      }
+    },
+    {
+      "Sid": "CloudFrontCreateUntaggablePolicies",
+      "Effect": "Allow",
+      "Action": ["cloudfront:CreateOriginAccessControl", "cloudfront:CreateCachePolicy", "cloudfront:CreateResponseHeadersPolicy"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudFrontRead",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:GetOriginAccessControl",
+        "cloudfront:GetOriginAccessControlConfig",
+        "cloudfront:GetCachePolicy",
+        "cloudfront:GetCachePolicyConfig",
+        "cloudfront:GetResponseHeadersPolicy",
+        "cloudfront:GetResponseHeadersPolicyConfig"
+      ],
+      "Resource": [
+        "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/*",
+        "arn:aws:cloudfront::${ACCOUNT_ID}:origin-access-control/*",
+        "arn:aws:cloudfront::${ACCOUNT_ID}:cache-policy/*",
+        "arn:aws:cloudfront::${ACCOUNT_ID}:response-headers-policy/*"
+      ]
+    },
+    {
+      "Sid": "CloudFrontInvalidateTaggedDistribution",
+      "Effect": "Allow",
+      "Action": ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"],
+      "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/*",
+      "Condition": {
+        "StringEquals": {"aws:ResourceTag/Project": "wtfa-site"}
+      }
+    },
+    {
+      "Sid": "CertificateRequestForSiteOnly",
+      "Effect": "Allow",
+      "Action": "acm:RequestCertificate",
+      "Resource": "*",
+      "Condition": {
+        "ForAllValues:StringEquals": {"acm:DomainNames": ["${HOSTNAME}"]},
+        "Null": {"acm:DomainNames": "false"},
+        "StringEquals": {
+          "acm:ValidationMethod": "DNS",
+          "acm:KeyAlgorithm": "RSA_2048",
+          "aws:RequestTag/Project": "wtfa-site"
+        }
+      }
+    },
+    {
+      "Sid": "CertificateTagNew",
+      "Effect": "Allow",
+      "Action": "acm:AddTagsToCertificate",
+      "Resource": "arn:aws:acm:us-east-1:${ACCOUNT_ID}:certificate/*",
+      "Condition": {
+        "StringEquals": {"aws:RequestTag/Project": "wtfa-site"},
+        "ForAllValues:StringEquals": {"aws:TagKeys": ["Project", "Environment", "ManagedBy", "Repository"]}
+      }
+    },
+    {
+      "Sid": "CertificateRead",
+      "Effect": "Allow",
+      "Action": ["acm:DescribeCertificate", "acm:ListTagsForCertificate"],
+      "Resource": "arn:aws:acm:us-east-1:${ACCOUNT_ID}:certificate/*"
+    },
+    {
+      "Sid": "HostedZoneRead",
+      "Effect": "Allow",
+      "Action": ["route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:ListTagsForResource"],
+      "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}"
+    },
+    {
+      "Sid": "DnsChangeStatus",
+      "Effect": "Allow",
+      "Action": "route53:GetChange",
+      "Resource": "arn:aws:route53:::change/*"
+    },
+    {
+      "Sid": "DnsSiteAliasRecordsOnly",
+      "Effect": "Allow",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}",
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["${HOSTNAME}"],
+          "route53:ChangeResourceRecordSetsRecordTypes": ["A", "AAAA"],
+          "route53:ChangeResourceRecordSetsActions": ["CREATE", "UPSERT"]
+        },
+        "Null": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": "false",
+          "route53:ChangeResourceRecordSetsRecordTypes": "false",
+          "route53:ChangeResourceRecordSetsActions": "false"
+        }
+      }
+    },
+    {
+      "Sid": "DnsCertificateValidationRecordOnly",
+      "Effect": "Allow",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}",
+      "Condition": {
+        "ForAllValues:StringLike": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["_*.${HOSTNAME}"]
+        },
+        "ForAllValues:StringEquals": {
+          "route53:ChangeResourceRecordSetsRecordTypes": ["CNAME"],
+          "route53:ChangeResourceRecordSetsActions": ["CREATE", "UPSERT"]
+        },
+        "Null": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": "false",
+          "route53:ChangeResourceRecordSetsRecordTypes": "false",
+          "route53:ChangeResourceRecordSetsActions": "false"
+        }
+      }
+    },
+    {
+      "Sid": "BucketGuardrailsOnlyOnSiteBucket",
+      "Effect": "Deny",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:PutBucketOwnershipControls",
+        "s3:PutBucketVersioning"
+      ],
+      "NotResource": "arn:aws:s3:::${SITE_BUCKET}"
+    },
+    {
+      "Sid": "NeverModifyDestroyOrEscalate",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteBucket",
+        "s3:DeleteBucketPolicy",
+        "s3:DeleteObjectVersion",
+        "s3:PutBucketAcl",
+        "s3:PutObjectAcl",
+        "cloudfront:UpdateDistribution",
+        "cloudfront:UpdateOriginAccessControl",
+        "cloudfront:UpdateCachePolicy",
+        "cloudfront:UpdateResponseHeadersPolicy",
+        "cloudfront:UntagResource",
+        "cloudfront:DeleteDistribution",
+        "cloudfront:DeleteOriginAccessControl",
+        "cloudfront:DeleteCachePolicy",
+        "cloudfront:DeleteResponseHeadersPolicy",
+        "acm:DeleteCertificate",
+        "acm:ExportCertificate",
+        "acm:RemoveTagsFromCertificate",
+        "acm:UpdateCertificateOptions",
+        "iam:*",
+        "organizations:*",
+        "sts:AssumeRole"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

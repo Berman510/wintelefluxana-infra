@@ -27,7 +27,8 @@ What was inspected:
   GitHub OIDC provider; counts of CloudFront distributions and us-east-1 ACM certificates; budgets. Nothing was
   changed. `scripts/inventory-aws.sh` (added in this PR) repeats this inventory with a read-only client.
 - **IAM Access Analyzer** `validate-policy` on the rendered policies (via `iam/render.py --validate`), and
-  `aws iam simulate-custom-policy` through `iam/simulate.py` (47 cases).
+  `aws iam simulate-custom-policy` through `iam/simulate.py` (47 steady-state cases; 49 cases for the one-time
+  bootstrap policies with `--bootstrap`).
 - **Secrets:** `gitleaks git` over the full history of all 3 commits in the repository: no leaks.
 - **Tools run locally and in CI:** `terraform fmt/validate/test`, `tflint` (+ AWS ruleset), `trivy config`,
   `actionlint`, `shellcheck`, Python unit tests.
@@ -56,6 +57,7 @@ Out of scope: the application repository itself, AWS services' own security, and
 | Supply chain | Actions pinned by SHA; tools pinned and checksum-verified; `-lockfile=readonly`; Dependabot for Actions and Terraform | `scripts/ci/install-tools.sh`, workflows, `.github/dependabot.yml` |
 | CI | Credential-free; gitleaks full history; unit tests; shellcheck; actionlint; terraform fmt/validate/test; tflint; trivy | `.github/workflows/ci.yml` |
 | IAM templates | Plan/deploy policies pinned to exact ARNs; deploy policy explicitly denies destroy/escalation actions (`NeverDestroyOrEscalate`); Route 53 record-scoped conditions | `iam/*.tmpl`, verified by `iam/simulate.py` (47/47) |
+| IAM lifecycle: bootstrap, then pin | First deployment runs in CI under one-time bootstrap policies that need no resource IDs: read-only plan policy; deploy policy may create only a distribution tagged `Project=wtfa-site`, an ACM certificate for exactly `wtfa.bermanoc.net` (DNS, RSA_2048, tagged), the site bucket (Deny with `NotResource` for bucket create/guardrail changes elsewhere), and the site's records; explicit Deny of every CloudFront `Update*`/`Delete*`/`UntagResource`, ACM delete/export/untag/`UpdateCertificateOptions`, bucket/version deletion, ACLs, `iam:*`, `organizations:*`, `sts:AssumeRole` (`NeverModifyDestroyOrEscalate`). After `apply` the deploy job renders the pinned policies into the job summary (applies nothing); the owner then replaces the bootstrap policies with them | `iam/bootstrap-*-policy.json.tmpl`, `iam/render.py --bootstrap`, `deploy.yml` ("Show steady-state IAM policies pinned to these resources"), verified by `iam/simulate.py --bootstrap` (49/49) and Access Analyzer (no findings on the bootstrap permission policies) |
 
 ### Documented only (procedure, not enforced by code)
 
@@ -64,10 +66,13 @@ Out of scope: the application repository itself, AWS services' own security, and
 
 ### Requires owner configuration (not effective until the owner applies it)
 
-- Replace the live deploy role policy (H-1); create the plan role; apply the state bucket policy (M-3).
-- First deployment with an administrative identity, then render and apply IAM from Terraform outputs.
-- GitHub: `production-plan` environment and `AWS_PLAN_ROLE_ARN`; required reviewer on `production` (M-1);
-  repository settings (L-6); AWS Budgets alert. See section 6.
+- Apply the state bucket policy (M-3).
+- One-time IAM grant: create the plan role and put the bootstrap policies on both roles (H-1). Nothing can grant
+  itself permissions, so this is the only unavoidable manual IAM step.
+- GitHub: `production-plan` environment and `AWS_PLAN_ROLE_ARN`; required reviewer on `production` (M-1).
+- After the first CI `apply`: pin the policies (replace the bootstrap policies with the ones rendered from
+  Terraform outputs).
+- Repository settings (L-6); AWS Budgets alert. See section 6.
 
 ## 3. Findings
 
@@ -96,12 +101,26 @@ None.
   distribution, OAC, cache policy, response headers policy, certificate, zone and bucket ARNs, with an explicit
   `NeverDestroyOrEscalate` deny; `iam/trust-policy.json.tmpl` (immutable OIDC subject, one environment);
   `iam/render.py` (renders outside the repository, optional Access Analyzer validation); `iam/simulate.py`.
+  Because the pinned policies need resource IDs that exist only after the first deployment, the role lifecycle is
+  **bootstrap, then pin** (owner decision, 2026-12-09, chosen over a never-pinned tag-scoped model):
+  1. One-time grant by the owner: `iam/render.py --bootstrap` (needs only `--account`, `--zone-id`, `--region`,
+     `--github-sub-prefix`; no Terraform outputs) renders `bootstrap-plan-policy.json` (read-only plus the lock
+     file) and `bootstrap-deploy-policy.json` (create-only, tag/name-conditioned, with the explicit
+     `NeverModifyDestroyOrEscalate` deny described in section 2), applied as inline policies
+     `wtfa-site-plan-bootstrap` and `wtfa-site-deploy-bootstrap`, both roles with a 3600 s maximum session.
+  2. The first deployment runs in CI (`apply`): plan job with the read-only role, deploy job after approval with
+     digest binding; after publishing it renders the pinned policies into the job summary (applies nothing).
+  3. Pin: the owner puts `wtfa-site-plan` / `wtfa-site-deploy` (rendered from Terraform outputs) on the roles and
+     deletes the two bootstrap policies. The bootstrap window, and its residual risk (section 5), ends here.
 - **Regression tests:** `iam/simulate.py`, 47 cases, 0 unexpected decisions (run against rendered policies);
+  `iam/simulate.py --bootstrap`, 49 cases, 0 unexpected decisions (run against the real account);
   `tests/test_repository.py`: `test_no_wildcard_allows`, `test_deploy_policy_denies_destruction_and_escalation`,
-  `test_plan_policy_is_read_only_except_the_lock`, `test_trust_policy_is_exact_repository_environment`.
-- **Status:** Fixed in PR, owner must apply. **Interim (now):** delete the inline policy; the stack is not deployed,
-  so nothing depends on it:
-  `aws iam delete-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy`.
+  `test_plan_policy_is_read_only_except_the_lock`, `test_trust_policy_is_exact_repository_environment`,
+  `test_bootstrap_wildcards_are_create_only_and_conditioned`, `test_bootstrap_never_modifies_existing_cloudfront_or_acm`,
+  `test_bootstrap_certificate_request_is_limited_to_the_site`, `test_bootstrap_plan_policy_is_read_only`.
+- **Status:** Fixed in PR, owner must apply. **Live exposure removed:** the broad inline policy `wtfa-site-deploy`
+  was deleted from `wtfa-site-github-deploy` on 2026-12-09; the role currently has no permissions. Remaining
+  owner steps: the one-time bootstrap grant, then pinning after the first CI deployment (section 6).
 
 #### H-2 Destroy in the everyday production workflow
 
@@ -249,16 +268,29 @@ None.
 
 | Suite | Command | Result |
 |---|---|---|
-| Python unit and negative-path tests | `python -m unittest discover -s tests` | 115 tests (Python 3.13, Git Bash on Windows); final result in the PR's CI |
+| Python unit and negative-path tests | `python -m unittest discover -s tests` | 119 tests, OK (Python 3.13, Git Bash on Windows); final result in the PR's CI |
 | Terraform guard tests (mock providers) | `terraform -chdir=infra test` | 7 runs |
-| IAM simulation (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <DIR>` | 47 cases, 0 unexpected decisions |
+| IAM simulation, steady state (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <DIR>` | 47 cases, 0 unexpected decisions |
+| IAM simulation, bootstrap (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <BOOTSTRAP_DIR> --bootstrap` | 49 cases, 0 unexpected decisions |
 | Static checks | CI job `validate` | see the PR's CI results |
 
 ## 5. Remaining risks and limitations
 
-- The first creation of the stack needs an administrative identity locally; CI roles cannot create it.
-- CloudFront and ACM create APIs cannot be scoped to resource ARNs, so they are not granted to CI at all; replacing the
-  distribution or certificate also needs an administrator.
+- **Bootstrap window** (from the one-time grant until the policies are pinned; accepted by the owner, 2026-12-09):
+  - `cloudfront:TagResource` is allowed on `distribution/*` with request tag `Project=wtfa-site` (CloudFront's
+    create-with-tags needs it and the new distribution's ID is unknown), and `CreateInvalidation` is allowed on
+    distributions tagged `Project=wtfa-site`. A compromised, approved deploy job could therefore tag an unrelated
+    distribution and invalidate its cache: cache flush and invalidation cost only. It cannot update, untag or
+    delete any distribution (explicit Deny).
+  - `CreateOriginAccessControl`, `CreateCachePolicy` and `CreateResponseHeadersPolicy` are allowed on `"*"` (AWS
+    offers no resource type or condition keys for them), so extra free, unattached policies could be created.
+  - Read (Get/List/Describe) on all distributions, CloudFront policies and us-east-1 certificates in the account.
+  - The window ends when the owner pins the policies (section 6, step 5); the pinned policies are unchanged by
+    this design. Re-bootstrapping is needed only if a pinned resource is replaced (new IDs), e.g. after a
+    decommission and re-create.
+- In steady state, CloudFront and ACM create APIs (which cannot be scoped to resource ARNs) are not granted to CI;
+  replacing the distribution or certificate needs a new bootstrap grant (or, as a documented fallback, a local
+  administrator apply).
 - The plan digest covers the planned change set; if computed attributes change between the plan and deploy jobs the
   digest differs and the deploy fails closed. Re-run the workflow.
 - No WAF and no access logging (I-3 .. I-5); S3 data events are not logged by CloudTrail.
@@ -271,23 +303,41 @@ None.
 
 In order (commands in `docs/operations.md`):
 
-1. **Now:** delete the broad inline policy `wtfa-site-deploy` from `wtfa-site-github-deploy` (H-1 interim).
-2. Apply `iam/state-bucket-policy.json.tmpl` (rendered) to the state bucket; confirm with
+Already done: the state bucket (`scripts/bootstrap-state.sh`) and, on 2026-12-09, deletion of the broad inline
+policy `wtfa-site-deploy` from `wtfa-site-github-deploy` (H-1 interim; the role now has no permissions).
+
+Render the one-time policies first, outside the repository (never commit rendered files):
+
+```bash
+python3 iam/render.py --bootstrap --out ../wtfa-iam-bootstrap --account <ACCOUNT_ID> --zone-id <ZONE_ID> \
+  --region us-west-2 \
+  --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
+  --validate
+python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap
+```
+
+1. Apply the rendered `state-bucket-policy.json` to the state bucket; confirm with
    `AWS_ACCOUNT_ID=<ACCOUNT_ID> TF_STATE_BUCKET=<STATE_BUCKET> TF_STATE_REGION=us-west-2 python3 scripts/state_preflight.py`
    (M-3).
-3. First deployment locally with an administrative identity: init with `-lockfile=readonly`, plan, `plan_guard.py`,
-   apply, `publish.py`.
-4. Render IAM from Terraform outputs with `iam/render.py --validate` (output directory outside the repository),
-   run `iam/simulate.py`, then create `wtfa-site-github-plan` and replace the trust and permission policies of
-   `wtfa-site-github-deploy`. Use the immutable OIDC subject prefix from
-   `gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub`.
-5. GitHub environments: create `production-plan` (master only) with `AWS_PLAN_ROLE_ARN`; make the shared variables
-   available to both environments; on `production` add a required reviewer and disable administrator bypass.
-6. Repository settings (L-6): strict required check, private vulnerability reporting, Actions SHA-pinning /
-   allowed actions, approval for all outside contributors' fork runs, Dependabot security updates; remove any
-   leftover AWS access-key secrets.
+2. One-time IAM grant (H-1): create `wtfa-site-github-plan` with `trust-plan.json` and inline policy
+   `wtfa-site-plan-bootstrap` (`bootstrap-plan-policy.json`); set the trust policy of `wtfa-site-github-deploy`
+   from `trust-deploy.json` and put inline policy `wtfa-site-deploy-bootstrap` (`bootstrap-deploy-policy.json`);
+   maximum session 3600 s on both roles.
+3. GitHub: create environment `production-plan` (master only) with `AWS_PLAN_ROLE_ARN`; make the shared variables
+   available to both environments (repository-level variables); on `production` add a required reviewer and
+   disable administrator bypass (M-1).
+4. Run the first deployment from CI: Actions, "Manage production website", operation `apply`. Review the plan
+   (16 creations), approve the deploy job; it re-plans with digest binding, applies, publishes, smoke-tests and
+   prints the pinned steady-state policies in the job summary.
+5. Pin the policies: render them from Terraform outputs (`terraform -chdir=infra output -json` with admin
+   credentials, or copy them from the job summary) with `iam/render.py --terraform-outputs ... --validate`, run
+   `iam/simulate.py --rendered <DIR>` (47 cases), then `put-role-policy` `wtfa-site-deploy` and `wtfa-site-plan`
+   and `delete-role-policy` `wtfa-site-deploy-bootstrap` and `wtfa-site-plan-bootstrap`. This ends the bootstrap
+   window; from then on publishing and infrastructure updates run only in CI.
+6. Recommended repository settings (L-6): strict required check, private vulnerability reporting, Actions
+   SHA-pinning / allowed actions, approval for all outside contributors' fork runs, Dependabot security updates;
+   remove any leftover AWS access-key secrets.
 7. Create an AWS Budgets cost alert for the account (alerts only; not a spending cap).
-8. Run the deploy workflow with `plan`, then `publish` or `apply`.
 
 ## 7. Cost impact
 
@@ -300,10 +350,11 @@ already exists and is shared; alias queries to CloudFront are free. S3 Standard 
 
 ## 8. Production readiness verdict
 
-**Not ready to deploy as-is.** No Critical findings remain open and every code-level finding is fixed in this PR,
-but H-1 stays live until the owner removes the broad policy, and the workflows deliberately fail closed until the
-owner completes section 6.
+**Ready for a CI first deployment after section 6, steps 1-3.** No Critical findings remain open, every
+code-level finding is fixed in this PR, and the live H-1 exposure was removed on 2026-12-09 (the deploy role has
+no permissions). Until steps 1-3 are done the workflows deliberately fail closed.
 
-**Ready** once the owner has: removed the broad inline policy (interim), applied the state bucket policy, done the
-local first deployment, created/updated the IAM roles from rendered templates, and configured the environments
-(including a required reviewer on `production`).
+No local administrative deployment is needed: once the owner has applied the state bucket policy, made the
+one-time bootstrap IAM grant and configured the GitHub environments (including a required reviewer on
+`production`), the first deployment runs from CI (step 4). The owner then pins the policies (step 5), which ends
+the bootstrap window described in section 5; steps 6-7 are recommended hardening.

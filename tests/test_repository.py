@@ -143,9 +143,10 @@ class IamTemplateTests(unittest.TestCase):
         return self.load(name)["Statement"]
 
     def test_templates_are_valid_iam_json(self):
-        allowed_keys = {"Sid", "Effect", "Principal", "Action", "Resource", "Condition"}
+        allowed_keys = {"Sid", "Effect", "Principal", "Action", "Resource", "NotResource", "Condition"}
         for name in ("trust-policy.json.tmpl", "plan-policy.json.tmpl", "deploy-policy.json.tmpl",
-                     "state-bucket-policy.json.tmpl"):
+                     "state-bucket-policy.json.tmpl", "bootstrap-plan-policy.json.tmpl",
+                     "bootstrap-deploy-policy.json.tmpl"):
             for st in self.statements(name):
                 self.assertLessEqual(set(st), allowed_keys, f"{name}: unsupported policy element")
 
@@ -184,6 +185,52 @@ class IamTemplateTests(unittest.TestCase):
             self.assertEqual(len(cond["Null"]), 3)
             eq = cond["ForAllValues:StringEquals"]
             self.assertEqual(eq["route53:ChangeResourceRecordSetsActions"], ["CREATE", "UPSERT"])
+
+    def test_bootstrap_wildcards_are_create_only_and_conditioned(self):
+        untaggable = {"cloudfront:CreateOriginAccessControl", "cloudfront:CreateCachePolicy",
+                      "cloudfront:CreateResponseHeadersPolicy"}
+        for st in self.statements("bootstrap-deploy-policy.json.tmpl"):
+            if st["Effect"] != "Allow":
+                continue
+            actions = st["Action"] if isinstance(st["Action"], list) else [st["Action"]]
+            resources = st["Resource"] if isinstance(st["Resource"], list) else [st["Resource"]]
+            for a in actions:
+                self.assertFalse(a == "*" or a.endswith(":*"), a)
+                self.assertFalse(a.startswith(("iam:", "sts:", "organizations:")), a)
+                self.assertNotRegex(a, r"^(cloudfront|acm):(Update|Delete|Untag|RemoveTags|Export)", a)
+            broad = any(r == "*" or r.endswith(("distribution/*", "certificate/*")) for r in resources)
+            read_only = all(re.match(r"^[a-z0-9]+:(Get|List|Describe)", a) for a in actions)
+            if broad and not read_only and not set(actions) <= untaggable:
+                self.assertIn("Condition", st, f"{st['Sid']}: broad write must be conditioned")
+
+    def test_bootstrap_never_modifies_existing_cloudfront_or_acm(self):
+        deny = [s for s in self.statements("bootstrap-deploy-policy.json.tmpl")
+                if s["Effect"] == "Deny" and s.get("Resource") == "*"][0]
+        for action in ("cloudfront:UpdateDistribution", "cloudfront:UpdateCachePolicy",
+                       "cloudfront:UpdateResponseHeadersPolicy", "cloudfront:UpdateOriginAccessControl",
+                       "cloudfront:DeleteDistribution", "cloudfront:UntagResource", "acm:DeleteCertificate",
+                       "acm:RemoveTagsFromCertificate", "s3:DeleteBucket", "s3:DeleteObjectVersion", "iam:*"):
+            self.assertIn(action, deny["Action"])
+        guard = next(s for s in self.statements("bootstrap-deploy-policy.json.tmpl")
+                     if s["Sid"] == "BucketGuardrailsOnlyOnSiteBucket")
+        self.assertEqual(guard["NotResource"], "arn:aws:s3:::w")
+        self.assertIn("s3:CreateBucket", guard["Action"])
+
+    def test_bootstrap_certificate_request_is_limited_to_the_site(self):
+        st = next(s for s in self.statements("bootstrap-deploy-policy.json.tmpl")
+                  if s["Sid"] == "CertificateRequestForSiteOnly")
+        self.assertEqual(st["Condition"]["ForAllValues:StringEquals"]["acm:DomainNames"], ["wtfa.bermanoc.net"])
+        self.assertEqual(st["Condition"]["Null"]["acm:DomainNames"], "false")
+        self.assertEqual(st["Condition"]["StringEquals"]["acm:ValidationMethod"], "DNS")
+        self.assertEqual(st["Condition"]["StringEquals"]["aws:RequestTag/Project"], "wtfa-site")
+
+    def test_bootstrap_plan_policy_is_read_only(self):
+        for st in self.statements("bootstrap-plan-policy.json.tmpl"):
+            actions = st["Action"] if isinstance(st["Action"], list) else [st["Action"]]
+            writes = [a for a in actions if not re.match(r"^[a-z0-9]+:(Get|List|Describe)", a)]
+            if writes:
+                self.assertEqual(st["Sid"], "StateLockFile")
+                self.assertTrue(st["Resource"].endswith(".tflock"))
 
     def test_trust_policy_is_exact_repository_environment(self):
         st = self.statements("trust-policy.json.tmpl")[0]
