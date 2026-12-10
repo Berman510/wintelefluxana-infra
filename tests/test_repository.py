@@ -13,6 +13,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 CI = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
 CI_CODE = re.sub(r"(?m)(^|\s)#.*$", "", CI)  # comments may mention what is deliberately absent
 DEPLOY = (WORKFLOWS / "deploy.yml").read_text(encoding="utf-8")
+ROOT_HCL = (ROOT / "root.hcl").read_text(encoding="utf-8")
 MAIN_TF = (ROOT / "infra" / "main.tf").read_text(encoding="utf-8")
 
 
@@ -88,11 +89,28 @@ class WorkflowTests(unittest.TestCase):
             for line in text.splitlines():
                 if "terraform init" in line:
                     self.assertIn("-lockfile=readonly", line)
+        self.assertIn('"-lockfile=readonly"', ROOT_HCL)
+
+    def test_deploy_runs_terraform_only_through_terragrunt(self):
+        for command in ("terraform init", "terraform plan", "terraform apply", "terraform show"):
+            self.assertNotIn(command, DEPLOY)
+        self.assertIn("terragrunt apply production.tfplan", DEPLOY)
+        self.assertNotIn("TF_VAR_", DEPLOY)
+        self.assertIn("TG_NO_AUTO_INIT: 'true'", DEPLOY)
+        self.assertIn("install-tools.sh \"$RUNNER_TEMP/bin\" terragrunt", DEPLOY)
+
+    def test_terragrunt_never_manages_the_state_bucket(self):
+        for text in (ROOT_HCL, (ROOT / "infra" / "terragrunt.hcl").read_text(encoding="utf-8")):
+            code = re.sub(r"(?m)#.*$", "", text)
+            self.assertNotIn("remote_state", code)
+            self.assertNotRegex(code, r"(?m)^\s*source\s*=")   # run in place: committed lock file and state key
+        self.assertIn('backend "s3"', (ROOT / "infra" / "versions.tf").read_text(encoding="utf-8"))
+        self.assertNotRegex(re.sub(r"(?m)#.*$", "", ROOT_HCL), r'get_env\("[A-Z_]+",')   # no defaults: fail closed
 
     def test_ci_tools_are_checksum_pinned(self):
         text = (ROOT / "scripts" / "ci" / "install-tools.sh").read_text(encoding="utf-8")
         fetches = re.findall(r"(?ms)^fetch (\S+) (\S+) \\\n\s+([0-9a-f]+) ", text)
-        self.assertEqual({f[0] for f in fetches}, {"actionlint", "shellcheck", "gitleaks", "tflint", "trivy"})
+        self.assertEqual({f[0] for f in fetches}, {"actionlint", "shellcheck", "gitleaks", "tflint", "terragrunt", "trivy"})
         for name, url, sha in fetches:
             self.assertRegex(sha, r"^[0-9a-f]{64}$", name)
             self.assertTrue(url.startswith("https://github.com/"), name)

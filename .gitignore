@@ -17,3 +17,4 @@ crash.*.log
 .DS_Store
 __pycache__/
 # Commit infra/.terraform.lock.hcl after initial terraform init.
+.terragrunt-cache/

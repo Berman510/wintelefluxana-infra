@@ -3,6 +3,11 @@
 This runbook stops hosting `https://wtfa.bermanoc.net` for good. It removes every AWS resource created for
 this project, including the ones outside Terraform, so the project stops costing money. The GitHub
 repository, its history, issues and pull requests stay. Every command is bash; Git Bash on Windows works.
+Tools: the AWS CLI, `gh`, Python, Terraform 1.15.5 (the version CI uses) and Terragrunt v1.2.4. The
+production stack is run through Terragrunt (`root.hcl`, `infra/terragrunt.hcl`): it supplies the state
+backend settings and the module inputs from environment variables and passes every Terraform command
+through. Install exactly v1.2.4 from the `gruntwork-io/terragrunt` GitHub release and check the download
+against that release's `SHA256SUMS` before use, as CI does (`scripts/ci/install-tools.sh`).
 
 Placeholders: `<ACCOUNT_ID>` (12 digits), `<ZONE_ID>` (public `bermanoc.net` zone), `<ADMIN_PROFILE>`,
 `<DISTRIBUTION_ID>`, `<CERT_ARN>`, `<LOCK_ID>`, `<VERSION_ID>`. Never commit real values, state, plans,
@@ -66,7 +71,7 @@ one-time step; until then it may not exist. §4.1 handles it either way.
 | Step | Section | Takes the site offline? |
 |---|---|---|
 | Disable the deploy workflow, take the inventory, back up state | 2 | no |
-| Empty the website bucket, then `terraform apply` the reviewed destroy plan | 3 | yes |
+| Empty the website bucket, then `terragrunt apply` the reviewed destroy plan | 3 | yes |
 | Orphan discovery (uses the state backups) | 5 | - |
 | IAM roles, OIDC provider, budget, logs | 4.1-4.3 | - |
 | State bucket (**last AWS resource**) | 4.4 | - |
@@ -86,12 +91,17 @@ export REPO=Berman510/wintelefluxana-infra
 export SITE_BUCKET="wtfa-site-${ACCOUNT_ID}-${REGION}"
 export STATE_BUCKET="wtfa-tfstate-${ACCOUNT_ID}-${REGION}"
 export STATE_KEY=wtfa-site/production.tfstate
-export TF_VAR_aws_account_id="$ACCOUNT_ID" TF_VAR_aws_region="$REGION" TF_VAR_hosted_zone_id="$ZONE_ID"
+# Terragrunt settings (root.hcl). No defaults: if one is missing, Terragrunt stops before Terraform runs.
+# AWS_REGION also becomes the AWS CLI default region; every us-east-1 command below passes --region.
+export AWS_ACCOUNT_ID="$ACCOUNT_ID" AWS_REGION="$REGION" ROUTE53_ZONE_ID="$ZONE_ID"
+export TF_STATE_BUCKET="$STATE_BUCKET" TF_STATE_REGION="$REGION"
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
 # Work directory OUTSIDE the repository; `pwd -W` gives a C:/ path that native Windows tools understand.
 export WORK="$(cd ~ && (pwd -W 2>/dev/null || pwd))/wtfa-decommission"
 mkdir -p "$WORK/backup" && chmod 700 "$WORK"
 py="$(command -v python3 || command -v python)"
 cd ~/Repos/wintelefluxana-infra
+terragrunt --version                       # expect v1.2.4
 
 nocr() { tr -d '\r'; }                     # Windows CLIs may emit CRLF
 
@@ -155,16 +165,16 @@ from the official AWS pages on 2026-12-09. S3 prices were not verified.
 
 | Resource | Discovery | Ownership evidence | Managed by | Recurring cost? | Deletion dependencies | Removal | Verification |
 |---|---|---|---|---|---|---|---|
-| `aws_s3_bucket` `site`: `wtfa-site-<ACCOUNT_ID>-us-west-2` | `terraform output website_bucket`; `aws s3api list-buckets` | Name has the account ID; tag `Project=wtfa-site`; it is the distribution's only origin | Terraform (`prevent_destroy`, `force_destroy = false`) | Yes, storage and requests (about 45 KB; negligible) | Must be empty of **all** versions, delete markers and uploads; the distribution goes first | §3: `empty_bucket`, then destroy plan | `aws s3api head-bucket` returns 404 |
+| `aws_s3_bucket` `site`: `wtfa-site-<ACCOUNT_ID>-us-west-2` | `terragrunt --working-dir infra output website_bucket`; `aws s3api list-buckets` | Name has the account ID; tag `Project=wtfa-site`; it is the distribution's only origin | Terraform (`prevent_destroy`, `force_destroy = false`) | Yes, storage and requests (about 45 KB; negligible) | Must be empty of **all** versions, delete markers and uploads; the distribution goes first | §3: `empty_bucket`, then destroy plan | `aws s3api head-bucket` returns 404 |
 | Website objects, noncurrent versions, delete markers, multipart uploads | `aws s3api list-object-versions` / `list-multipart-uploads` on the site bucket | `deploy-manifest.json` revision equals a commit of this repo | `publish.py` (not in state) | Yes, storage (noncurrent versions expire after 30 days) | None | §3.4 `empty_bucket "$SITE_BUCKET"` | `empty_bucket` prints 0 versions and 0 delete markers |
-| `aws_s3_bucket_ownership_controls`, `aws_s3_bucket_public_access_block`, `aws_s3_bucket_server_side_encryption_configuration`, `aws_s3_bucket_versioning`, `aws_s3_bucket_lifecycle_configuration` | `terraform state list` | Attached to the site bucket | Terraform | No | None (they are removed before the bucket) | §3 destroy plan | They go with the bucket |
+| `aws_s3_bucket_ownership_controls`, `aws_s3_bucket_public_access_block`, `aws_s3_bucket_server_side_encryption_configuration`, `aws_s3_bucket_versioning`, `aws_s3_bucket_lifecycle_configuration` | `terragrunt --working-dir infra state list` | Attached to the site bucket | Terraform | No | None (they are removed before the bucket) | §3 destroy plan | They go with the bucket |
 | `aws_s3_bucket_policy` (CloudFront read via OAC, TLS only) | `aws s3api get-bucket-policy --bucket "$SITE_BUCKET"` | `AWS:SourceArn` is the WTFA distribution | Terraform | No | References the distribution, so it is removed before it | §3 destroy plan | Goes with the bucket |
-| `aws_cloudfront_distribution` (alias `wtfa.bermanoc.net`) | `terraform output distribution_id`; `aws cloudfront list-distributions` alias match | Alias is exactly the hostname; origin is the site bucket; comment mentions WTFA | Terraform (`prevent_destroy`) | Usage only (requests, transfer), inside the free tier at this traffic | Route 53 aliases and the bucket policy go first; Terraform disables it, waits, then deletes it | §3 destroy plan | No distribution has the alias (§8) |
-| `aws_cloudfront_origin_access_control` `wtfa-site-<ACCOUNT_ID>` | `terraform output origin_access_control_id`; `list-origin-access-controls` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
-| `aws_cloudfront_cache_policy` `wtfa-site-<ACCOUNT_ID>` | `terraform output cache_policy_id`; `list-cache-policies --type custom` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
-| `aws_cloudfront_response_headers_policy` `wtfa-site-<ACCOUNT_ID>` | `terraform output response_headers_policy_id`; `list-response-headers-policies --type custom` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
-| `aws_acm_certificate` (us-east-1, `wtfa.bermanoc.net` only) | `terraform output certificate_arn`; `aws acm list-certificates --region us-east-1` | Domain is exactly the hostname with no other SANs; `InUseBy` is only the WTFA distribution | Terraform | No (public certificate) | `InUseBy` must be empty, so the distribution is deleted first | §3 destroy plan | No certificate for the hostname (§8) |
-| `aws_acm_certificate_validation` | `terraform state list` | Logical resource; it has no AWS object | Terraform | No | None | Removed from state by §3 | Not in `terraform state list` |
+| `aws_cloudfront_distribution` (alias `wtfa.bermanoc.net`) | `terragrunt --working-dir infra output distribution_id`; `aws cloudfront list-distributions` alias match | Alias is exactly the hostname; origin is the site bucket; comment mentions WTFA | Terraform (`prevent_destroy`) | Usage only (requests, transfer), inside the free tier at this traffic | Route 53 aliases and the bucket policy go first; Terraform disables it, waits, then deletes it | §3 destroy plan | No distribution has the alias (§8) |
+| `aws_cloudfront_origin_access_control` `wtfa-site-<ACCOUNT_ID>` | `terragrunt --working-dir infra output origin_access_control_id`; `list-origin-access-controls` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
+| `aws_cloudfront_cache_policy` `wtfa-site-<ACCOUNT_ID>` | `terragrunt --working-dir infra output cache_policy_id`; `list-cache-policies --type custom` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
+| `aws_cloudfront_response_headers_policy` `wtfa-site-<ACCOUNT_ID>` | `terragrunt --working-dir infra output response_headers_policy_id`; `list-response-headers-policies --type custom` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
+| `aws_acm_certificate` (us-east-1, `wtfa.bermanoc.net` only) | `terragrunt --working-dir infra output certificate_arn`; `aws acm list-certificates --region us-east-1` | Domain is exactly the hostname with no other SANs; `InUseBy` is only the WTFA distribution | Terraform | No (public certificate) | `InUseBy` must be empty, so the distribution is deleted first | §3 destroy plan | No certificate for the hostname (§8) |
+| `aws_acm_certificate_validation` | `terragrunt --working-dir infra state list` | Logical resource; it has no AWS object | Terraform | No | None | Removed from state by §3 | Not in `terragrunt --working-dir infra state list` |
 | `aws_route53_record` `site["A"]`, `site["AAAA"]` (alias to CloudFront) | `list-resource-record-sets` in `<ZONE_ID>` | Name is exactly the hostname; alias target is the WTFA distribution domain | Terraform (`allow_overwrite = false`) | No (alias queries to CloudFront are free) | None; removed first | §3 destroy plan | No record under the hostname (§8) |
 | `aws_route53_record` `certificate` (ACM validation `CNAME _<hash>.wtfa.bermanoc.net`) | Same | `_`-prefixed name under the hostname; its value matches the certificate's `DomainValidationOptions` | Terraform (`prevent_destroy`) | No | Removed after validation and before the certificate | §3 destroy plan | Same |
 | State bucket `wtfa-tfstate-<ACCOUNT_ID>-us-west-2` and its bucket policy | `aws s3api list-buckets`; `get-bucket-tagging` | Tags `Project=wtfa-site`, `Purpose=terraform-state`, `ManagedBy=bootstrap-state.sh` | `scripts/bootstrap-state.sh` (outside Terraform) | Yes, storage (KBs; negligible) | **Last.** Terraform state must be empty and backed up. `DenyStateDeletion` blocks deleting versions and the bucket until the policy is removed | §4.4 | `head-bucket` returns 404 |
@@ -219,17 +229,16 @@ On a clean checkout of `master`:
 
 ```bash
 git status --porcelain                                         # expect no output
-terraform -chdir=infra init -input=false -lockfile=readonly \
-  -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$REGION"
-terraform -chdir=infra state list                              # 16 resource addresses + 2 data sources if deployed
-terraform -chdir=infra output                                   # ids only, no secrets
+terragrunt --working-dir infra init                            # root.hcl adds -lockfile=readonly and the backend settings
+terragrunt --working-dir infra state list                      # 16 resource addresses + 2 data sources if deployed
+terragrunt --working-dir infra output                          # ids only, no secrets
 
 # Distribution: the Terraform output must equal the alias match
-terraform -chdir=infra output -raw distribution_id; echo
+terragrunt --working-dir infra output -raw distribution_id; echo
 aws cloudfront list-distributions \
   --query "DistributionList.Items[?Aliases.Items && contains(Aliases.Items, '$SITE_HOST')].[Id,ARN,Status,Origins.Items[0].DomainName]" --output text
 # Certificate: the Terraform output must equal the ACM domain match, and InUseBy must be only that distribution
-terraform -chdir=infra output -raw certificate_arn; echo
+terragrunt --working-dir infra output -raw certificate_arn; echo
 aws acm list-certificates --region us-east-1 \
   --includes keyTypes=RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1 \
   --query "CertificateSummaryList[?DomainName=='$SITE_HOST'].[CertificateArn,Status]" --output text
@@ -310,17 +319,18 @@ Empty `lifecycle {}` blocks are valid.
 
 ```bash
 right_account
-terraform -chdir=infra init -input=false -lockfile=readonly \
-  -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$REGION"
+terragrunt --working-dir infra init      # = terraform init -input=false -lockfile=readonly -backend-config=bucket/region
 ```
 
-Use `-reconfigure` if init reports a backend change.
+Terragrunt reads the five settings from §0.2; in a new shell, run §0.2 first. Use
+`terragrunt --working-dir infra init -reconfigure` if init reports a backend change. `TG_NO_AUTO_INIT=true`
+means no command initialises on its own: if one reports that init is required, run this step again.
 
 ### 3.3 Create and review the destroy plan (outside the repo)
 
 ```bash
-terraform -chdir=infra plan -destroy -input=false -lock-timeout=5m -out="$WORK/destroy.tfplan"
-terraform -chdir=infra show -json "$WORK/destroy.tfplan" > "$WORK/destroy.json"
+terragrunt --working-dir infra plan -destroy -out="$WORK/destroy.tfplan"   # root.hcl adds -input=false -lock-timeout=5m
+terragrunt --working-dir infra show -json "$WORK/destroy.tfplan" > "$WORK/destroy.json"
 "$py" - "$WORK/destroy.json" <<'PY'
 import json, sys
 EXPECTED = {
@@ -351,7 +361,7 @@ print(f"OK: {len(managed)} delete(s) of expected addresses and nothing else.")
 PY
 ```
 
-Also read the human-readable plan: `terraform -chdir=infra show "$WORK/destroy.tfplan"`. Confirm the
+Also read the human-readable plan: `terragrunt --working-dir infra show "$WORK/destroy.tfplan"`. Confirm the
 Route 53 records are only `wtfa.bermanoc.net` A/AAAA and the `_…wtfa.bermanoc.net` CNAME. Confirm the
 distribution has the WTFA alias and the bucket is `$SITE_BUCKET`. A full deployment shows **16 deletes**.
 
@@ -368,8 +378,8 @@ empty_bucket "$SITE_BUCKET"                                    # type the bucket
 
 ```bash
 right_account && confirm "destroy $SITE_HOST" && \
-  terraform -chdir=infra apply -input=false -lock-timeout=5m "$WORK/destroy.tfplan"
-terraform -chdir=infra state list                              # expect no output
+  terragrunt --working-dir infra apply "$WORK/destroy.tfplan"   # root.hcl adds -input=false -lock-timeout=5m
+terragrunt --working-dir infra state list                      # expect no output
 ```
 
 The order comes from dependencies:
@@ -384,7 +394,7 @@ The order comes from dependencies:
 7. Then the bucket configuration resources, and the bucket last.
 
 If a step fails, Terraform has already removed whatever it destroyed from state. Re-run 3.3 and 3.5: the
-new plan contains only what is left, so the procedure can resume. **Never use `terraform state rm` to make
+new plan contains only what is left, so the procedure can resume. **Never use `terragrunt state rm` (or `terraform state rm`) to make
 a failure look like success.** That hides a live, billable resource from every later step.
 
 | Failure | Meaning | Recovery |
@@ -502,7 +512,7 @@ If an SNS topic was created for budget alerts, delete it too.
 ### 4.4 State bucket (last AWS resource)
 
 ```bash
-terraform -chdir=infra state list                              # must print nothing
+terragrunt --working-dir infra state list                      # must print nothing
 gh run list -R "$REPO" --workflow deploy.yml --limit 5 --json status --jq '.[].status'   # all completed
 aws s3api head-object --bucket "$STATE_BUCKET" --key "$STATE_KEY.tflock" --expected-bucket-owner "$ACCOUNT_ID"  # 404
 # Refresh the backup with the final (empty) state and the full version list
@@ -597,28 +607,30 @@ historical state).
 
 ### 6.1 Missing or corrupt state
 
-**Symptoms:** `terraform state list` is empty or fails although resources exist, or state shows an
+**Symptoms:** `terragrunt --working-dir infra state list` is empty or fails although resources exist, or state shows an
 unexpected lineage.
 
 1. Make sure no run or process holds the lock (§2.2).
 2. Pick the last good version from `state-object-versions.json` or `aws s3api list-object-versions`. Inspect
-   it with `terraform -chdir=infra show -json "$WORK/backup/state-<VERSION_ID>.json"` (`$WORK` is an
-   absolute path; `-chdir=infra` gives `show` the initialised providers it needs for JSON output).
+   it with `terragrunt --working-dir infra show -json "$WORK/backup/state-<VERSION_ID>.json"` (`$WORK` is an
+   absolute path; running in `infra` gives `show` the initialised providers it needs for JSON output).
 3. Restore it as the current version:
-   `terraform -chdir=infra state push -force "$WORK/backup/state-<VERSION_ID>.json"`. `-force` overrides the
+   `terragrunt --working-dir infra state push -force "$WORK/backup/state-<VERSION_ID>.json"`. `-force` overrides the
    serial/lineage check, so this is deliberate.
-4. Run `terraform -chdir=infra plan -refresh-only`. Apply it (`apply -refresh-only`) only if it only drops
-   or refreshes resources you know about.
+4. Run `terragrunt --working-dir infra plan -refresh-only -out="$WORK/refresh.tfplan"` and read it. Apply
+   it (`confirm refresh-only && terragrunt --working-dir infra apply "$WORK/refresh.tfplan"`) only if it only
+   drops or refreshes resources you know about. (root.hcl adds `-input=false` to every apply, so an apply
+   without a saved plan cannot ask for confirmation; always apply a reviewed plan file.)
 5. If no good version exists, rebuild the inventory from AWS (§5). Then either **import into a fresh local
    state** (6.2) after verifying each resource, or delete manually (6.2) after proving ownership.
 
 If a **local** apply could not save state, Terraform writes `errored.tfstate` in `infra/`. Push it with
-`terraform -chdir=infra state push errored.tfstate`. Never commit it.
+`terragrunt --working-dir infra state push errored.tfstate`. Never commit it.
 
 ### 6.2 Resources not in state (failed first deployment, lost state)
 
 **Symptoms:** a re-apply fails with `CNAMEAlreadyExists`, `BucketAlreadyOwnedByYou`, or "record already
-exists" (`allow_overwrite = false`); or §5 finds resources that `terraform state list` does not.
+exists" (`allow_overwrite = false`); or §5 finds resources that `terragrunt --working-dir infra state list` does not.
 
 **Preferred: import into a throw-away local state, then destroy with the §3 checks.**
 
@@ -633,9 +645,18 @@ terraform {
   }
 }
 EOF
-terraform -chdir="$WORK/rebuild" init -input=false -lockfile=readonly
+# Stand-alone Terragrunt unit: same inputs from the §0.2 settings, but it does NOT include root.hcl, so no S3
+# backend settings are added and nothing here touches the production state.
+cat > "$WORK/rebuild/terragrunt.hcl" <<'EOF'
+inputs = {
+  aws_account_id = get_env("AWS_ACCOUNT_ID")
+  aws_region     = get_env("AWS_REGION")
+  hosted_zone_id = get_env("ROUTE53_ZONE_ID")
+}
+EOF
+terragrunt --working-dir "$WORK/rebuild" init -input=false -lockfile=readonly
 # Import ONLY resources whose ownership is proven. ID formats:
-tfi() { terraform -chdir="$WORK/rebuild" import -input=false "$@"; }
+tfi() { terragrunt --working-dir "$WORK/rebuild" import -input=false "$@"; }
 tfi aws_s3_bucket.site "$SITE_BUCKET"
 for t in aws_s3_bucket_ownership_controls aws_s3_bucket_public_access_block \
          aws_s3_bucket_server_side_encryption_configuration aws_s3_bucket_versioning \
@@ -651,8 +672,9 @@ tfi aws_route53_record.certificate    "${ZONE_ID}__<HASH>.${SITE_HOST}_CNAME"
 # aws_acm_certificate_validation is not importable and has no AWS object; skip it.
 ```
 
-Then run §3.3 with `-chdir="$WORK/rebuild"`. Missing addresses are expected here. Then run §3.4, then §3.5
-with the rebuild directory. Delete `$WORK/rebuild` afterwards; its state is sensitive.
+Then run §3.3 with `--working-dir "$WORK/rebuild"` instead of `--working-dir infra`. Missing addresses are
+expected here. Then run §3.4, then §3.5 with the rebuild directory (add `-input=false` to its apply: this unit
+does not include root.hcl). Delete `$WORK/rebuild` afterwards; its state is sensitive.
 
 **Manual fallback, one resource at a time, after proving ownership.** Run these in dependency order:
 records, distribution, policies, certificate, bucket.
@@ -711,10 +733,10 @@ right_account && confirm "$SITE_BUCKET" && aws s3api delete-bucket --bucket "$SI
 
 **Symptom:** `Error acquiring the state lock`, and the message includes the lock ID.
 
-1. Confirm no workflow run is active (§2.2) and no local `terraform` process is running on any machine you
+1. Confirm no workflow run is active (§2.2) and no local `terragrunt` or `terraform` process is running on any machine you
    use.
 2. Read the lock: `aws s3 cp "s3://$STATE_BUCKET/$STATE_KEY.tflock" -`. It shows `ID`, `Who` and `Created`.
-3. Release it: `terraform -chdir=infra force-unlock <LOCK_ID>`. Fallback:
+3. Release it: `terragrunt --working-dir infra force-unlock <LOCK_ID>` (it asks for confirmation; answer `yes`). Fallback:
    `aws s3api delete-object --bucket "$STATE_BUCKET" --key "$STATE_KEY.tflock" --expected-bucket-owner "$ACCOUNT_ID"`.
    On a versioned bucket this adds a delete marker, which `DenyStateDeletion` allows.
 
@@ -726,8 +748,9 @@ review it, and apply it. State already reflects what was destroyed.
 ### 6.5 Deleted resources still in state
 
 **Symptom:** a plan tries to act on something already removed by hand. Run
-`terraform -chdir=infra plan -refresh-only`, check that it only drops the vanished resources, then
-`terraform -chdir=infra apply -refresh-only`. Do not run `state rm` blindly.
+`terragrunt --working-dir infra plan -refresh-only -out="$WORK/refresh.tfplan"`, check that it only drops
+the vanished resources, then `confirm refresh-only && terragrunt --working-dir infra apply "$WORK/refresh.tfplan"`.
+Do not run `state rm` blindly.
 
 ### 6.6 Resources already removed earlier
 
@@ -797,7 +820,9 @@ runs in CI. See [operations.md](operations.md) and `iam/README.md` for the full 
    verification fails (there is no previous revision on the first publish). No IAM policies are printed
    in the job summary.
 5. Pin (admin identity, one-time): render the pinned plan and deploy policies locally, outside the repo,
-   from the new Terraform outputs (`terraform -chdir=infra output -json > ../wtfa-outputs.json`, then
+   from the new Terraform outputs (`terragrunt --working-dir infra init`, then
+   `terragrunt --working-dir infra output -json > ../wtfa-outputs.json` with the five Terragrunt settings and
+   `TG_*` variables exported as in §0.2, then
    `python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2
    --github-sub-prefix "repo:OWNER@OWNER_ID/REPO@REPO_ID" --validate`), simulate them
    (`python3 iam/simulate.py --rendered ../wtfa-iam-rendered`), put the inline policies `wtfa-site-plan` and

@@ -6,6 +6,7 @@
 | Review date | 2026-12-09 |
 | Remediation | branch `security/production-hardening` (merged; production since 2026-12-10) |
 | Post-deployment review | independent review of commit `45a2b76`; remediation on branch `security/post-deploy-review` (this PR) |
+| Terragrunt adoption | 2026-12-10, branch `infra/terragrunt`; see [below](#terragrunt-adoption-2026-12-10) |
 | Scope | this repository and the AWS/GitHub resources it manages or depends on |
 
 Real account, zone, distribution and certificate IDs are replaced with placeholders (`<ACCOUNT_ID>`, `<ZONE_ID>`, ...).
@@ -15,6 +16,30 @@ Real account, zone, distribution and certificate IDs are replaced with placehold
 C=d3b4a88b710d0f36a5344974db8e2cb1377af5bb3286bcae1ef369ab01a28dad
 git show "$C:.github/workflows/deploy.yml" | cat -n
 ```
+
+## Terragrunt adoption (2026-12-10)
+
+The production stack now runs through Terragrunt v1.2.4 (`root.hcl`, `infra/terragrunt.hcl`). Security-relevant
+properties:
+
+- **The state bucket is never managed by Terragrunt.** There is no `remote_state` block, so Terragrunt never
+  creates or "fixes" the bucket; it stays bootstrapped by `scripts/bootstrap-state.sh` and checked by
+  `scripts/state_preflight.py` before every credentialed init. The partial `backend "s3"` block stays in
+  `infra/versions.tf`; Terragrunt only adds the bucket and region. State did not move (same key
+  `wtfa-site/production.tfstate`).
+- **Same module, same lock file.** `infra/terragrunt.hcl` has no `source`, so the module runs in place with the
+  committed `.terraform.lock.hcl`; init always gets `-lockfile=readonly` and `-input=false`, plan and apply get
+  `-lock-timeout=5m`.
+- **Fail closed on missing settings.** Inputs come from `AWS_ACCOUNT_ID`, `AWS_REGION`, `ROUTE53_ZONE_ID`,
+  `TF_STATE_BUCKET` and `TF_STATE_REGION` with no defaults; a missing one stops Terragrunt before Terraform runs.
+  `TF_VAR_*` are no longer used. CI checks this (`terragrunt render` must fail with a setting unset).
+- **Pinned binary.** CI installs Terragrunt v1.2.4 from `scripts/ci/install-tools.sh`, checksum-verified against the
+  release's `SHA256SUMS`; local use must install the same version and verify it the same way.
+- **Unchanged:** `plan_guard.py` and the change-set digest (`terragrunt show -json` output parses as before), the
+  three-job workflow, and IAM (Terragrunt needs no extra AWS permissions). `terraform fmt`, `validate` and `test`
+  stay plain Terraform without a backend or AWS access.
+- **Verified 2026-12-10:** a local read-only `terragrunt plan -lock=false` against the live backend showed no
+  changes, and its `terragrunt show -json` output parses for `plan_guard.py`.
 
 ## Post-deployment review (2026-12-10)
 
@@ -32,7 +57,7 @@ changes, credential changes, destructive operations or deployments.
 | 4 | A failed smoke test left the new revision live | Medium | Fixed in this PR | Before uploading, `publish.py` records the current S3 version ID of every object it will overwrite (restore point). If the smoke test still fails after 10 attempts it copies those versions back (checksummed), deletes keys only the failed revision added (delete markers; versions retained), invalidates, re-runs the smoke test against the previous manifest and fails the job with "Restored and verified previous revision ..." or a restore failure that needs manual rollback. A first publish (no previous revision) cannot restore. Content-hashed asset names evaluated and not adopted (see accepted risks) | `scripts/publish.py` | `test_publish.py`: `test_restore_point_is_recorded_before_any_upload`, `test_failed_smoke_test_restores_and_verifies_previous_revision`, `test_restore_that_does_not_verify_is_reported`, `test_restore_copy_failure_is_reported`, `test_unversioned_object_cannot_be_a_restore_point`, `test_first_publish_smoke_failure_deletes_nothing` |
 | 5 | Plan digest covered proposed values but not prior values | Low | Fixed in this PR | Digest covers address, actions, `before`, `before_sensitive`, `after`, `after_unknown`, `after_sensitive` of every changed resource; documented as a change-set digest (same changes from the same starting point), not a byte-identical plan | `scripts/plan_guard.py` | `test_plan_guard.py`: `test_digest_covers_prior_values` and the existing digest tests |
 | 6 | Smoke test checked security headers and MIME types only on the homepage | Low | Fixed in this PR | Content-Type and all 7 security headers checked on every manifest file, `deploy-manifest.json` and the 404 response (CloudFront adds the headers to all of them, checked live on 2026-12-10) | `scripts/smoke_test.py` | `test_smoke.py`: `test_security_headers_checked_on_every_file`, `test_manifest_response_checked`, `test_wrong_mime_type_detected` |
-| 7 | Public Actions logs show identifiers; rendered IAM policies were written to the job summary | Info | Fixed in this PR (partly); rest accepted residual risk | Step that rendered the pinned policies into the job summary removed; render them locally from `terraform output`. Account ID, bucket names, zone ID and distribution ID in plan output remain | `.github/workflows/deploy.yml` | `test_repository.py`: `test_rendered_policies_are_not_published_in_logs` |
+| 7 | Public Actions logs show identifiers; rendered IAM policies were written to the job summary | Info | Fixed in this PR (partly); rest accepted residual risk | Step that rendered the pinned policies into the job summary removed; render them locally from `terragrunt output -json`. Account ID, bucket names, zone ID and distribution ID in plan output remain | `.github/workflows/deploy.yml` | `test_repository.py`: `test_rendered_policies_are_not_published_in_logs` |
 | 8 | Keep the static architecture and the verified manual install recommendation | n/a | Unchanged (no action needed) | No WAF, compute, databases, trackers or paid services added | n/a |
 | 9 | Decommissioning runbook must cover new identities | n/a | Fixed in this PR | `docs/decommission.md` covers the publisher role, the `production-publish` environment and `AWS_PUBLISH_ROLE_ARN` | n/a (documentation) |
 
@@ -111,12 +136,13 @@ Out of scope: the application repository itself, AWS services' own security, and
 | Reviewed change set | Plan job computes a change-set digest (address, actions, prior and proposed values with unknown/sensitive markers of every changed resource); apply job re-plans and refuses any different or empty digest. Not a byte-identical plan guarantee | `scripts/plan_guard.py`, `deploy.yml` |
 | Plan allowlist | Only the 16 known resources; rejects delete/replace/forget/import/moved, modules, errored plans, wrong account/zone/hostname/bucket/alias; in CI rejects updates to bucket policy, lifecycle, versioning, PAB and ownership (`--admin` locally) | `scripts/plan_guard.py` |
 | State | Preflight fails closed unless owner, region, versioning, SSE, all PAB flags, `BucketOwnerEnforced`, TLS-only, and unconditional `Principal "*"` denies of bucket-level deletion/versioning/lifecycle on the bucket ARN and of `DeleteObjectVersion` on `bucket/*`; rejects `NotPrincipal`/`NotAction`/`NotResource` and any Allow to principals outside the account | `scripts/state_preflight.py` |
+| Terragrunt wrapper | Terragrunt never manages the state bucket: no `remote_state` block (it can neither create nor modify the bucket), partial `backend "s3"` block kept in `infra/versions.tf`, state key unchanged; module runs in place (no `source`) with the committed lock file; every input and backend setting from the environment with no default (missing -> fails before Terraform); no extra AWS permissions | `root.hcl`, `infra/terragrunt.hcl`; `test_repository.py`: `test_terragrunt_never_manages_the_state_bucket`, `test_deploy_runs_terraform_only_through_terragrunt` |
 | State bootstrap | Expected-account guard; only 404 means "free"; partial-failure handler; adds `DenyStateDeletion` | `scripts/bootstrap-state.sh` |
 | Publishing | Publisher role, no Terraform state (bucket name derived from account and region, distribution found by alias); manifest built before AWS calls; target verification; restore point (current version IDs) recorded before uploads; SHA-256 checksummed uploads, `index.html` last; smoke test of every file, revision, Content-Type and security headers on every file, the manifest and the 404, redirect; on failure automatic restore of the previous revision and a second smoke test; prune only after success | `scripts/publish.py`, `scripts/smoke_test.py`, `scripts/site_manifest.py` |
-| Supply chain | Actions pinned by SHA; tools pinned and checksum-verified; `-lockfile=readonly`; Dependabot for Actions and Terraform | `scripts/ci/install-tools.sh`, workflows, `.github/dependabot.yml` |
-| CI | Credential-free; gitleaks full history; unit tests; shellcheck; actionlint; terraform fmt/validate/test; tflint; trivy | `.github/workflows/ci.yml` |
+| Supply chain | Actions pinned by SHA; tools pinned and checksum-verified, including Terragrunt v1.2.4 (`terragrunt_version_constraint` in `root.hcl`); `-lockfile=readonly` (from `root.hcl` in the deploy jobs); Dependabot for Actions and Terraform | `scripts/ci/install-tools.sh`, `root.hcl`, workflows, `.github/dependabot.yml` |
+| CI | Credential-free; gitleaks full history; unit tests; shellcheck; actionlint; terraform fmt/validate/test (plain Terraform, no backend); `terragrunt hcl fmt --check` and a check that `root.hcl` fails with a setting missing; tflint; trivy | `.github/workflows/ci.yml` |
 | IAM templates | Plan/deploy policies pinned to exact ARNs; deploy policy explicitly denies destroy/escalation actions and bucket policy/lifecycle changes (`NeverDestroyOrEscalate`) and website content writes (`NoWebsiteContentWrites`); publisher policy needs no resource IDs and denies version deletion, bucket configuration, CloudFront changes and escalation; Route 53 record-scoped conditions | `iam/*.tmpl`, verified by `iam/simulate.py` (70/70) |
-| IAM lifecycle: bootstrap, then pin | First deployment runs in CI under one-time bootstrap policies that need no resource IDs: read-only plan policy; deploy policy may create only a distribution tagged `Project=wtfa-site`, an ACM certificate for exactly `wtfa.bermanoc.net` (DNS, RSA_2048, tagged), the site bucket (Deny with `NotResource` for bucket create/guardrail changes elsewhere), and the site's records; no website content writes or invalidation (the publisher's job); explicit Deny of every CloudFront `Update*`/`Delete*`/`UntagResource`, ACM delete/export/untag/`UpdateCertificateOptions`, bucket/version deletion, ACLs, `iam:*`, `organizations:*`, `sts:AssumeRole` (`NeverModifyDestroyOrEscalate`). After `apply` the owner renders the pinned policies locally from `terraform output` (no longer printed to the public job summary) and replaces the bootstrap policies with them | `iam/bootstrap-*-policy.json.tmpl`, `iam/render.py --bootstrap`, verified by `iam/simulate.py --bootstrap` (68/68) and Access Analyzer (no findings on plan, deploy, publish, bootstrap and state bucket policies) |
+| IAM lifecycle: bootstrap, then pin | First deployment runs in CI under one-time bootstrap policies that need no resource IDs: read-only plan policy; deploy policy may create only a distribution tagged `Project=wtfa-site`, an ACM certificate for exactly `wtfa.bermanoc.net` (DNS, RSA_2048, tagged), the site bucket (Deny with `NotResource` for bucket create/guardrail changes elsewhere), and the site's records; no website content writes or invalidation (the publisher's job); explicit Deny of every CloudFront `Update*`/`Delete*`/`UntagResource`, ACM delete/export/untag/`UpdateCertificateOptions`, bucket/version deletion, ACLs, `iam:*`, `organizations:*`, `sts:AssumeRole` (`NeverModifyDestroyOrEscalate`). After `apply` the owner renders the pinned policies locally from `terragrunt output -json` (no longer printed to the public job summary) and replaces the bootstrap policies with them | `iam/bootstrap-*-policy.json.tmpl`, `iam/render.py --bootstrap`, verified by `iam/simulate.py --bootstrap` (68/68) and Access Analyzer (no findings on plan, deploy, publish, bootstrap and state bucket policies) |
 
 ### Documented only (procedure, not enforced by code)
 
@@ -172,7 +198,7 @@ None.
      `wtfa-site-plan-bootstrap` and `wtfa-site-deploy-bootstrap`, both roles with a 3600 s maximum session.
   2. The first deployment runs in CI (`apply`): plan job with the read-only role, deploy job after approval with
      digest binding; after publishing it rendered the pinned policies into the job summary (applies nothing). Since
-     the post-deployment review that step is removed: render locally from `terraform output`.
+     the post-deployment review that step is removed: render locally from `terragrunt output -json`.
   3. Pin: the owner puts `wtfa-site-plan` / `wtfa-site-deploy` (rendered from Terraform outputs) on the roles and
      deletes the two bootstrap policies. The bootstrap window, and its residual risk (section 5), ends here.
 - **Regression tests:** `iam/simulate.py`, 47 cases, 0 unexpected decisions (run against rendered policies);
@@ -242,7 +268,7 @@ None.
 - **Impact:** loss of state history (and with it safe recovery) from one mistaken or compromised identity.
 - **Remediation implemented:** `scripts/state_preflight.py` (read-only, fails closed: owner, region, versioning,
   SSE, all 4 PAB flags, `BucketOwnerEnforced`, TLS-only and `DenyStateDeletion` statements, no public Allow), run
-  before every credentialed `terraform init`; `bootstrap-state.sh` now adds `DenyStateDeletion`;
+  before every credentialed init (`terragrunt init` since 2026-12-10); `bootstrap-state.sh` now adds `DenyStateDeletion`;
   `iam/state-bucket-policy.json.tmpl` for the existing bucket; IAM templates grant only the state key and lock file.
 - **Regression tests:** `test_state_preflight.py`: `test_missing_deletion_protection`,
   `test_partial_deletion_protection`, `test_versioning_suspended`, `test_public_access_block_partial`,
@@ -308,7 +334,7 @@ None.
 | ID | Finding and evidence | Remediation | Tests | Status |
 |---|---|---|---|---|
 | L-1 | Providers not pinned to the account; only runtime `sts` checks (`versions.tf:19-35`, `deploy.yml:85`, `publish.sh:10`) | `allowed_account_ids` on both providers; required `aws_account_id`; precondition on `aws_s3_bucket.site` | `guards.tftest.hcl`: `credentials_for_another_account_are_rejected`, `malformed_account_id_is_rejected`; `test_publish.py`: `test_wrong_account_credentials` | Fixed in PR |
-| L-2 | `terraform init` without `-lockfile=readonly` (`ci.yml:32`, `deploy.yml:88`): providers outside the committed lock could be selected | `-lockfile=readonly` in CI and both deploy jobs | `test_repository.py`: `test_terraform_init_uses_readonly_lockfile` | Fixed in PR |
+| L-2 | `terraform init` without `-lockfile=readonly` (`ci.yml:32`, `deploy.yml:88`): providers outside the committed lock could be selected | `-lockfile=readonly` in CI and both deploy jobs (deploy jobs: added by `root.hcl` to every `terragrunt init` since 2026-12-10) | `test_repository.py`: `test_terraform_init_uses_readonly_lockfile` | Fixed in PR |
 | L-3 | CI (`ci.yml:17-33`) had no secret scanning, IaC/workflow/shell linting or negative-path tests | gitleaks (full history), tflint, trivy, actionlint, shellcheck, `terraform test`, unit tests; tools pinned and checksum-verified | CI job `validate`; `test_repository.py`: `test_ci_is_credential_free`, `test_ci_tools_are_checksum_pinned`, `test_actions_are_pinned_to_full_commit_shas`, `test_trivy_exceptions_are_justified_and_expire` | Fixed in PR |
 | L-4 | Elevated `irm ... \| iex` shown as the main install path; verified install less prominent (`site/index.html:27`) | Install section now leads with "Recommended": download the release ZIP, check its SHA-256 and build provenance (buttons: ZIP, checksum, provenance guide); the one-liner is labelled "Quick install", with a warning that it runs PowerShell as administrator and checks the ZIP's SHA-256 but not the bootstrapper's own provenance | n/a (content; `check-site.py` still validates the page) | Fixed in PR |
 | L-5 | `bootstrap-state.sh`: no expected-account guard (`:5`); any `head-bucket` failure incl. 403 treated as absent (`:12-15`); partial failure left a half-protected bucket silently (`:22-27`) | Requires `AWS_ACCOUNT_ID` and compares the caller; only 404 proceeds; `trap ... ERR` reports the failed step and recovery; runs `state_preflight.py` at the end | `test_bootstrap.py`: `test_requires_expected_account`, `test_refuses_wrong_account`, `test_refuses_existing_bucket`, `test_refuses_bucket_owned_elsewhere`, `test_refuses_us_east_1`; shellcheck | Fixed in PR |
@@ -409,8 +435,8 @@ python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap
    (16 creations), approve the deploy job; it re-plans with digest binding, applies, publishes, smoke-tests and
    printed the pinned steady-state policies in the job summary (done 2026-12-10; that summary step has since been
    removed).
-5. Pin the policies: render them from Terraform outputs (`terraform -chdir=infra output -json` with admin
-   credentials) with `iam/render.py --terraform-outputs ... --validate`, run
+5. Pin the policies: render them from Terraform outputs (`terragrunt --working-dir infra output -json` with admin
+   credentials and the Terragrunt environment from `iam/README.md`) with `iam/render.py --terraform-outputs ... --validate`, run
    `iam/simulate.py --rendered <DIR>` (47 cases at the time), then `put-role-policy` `wtfa-site-deploy` and `wtfa-site-plan`
    and `delete-role-policy` `wtfa-site-deploy-bootstrap` and `wtfa-site-plan-bootstrap`. This ends the bootstrap
    window; from then on publishing and infrastructure updates run only in CI.

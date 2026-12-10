@@ -72,6 +72,10 @@ required: the resources do not exist yet. `ACCOUNT_ID` and `ZONE_ID` then come f
 | `wtfa-site-github-deploy` (infrastructure) | environment `production` | `wtfa-site-deploy-bootstrap`, then `wtfa-site-deploy` | 3600 s | 3600 s, session `wtfa-deploy-<run_id>-<attempt>` |
 | `wtfa-site-github-publish` | environment `production-publish` | `wtfa-site-publish` (same in both phases) | 3600 s | 1800 s, session `wtfa-publish-<run_id>-<attempt>` |
 
+The workflow runs Terraform through Terragrunt (`root.hcl`, `infra/terragrunt.hcl`). Terragrunt only passes
+the backend settings and inputs to Terraform, which makes the same AWS calls as before, so no role needs an extra
+permission for it. It has no `remote_state` block and never creates or changes the state bucket.
+
 Each role carries exactly one inline policy at a time (for plan and infrastructure, the bootstrap one until
 pinning, then the pinned one) and no managed policies. The workflow reads the role ARNs from the variables
 `AWS_PLAN_ROLE_ARN`, `AWS_ROLE_ARN` and `AWS_PUBLISH_ROLE_ARN`.
@@ -353,18 +357,24 @@ Do this as soon as the first CI deployment has succeeded: it ends the bootstrap 
 pinned policies; render them locally from the Terraform outputs so they can be validated and simulated. The
 publisher role keeps its policy unchanged.
 
-Credentials: the owner's admin identity. Either read the outputs from state (after `terraform -chdir=infra
-init` with the backend settings from docs/operations.md):
+Credentials: the owner's admin identity. Either read the outputs from state through Terragrunt (v1.2.4, the
+pinned version; verify the download against the release's `SHA256SUMS`). Terragrunt takes the backend settings
+and inputs from the environment variables below, which have no defaults, and never creates or changes the state
+bucket (see docs/operations.md):
 
 ```bash
-terraform -chdir=infra output -json > ../wtfa-outputs.json
+export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID> TF_STATE_REGION=us-west-2
+export TF_STATE_BUCKET=wtfa-tfstate-$AWS_ACCOUNT_ID-$TF_STATE_REGION
+export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
+terragrunt --working-dir infra init   # committed provider lock only (root.hcl adds -lockfile=readonly)
+terragrunt --working-dir infra output -json > ../wtfa-outputs.json
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate
 python3 iam/simulate.py --rendered ../wtfa-iam-rendered
 ```
 
-or pass the IDs explicitly (for example as read from `terraform -chdir=infra output` or the AWS console):
+or pass the IDs explicitly (for example as read from `terragrunt --working-dir infra output` or the AWS console):
 
 ```bash
 python3 iam/render.py --out ../wtfa-iam-rendered --account <ACCOUNT_ID> --zone-id <ZONE_ID> --region us-west-2 \
