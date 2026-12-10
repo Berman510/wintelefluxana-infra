@@ -13,10 +13,10 @@ VARS = {"domain_name": HOST, "hosted_zone_name": "bermanoc.net", "aws_account_id
         "aws_region": REGION, "hosted_zone_id": ZONE_ID, "price_class": "PriceClass_100"}
 
 
-def rc(address, actions, after=None, unknown=None, mode="managed"):
+def rc(address, actions, after=None, unknown=None, mode="managed", before=None):
     rtype = address.removeprefix("data.").split(".")[0]
     return {"address": address, "mode": mode, "type": rtype,
-            "change": {"actions": actions, "after": after or {}, "after_unknown": unknown or {}}}
+            "change": {"actions": actions, "before": before, "after": after or {}, "after_unknown": unknown or {}}}
 
 
 def first_deploy_plan():
@@ -80,6 +80,26 @@ class PlanGuardTests(unittest.TestCase):
         a = first_deploy_plan()
         b = self._with("aws_cloudfront_cache_policy.site", after={"default_ttl": 600})
         self.assertNotEqual(guard(a)[0], guard(b)[0])
+
+    def test_digest_covers_prior_values(self):
+        a = self._with("aws_cloudfront_distribution.site", actions=["update"], before={"comment": "x"})
+        b = self._with("aws_cloudfront_distribution.site", actions=["update"], before={"comment": "y"})
+        self.assertNotEqual(guard(a)[0], guard(b)[0])
+
+    def test_bucket_guardrail_updates_are_admin_only(self):
+        for address in sorted(plan_guard.ADMIN_ONLY_UPDATES):
+            with self.subTest(address):
+                plan = self._with(address, actions=["update"])
+                self.assertRejected(plan, "administrative change")
+                plan_guard.guard(plan, "apply", ACCOUNT, REGION, ZONE_ID, admin=True)
+
+    def test_bucket_guardrails_may_be_created_by_ci(self):
+        guard(first_deploy_plan())   # every address is a create here, including the guardrails
+
+    def test_admin_only_set_is_the_bucket_guardrails(self):
+        self.assertEqual(plan_guard.ADMIN_ONLY_UPDATES, {
+            "aws_s3_bucket_policy.site", "aws_s3_bucket_lifecycle_configuration.site", "aws_s3_bucket_versioning.site",
+            "aws_s3_bucket_public_access_block.site", "aws_s3_bucket_ownership_controls.site"})
 
     def test_delete_rejected(self):
         self.assertRejected(self._with("aws_cloudfront_distribution.site", actions=["delete"]), "not allowed")

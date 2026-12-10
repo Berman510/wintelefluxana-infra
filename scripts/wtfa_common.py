@@ -103,11 +103,3 @@ class Aws:
     def json(self, *args: str):
         out = self.run(*args)
         return json.loads(out) if out.strip() else {}
-
-
-def terraform_outputs(runner: Runner = default_runner, chdir: str = "infra") -> dict:
-    proc = runner(["terraform", f"-chdir={chdir}", "output", "-json"])
-    if proc.returncode != 0:
-        raise GuardError("terraform output failed; is the backend initialised and the stack deployed?")
-    data = json.loads(proc.stdout or "{}")
-    return {k: v.get("value") for k, v in data.items()}

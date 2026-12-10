@@ -14,8 +14,12 @@ from wtfa_common import (Aws, AwsError, GuardError, require, require_env, state_
                          validate_identity_settings)
 
 # Deleting state history must be denied to everyone by the bucket policy (see iam/state-bucket-policy.json.tmpl).
-REQUIRED_DENIED_ACTIONS = {"s3:DeleteBucket", "s3:DeleteObjectVersion", "s3:PutBucketVersioning",
-                           "s3:PutLifecycleConfiguration"}
+# Each action is checked against the resource it actually applies to: bucket-level actions are authorised on the
+# bucket ARN, object-version deletion on object ARNs. A Deny on the wrong resource does not protect anything.
+REQUIRED_BUCKET_DENIES = {"s3:DeleteBucket", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration"}
+REQUIRED_OBJECT_DENIES = {"s3:DeleteObjectVersion"}
+REQUIRED_DENIED_ACTIONS = REQUIRED_BUCKET_DENIES | REQUIRED_OBJECT_DENIES
+EVERYONE = ("*", {"AWS": "*"})
 
 
 def _as_list(value) -> list:
@@ -24,33 +28,64 @@ def _as_list(value) -> list:
     return value if isinstance(value, list) else [value]
 
 
-def check_policy(policy: dict, bucket: str) -> None:
-    bucket_arn = f"arn:aws:s3:::{bucket}"
-    statements = _as_list(policy.get("Statement"))
+def _principals(principal) -> list[str]:
+    """Flatten a policy Principal into strings; '*' for everyone."""
+    if principal in EVERYONE:
+        return ["*"]
+    if isinstance(principal, dict):
+        return [f"{kind}:{v}" for kind, vals in principal.items() for v in _as_list(vals)]
+    return [f"?:{principal}"]
+
+
+def _in_account(entry: str, account: str) -> bool:
+    kind, _, value = entry.partition(":")
+    return kind == "AWS" and (value == account or value.startswith(f"arn:aws:iam::{account}:"))
+
+
+def _action_matches(pattern: str, action: str) -> bool:
+    if pattern == "s3:*":
+        return True
+    if pattern.endswith("*"):
+        return action.startswith(pattern[:-1])
+    return pattern == action
+
+
+def check_policy(policy: dict, bucket: str, account: str = "") -> None:
+    bucket_arn, objects_arn = f"arn:aws:s3:::{bucket}", f"arn:aws:s3:::{bucket}/*"
     tls_ok = False
-    denied: set[str] = set()
-    for st in statements:
+    denied_on: dict[str, set[str]] = {bucket_arn: set(), objects_arn: set()}
+    for st in _as_list(policy.get("Statement")):
         effect = st.get("Effect")
+        require("NotPrincipal" not in st and "NotAction" not in st and "NotResource" not in st,
+                f"State bucket policy statement {st.get('Sid', '?')} uses NotPrincipal/NotAction/NotResource; "
+                "it cannot be verified.")
         principal = st.get("Principal")
-        actions = set(_as_list(st.get("Action")))
+        actions = _as_list(st.get("Action"))
         resources = set(_as_list(st.get("Resource")))
         cond = st.get("Condition") or {}
         if effect == "Allow":
-            # A state bucket policy must never grant anything to everyone.
-            require(principal != "*" and principal != {"AWS": "*"},
-                    "State bucket policy allows a public principal.")
-        if effect != "Deny" or principal not in ("*", {"AWS": "*"}):
+            # Access comes from IAM policies in this account; the bucket policy may grant nothing to anyone else.
+            outside = [p for p in _principals(principal) if not (account and _in_account(p, account))]
+            require(not outside, f"State bucket policy allows principals outside account {account or '?'}: "
+                                 + ", ".join(outside))
             continue
-        covers_bucket = {bucket_arn, f"{bucket_arn}/*"} <= resources
-        if (cond.get("Bool", {}).get("aws:SecureTransport") in ("false", False)
-                and ("s3:*" in actions) and covers_bucket and len(cond) == 1):
+        if effect != "Deny" or principal not in EVERYONE:
+            continue
+        if (cond.get("Bool", {}).get("aws:SecureTransport") in ("false", False) and "s3:*" in actions
+                and {bucket_arn, objects_arn} <= resources and len(cond) == 1):
             tls_ok = True
-        if not cond and (bucket_arn in resources or f"{bucket_arn}/*" in resources):
-            denied |= actions
+        if cond:
+            continue                                   # conditional denies do not protect state history
+        for arn in denied_on:
+            if arn in resources:
+                denied_on[arn] |= {a for a in REQUIRED_DENIED_ACTIONS if any(_action_matches(p, a) for p in actions)}
     require(tls_ok, "State bucket policy does not deny non-TLS access to the bucket and its objects.")
-    missing = sorted(REQUIRED_DENIED_ACTIONS - denied) if "s3:*" not in denied else []
-    require(not missing, "State bucket policy does not deny state deletion for everyone; missing unconditional "
-                         "Deny of: " + ", ".join(missing) + " (apply iam/state-bucket-policy.json.tmpl).")
+    missing = sorted(REQUIRED_BUCKET_DENIES - denied_on[bucket_arn])
+    missing += sorted(REQUIRED_OBJECT_DENIES - denied_on[objects_arn])
+    require(not missing, "State bucket policy does not deny state deletion for everyone on the right resources; "
+                         "missing unconditional Deny of: " + ", ".join(
+                             f"{a} on {bucket_arn if a in REQUIRED_BUCKET_DENIES else objects_arn}" for a in missing)
+                         + " (apply iam/state-bucket-policy.json.tmpl).")
 
 
 def check_state_bucket(aws: Aws, env: dict) -> list[str]:
@@ -91,7 +126,7 @@ def check_state_bucket(aws: Aws, env: dict) -> list[str]:
     require(modes == {"BucketOwnerEnforced"}, "State bucket object ownership is not BucketOwnerEnforced.")
 
     raw = aws.json("s3api", "get-bucket-policy", "--bucket", bucket, *owner).get("Policy", "{}")
-    check_policy(json.loads(raw), bucket)
+    check_policy(json.loads(raw), bucket, account)
     return [f"State bucket {bucket} verified: owner, region, versioning, encryption, public access block, "
             "ownership, TLS-only and deletion-deny policy."]
 

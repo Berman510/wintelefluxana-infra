@@ -20,21 +20,27 @@ Related: [iam/README.md](../iam/README.md) (roles and policies), [decommission.m
 | Implemented and verified in this repository | Requires owner configuration (not done by code) |
 |---|---|
 | Credential-free CI (`validate`): secret scan, site checks, unit tests, shellcheck, actionlint, `terraform fmt/validate/test`, tflint, Trivy | Remove the over-broad inline policy on the existing deploy role (checklist step 1): **done 2026-12-09** |
-| Manual `plan` / `publish` / `apply` workflow with read-only plan job, reviewed-digest check and no destroy | Apply the state bucket deletion-deny policy (step 2) |
-| Plan guard, state preflight, publish verification and smoke test (all fail closed) | One-time IAM grant: plan role and bootstrap policies (step 3) |
-| One-time bootstrap IAM templates (simulation: 49/49 expected decisions) so CI can do the first deployment | GitHub variables, `production-plan` environment, required reviewer (step 4) |
-| Pinned steady-state IAM templates, renderer and policy simulation (47/47 expected decisions); the `apply` job summary prints the pinned policies | Run the first deployment from CI and approve it (step 5) |
-| `prevent_destroy` on the site bucket, distribution and validation record | Pin the policies and remove the bootstrap policies (step 6) |
-| Read-only AWS inventory (`scripts/inventory-aws.sh`) | Repository hardening settings (step 7), AWS Budget (step 8) |
+| Manual `plan` / `publish` / `apply` workflow: read-only `plan` job, `apply` job (infrastructure only, reviewed-digest check, no destroy), `publish` job (content only, separate publisher role) | Apply the state bucket deletion-deny policy (step 2) |
+| Plan guard (rejects CI updates to bucket guardrails: policy, lifecycle, versioning, public access block, ownership), state preflight, publish verification and smoke test (all fail closed) | One-time IAM grant: plan role, publisher role and bootstrap policies (step 3) |
+| Automatic restore of the previous content revision when the post-publish smoke test fails | GitHub variables, `production-plan` / `production` / `production-publish` environments, required reviewer (step 4) |
+| One-time bootstrap IAM templates (simulation: 68 cases including 19 publisher cases) so CI can do the first deployment | Run the first deployment from CI and approve it (step 5) |
+| Pinned steady-state IAM templates, renderer and policy simulation (70 cases including 19 publisher cases); rendered locally only, never printed in the workflow | Pin the policies and remove the bootstrap policies (step 6) |
+| Publisher policy without resource IDs (identical before and after the first deployment, no Terraform state, DNS or ACM access) | Repository hardening settings (step 7), AWS Budget (step 8) |
+| `prevent_destroy` on the site bucket, distribution and validation record; read-only AWS inventory (`scripts/inventory-aws.sh`) | Activate the publisher on the live stack (step 9) |
 
 **Status (2026-12-10): deployed.** Steps 1-7 are done: the first deployment ran from CI (`apply`), the roles
 carry only their pinned policies (`wtfa-site-plan`, `wtfa-site-deploy`), and a `publish` run on the pinned
-policies succeeded. Step 8 (AWS Budget) is still open.
+policies succeeded. Step 8 (AWS Budget) is still open. Step 9 (separate publisher role, after the
+post-deployment review) is **not done** and needs the owner's approval. Do steps 9a and 9b before merging the
+workflow with the separate `publish` job: without the role and `AWS_PUBLISH_ROLE_ARN`, publishing fails closed.
 
-**Lifecycle.** The first deployment is done by CI, not locally. Only two steps need the owner's admin identity,
-because nothing can grant itself permissions: the one-time IAM grant before it (step 3) and pinning after it
-(step 6). From then on publishing and infrastructure updates run only in CI. Re-bootstrapping (steps 3, 5, 6
-again) is only needed if a pinned resource is re-created with new IDs, for example after a decommission.
+**Lifecycle.** The first deployment is done by CI, not locally. Only a few steps need the owner's admin
+identity, because nothing can grant itself permissions: the one-time IAM grant before it (step 3, including
+the publisher role), pinning after it (step 6), and changes to the website bucket's guardrails (bucket policy,
+lifecycle, versioning, public access block, ownership), which CI may create once but never update (see
+[Infrastructure changes](#infrastructure-changes)). From then on publishing and infrastructure updates run only
+in CI. Re-bootstrapping (steps 3, 5, 6 again) is only needed if a pinned resource is re-created with new IDs,
+for example after a decommission; the publisher role and its policy do not change.
 
 ## Threat model and trust boundaries
 
@@ -43,43 +49,67 @@ The site is public, static, read-only content with no forms, backend or secrets.
 - **DNS integrity of `bermanoc.net`**: a shared zone. Automation may only create/upsert the A/AAAA records for
   the hostname and the `_*.wtfa.bermanoc.net` validation CNAME; it can never delete records.
 - **Site content integrity**: only reviewed commits on `master` are published; every file is hash-checked live.
+  If the live check fails, the publish job restores the previous revision's recorded S3 versions and verifies
+  them live again.
+- **Rollback history**: noncurrent object versions are kept 30 days (lifecycle rule, by design). No CI role
+  can delete object versions or change the lifecycle rule, bucket policy, versioning, public access block or
+  ownership of the site bucket after creation: the pinned infrastructure policy and the publisher policy deny
+  those writes, and the plan guard rejects CI plans that update them. Only the owner's admin identity can
+  shorten retention or change the bucket policy (locally, `plan_guard.py --admin`). The bootstrap deploy
+  policy may still create these settings, once, during the first deployment.
 - **AWS account blast radius**: the account also holds unrelated CloudFront distributions, certificates and
-  buckets. In steady state the CI roles are pinned to this stack's ARNs; they cannot create or delete
-  CloudFront/ACM resources or buckets, delete DNS records or object versions, or touch IAM.
-- **Bootstrap window** (from the one-time IAM grant, step 3, until pinning, step 6): the roles carry the
-  bootstrap policies instead. The deploy role may create a distribution only with the request tag
+  buckets. In steady state the plan and infrastructure roles are pinned to this stack's ARNs; they cannot
+  create or delete CloudFront/ACM resources or buckets, delete DNS records or object versions, or touch IAM.
+  The publisher role is scoped by name and tag instead of IDs: objects in the site bucket
+  `wtfa-site-<ACCOUNT_ID>-us-west-2` only, and `GetDistribution`/`CreateInvalidation`/`GetInvalidation` only on
+  distributions tagged `Project=wtfa-site`. It can list (metadata only) all distributions to find this one by
+  its alias. It has no Terraform state, DNS, ACM or IAM access.
+- **Bootstrap window** (from the one-time IAM grant, step 3, until pinning, step 6): the plan and
+  infrastructure roles carry the bootstrap policies instead (the publisher policy is the same in both phases).
+  The deploy role may create a distribution only with the request tag
   `Project=wtfa-site`; create an OAC, cache policy and response headers policy (`Resource: "*"`: AWS offers no
   resource type or condition keys for these creates); request a certificate only for exactly
   `wtfa.bermanoc.net` with DNS validation, `RSA_2048` and tag `Project=wtfa-site`; create and configure only
-  the site bucket; and make the same record-scoped Route 53 changes as in steady state. It is explicitly denied
+  the site bucket; and make the same record-scoped Route 53 changes as in steady state. It cannot write website
+  objects or invalidate. It is explicitly denied
   every CloudFront `Update*`/`Delete*`/`UntagResource`, ACM delete/export/remove-tags/`UpdateCertificateOptions`,
   S3 `DeleteBucket`/`DeleteObjectVersion`/ACLs, `iam:*`, `organizations:*` and `sts:AssumeRole`. Residual
   risk, accepted by the owner: `cloudfront:TagResource` is allowed on `distribution/*` with the request tag
   `Project=wtfa-site` (create-with-tags needs it and the new ID is unknown), so a compromised, approved deploy
-  job could tag an unrelated distribution and then invalidate its cache (cost and cache flush only; it cannot
-  update or delete it). It could also create extra unattached, free CloudFront policies, and both bootstrap
+  job could tag an unrelated distribution, which the publisher role could then invalidate (cost and cache flush
+  only; neither role can update or delete it). It could also create extra unattached, free CloudFront policies, and both bootstrap
   roles can read (Get/List/Describe) all distributions, CloudFront policies and us-east-1 certificates in the
   account. Keep the window short: pin right after the first deployment succeeds.
 - **Terraform state**: versioned, private, TLS-only; a bucket policy denies deletion of the bucket and of state
-  versions to every principal.
-- **Deployment credentials**: none stored. GitHub OIDC issues short-lived sessions (30 min plan, 60 min deploy).
+  versions to every principal. The publisher role cannot read or write it.
+- **Deployment credentials**: none stored. GitHub OIDC issues short-lived sessions (30 min plan, 60 min
+  infrastructure apply, 30 min publish).
+- **Public workflow logs**: the plan output shows the account ID, bucket names, zone ID, distribution ID and
+  resource ARNs. These are identifiers, not credentials, and hiding them is not an access-control boundary;
+  the workflow no longer renders IAM policies into the job summary (render them locally, checklist step 6).
 
 Trust boundaries, least to most trusted:
 
 1. **Pull request CI**: untrusted code (forks included). No AWS access, no secrets beyond the read-only
    `GITHUB_TOKEN` (`contents: read`), no `id-token`.
-2. **`master` + environment approval**: only `master` can use the `production-plan` and `production`
-   environments; the deploy job waits for a required reviewer.
-3. **OIDC roles**: `wtfa-site-github-plan` (read-only plus state lock) and `wtfa-site-github-deploy` (update
-   and publish only; during the bootstrap window, the tag- and name-scoped creates above), each trusted for
-   exactly one repository and environment. The plan role is read-only in both phases.
-4. **Admin identity (owner only, local)**: IAM (the one-time grant and pinning), deletions, replacements,
-   recovery, and the local first-deployment fallback. Never used in GitHub Actions.
+2. **`master` + environment approval**: only `master` can use the `production-plan`, `production` and
+   `production-publish` environments; the `apply` job waits for a required reviewer in `production`
+   (`production-publish` has one too if the owner configured it, step 9a).
+3. **OIDC roles**, three identities, each trusted for exactly one repository and environment and used by one
+   job: `wtfa-site-github-plan` (`production-plan`; read-only plus state lock, in both phases),
+   `wtfa-site-github-deploy` (`production`; infrastructure updates only, no website content writes or
+   invalidations; during the bootstrap window, the tag- and name-scoped creates above) and
+   `wtfa-site-github-publish` (`production-publish`; website objects and invalidation only, no state, DNS or
+   certificates).
+4. **Admin identity (owner only, local)**: IAM (the one-time grant, the publisher role and pinning), deletions,
+   replacements, bucket guardrail changes (lifecycle, bucket policy, versioning, public access block,
+   ownership), recovery, and the local first-deployment fallback. Never used in GitHub Actions.
 
 ## Prerequisites and owner configuration checklist
 
 Tools: AWS CLI v2, Terraform 1.15.5 (as pinned in the workflows), Python 3.11+, Git, `gh`. Do steps 1-6 in
-order; steps 7 and 8 are independent of them.
+order; steps 7 and 8 are independent of them. Step 9 applies only to the stack that was deployed before the
+publisher role existed; a fresh setup gets the publisher role in steps 3 and 4.
 
 ### 1. Interim: remove the over-broad deploy policy
 
@@ -102,7 +132,7 @@ Detach any managed policy the second command lists as well. The deploy workflow 
 ### 2. Deletion-deny policy on the existing state bucket
 
 The state bucket was bootstrapped before `DenyStateDeletion` existed, so `scripts/state_preflight.py` (run by
-both workflow jobs) fails until the policy is applied. `put-bucket-policy` replaces the whole policy: check the
+the plan and apply jobs) fails until the policy is applied. `put-bucket-policy` replaces the whole policy: check the
 current one first (it should contain only the TLS deny).
 
 ```bash
@@ -124,12 +154,13 @@ lifecycle rule without first replacing this policy (see [decommission.md](decomm
 render in step 3 also writes the same policy as `../wtfa-iam-bootstrap/state-bucket-policy.json`; either file
 can be applied.
 
-### 3. One-time IAM grant: plan role and bootstrap policies
+### 3. One-time IAM grant: plan role, publisher role and bootstrap policies
 
 This is the only unavoidable manual IAM step before the first deployment: nothing can grant itself
 permissions. The steady-state policies are pinned to resource IDs that do not exist yet, so the roles first get
 one-time **bootstrap** policies that let CI create exactly this stack (scope and residual risk: [Threat
 model](#threat-model-and-trust-boundaries), statement-by-statement reasoning: [iam/README.md](../iam/README.md)).
+The new publisher role gets its final policy right away: it contains no resource IDs.
 Run with the owner's admin identity; `render.py` and `simulate.py` only read (Access Analyzer, policy
 simulator), the `aws iam` commands at the end change the roles.
 
@@ -138,7 +169,7 @@ aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
 SUB=$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)
 python3 iam/render.py --bootstrap --out ../wtfa-iam-bootstrap --account "<ACCOUNT_ID>" --zone-id "<ZONE_ID>" \
   --region us-west-2 --github-sub-prefix "$SUB" --validate
-python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap   # 49 cases; expect "0 unexpected decision(s)."
+python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap   # 68 cases; expect "0 unexpected decision(s)."
 
 B=../wtfa-iam-bootstrap
 # Plan role (new): read-only bootstrap policy
@@ -151,20 +182,31 @@ aws iam update-assume-role-policy --role-name wtfa-site-github-deploy --policy-d
 aws iam update-role --role-name wtfa-site-github-deploy --max-session-duration 3600
 aws iam put-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy-bootstrap \
   --policy-document file://$B/bootstrap-deploy-policy.json
-# Each role must list exactly its one bootstrap policy and no managed policies
-for r in wtfa-site-github-plan wtfa-site-github-deploy; do
+# Publisher role (new): its final policy, which needs no resource IDs and is not replaced in step 6
+aws iam create-role --role-name wtfa-site-github-publish --assume-role-policy-document file://$B/trust-publish.json \
+  --max-session-duration 3600 --tags Key=Project,Value=wtfa-site
+aws iam put-role-policy --role-name wtfa-site-github-publish --policy-name wtfa-site-publish \
+  --policy-document file://$B/publish-policy.json
+# Each role must list exactly its one policy and no managed policies
+for r in wtfa-site-github-plan wtfa-site-github-deploy wtfa-site-github-publish; do
   aws iam list-role-policies --role-name $r; aws iam list-attached-role-policies --role-name $r
 done
 ```
 
 `--bootstrap` needs no Terraform outputs or resource IDs, only the account, zone, region and subject prefix. The
 `sub_claim_prefix` must be the immutable form `repo:OWNER@OWNER_ID/REPO@REPO_ID`; `render.py` refuses anything
-else. Recorded results (2026-12-09, real account): Access Analyzer reported no findings on the bootstrap
-permission policies, and the simulation gave 0 unexpected decisions. The bootstrap window lasts until step 6.
+else. The publisher role must exist before the first `apply`: the bootstrap deploy policy can no longer write
+website objects or invalidate, so the first deployment's content is uploaded by the `publish` job with the
+publisher role. Recorded results (2026-12-09, real account): Access Analyzer reported no findings on the
+bootstrap permission policies, and the simulation gave 0 unexpected decisions. After the post-deployment
+review, the bootstrap render including the publisher policy was re-checked the same way (no findings, 68 cases,
+0 unexpected decisions). The bootstrap window lasts until step 6.
 
 ### 4. GitHub variables and environments
 
-Both jobs need the identity settings, so they are repository variables; each role ARN lives in its environment.
+All three jobs need the identity settings, so they are repository variables; each role ARN lives in its
+environment (`AWS_PLAN_ROLE_ARN` in `production-plan`, `AWS_ROLE_ARN` in `production`, `AWS_PUBLISH_ROLE_ARN`
+in `production-publish`). Do not create environment copies of the repository variables in any of them.
 
 ```bash
 REPO=Berman510/wintelefluxana-infra
@@ -184,6 +226,13 @@ gh api -X PUT repos/$REPO/environments/production-plan \
 gh api -X POST repos/$REPO/environments/production-plan/deployment-branch-policies -f name=master -f type=branch
 gh variable set AWS_PLAN_ROLE_ARN --repo $REPO --env production-plan \
   --body "arn:aws:iam::<ACCOUNT_ID>:role/wtfa-site-github-plan"
+
+# production-publish: master only, holds the publisher role ARN (reviewer: see step 9a)
+gh api -X PUT repos/$REPO/environments/production-publish \
+  -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
+gh api -X POST repos/$REPO/environments/production-publish/deployment-branch-policies -f name=master -f type=branch
+gh variable set AWS_PUBLISH_ROLE_ARN --repo $REPO --env production-publish \
+  --body "arn:aws:iam::<ACCOUNT_ID>:role/wtfa-site-github-publish"
 
 # production: required reviewer (you), admins cannot bypass; keep the master-only branch policy
 ME=$(gh api user --jq .id)
@@ -221,14 +270,17 @@ No local Terraform and no admin identity: the workflow creates the stack with th
    - Names: only `wtfa-site-*` resources, the bucket `wtfa-site-<ACCOUNT_ID>-us-west-2`, the certificate for
      `wtfa.bermanoc.net`, and in DNS only the `wtfa.bermanoc.net` A/AAAA aliases and one `_*.wtfa.bermanoc.net`
      validation CNAME in zone `<ZONE_ID>`.
-4. Approve the **deploy** job in environment `production` only if all of that matches.
-5. **deploy** job (bootstrap deploy policy): re-plans and requires the reviewed digest, applies the saved plan,
-   publishes `site/` and smoke-tests the live site (as in [Normal website publishing](#normal-website-publishing)),
-   then the step "Show steady-state IAM policies pinned to these resources" renders `deploy-policy.json` and
-   `plan-policy.json` from the new Terraform outputs into the **job summary** under "Steady-state IAM
-   policies". It only renders: nothing is applied, and the CI roles have no IAM permissions.
+4. Approve the **apply** job in environment `production` only if all of that matches.
+5. **apply** job (bootstrap deploy policy): re-plans and requires the reviewed digest and applies the saved
+   plan. It does not publish and cannot write website objects.
+6. **publish** job (environment `production-publish`, publisher role from step 3; approve it if you configured
+   a reviewer): publishes `site/` and smoke-tests the live site (as in
+   [Normal website publishing](#normal-website-publishing)). It is the first publish, so a failed smoke test
+   cannot restore anything: fix the content and run `publish` again.
 
-ACM DNS validation and CloudFront deployment can take tens of minutes; the deploy job has 60 minutes (and a
+The workflow does not render or print IAM policies; render the pinned policies locally in step 6.
+
+ACM DNS validation and CloudFront deployment can take tens of minutes; the apply job has 60 minutes (and a
 60-minute session). If it fails or times out part-way, run `apply` again and review the new plan: Terraform
 resumes from state and the plan shows only the remaining creates. The bootstrap policy cannot update or delete
 CloudFront/ACM resources, so if a resumed plan shows an update or replacement of one of them, finish with the
@@ -285,8 +337,7 @@ terraform -chdir=infra output -json > ../wtfa-outputs.json
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate
-python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 47 cases; expect "0 unexpected decision(s)."
-# Optional: compare with the deploy job summary ("Steady-state IAM policies"); they must be identical.
+python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 70 cases; expect "0 unexpected decision(s)."
 
 R=../wtfa-iam-rendered
 # Swap one role at a time: delete the bootstrap policy, then put the pinned one. IAM limits a role's inline
@@ -304,9 +355,9 @@ for r in wtfa-site-github-plan wtfa-site-github-deploy; do   # only wtfa-site-pl
 done
 ```
 
-Instead of Terraform locally, you can save the two JSON blocks from the deploy job summary as
-`../wtfa-iam-rendered/plan-policy.json` and `../wtfa-iam-rendered/deploy-policy.json` (outside the repository)
-and run the same `simulate.py` command on them before applying. The trust policies do not change. Finally run
+The workflow no longer prints the pinned policies in a job summary (they would publish account-specific ARNs
+for no benefit); always render them locally as above, outside the repository. The trust policies and the
+publisher role (`wtfa-site-publish`, no resource IDs) do not change. Finally run
 the workflow with operation `plan`: it must pass with "No infrastructure changes." under the pinned plan role.
 From here on everything, publishing and infrastructure updates, is CI. Re-render and re-apply the pinned
 policies whenever a pinned resource ID changes (for example after a locally applied replacement); if the stack
@@ -355,6 +406,109 @@ with 1M requests / 100 GB, and paid tiers) put a ceiling on cost and are an opti
 they are not modelled in this repository, so check how a plan interacts with the Terraform-managed
 distribution before subscribing.
 
+### 9. Activate the separate publisher on the live stack (owner only, needs approval)
+
+The stack was deployed while the infrastructure role still published content. The post-deployment review
+moved publishing to a third identity, `wtfa-site-github-publish` (environment `production-publish`, inline
+policy `wtfa-site-publish`): website objects in the site bucket and invalidation of `Project=wtfa-site`
+distributions only, no Terraform state, DNS, ACM or IAM. Its policy contains no resource IDs, so it is the same
+before and after a deployment. **Not done yet.** The order matters: the new workflow's `publish` job needs the
+environment and role (a, b) before the merge (c), and the old workflow still publishes with the infrastructure
+role, so its policy is replaced (d) only after the merge.
+
+**a. Environment `production-publish`** (master only). Whether it has a required reviewer is the owner's
+decision. Recommended: a required reviewer, for parity with `production` (an `apply` then needs two approvals,
+one per job). Without a reviewer, a `publish` run starts as soon as the read-only plan job passes; content
+still comes only from protected `master`.
+
+```bash
+REPO=Berman510/wintelefluxana-infra
+# Option 1 (recommended): required reviewer (you), admins cannot bypass, master only
+ME=$(gh api user --jq .id)
+gh api -X PUT repos/$REPO/environments/production-publish --input - <<JSON
+{"wait_timer": 0, "prevent_self_review": false, "can_admins_bypass": false,
+ "reviewers": [{"type": "User", "id": $ME}],
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+# Option 2: no reviewer, master only (use instead of option 1)
+# gh api -X PUT repos/$REPO/environments/production-publish \
+#   -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
+
+gh api -X POST repos/$REPO/environments/production-publish/deployment-branch-policies -f name=master -f type=branch
+gh api repos/$REPO/environments/production-publish --jq '{rules: .protection_rules, admins: .can_admins_bypass, branches: .deployment_branch_policy}'
+gh api repos/$REPO/environments/production-publish/deployment-branch-policies --jq '.branch_policies[].name'   # master
+```
+
+**b. Render, simulate, create the role, set the variable** (admin identity; from a clean local checkout of the
+reviewed PR branch, because `master` does not have the publisher templates yet). Rendering and simulation only
+read; the `aws iam` commands and `gh variable set` change things.
+
+```bash
+aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
+git status --short                   # clean checkout of the reviewed PR branch
+REPO=Berman510/wintelefluxana-infra
+terraform -chdir=infra init -lockfile=readonly \
+  -backend-config="bucket=wtfa-tfstate-<ACCOUNT_ID>-us-west-2" -backend-config="region=us-west-2"
+terraform -chdir=infra output -json > ../wtfa-outputs.json
+python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
+  --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
+  --validate                                                # expect no Access Analyzer findings
+python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 70 cases (19 publisher); expect "0 unexpected decision(s)."
+
+R=../wtfa-iam-rendered
+aws iam create-role --role-name wtfa-site-github-publish --assume-role-policy-document file://$R/trust-publish.json \
+  --max-session-duration 3600 --tags Key=Project,Value=wtfa-site
+aws iam put-role-policy --role-name wtfa-site-github-publish --policy-name wtfa-site-publish \
+  --policy-document file://$R/publish-policy.json
+aws iam list-role-policies --role-name wtfa-site-github-publish            # only wtfa-site-publish
+aws iam list-attached-role-policies --role-name wtfa-site-github-publish   # empty
+gh variable set AWS_PUBLISH_ROLE_ARN --repo $REPO --env production-publish \
+  --body "arn:aws:iam::<ACCOUNT_ID>:role/wtfa-site-github-publish"
+gh variable list --repo $REPO --env production-publish                     # only AWS_PUBLISH_ROLE_ARN
+```
+
+`trust-publish.json` trusts only this repository's environment `production-publish`. The workflow asks for
+1800-second sessions named `wtfa-publish-<run_id>-<attempt>`.
+
+**c. Merge the PR** after `validate` passes (`gh pr checks <PR_NUMBER> --repo $REPO`). From now on `publish`
+and `apply` upload content with the publisher role; the infrastructure role still has its old object-write and
+invalidation permissions until d, so do d promptly.
+
+**d. Replace the infrastructure role's pinned policy** (admin identity, from `master` after the merge). Same
+policy name, so `put-role-policy` replaces it in place (no delete, no gap; the deploy policy stays within the
+inline size limit). The new version removes object writes and invalidation, explicitly denies them
+(`NoWebsiteContentWrites`), and denies `PutBucketPolicy` and `PutLifecycleConfiguration`.
+
+```bash
+git switch master && git pull --ff-only && git status --short
+python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
+  --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
+  --validate
+python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 70 cases; expect "0 unexpected decision(s)."
+aws iam put-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy \
+  --policy-document file://../wtfa-iam-rendered/deploy-policy.json
+for r in wtfa-site-github-plan wtfa-site-github-deploy wtfa-site-github-publish; do
+  aws iam list-role-policies --role-name $r; aws iam list-attached-role-policies --role-name $r
+done   # wtfa-site-plan / wtfa-site-deploy / wtfa-site-publish, no managed policies
+rm ../wtfa-outputs.json
+```
+
+The plan role's policy and all trust policies of the existing roles do not change.
+
+**e. Verify from CI.**
+
+```bash
+REPO=Berman510/wintelefluxana-infra
+gh workflow run deploy.yml --repo $REPO --ref master -f operation=publish
+gh run watch --repo $REPO      # plan job passes, publish job (production-publish) verifies the live revision
+gh workflow run deploy.yml --repo $REPO --ref master -f operation=plan    # expect "No infrastructure changes."
+```
+
+The publish log must show "Verified target bucket ... and distribution ..." and a passing smoke test. If the
+publish job fails with `AccessDenied` or a missing `AWS_PUBLISH_ROLE_ARN`, recheck a and b; nothing was
+uploaded before the target was verified. Record the date in the status above. Removing the role and the
+environment again is covered in [decommission.md](decommission.md).
+
 ## Normal website publishing
 
 1. Change `site/` in a PR; CI `validate` must pass; merge to `master`.
@@ -362,51 +516,94 @@ distribution before subscribing.
    (or `gh workflow run deploy.yml --repo Berman510/wintelefluxana-infra --ref master -f operation=publish`).
 3. **plan** job (read-only role): settings check, state preflight, `terraform init -lockfile=readonly`, plan
    printed to the log, `plan_guard.py --mode publish`, which fails if any infrastructure change is pending (use
-   `apply` then). The plan is never uploaded as an artifact.
-4. **deploy** job waits for approval in environment `production`. Read the plan job log and summary, then
+   `apply` then). The plan is never uploaded as an artifact. There is no `apply` job for `publish`.
+4. **publish** job, environment `production-publish`: if a reviewer is configured, read the plan job log, then
    approve (Review deployments -> Approve).
-5. deploy job (deploy role): re-plans and requires the same change-set digest as the reviewed plan, then
-   `publish.py`: builds and validates the `site/` manifest before any AWS call; verifies the account, Terraform
-   outputs, the site bucket (owner, public access block, ownership, encryption, versioning, `Project` tag,
-   bucket policy with one Allow scoped to the distribution) and the distribution (ARN, enabled, alias, single
-   OAC origin on the site bucket, no OAI, HTTPS redirect, GET/HEAD, ACM certificate, TLSv1.2_2021); uploads
-   assets then HTML (`index.html` last) with SHA-256 checksums, then `deploy-manifest.json` (revision = commit
-   SHA); invalidates `/*` and waits; smoke-tests (every file's SHA-256, live revision, 7 security headers,
-   custom 404, HTTP -> HTTPS) up to 10 times 15 s apart; only then deletes objects used by neither this nor the
-   previous revision.
+5. publish job (publisher role `wtfa-site-github-publish`, session `wtfa-publish-<run_id>-<attempt>`, 30
+   minutes; no Terraform, no state access), `publish.py`: builds and validates the `site/` manifest before any
+   AWS call; verifies the account, the dedicated site bucket `wtfa-site-<ACCOUNT_ID>-us-west-2` (derived from
+   account and region, never the state bucket: owner, public access block, ownership, encryption, versioning,
+   `Project` tag, bucket policy with one Allow scoped to the distribution) and the distribution, found as the
+   only one whose aliases include `wtfa.bermanoc.net` (or `SITE_DISTRIBUTION_ID` if set: ARN, enabled, alias,
+   single OAC origin on the site bucket, no OAI, HTTPS redirect, GET/HEAD, ACM certificate, TLSv1.2_2021);
+   records the current S3 version of every object it will overwrite (the restore point); uploads assets then
+   HTML (`index.html` last) with SHA-256 checksums, then `deploy-manifest.json` (revision = commit SHA);
+   invalidates `/*` and waits; smoke-tests up to 10 times 15 s apart (every file's SHA-256 and Content-Type,
+   the 7 security headers on every file, `deploy-manifest.json` and the 404 response, the live revision, the
+   custom 404, HTTP -> HTTPS); only then deletes objects used by neither this nor the previous revision
+   (versions are retained).
+6. **Automatic restore** if the smoke test still fails after 10 attempts: the job copies the recorded versions
+   of the previous revision back (`copy-object ?versionId=`, SHA-256 checksum), deletes keys that only the failed
+   revision added (delete markers; their versions stay), invalidates, smoke-tests the previous manifest, and
+   then **fails** with `Publish failed: Smoke test failed for revision <SHA>: <reason>. Restored and verified
+   previous revision <PREVIOUS_SHA>. Nothing was pruned.` If the restore itself fails, the message says
+   `Automatic restore failed (...); roll back manually` instead: see [Content rollback](#content-rollback). On
+   the very first publish there is no previous revision to restore.
+
+Content-hashed asset names were evaluated and not adopted: there is no build step, the site is seven small files,
+assets are cached 300 s and HTML 60 s, and assets are uploaded before HTML, so a new page never
+references a missing asset. The remaining mixed-version window (an old cached asset with a new page) lasts at
+most a few minutes; accepted.
 
 `gh run watch --repo Berman510/wintelefluxana-infra` follows a run. To check a target without writing, run
-`python3 scripts/publish.py --dry-run` locally (requires `AWS_ACCOUNT_ID`, `AWS_REGION`, `TF_STATE_BUCKET`
-and an initialised `infra/`).
+`python3 scripts/publish.py --dry-run` locally (requires `AWS_ACCOUNT_ID` and `AWS_REGION`, and credentials
+that can read the bucket and distribution; no Terraform).
 
 ## Infrastructure changes
 
 1. PR changing `infra/` -> CI -> merge.
 2. Run the workflow with operation `apply`. Review the plan in the plan job log and the plan guard summary
    (list of changed addresses and the change-set digest).
-3. Approve the deploy job. It re-plans and **refuses** to continue if the plan differs from the reviewed one
-   (state or AWS changed in between: just run again), applies the saved plan, then publishes `site/`.
+3. Approve the **apply** job (environment `production`, infrastructure role). It re-plans and **refuses** to
+   continue if the change set differs from the reviewed one (state or AWS changed in between: just run again),
+   then applies the saved plan. It does not publish and cannot write website objects or invalidate.
+4. The **publish** job (environment `production-publish`, publisher role) follows a successful apply and
+   publishes `site/` exactly as in [Normal website publishing](#normal-website-publishing), including the
+   automatic restore. Approve it too if that environment has a reviewer.
+
+The change-set digest is SHA-256 over every changed resource's address, actions, prior values (`before`,
+`before_sensitive`) and proposed values (`after`, `after_unknown`, `after_sensitive`): the apply job proves it
+applies the same changes from the same starting point that were reviewed. It is not a byte-identical plan
+(unchanged resources and plan metadata are not included).
 
 What the CI roles cannot do with the pinned steady-state policies, by design (the IAM policies deny it; the
 plan guard independently rejects deletes, replacements, forgets, imports, moves, resources outside its
-allowlist and DNS/bucket/alias values outside the production invariants). During the bootstrap window the
-deploy role can additionally create this stack's resources, within the limits in the
-[threat model](#threat-model-and-trust-boundaries):
+allowlist, DNS/bucket/alias values outside the production invariants, and updates to the bucket guardrails
+below). During the bootstrap window the deploy role can additionally create this stack's resources, within
+the limits in the [threat model](#threat-model-and-trust-boundaries):
 
 - create new resources of any CloudFront/ACM type, or any resource not already in the allowlist;
 - delete or replace anything (including a certificate replacement), forget, import or move resources;
-- change the site bucket's public access block, ownership or versioning, or delete object versions;
+- change the site bucket's policy, lifecycle rule (rollback history retention), versioning, public access block
+  or ownership controls (plan guard `ADMIN_ONLY_UPDATES`), or delete object versions;
 - delete DNS records, or touch any record other than the hostname A/AAAA and `_*.wtfa.bermanoc.net` CNAME;
 - anything in IAM or Organizations.
 
 For those, use the local admin procedure: the commands from the
 [local fallback in checklist step 5](#fallback-first-deployment-locally-with-an-admin-identity) with a reviewed
-plan and `plan_guard.py --mode apply` (for an intended delete/replace the guard will reject the plan: review
-the plan yourself instead, and change the guard in a PR only if the change is permanent). New resources also
-need the plan guard allowlist, [decommission.md](decommission.md) and the IAM templates updated in the same PR.
-If any pinned ID changed, re-render and re-apply the pinned policies (checklist step 6).
+plan and `plan_guard.py --mode apply`. For an intended change to a bucket guardrail (for example a different
+`noncurrent_version_retention_days`), merge the change in a PR, then run the guard locally with `--admin`:
+
+```bash
+python3 scripts/plan_guard.py ../wtfa-work/change.json --mode apply --admin \
+  --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID"
+```
+
+`--admin` is never used in CI, and the `apply` job would be denied by IAM anyway. For an intended
+delete/replace the guard will reject the plan even with `--admin`: review the plan yourself instead, and change
+the guard in a PR only if the change is permanent. Content is not published by the local apply; run `publish`
+from CI afterwards. New resources also need the plan guard allowlist, [decommission.md](decommission.md) and
+the IAM templates updated in the same PR. If any pinned ID changed, re-render and re-apply the pinned policies
+(checklist step 6).
 
 ## Content rollback
+
+**Automatic (failed publish):** if the post-publish smoke test fails, the publish job has already restored
+and verified the previous revision (see [Normal website publishing](#normal-website-publishing), step 6).
+The job still fails; the log line `Restored and verified previous revision <PREVIOUS_SHA>` confirms the live
+site is back. Fix the cause on `master` and publish again. Use the options below when the job reports
+`Automatic restore failed`, when bad content passed the smoke test (it checks integrity and headers, not
+whether the content is what you wanted), or for the first publish (nothing to restore).
 
 **Preferred (normal path):** revert in git and republish. The smoke test proves the reverted revision is live.
 
@@ -417,7 +614,8 @@ gh workflow run deploy.yml --repo Berman510/wintelefluxana-infra --ref master -f
 ```
 
 **Emergency (admin identity, no CI):** restore previous object versions from S3. Noncurrent versions are kept
-30 days. The deploy role cannot do this (no `s3:GetObjectVersion`).
+30 days. Of the CI roles only the publisher can read old versions (for the automatic restore); the plan and
+infrastructure roles cannot, and no role can delete versions.
 
 ```bash
 B=<SITE_BUCKET> A=<ACCOUNT_ID>
@@ -511,7 +709,11 @@ AWS_ACCOUNT_ID=$A TF_STATE_BUCKET=$B TF_STATE_REGION=us-west-2 python3 scripts/s
 ```
 
 The preflight is read-only and checks: caller account, bucket name, owner, region, versioning, encryption, all
-four public access block flags, `BucketOwnerEnforced`, no public Allow, the TLS deny and the deletion deny.
+four public access block flags, `BucketOwnerEnforced`, the TLS deny, and the deletion deny checked per resource:
+an unconditional Deny to `"*"` of `DeleteBucket`, `PutBucketVersioning` and `PutLifecycleConfiguration` on the
+bucket ARN and of `DeleteObjectVersion` on `bucket/*` (wildcards such as `s3:Delete*` count). It rejects
+`NotPrincipal`/`NotAction`/`NotResource` statements and any Allow to a principal outside the account (other
+accounts, services, federated principals or `"*"`).
 
 ## Incident response
 
@@ -521,35 +723,46 @@ global services (CloudFront, Route 53, IAM) log in us-east-1, S3 bucket-level ev
 
 ### Compromised deployment credentials
 
-OIDC sessions expire after at most 60 minutes and no long-lived keys exist. To cut off active sessions now:
+OIDC sessions expire after at most 60 minutes (publisher and plan: 30) and no long-lived keys exist. To cut off
+active sessions now:
 
 ```bash
 gh workflow disable deploy.yml --repo Berman510/wintelefluxana-infra
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-for role in wtfa-site-github-deploy wtfa-site-github-plan; do
+for role in wtfa-site-github-deploy wtfa-site-github-plan wtfa-site-github-publish; do
   aws iam put-role-policy --role-name $role --policy-name revoke-older-sessions --policy-document \
     "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"*\",\"Resource\":\"*\",\"Condition\":{\"DateLessThan\":{\"aws:TokenIssueTime\":\"$NOW\"}}}]}"
 done
 # Stronger: remove the permissions entirely until the cause is understood.
 aws iam delete-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy
-# During the bootstrap window the policy is named wtfa-site-deploy-bootstrap instead.
+aws iam delete-role-policy --role-name wtfa-site-github-publish --policy-name wtfa-site-publish
+# During the bootstrap window the deploy policy is named wtfa-site-deploy-bootstrap instead.
 ```
 
-During the bootstrap window, also check for tag and invalidation activity on distributions other than this
-site's (CloudTrail event names `TagResource` and `CreateInvalidation`, us-east-1): that is the accepted
-residual risk described in the [threat model](#threat-model-and-trust-boundaries). Remove any `Project` tag the
-role added to an unrelated distribution with the admin identity.
+A compromised publisher session can overwrite or delete current website objects and invalidate the cache, but
+cannot delete object versions, change the lifecycle rule or bucket policy, or touch state, DNS or
+certificates: restore content from the retained versions ([Content rollback](#content-rollback)). A
+compromised infrastructure session cannot write website content.
 
-Investigate with CloudTrail: sessions are named `wtfa-deploy-<run_id>-<attempt>` and
-`wtfa-plan-<run_id>-<attempt>`; match them to `gh run list` and look for sessions without a matching run.
+Also check for tag and invalidation activity on distributions other than this site's (CloudTrail event names
+`TagResource` and `CreateInvalidation`, us-east-1): during the bootstrap window the deploy role can tag a
+distribution `Project=wtfa-site`, which makes it invalidatable by the publisher role (the accepted residual
+risk described in the [threat model](#threat-model-and-trust-boundaries)). Remove any `Project` tag added to an
+unrelated distribution with the admin identity.
+
+Investigate with CloudTrail: sessions are named `wtfa-deploy-<run_id>-<attempt>`,
+`wtfa-plan-<run_id>-<attempt>` and `wtfa-publish-<run_id>-<attempt>`; match them to `gh run list` and look for
+sessions without a matching run (or a publish session without a run that used `production-publish`).
 
 ```bash
 aws cloudtrail lookup-events --region us-east-1 --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity --max-results 50
 aws cloudtrail lookup-events --region us-east-1 --lookup-attributes AttributeKey=Username,AttributeValue=wtfa-deploy-<RUN_ID>-<ATTEMPT>
+aws cloudtrail lookup-events --region us-east-1 --lookup-attributes AttributeKey=Username,AttributeValue=wtfa-publish-<RUN_ID>-<ATTEMPT>
 ```
 
 Then check GitHub: audit log, environment approvals, recent workflow changes. Republish known-good content,
-re-apply the policies (checklist step 6, or step 3 if the stack was never deployed) and re-enable the workflow.
+re-apply the policies (checklist step 6 for the plan and deploy roles and step 9b for `wtfa-site-publish`, or
+step 3 if the stack was never deployed) and re-enable the workflow.
 
 ### Unauthorized website modification
 
@@ -566,7 +779,8 @@ aws s3api list-objects-v2 --bucket <SITE_BUCKET> --expected-bucket-owner <ACCOUN
 
 Republish known-good content (`publish` from `master`, or the emergency rollback above), then treat it as a
 credential compromise. S3 object-level (data) events are **not** in CloudTrail by default, so who wrote an
-object may be unknowable; check `PutObject` access via the role sessions above and enable S3 data events if
+object may be unknowable; only the publisher role (`wtfa-publish-*` sessions) and the admin identity can
+write website objects, so check those sessions' activity above and enable S3 data events if
 you need that record going forward (billed).
 
 ### DNS changes
@@ -605,8 +819,13 @@ Read the failing step's log (`gh run view <RUN_ID> --log-failed --repo Berman510
 messages state what was expected. Common cases: digest mismatch (state or AWS changed after review: run again),
 pending infrastructure changes in `publish` (run `apply`), state preflight failure (fix the state bucket, do
 not bypass), stale lock (see above), `AccessDenied` on a CloudFront/ACM update while the roles still carry the
-bootstrap policies (they only create: pin first, checklist step 6, or use the local fallback). A failed publish never deletes anything: the previous revision's files stay
-in the bucket and the error names the revision to roll back to. Re-run after fixing the cause.
+bootstrap policies (they only create: pin first, checklist step 6, or use the local fallback), a plan guard
+rejection of a bucket guardrail update (an administrative change: see
+[Infrastructure changes](#infrastructure-changes)), and `AccessDenied` or a missing `AWS_PUBLISH_ROLE_ARN` in
+the publish job (publisher role or `production-publish` environment not set up: checklist step 9). A failed
+publish never prunes anything: it restores and verifies the previous revision automatically and says so in the
+error, or names the revision to roll back to manually if the restore failed (see
+[Content rollback](#content-rollback)). Re-run after fixing the cause.
 
 ### Terraform state corruption
 
@@ -617,8 +836,8 @@ Stop all runs (`gh workflow disable deploy.yml`), restore the last good version 
 
 | Credential | Revoke |
 |---|---|
-| GitHub OIDC sessions | `revoke-older-sessions` inline deny (above), or delete the role policies |
-| Future OIDC sessions | `gh workflow disable deploy.yml`; or remove the trust policy / delete the roles |
+| GitHub OIDC sessions (plan, deploy, publish roles) | `revoke-older-sessions` inline deny on all three roles (above), or delete the role policies |
+| Future OIDC sessions | `gh workflow disable deploy.yml`; or remove the trust policies / delete the roles |
 | Admin identity | Your normal IAM / Identity Center procedure; it is never stored in GitHub |
 | GitHub account | Rotate the password and 2FA, review sessions, PATs, SSH keys and the audit log |
 

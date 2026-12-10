@@ -34,13 +34,17 @@ from wtfa_common import (ACCOUNT_RE, HOSTNAME, REGION_RE, ZONE_ID_RE, site_bucke
 OUTPUTS = {
     "trust-plan.json": ("trust-policy.json.tmpl", {"ENVIRONMENT": "production-plan"}),
     "trust-deploy.json": ("trust-policy.json.tmpl", {"ENVIRONMENT": "production"}),
+    "trust-publish.json": ("trust-policy.json.tmpl", {"ENVIRONMENT": "production-publish"}),
     "plan-policy.json": ("plan-policy.json.tmpl", {}),
+    "publish-policy.json": ("publish-policy.json.tmpl", {}),
     "deploy-policy.json": ("deploy-policy.json.tmpl", {}),
     "state-bucket-policy.json": ("state-bucket-policy.json.tmpl", {}),
 }
 BOOTSTRAP_OUTPUTS = {
     "trust-plan.json": OUTPUTS["trust-plan.json"],
     "trust-deploy.json": OUTPUTS["trust-deploy.json"],
+    "trust-publish.json": OUTPUTS["trust-publish.json"],
+    "publish-policy.json": OUTPUTS["publish-policy.json"],
     "bootstrap-plan-policy.json": ("bootstrap-plan-policy.json.tmpl", {}),
     "bootstrap-deploy-policy.json": ("bootstrap-deploy-policy.json.tmpl", {}),
     "state-bucket-policy.json": OUTPUTS["state-bucket-policy.json"],
@@ -50,6 +54,8 @@ POLICY_TYPES = {"bootstrap-plan-policy.json": ("IDENTITY_POLICY", None),
                 "bootstrap-deploy-policy.json": ("IDENTITY_POLICY", None),
 "trust-plan.json": ("RESOURCE_POLICY", "AWS::IAM::AssumeRolePolicyDocument"),
                 "trust-deploy.json": ("RESOURCE_POLICY", "AWS::IAM::AssumeRolePolicyDocument"),
+                "trust-publish.json": ("RESOURCE_POLICY", "AWS::IAM::AssumeRolePolicyDocument"),
+                "publish-policy.json": ("IDENTITY_POLICY", None),
                 "plan-policy.json": ("IDENTITY_POLICY", None), "deploy-policy.json": ("IDENTITY_POLICY", None),
                 "state-bucket-policy.json": ("RESOURCE_POLICY", "AWS::S3::Bucket")}
 

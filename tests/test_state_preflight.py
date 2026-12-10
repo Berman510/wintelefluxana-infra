@@ -92,7 +92,63 @@ class StatePreflightTests(unittest.TestCase):
         def mutate(p):
             p["Statement"].append({"Effect": "Allow", "Principal": "*", "Action": "s3:GetObject",
                                    "Resource": f"arn:aws:s3:::{STATE_BUCKET}/*"})
-        self.assertRejected(self._policy(mutate), contains="public principal")
+        self.assertRejected(self._policy(mutate), contains="outside account")
+
+    def test_cross_account_and_service_allows_rejected(self):
+        for principal in ({"AWS": "arn:aws:iam::210987654321:root"}, {"AWS": "210987654321"},
+                          {"Service": "cloudfront.amazonaws.com"}, {"Federated": "accounts.google.com"}):
+            with self.subTest(principal):
+                def mutate(p, principal=principal):
+                    p["Statement"].append({"Effect": "Allow", "Principal": principal, "Action": "s3:GetObject",
+                                           "Resource": f"arn:aws:s3:::{STATE_BUCKET}/*"})
+                self.assertRejected(self._policy(mutate), contains="outside account")
+
+    def test_same_account_allow_is_accepted(self):
+        def mutate(p):
+            p["Statement"].append({"Effect": "Allow", "Principal": {"AWS": f"arn:aws:iam::{ACCOUNT}:role/admin"},
+                                   "Action": "s3:GetObject", "Resource": f"arn:aws:s3:::{STATE_BUCKET}/*"})
+        run(self._policy(mutate))
+
+    def test_object_deny_on_bucket_arn_only_is_not_protection(self):
+        def mutate(p):
+            p["Statement"][1]["Resource"] = f"arn:aws:s3:::{STATE_BUCKET}"
+        self.assertRejected(self._policy(mutate), contains=f"s3:DeleteObjectVersion on arn:aws:s3:::{STATE_BUCKET}/*")
+
+    def test_bucket_denies_on_object_arn_only_are_not_protection(self):
+        def mutate(p):
+            p["Statement"][1]["Resource"] = f"arn:aws:s3:::{STATE_BUCKET}/*"
+        self.assertRejected(self._policy(mutate), contains=f"s3:DeleteBucket on arn:aws:s3:::{STATE_BUCKET}")
+
+    def test_split_statements_with_correct_scopes_pass(self):
+        def mutate(p):
+            p["Statement"][1] = {"Effect": "Deny", "Principal": "*",
+                                 "Action": ["s3:DeleteBucket", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration"],
+                                 "Resource": f"arn:aws:s3:::{STATE_BUCKET}"}
+            p["Statement"].append({"Effect": "Deny", "Principal": "*", "Action": "s3:DeleteObjectVersion",
+                                   "Resource": f"arn:aws:s3:::{STATE_BUCKET}/*"})
+        run(self._policy(mutate))
+
+    def test_wildcard_action_denies_count(self):
+        def mutate(p):
+            p["Statement"][1]["Action"] = ["s3:Delete*", "s3:Put*"]
+        run(self._policy(mutate))
+
+    def test_conditional_deletion_deny_is_not_protection(self):
+        def mutate(p):
+            p["Statement"][1]["Condition"] = {"StringNotEquals": {"aws:PrincipalAccount": ACCOUNT}}
+        self.assertRejected(self._policy(mutate), contains="state deletion")
+
+    def test_deny_for_a_single_principal_is_not_protection(self):
+        def mutate(p):
+            p["Statement"][1]["Principal"] = {"AWS": f"arn:aws:iam::{ACCOUNT}:role/wtfa-site-github-deploy"}
+        self.assertRejected(self._policy(mutate), contains="state deletion")
+
+    def test_not_principal_rejected(self):
+        def mutate(p):
+            st = p["Statement"][1]
+            del st["Principal"]
+            st["NotPrincipal"] = {"AWS": f"arn:aws:iam::{ACCOUNT}:root"}
+        self.assertRejected(self._policy(mutate), contains="NotPrincipal")
 
 
 if __name__ == "__main__":

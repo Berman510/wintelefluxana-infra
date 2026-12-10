@@ -4,7 +4,8 @@
 |---|---|
 | Reviewed commit | `d3b4a88b710d0f36a5344974db8e2cb1377af5bb3286bcae1ef369ab01a28dad` (`master` at review start; this repository uses SHA-256 object IDs) |
 | Review date | 2026-12-09 |
-| Remediation | branch `security/production-hardening` (this PR) |
+| Remediation | branch `security/production-hardening` (merged; production since 2026-12-10) |
+| Post-deployment review | independent review of commit `45a2b76`; remediation on branch `security/post-deploy-review` (this PR) |
 | Scope | this repository and the AWS/GitHub resources it manages or depends on |
 
 Real account, zone, distribution and certificate IDs are replaced with placeholders (`<ACCOUNT_ID>`, `<ZONE_ID>`, ...).
@@ -14,6 +15,63 @@ Real account, zone, distribution and certificate IDs are replaced with placehold
 C=d3b4a88b710d0f36a5344974db8e2cb1377af5bb3286bcae1ef369ab01a28dad
 git show "$C:.github/workflows/deploy.yml" | cat -n
 ```
+
+## Post-deployment review (2026-12-10)
+
+An independent review of commit `45a2b76`, after the first production deployment, confirmed the CI results (119
+Python tests, 7 Terraform tests, gitleaks, trivy, tflint, shellcheck, actionlint) and the production deployment logs
+(state preflight, OIDC, file hashes, deployed revision, homepage headers, HTTPS redirect, custom 404). It raised
+the items below. Sections 2-8 are updated to match. Nothing was changed in AWS or GitHub by this PR: no live
+changes, credential changes, destructive operations or deployments.
+
+| # | Item | Severity | Status | What changed | Tests |
+|---|---|---|---|---|---|
+| 1 | Routine publish used the infrastructure role and read Terraform state | Medium | Fixed in this PR - owner must activate | New publisher role `wtfa-site-github-publish` (trust: environment `production-publish`; inline policy `wtfa-site-publish`): site bucket reads for verification, Get/GetObjectVersion/Put/Delete on the site bucket's objects only, `cloudfront:ListDistributions`, Get/CreateInvalidation/GetInvalidation only on distributions tagged `Project=wtfa-site`; explicit Deny of version deletion, lifecycle, bucket policy, versioning, PAB, ownership, ACLs, bucket deletion, CloudFront update/delete/tag/untag, `iam:*`, `organizations:*`, `sts:AssumeRole`. No Terraform state, DNS or ACM. Needs no resource IDs. `publish.py` no longer reads Terraform outputs (bucket `wtfa-site-<ACCOUNT_ID>-<REGION>`; distribution = the only one whose aliases include the hostname, or `SITE_DISTRIBUTION_ID`; then full verification). `deploy.yml`: jobs `plan` / `apply` (apply only, environment `production`, infrastructure role, no publishing) / `publish` (environment `production-publish`, `vars.AWS_PUBLISH_ROLE_ARN`, 1800 s session). The infrastructure role lost object writes and invalidation and denies them (`NoWebsiteContentWrites`) | `iam/publish-policy.json.tmpl`, `iam/trust-policy.json.tmpl`, `iam/render.py`, `iam/deploy-policy.json.tmpl`, `iam/bootstrap-deploy-policy.json.tmpl`, `scripts/publish.py`, `scripts/wtfa_common.py`, `.github/workflows/deploy.yml` | `test_repository.py`: `test_publishing_uses_its_own_role_and_environment`, `test_publisher_is_limited_to_website_content`, `test_infrastructure_role_cannot_rewrite_content_or_history`; `test_publish.py`: `test_never_uses_terraform_state`, `test_distribution_found_by_alias`, `test_no_distribution_with_the_alias`, `test_ambiguous_distribution_alias`, `test_explicit_distribution_id_is_still_verified`, `test_malformed_explicit_distribution_id`; `iam/simulate.py`: 19 publisher cases in both modes |
+| 2 | Infrastructure role could change lifecycle and bucket policy, so it could shorten rollback history | Medium | Fixed in this PR - owner must activate | `s3:PutLifecycleConfiguration` and `s3:PutBucketPolicy` moved from Allow to the `NeverDestroyOrEscalate` Deny; `plan_guard.py` rejects CI *updates* to bucket policy, lifecycle, versioning, public access block and ownership controls (`ADMIN_ONLY_UPDATES`; creates still allowed for a first deployment); a local administrator passes `--admin`. Trust boundary: only the owner's admin identity can change rollback-history retention or the bucket policy. The one-time bootstrap deploy policy can still create them (first deployment only). Noncurrent retention stays 30 days by design | `iam/deploy-policy.json.tmpl`, `scripts/plan_guard.py` | `test_plan_guard.py`: `test_bucket_guardrail_updates_are_admin_only`, `test_bucket_guardrails_may_be_created_by_ci`, `test_admin_only_set_is_the_bucket_guardrails`; `test_repository.py`: `test_infrastructure_role_cannot_rewrite_content_or_history`; simulate.py |
+| 3 | `state_preflight.py` combined required Deny actions without checking each action's resource scope | Medium | Fixed in this PR | Bucket-level denies (`DeleteBucket`, `PutBucketVersioning`, `PutLifecycleConfiguration`) checked on the bucket ARN and `DeleteObjectVersion` on `bucket/*`, separately (wildcard actions such as `s3:Delete*` count); only unconditional Deny with `Principal "*"` counts; `NotPrincipal`/`NotAction`/`NotResource` rejected; any Allow to a principal outside the account (other account, service, federated, `"*"`) rejected | `scripts/state_preflight.py` | `test_state_preflight.py` (9 new): `test_object_deny_on_bucket_arn_only_is_not_protection`, `test_bucket_denies_on_object_arn_only_are_not_protection`, `test_split_statements_with_correct_scopes_pass`, `test_wildcard_action_denies_count`, `test_conditional_deletion_deny_is_not_protection`, `test_deny_for_a_single_principal_is_not_protection`, `test_not_principal_rejected`, `test_cross_account_and_service_allows_rejected`, `test_same_account_allow_is_accepted` |
+| 4 | A failed smoke test left the new revision live | Medium | Fixed in this PR | Before uploading, `publish.py` records the current S3 version ID of every object it will overwrite (restore point). If the smoke test still fails after 10 attempts it copies those versions back (checksummed), deletes keys only the failed revision added (delete markers; versions retained), invalidates, re-runs the smoke test against the previous manifest and fails the job with "Restored and verified previous revision ..." or a restore failure that needs manual rollback. A first publish (no previous revision) cannot restore. Content-hashed asset names evaluated and not adopted (see accepted risks) | `scripts/publish.py` | `test_publish.py`: `test_restore_point_is_recorded_before_any_upload`, `test_failed_smoke_test_restores_and_verifies_previous_revision`, `test_restore_that_does_not_verify_is_reported`, `test_restore_copy_failure_is_reported`, `test_unversioned_object_cannot_be_a_restore_point`, `test_first_publish_smoke_failure_deletes_nothing` |
+| 5 | Plan digest covered proposed values but not prior values | Low | Fixed in this PR | Digest covers address, actions, `before`, `before_sensitive`, `after`, `after_unknown`, `after_sensitive` of every changed resource; documented as a change-set digest (same changes from the same starting point), not a byte-identical plan | `scripts/plan_guard.py` | `test_plan_guard.py`: `test_digest_covers_prior_values` and the existing digest tests |
+| 6 | Smoke test checked security headers and MIME types only on the homepage | Low | Fixed in this PR | Content-Type and all 7 security headers checked on every manifest file, `deploy-manifest.json` and the 404 response (CloudFront adds the headers to all of them, checked live on 2026-12-10) | `scripts/smoke_test.py` | `test_smoke.py`: `test_security_headers_checked_on_every_file`, `test_manifest_response_checked`, `test_wrong_mime_type_detected` |
+| 7 | Public Actions logs show identifiers; rendered IAM policies were written to the job summary | Info | Fixed in this PR (partly); rest accepted residual risk | Step that rendered the pinned policies into the job summary removed; render them locally from `terraform output`. Account ID, bucket names, zone ID and distribution ID in plan output remain | `.github/workflows/deploy.yml` | `test_repository.py`: `test_rendered_policies_are_not_published_in_logs` |
+| 8 | Keep the static architecture and the verified manual install recommendation | n/a | Unchanged (no action needed) | No WAF, compute, databases, trackers or paid services added | n/a |
+| 9 | Decommissioning runbook must cover new identities | n/a | Fixed in this PR | `docs/decommission.md` covers the publisher role, the `production-publish` environment and `AWS_PUBLISH_ROLE_ARN` | n/a (documentation) |
+
+**Fixed in code:** items 1-6 and 9; item 7 partly. Items 1 and 2 protect production only after the owner
+activates them (steps a-e below); until then production runs the pinned policies from the first deployment, and
+the new `publish` job fails closed because `AWS_PUBLISH_ROLE_ARN` is not set.
+
+**Accepted residual risks:**
+
+- **Mixed-version window without content-hashed names.** No build step, 6 files, assets cached 300 s and HTML
+  60 s, assets uploaded before HTML so a new page never references a missing asset. A visitor may briefly get new
+  HTML with an old cached asset (or the reverse after a restore) for at most a few minutes.
+- **Identifiers in public logs** (account ID, bucket names, zone ID, distribution ID, ARNs in plan output). They are
+  identifiers, not credentials; hiding them is not an access-control boundary and none of the controls depend on it.
+- **The publisher can overwrite and delete current website objects.** Bounded by bucket versioning and 30-day
+  noncurrent retention: it cannot delete versions, change lifecycle, versioning or the bucket policy, so any
+  overwritten revision can be restored by an administrator for 30 days.
+- **`cloudfront:ListDistributions` on `"*"`** (no resource-level scoping exists): the publisher can list the
+  account's distributions, read only.
+- **Tag-scoped invalidation and distribution reads** rely on only administrator and infrastructure identities being
+  able to tag distributions (the publisher denies `TagResource`/`UntagResource`). A distribution tagged
+  `Project=wtfa-site` by mistake could have its cache invalidated: cost and cache flush only.
+
+**Owner-only verification and activation** (not done; each step needs the owner's approval; order matters;
+commands in `docs/operations.md` and `iam/README.md`):
+
+- a. Create the GitHub environment `production-publish` (deployment branch `master` only). Reviewer optional, the
+  owner's choice: a required reviewer gives parity with `production`; none means approving `apply` once, since
+  content comes only from protected `master`.
+- b. Render outside the repository (`python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs
+  ../wtfa-outputs.json --region us-west-2 --github-sub-prefix "repo:OWNER@OWNER_ID/REPO@REPO_ID" --validate`),
+  run `python3 iam/simulate.py --rendered ../wtfa-iam-rendered` (70 cases), then create role
+  `wtfa-site-github-publish` with `trust-publish.json`, `--max-session-duration 3600` and tag `Project=wtfa-site`,
+  put inline policy `wtfa-site-publish` from `publish-policy.json`, and set `AWS_PUBLISH_ROLE_ARN` on
+  `production-publish`. Never commit rendered files.
+- c. Merge this PR (the `publish` job needs a and b first; otherwise publishing fails closed).
+- d. Replace the infrastructure role's pinned policy in place: `put-role-policy` `wtfa-site-deploy` on
+  `wtfa-site-github-deploy` with the new rendered `deploy-policy.json` (same name; within the size limit).
+- e. Verify: run `publish` from CI (publisher role, smoke test passes), then `plan` to confirm no drift.
 
 ## 1. Scope and method
 
@@ -28,7 +86,8 @@ What was inspected:
   changed. `scripts/inventory-aws.sh` (added in this PR) repeats this inventory with a read-only client.
 - **IAM Access Analyzer** `validate-policy` on the rendered policies (via `iam/render.py --validate`), and
   `aws iam simulate-custom-policy` through `iam/simulate.py` (47 steady-state cases; 49 cases for the one-time
-  bootstrap policies with `--bootstrap`).
+  bootstrap policies with `--bootstrap`; after the post-deployment review 70 and 68 cases, each including 19
+  publisher cases).
 - **Secrets:** `gitleaks git` over the full history of all 3 commits in the repository: no leaks.
 - **Tools run locally and in CI:** `terraform fmt/validate/test`, `tflint` (+ AWS ruleset), `trivy config`,
   `actionlint`, `shellcheck`, Python unit tests.
@@ -48,16 +107,16 @@ Out of scope: the application repository itself, AWS services' own security, and
 | Content rollback | Site bucket versioning; lifecycle: noncurrent 30 days, expired delete markers, abort multipart 7 days | `infra/main.tf` |
 | Origin | Private bucket, all 4 public access block flags, `BucketOwnerEnforced`, SSE-S3, TLS-only policy, OAC SigV4 `always`, read scoped to the distribution ARN | `infra/main.tf` |
 | Edge | `redirect-to-https`, GET/HEAD only, `TLSv1.2_2021`, CSP/HSTS/XFO/nosniff/Referrer/Permissions/Cross-Origin-Opener-Policy headers | `infra/main.tf` |
-| Pipeline identity | OIDC only (no access keys); separate plan role (read-only) and deploy role; settings fail closed before credentials | `deploy.yml`, `scripts/check_deploy_settings.py` |
-| Reviewed change set | Plan job computes a digest; deploy job re-plans and refuses any different or empty digest | `scripts/plan_guard.py`, `deploy.yml` |
-| Plan allowlist | Only the 16 known resources; rejects delete/replace/forget/import/moved, modules, errored plans, wrong account/zone/hostname/bucket/alias | `scripts/plan_guard.py` |
-| State | Preflight fails closed unless owner, region, versioning, SSE, all PAB flags, `BucketOwnerEnforced`, TLS-only and `DenyStateDeletion` statements, and no public Allow | `scripts/state_preflight.py` |
+| Pipeline identity | OIDC only (no access keys); three roles, each limited to its own job and environment: plan (read-only, `production-plan`), infrastructure/deploy (`production`, required reviewer; no website content writes or invalidation, `NoWebsiteContentWrites`) and publisher (`production-publish`; website objects and tag-scoped invalidation only, no Terraform state, DNS or ACM); settings fail closed before credentials | `deploy.yml`, `iam/*.tmpl`, `scripts/check_deploy_settings.py` (publisher: owner must activate, see the post-deployment review) |
+| Reviewed change set | Plan job computes a change-set digest (address, actions, prior and proposed values with unknown/sensitive markers of every changed resource); apply job re-plans and refuses any different or empty digest. Not a byte-identical plan guarantee | `scripts/plan_guard.py`, `deploy.yml` |
+| Plan allowlist | Only the 16 known resources; rejects delete/replace/forget/import/moved, modules, errored plans, wrong account/zone/hostname/bucket/alias; in CI rejects updates to bucket policy, lifecycle, versioning, PAB and ownership (`--admin` locally) | `scripts/plan_guard.py` |
+| State | Preflight fails closed unless owner, region, versioning, SSE, all PAB flags, `BucketOwnerEnforced`, TLS-only, and unconditional `Principal "*"` denies of bucket-level deletion/versioning/lifecycle on the bucket ARN and of `DeleteObjectVersion` on `bucket/*`; rejects `NotPrincipal`/`NotAction`/`NotResource` and any Allow to principals outside the account | `scripts/state_preflight.py` |
 | State bootstrap | Expected-account guard; only 404 means "free"; partial-failure handler; adds `DenyStateDeletion` | `scripts/bootstrap-state.sh` |
-| Publishing | Manifest built before AWS calls; target verification; SHA-256 checksummed uploads, `index.html` last; smoke test of every file, revision, headers, 404, redirect; prune only after success | `scripts/publish.py`, `scripts/smoke_test.py`, `scripts/site_manifest.py` |
+| Publishing | Publisher role, no Terraform state (bucket name derived from account and region, distribution found by alias); manifest built before AWS calls; target verification; restore point (current version IDs) recorded before uploads; SHA-256 checksummed uploads, `index.html` last; smoke test of every file, revision, Content-Type and security headers on every file, the manifest and the 404, redirect; on failure automatic restore of the previous revision and a second smoke test; prune only after success | `scripts/publish.py`, `scripts/smoke_test.py`, `scripts/site_manifest.py` |
 | Supply chain | Actions pinned by SHA; tools pinned and checksum-verified; `-lockfile=readonly`; Dependabot for Actions and Terraform | `scripts/ci/install-tools.sh`, workflows, `.github/dependabot.yml` |
 | CI | Credential-free; gitleaks full history; unit tests; shellcheck; actionlint; terraform fmt/validate/test; tflint; trivy | `.github/workflows/ci.yml` |
-| IAM templates | Plan/deploy policies pinned to exact ARNs; deploy policy explicitly denies destroy/escalation actions (`NeverDestroyOrEscalate`); Route 53 record-scoped conditions | `iam/*.tmpl`, verified by `iam/simulate.py` (47/47) |
-| IAM lifecycle: bootstrap, then pin | First deployment runs in CI under one-time bootstrap policies that need no resource IDs: read-only plan policy; deploy policy may create only a distribution tagged `Project=wtfa-site`, an ACM certificate for exactly `wtfa.bermanoc.net` (DNS, RSA_2048, tagged), the site bucket (Deny with `NotResource` for bucket create/guardrail changes elsewhere), and the site's records; explicit Deny of every CloudFront `Update*`/`Delete*`/`UntagResource`, ACM delete/export/untag/`UpdateCertificateOptions`, bucket/version deletion, ACLs, `iam:*`, `organizations:*`, `sts:AssumeRole` (`NeverModifyDestroyOrEscalate`). After `apply` the deploy job renders the pinned policies into the job summary (applies nothing); the owner then replaces the bootstrap policies with them | `iam/bootstrap-*-policy.json.tmpl`, `iam/render.py --bootstrap`, `deploy.yml` ("Show steady-state IAM policies pinned to these resources"), verified by `iam/simulate.py --bootstrap` (49/49) and Access Analyzer (no findings on the bootstrap permission policies) |
+| IAM templates | Plan/deploy policies pinned to exact ARNs; deploy policy explicitly denies destroy/escalation actions and bucket policy/lifecycle changes (`NeverDestroyOrEscalate`) and website content writes (`NoWebsiteContentWrites`); publisher policy needs no resource IDs and denies version deletion, bucket configuration, CloudFront changes and escalation; Route 53 record-scoped conditions | `iam/*.tmpl`, verified by `iam/simulate.py` (70/70) |
+| IAM lifecycle: bootstrap, then pin | First deployment runs in CI under one-time bootstrap policies that need no resource IDs: read-only plan policy; deploy policy may create only a distribution tagged `Project=wtfa-site`, an ACM certificate for exactly `wtfa.bermanoc.net` (DNS, RSA_2048, tagged), the site bucket (Deny with `NotResource` for bucket create/guardrail changes elsewhere), and the site's records; no website content writes or invalidation (the publisher's job); explicit Deny of every CloudFront `Update*`/`Delete*`/`UntagResource`, ACM delete/export/untag/`UpdateCertificateOptions`, bucket/version deletion, ACLs, `iam:*`, `organizations:*`, `sts:AssumeRole` (`NeverModifyDestroyOrEscalate`). After `apply` the owner renders the pinned policies locally from `terraform output` (no longer printed to the public job summary) and replaces the bootstrap policies with them | `iam/bootstrap-*-policy.json.tmpl`, `iam/render.py --bootstrap`, verified by `iam/simulate.py --bootstrap` (68/68) and Access Analyzer (no findings on plan, deploy, publish, bootstrap and state bucket policies) |
 
 ### Documented only (procedure, not enforced by code)
 
@@ -72,6 +131,9 @@ Out of scope: the application repository itself, AWS services' own security, and
 - GitHub: `production-plan` environment and `AWS_PLAN_ROLE_ARN`; required reviewer on `production` (M-1).
 - After the first CI `apply`: pin the policies (replace the bootstrap policies with the ones rendered from
   Terraform outputs).
+- Post-deployment review: environment `production-publish`, publisher role `wtfa-site-github-publish` with
+  `AWS_PUBLISH_ROLE_ARN`, and the updated pinned `wtfa-site-deploy` policy (steps a-e in the post-deployment
+  review section).
 - Repository settings (L-6); AWS Budgets alert. See section 6.
 
 ## 3. Findings
@@ -109,11 +171,13 @@ None.
      `NeverModifyDestroyOrEscalate` deny described in section 2), applied as inline policies
      `wtfa-site-plan-bootstrap` and `wtfa-site-deploy-bootstrap`, both roles with a 3600 s maximum session.
   2. The first deployment runs in CI (`apply`): plan job with the read-only role, deploy job after approval with
-     digest binding; after publishing it renders the pinned policies into the job summary (applies nothing).
+     digest binding; after publishing it rendered the pinned policies into the job summary (applies nothing). Since
+     the post-deployment review that step is removed: render locally from `terraform output`.
   3. Pin: the owner puts `wtfa-site-plan` / `wtfa-site-deploy` (rendered from Terraform outputs) on the roles and
      deletes the two bootstrap policies. The bootstrap window, and its residual risk (section 5), ends here.
 - **Regression tests:** `iam/simulate.py`, 47 cases, 0 unexpected decisions (run against rendered policies);
-  `iam/simulate.py --bootstrap`, 49 cases, 0 unexpected decisions (run against the real account);
+  `iam/simulate.py --bootstrap`, 49 cases, 0 unexpected decisions (run against the real account); after the
+  post-deployment review 70 and 68 cases (incl. 19 publisher cases each), 0 unexpected decisions;
   `tests/test_repository.py`: `test_no_wildcard_allows`, `test_deploy_policy_denies_destruction_and_escalation`,
   `test_plan_policy_is_read_only_except_the_lock`, `test_trust_policy_is_exact_repository_environment`,
   `test_bootstrap_wildcards_are_create_only_and_conditioned`, `test_bootstrap_never_modifies_existing_cloudfront_or_acm`,
@@ -222,7 +286,9 @@ None.
 - **Regression tests:** `test_publish.py` (all 20, e.g. `test_failed_smoke_test_never_deletes_and_reports_rollback`,
   `test_prunes_only_keys_unused_by_current_and_previous_revision`, `test_incorrect_distribution`,
   `test_bucket_policy_not_scoped_to_distribution`, `test_symlink_rejected`); `test_smoke.py` (all 10).
-- **Status:** Fixed in PR.
+- **Status:** Fixed in PR. Post-deployment review items 1, 4 and 6 move publishing to its own publisher role
+  without Terraform state, add automatic restore of the previous revision and extend the smoke test; see the
+  post-deployment review section.
 
 #### M-6 Plan guard checked only for deletes
 
@@ -253,7 +319,7 @@ None.
 | ID | Observation | Disposition |
 |---|---|---|
 | I-1 | The default `*.cloudfront.net` hostname also serves the site | Accepted: same content and headers; `<link rel="canonical">` points to `https://wtfa.bermanoc.net/`; blocking it would need a CloudFront Function (cost, complexity) |
-| I-2 | Account ID and resource names appear in workflow logs and plan output (public repository) | Accepted: identifiers, not secrets; plans are never uploaded as artifacts; sensitive values are not printed by the plan guard |
+| I-2 | Account ID and resource names appear in workflow logs and plan output (public repository) | Accepted: identifiers, not secrets; plans are never uploaded as artifacts; sensitive values are not printed by the plan guard. Since the post-deployment review (item 7) rendered IAM policies are no longer written to the job summary. Hiding identifiers is not an access-control boundary |
 | I-3 | Trivy AWS-0010: no CloudFront access logging | Accepted until 2027-12-31 (`.trivyignore.yaml`): no-analytics promise, visitor IPs, cost; enable temporarily during incidents |
 | I-4 | Trivy AWS-0089: no S3 server access logging | Accepted until 2027-12-31: only OAC and the deploy role reach the bucket; CloudTrail covers management events |
 | I-5 | Trivy AWS-0011: no WAF | Accepted until 2027-12-31: static GET/HEAD site, no backend; WAF costs at least ~$5/month plus requests |
@@ -268,20 +334,22 @@ None.
 
 | Suite | Command | Result |
 |---|---|---|
-| Python unit and negative-path tests | `python -m unittest discover -s tests` | 119 tests, OK (Python 3.13, Git Bash on Windows); final result in the PR's CI |
+| Python unit and negative-path tests | `python -m unittest discover -s tests` | 147 tests, OK (post-deployment review; 119 at commit `45a2b76`); final result in the PR's CI |
 | Terraform guard tests (mock providers) | `terraform -chdir=infra test` | 7 runs |
-| IAM simulation, steady state (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <DIR>` | 47 cases, 0 unexpected decisions |
-| IAM simulation, bootstrap (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <BOOTSTRAP_DIR> --bootstrap` | 49 cases, 0 unexpected decisions |
+| IAM simulation, steady state (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <DIR>` | 70 cases (incl. 19 publisher cases), 0 unexpected decisions, run against the real account |
+| IAM simulation, bootstrap (rendered policies, read-only API) | `python3 iam/simulate.py --rendered <BOOTSTRAP_DIR> --bootstrap` | 68 cases (incl. 19 publisher cases), 0 unexpected decisions, run against the real account |
+| IAM Access Analyzer | `python3 iam/render.py ... --validate` | No findings on plan, deploy, publish, bootstrap and state bucket policies (it caught the invalid action `s3:DeleteBucketLifecycle`, removed; `s3:PutLifecycleConfiguration` also governs lifecycle deletion) |
 | Static checks | CI job `validate` | see the PR's CI results |
 
 ## 5. Remaining risks and limitations
 
 - **Bootstrap window** (from the one-time grant until the policies are pinned; accepted by the owner, 2026-12-09):
   - `cloudfront:TagResource` is allowed on `distribution/*` with request tag `Project=wtfa-site` (CloudFront's
-    create-with-tags needs it and the new distribution's ID is unknown), and `CreateInvalidation` is allowed on
-    distributions tagged `Project=wtfa-site`. A compromised, approved deploy job could therefore tag an unrelated
-    distribution and invalidate its cache: cache flush and invalidation cost only. It cannot update, untag or
-    delete any distribution (explicit Deny).
+    create-with-tags needs it and the new distribution's ID is unknown). A compromised, approved deploy job could
+    therefore tag an unrelated distribution, which would then fall inside the publisher's tag-scoped invalidation
+    (cache flush and invalidation cost only). It cannot update, untag or delete any distribution (explicit Deny).
+    Since the post-deployment review the bootstrap deploy policy no longer grants `CreateInvalidation` or website
+    content writes; at the first deployment (2026-12-10) it did.
   - `CreateOriginAccessControl`, `CreateCachePolicy` and `CreateResponseHeadersPolicy` are allowed on `"*"` (AWS
     offers no resource type or condition keys for them), so extra free, unattached policies could be created.
   - Read (Get/List/Describe) on all distributions, CloudFront policies and us-east-1 certificates in the account.
@@ -291,13 +359,24 @@ None.
 - In steady state, CloudFront and ACM create APIs (which cannot be scoped to resource ARNs) are not granted to CI;
   replacing the distribution or certificate needs a new bootstrap grant (or, as a documented fallback, a local
   administrator apply).
-- The plan digest covers the planned change set; if computed attributes change between the plan and deploy jobs the
-  digest differs and the deploy fails closed. Re-run the workflow.
+- The plan digest is a change-set digest (prior and proposed values of every changed resource), not a
+  byte-identical plan; unchanged resources and plan metadata are not covered. If anything in the change set
+  changes between the plan and apply jobs the digest differs and the apply fails closed. Re-run the workflow.
+- Post-deployment review residual risks (accepted; details in that section): mixed-version window of a few
+  minutes without content-hashed names; identifiers in public logs; the publisher can overwrite and delete current
+  website objects (bounded by versioning and 30-day noncurrent retention; it cannot delete versions or change
+  lifecycle); `cloudfront:ListDistributions` read on `"*"`; tag-scoped invalidation relies on only administrator
+  and infrastructure identities being able to tag distributions.
+- Rollback-history retention and the bucket policy can be changed only by the owner's administrator identity
+  (deliberate local apply with `plan_guard.py --admin`); the one-time bootstrap deploy policy can create them for
+  a first deployment.
 - No WAF and no access logging (I-3 .. I-5); S3 data events are not logged by CloudTrail.
 - AWS Budgets alerts are notifications, not spending caps.
-- The deploy role can still change the configuration of its own pinned distribution and policies (for example the
-  origin or headers); review of the plan and the required reviewer are the controls for that.
+- The deploy (infrastructure) role can still change the configuration of its own pinned distribution and policies
+  (for example the origin or headers); review of the plan and the required reviewer are the controls for that.
 - Publishing trusts whatever is on `master`; branch protection and review on `master` are the control.
+- Automatic restore needs a previous revision: a first publish that fails verification is not restored (nothing is
+  deleted; fix forward or roll back manually).
 
 ## 6. Owner-only configuration
 
@@ -328,16 +407,20 @@ python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap
    disable administrator bypass (M-1).
 4. Run the first deployment from CI: Actions, "Manage production website", operation `apply`. Review the plan
    (16 creations), approve the deploy job; it re-plans with digest binding, applies, publishes, smoke-tests and
-   prints the pinned steady-state policies in the job summary.
+   printed the pinned steady-state policies in the job summary (done 2026-12-10; that summary step has since been
+   removed).
 5. Pin the policies: render them from Terraform outputs (`terraform -chdir=infra output -json` with admin
-   credentials, or copy them from the job summary) with `iam/render.py --terraform-outputs ... --validate`, run
-   `iam/simulate.py --rendered <DIR>` (47 cases), then `put-role-policy` `wtfa-site-deploy` and `wtfa-site-plan`
+   credentials) with `iam/render.py --terraform-outputs ... --validate`, run
+   `iam/simulate.py --rendered <DIR>` (47 cases at the time), then `put-role-policy` `wtfa-site-deploy` and `wtfa-site-plan`
    and `delete-role-policy` `wtfa-site-deploy-bootstrap` and `wtfa-site-plan-bootstrap`. This ends the bootstrap
    window; from then on publishing and infrastructure updates run only in CI.
 6. Recommended repository settings (L-6): strict required check, private vulnerability reporting, Actions
    SHA-pinning / allowed actions, approval for all outside contributors' fork runs, Dependabot security updates;
    remove any leftover AWS access-key secrets.
 7. Create an AWS Budgets cost alert for the account (alerts only; not a spending cap).
+8. Post-deployment review activation (not done; needs approval): steps a-e in the post-deployment review section
+   (`production-publish` environment, publisher role and `AWS_PUBLISH_ROLE_ARN`, merge, replace `wtfa-site-deploy`
+   in place, verify with `publish` and `plan`).
 
 ## 7. Cost impact
 
@@ -352,5 +435,9 @@ already exists and is shared; alias queries to CloudFront are free. S3 Standard 
 
 **In production (2026-12-10).** No Critical findings remain open and every finding is fixed. The first
 deployment ran from CI. The bootstrap window is closed: both roles now carry only the pinned policies, and a
-`publish` run on them succeeded. Section 6 steps 1-6 are done; the remaining open item is the AWS Budget
-alert (step 7). Section 5 lists the accepted residual risks.
+`publish` run on them succeeded. Section 6 steps 1-6 are done; the AWS Budget alert (step 7) is open.
+
+The post-deployment review items are fixed in code in this PR (item 7 partly). Items 1 and 2 (separate publisher
+role; no lifecycle, bucket policy or content writes for the infrastructure role) become effective only after the
+owner activates them (section 6 step 8, steps a-e); until then production keeps running on the current pinned
+policies. Section 5 and the post-deployment review list the accepted residual risks.

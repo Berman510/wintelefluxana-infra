@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import (ACCOUNT, ENV, OUTPUTS, ROOT, SITE_BUCKET, STATE_BUCKET, AwsFail, FakeRunner, deep,
+from helpers import (ACCOUNT, DIST_ID, ENV, ROOT, SITE_BUCKET, STATE_BUCKET, AwsFail, FakeRunner, deep,
                      distribution, site_bucket_responses)
 
 import publish
@@ -31,10 +31,10 @@ class PublishTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def publish(self, responses=None, outputs=None, env=None, smoke=ok_smoke, dry_run=False):
+    def publish(self, responses=None, env=None, smoke=ok_smoke, dry_run=False):
         runner = FakeRunner(responses or site_bucket_responses())
         sleeps = []
-        log = publish.run_publish(Aws(runner), outputs or dict(OUTPUTS), env or dict(ENV), self.site, REV, smoke,
+        log = publish.run_publish(Aws(runner), env or dict(ENV), self.site, REV, smoke,
                                   sleep=sleeps.append, dry_run=dry_run)
         return log, runner, sleeps
 
@@ -44,7 +44,7 @@ class PublishTests(unittest.TestCase):
         runner = FakeRunner(responses)
         runner_holder["r"] = runner
         with self.assertRaises(GuardError) as ctx:
-            publish.run_publish(Aws(runner), kw.get("outputs") or dict(OUTPUTS), kw.get("env") or dict(ENV),
+            publish.run_publish(Aws(runner), kw.get("env") or dict(ENV),
                                 self.site, REV, ok_smoke, sleep=lambda s: None)
         self.assertIn(contains, str(ctx.exception))
         writes = [o for o in runner.ops() if o.split()[1].startswith(("put", "delete", "create"))]
@@ -87,15 +87,82 @@ class PublishTests(unittest.TestCase):
         deleted = sorted(c[c.index("--key") + 1] for c in runner.calls if c[2] == "delete-object")
         self.assertEqual(deleted, ["assets/older.css", "stray.txt"])
 
-    def test_failed_smoke_test_never_deletes_and_reports_rollback(self):
+    def _with_previous(self, files=("index.html", "assets/site.css", "assets/old.css")):
         r = site_bucket_responses()
+        previous = {"schema": 1, "revision": "b" * 40, "files": {k: {} for k in files}}
+
+        def get_object(cmd):
+            Path(cmd[cmd.index("--output") - 1]).write_text(json.dumps(previous))
+            return {}
+        r["s3api get-object"] = get_object
         r["s3api list-objects-v2"] = {"Contents": [{"Key": "stale.css"}]}
+        return r
+
+    def test_first_publish_smoke_failure_deletes_nothing(self):
+        runner = FakeRunner(site_bucket_responses())
+        with self.assertRaises(GuardError) as ctx:
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, failing_smoke, sleep=lambda s: None)
+        self.assertIn("no previous revision", str(ctx.exception))
+        self.assertNotIn("s3api delete-object", runner.ops())
+        self.assertNotIn("s3api copy-object", runner.ops())
+
+    def test_restore_point_is_recorded_before_any_upload(self):
+        _, runner, _ = self.publish(self._with_previous())
+        ops = runner.ops()
+        self.assertLess(max(i for i, o in enumerate(ops) if o == "s3api head-object"), ops.index("s3api put-object"))
+        heads = sorted(c[c.index("--key") + 1] for c in runner.calls if c[2] == "head-object")
+        # only keys this publish overwrites, plus the manifest (assets/old.css is not overwritten)
+        self.assertEqual(heads, ["assets/site.css", "deploy-manifest.json", "index.html"])
+
+    def test_failed_smoke_test_restores_and_verifies_previous_revision(self):
+        checked = []
+
+        def smoke(m):
+            checked.append(m["revision"])
+            if m["revision"] == REV:
+                raise GuardError("hash mismatch")
+            return ["previous ok"]
+        runner = FakeRunner(self._with_previous())
+        with self.assertRaises(GuardError) as ctx:
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, smoke, sleep=lambda s: None)
+        msg = str(ctx.exception)
+        self.assertIn("Restored and verified previous revision " + "b" * 40, msg)
+        self.assertIn("Nothing was pruned", msg)
+        copies = {c[c.index("--key") + 1]: c[c.index("--copy-source") + 1] for c in runner.calls if c[2] == "copy-object"}
+        self.assertEqual(set(copies), {"index.html", "assets/site.css", "deploy-manifest.json"})
+        for key, source in copies.items():
+            self.assertTrue(source.endswith(f"?versionId=v-{key}"), source)
+        deleted = {c[c.index("--key") + 1] for c in runner.calls if c[2] == "delete-object"}
+        uploaded = {c[c.index("--key") + 1] for c in runner.calls if c[2] == "put-object"}
+        self.assertEqual(deleted, uploaded - {"index.html", "assets/site.css", "deploy-manifest.json"})
+        self.assertNotIn("stale.css", deleted)
+        self.assertNotIn("s3api delete-object-version", runner.ops())
+        self.assertEqual(runner.ops().count("cloudfront create-invalidation"), 2)
+        self.assertEqual(checked[-1], "b" * 40)
+
+    def test_restore_that_does_not_verify_is_reported(self):
+        runner = FakeRunner(self._with_previous())
+        with self.assertRaises(GuardError) as ctx:
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, failing_smoke, sleep=lambda s: None)
+        self.assertIn("did not verify", str(ctx.exception))
+        self.assertIn("docs/operations.md#content-rollback", str(ctx.exception))
+
+    def test_restore_copy_failure_is_reported(self):
+        r = self._with_previous()
+        r["s3api copy-object"] = AwsFail("AccessDenied")
         runner = FakeRunner(r)
         with self.assertRaises(GuardError) as ctx:
-            publish.run_publish(Aws(runner), dict(OUTPUTS), dict(ENV), self.site, REV, failing_smoke,
-                                sleep=lambda s: None)
-        self.assertIn("Nothing was deleted", str(ctx.exception))
-        self.assertNotIn("s3api delete-object", runner.ops())
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, failing_smoke, sleep=lambda s: None)
+        self.assertIn("Automatic restore failed", str(ctx.exception))
+
+    def test_unversioned_object_cannot_be_a_restore_point(self):
+        r = self._with_previous()
+        r["s3api head-object"] = {"VersionId": "null"}
+        runner = FakeRunner(r)
+        with self.assertRaises(GuardError) as ctx:
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, ok_smoke, sleep=lambda s: None)
+        self.assertIn("no version ID", str(ctx.exception))
+        self.assertNotIn("s3api put-object", runner.ops())
 
     def test_smoke_test_is_retried(self):
         attempts = []
@@ -114,7 +181,7 @@ class PublishTests(unittest.TestCase):
         r["s3api put-object"] = AwsFail("InternalError")
         runner = FakeRunner(r)
         with self.assertRaises(GuardError):
-            publish.run_publish(Aws(runner), dict(OUTPUTS), dict(ENV), self.site, REV, ok_smoke, sleep=lambda s: None)
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, ok_smoke, sleep=lambda s: None)
         self.assertNotIn("cloudfront create-invalidation", runner.ops())
         self.assertNotIn("s3api delete-object", runner.ops())
 
@@ -133,14 +200,34 @@ class PublishTests(unittest.TestCase):
         r["sts get-caller-identity"] = {"Account": "210987654321"}
         self.assertRejectedBeforeWrites("different AWS account", responses=r)
 
-    def test_state_from_another_account(self):
-        self.assertRejectedBeforeWrites("different AWS account", outputs={**OUTPUTS, "account_id": "210987654321"})
+    def test_never_uses_terraform_state(self):
+        _, runner, _ = self.publish()
+        for call in runner.calls:
+            self.assertNotIn(STATE_BUCKET, " ".join(call))
 
-    def test_wrong_hostname(self):
-        self.assertRejectedBeforeWrites("website_url", outputs={**OUTPUTS, "website_url": "https://evil.example"})
+    def test_distribution_found_by_alias(self):
+        _, runner, _ = self.publish()
+        gets = [c for c in runner.calls if c[2] == "get-distribution"]
+        self.assertEqual(gets[0][gets[0].index("--id") + 1], DIST_ID)
 
-    def test_wrong_website_bucket(self):
-        self.assertRejectedBeforeWrites("dedicated site bucket", outputs={**OUTPUTS, "website_bucket": "other-bucket"})
+    def test_no_distribution_with_the_alias(self):
+        r = site_bucket_responses()
+        r["cloudfront list-distributions"] = {"DistributionList": {"Items": []}}
+        self.assertRejectedBeforeWrites("found 0", responses=r)
+
+    def test_ambiguous_distribution_alias(self):
+        r = site_bucket_responses()
+        items = r["cloudfront list-distributions"]["DistributionList"]["Items"]
+        items.append({"Id": "ESECOND000000", "Aliases": {"Items": ["wtfa.bermanoc.net"]}})
+        self.assertRejectedBeforeWrites("found 2", responses=r)
+
+    def test_explicit_distribution_id_is_still_verified(self):
+        r = site_bucket_responses()
+        r["cloudfront get-distribution"] = distribution()   # ARN names DIST_ID, not the requested ID
+        self.assertRejectedBeforeWrites("ARN", responses=r, env={**ENV, "SITE_DISTRIBUTION_ID": "EOTHERDIST0000"})
+
+    def test_malformed_explicit_distribution_id(self):
+        self.assertRejectedBeforeWrites("malformed", env={**ENV, "SITE_DISTRIBUTION_ID": "x; rm -rf"})
 
     def test_state_bucket_as_website_bucket(self):
         env = {**ENV, "TF_STATE_BUCKET": SITE_BUCKET}
@@ -204,7 +291,7 @@ class PublishTests(unittest.TestCase):
                 path.write_text("x")
                 runner = FakeRunner(site_bucket_responses())
                 with self.assertRaises(GuardError) as ctx:
-                    publish.run_publish(Aws(runner), dict(OUTPUTS), dict(ENV), self.site, REV, ok_smoke)
+                    publish.run_publish(Aws(runner), dict(ENV), self.site, REV, ok_smoke)
                 self.assertIn(contains, str(ctx.exception))
                 self.assertEqual(runner.calls, [], "no AWS call before the content is validated")
                 path.unlink()
@@ -219,13 +306,13 @@ class PublishTests(unittest.TestCase):
             self.skipTest("cannot create symlinks here")
         runner = FakeRunner(site_bucket_responses())
         with self.assertRaises(GuardError) as ctx:
-            publish.run_publish(Aws(runner), dict(OUTPUTS), dict(ENV), self.site, REV, ok_smoke)
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, ok_smoke)
         self.assertIn("Symlink", str(ctx.exception))
         self.assertEqual(runner.calls, [])
 
     def test_revision_must_be_a_full_git_sha(self):
         with self.assertRaises(GuardError):
-            publish.run_publish(Aws(FakeRunner(site_bucket_responses())), dict(OUTPUTS), dict(ENV), self.site,
+            publish.run_publish(Aws(FakeRunner(site_bucket_responses())), dict(ENV), self.site,
                                 "main", ok_smoke)
 
 

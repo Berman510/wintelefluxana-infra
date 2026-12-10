@@ -1,8 +1,12 @@
 name: Manage production website
-# Manual only. Two jobs, two identities:
-#   plan   - environment production-plan, read-only role: state preflight, plan, plan guard (prints the plan).
-#   deploy - environment production (required reviewer), deploy role: re-plans, refuses anything that differs
-#            from the reviewed plan, applies, then publishes site/ and verifies the live revision.
+# Manual only. Three jobs, three identities, each limited to its own job:
+#   plan    - environment production-plan, read-only role: state preflight, plan, plan guard (prints the plan).
+#             For publish it also proves there are no pending infrastructure changes.
+#   apply   - (apply only) environment production (required reviewer), infrastructure role: re-plans, refuses
+#             anything that differs from the reviewed plan, applies. It cannot write website content.
+#   publish - (publish and apply) environment production-publish, publisher role: website objects and
+#             CloudFront invalidation only, no Terraform state, DNS or certificates. Uploads site/, verifies
+#             the live revision and restores the previous revision automatically if verification fails.
 # There is deliberately no destroy operation: see docs/decommission.md.
 on:
   workflow_dispatch:
@@ -80,9 +84,9 @@ jobs:
         if: always()
         run: rm -f infra/review.tfplan "$RUNNER_TEMP/review.json"
 
-  deploy:
+  apply:
     needs: plan
-    if: github.ref == 'refs/heads/master' && inputs.operation != 'plan'
+    if: github.ref == 'refs/heads/master' && inputs.operation == 'apply'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment:
@@ -104,7 +108,7 @@ jobs:
         with:
           terraform_version: '1.15.5'
           terraform_wrapper: false
-      - name: AWS credentials (deploy role, OIDC)
+      - name: AWS credentials (infrastructure role, OIDC)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
@@ -126,31 +130,42 @@ jobs:
             --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID" \
             --expect-digest "$REVIEWED_DIGEST"
       - name: Apply infrastructure
-        if: inputs.operation == 'apply'
         working-directory: infra
         run: terraform apply -input=false -lock-timeout=5m production.tfplan
-      - name: Publish site and verify the live revision
-        run: python3 scripts/publish.py
-      - name: Show steady-state IAM policies pinned to these resources
-        # After the first (bootstrap) deployment, replace the one-time bootstrap policies with these.
-        # Rendering only: nothing is applied, and the CI roles have no IAM permissions.
-        if: inputs.operation == 'apply'
-        env:
-          SUB_PREFIX: repo:${{ github.repository_owner }}@${{ github.repository_owner_id }}/${{ github.event.repository.name }}@${{ github.repository_id }}
-        run: |
-          terraform -chdir=infra output -json > "$RUNNER_TEMP/outputs.json"
-          python3 iam/render.py --out "$RUNNER_TEMP/iam" --terraform-outputs "$RUNNER_TEMP/outputs.json" \
-            --region "$AWS_REGION" --state-region "$TF_STATE_REGION" --github-sub-prefix "$SUB_PREFIX"
-          {
-            echo "## Steady-state IAM policies"
-            echo "If the roles still carry the one-time bootstrap policies, replace them (see iam/README.md#after-the-first-deployment-pin-the-policies)."
-            for f in deploy-policy plan-policy; do
-              echo "### $f.json"
-              echo '```json'
-              cat "$RUNNER_TEMP/iam/$f.json"
-              echo '```'
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove plan files
         if: always()
-        run: rm -rf infra/production.tfplan "$RUNNER_TEMP/production.json" "$RUNNER_TEMP/outputs.json" "$RUNNER_TEMP/iam"
+        run: rm -f infra/production.tfplan "$RUNNER_TEMP/production.json"
+
+  publish:
+    needs: [plan, apply]
+    # Runs after a successful apply, or straight after the plan job for the publish operation.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' && inputs.operation != 'plan'
+      && needs.plan.result == 'success'
+      && (needs.apply.result == 'success' || needs.apply.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production-publish
+      url: https://wtfa.bermanoc.net
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ROLE_ARN: ${{ vars.AWS_PUBLISH_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check deployment settings
+        run: python3 scripts/check_deploy_settings.py
+      - name: AWS credentials (publisher role, OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          role-session-name: wtfa-publish-${{ github.run_id }}-${{ github.run_attempt }}
+          role-duration-seconds: 1800
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
+      - name: Publish site, verify the live revision (restores the previous revision on failure)
+        run: python3 scripts/publish.py

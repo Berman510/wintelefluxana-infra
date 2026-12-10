@@ -24,6 +24,8 @@ class FakeSite:
         self.redirect = (301, f"{BASE}/")
         self.not_found_status = 404
         self.tamper = None
+        self.content_types = {e["key"]: e["content_type"] for e in entries}
+        self.header_overrides = {}   # path -> headers dict for that response only
 
     def __call__(self, url):
         if url.startswith("http://"):
@@ -32,13 +34,18 @@ class FakeSite:
         path = url[len(BASE) + 1:] or "index.html"
         if path == MANIFEST_KEY:
             import json
-            return Response(200, {}, json.dumps({**self.manifest, "revision": self.live_revision}).encode())
+            return Response(200, self._headers(path, "application/json"),
+                            json.dumps({**self.manifest, "revision": self.live_revision}).encode())
         if path in self.files:
             body = self.files[path]
             if path == self.tamper:
                 body += b"<!-- tampered -->"
-            return Response(200, dict(self.headers), body)
-        return Response(self.not_found_status, dict(self.headers), self.files["404.html"])
+            return Response(200, self._headers(path, self.content_types[path]), body)
+        return Response(self.not_found_status, self._headers("404", "text/html; charset=utf-8"), self.files["404.html"])
+
+    def _headers(self, path, content_type):
+        h = {**self.headers, "content-type": content_type}
+        return self.header_overrides.get(path, h)
 
 
 class SmokeTests(unittest.TestCase):
@@ -88,6 +95,28 @@ class SmokeTests(unittest.TestCase):
         site = FakeSite()
         site.redirect = (200, "")
         self.assertFails(site, "HTTPS")
+
+    def test_security_headers_checked_on_every_file(self):
+        for path in ("assets/site.js", "assets/logo.svg", "robots.txt", "404"):
+            with self.subTest(path):
+                site = FakeSite()
+                h = {**site.headers, "content-type": site.content_types.get(path, "text/html; charset=utf-8")}
+                del h["content-security-policy"]
+                site.header_overrides[path] = h
+                self.assertFails(site, "content-security-policy")
+
+    def test_manifest_response_checked(self):
+        site = FakeSite()
+        site.header_overrides[MANIFEST_KEY] = {**site.headers, "content-type": "text/plain"}
+        self.assertFails(site, "Content-Type")
+
+    def test_wrong_mime_type_detected(self):
+        for path, wrong in (("assets/site.js", "text/plain"), ("assets/site.css", "text/plain"),
+                            ("assets/logo.svg", "application/octet-stream"), ("index.html", "text/plain")):
+            with self.subTest(path):
+                site = FakeSite()
+                site.header_overrides[path] = {**site.headers, "content-type": wrong}
+                self.assertFails(site, "Content-Type")
 
     def test_custom_404_required(self):
         site = FakeSite()
