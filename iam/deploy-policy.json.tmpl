@@ -36,14 +36,8 @@
     {
       "Sid": "SiteBucketConfigurationWrite",
       "Effect": "Allow",
-      "Action": ["s3:PutBucketPolicy", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration", "s3:PutBucketTagging"],
+      "Action": ["s3:PutEncryptionConfiguration", "s3:PutBucketTagging"],
       "Resource": "arn:aws:s3:::${SITE_BUCKET}"
-    },
-    {
-      "Sid": "SiteObjectsPublish",
-      "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::${SITE_BUCKET}/*"
     },
     {
       "Sid": "CloudFrontDistribution",
@@ -54,9 +48,7 @@
         "cloudfront:UpdateDistribution",
         "cloudfront:ListTagsForResource",
         "cloudfront:TagResource",
-        "cloudfront:UntagResource",
-        "cloudfront:CreateInvalidation",
-        "cloudfront:GetInvalidation"
+        "cloudfront:UntagResource"
       ],
       "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/${DISTRIBUTION_ID}"
     },
@@ -142,6 +134,8 @@
       "Action": [
         "s3:DeleteBucket",
         "s3:DeleteBucketPolicy",
+        "s3:PutBucketPolicy",
+        "s3:PutLifecycleConfiguration",
         "s3:DeleteObjectVersion",
         "s3:PutBucketVersioning",
         "s3:PutBucketPublicAccessBlock",
@@ -159,6 +153,12 @@
         "sts:AssumeRole"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "NoWebsiteContentWrites",
+      "Effect": "Deny",
+      "Action": ["s3:PutObject", "s3:DeleteObject", "cloudfront:CreateInvalidation"],
+      "Resource": ["arn:aws:s3:::${SITE_BUCKET}/*", "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/*"]
     }
   ]
 }

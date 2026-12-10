@@ -3,11 +3,16 @@
 
 Rejects: unknown resources or types, deletes, replacements, forgets (removed blocks), imports, moved
 resources, incomplete/errored plans, unexpected variables, and DNS/bucket/alias values outside the
-production invariants. Prints a non-sensitive summary and a digest of the proposed changes, so an
-approved deployment can prove it applies the same change set that was reviewed in the plan job.
+production invariants. In CI it also rejects updates to the website bucket's guardrail settings (bucket policy,
+lifecycle, versioning, public access block, ownership): those are administrative changes (--admin, local only).
+
+Prints a non-sensitive summary and a change-set digest: SHA-256 over every changed resource's address,
+actions, prior values (before), proposed values (after) and their unknown/sensitive markers. An approved
+deployment re-plans and must produce the same digest, i.e. the same changes from the same starting point.
+It is not a byte-identical plan: unchanged resources and plan metadata are not part of the digest.
 
 Usage: plan_guard.py PLAN_JSON --mode {plan,apply,publish} --account ID --region R --zone-id Z
-                     [--expect-digest HEX] [--github-output FILE] [--summary FILE]
+                     [--admin] [--expect-digest HEX] [--github-output FILE] [--summary FILE]
 """
 from __future__ import annotations
 
@@ -39,6 +44,15 @@ ALLOWED_MANAGED = {
 ALLOWED_DATA = {"data.aws_caller_identity.current", "data.aws_route53_zone.site"}
 ALLOWED_ACTIONS = {"no-op", "create", "update", "read"}
 CHANGE_ACTIONS = {"create", "update"}
+# Settings that protect the bucket and its rollback history. CI may create them (first deployment) but only an
+# administrator may change them later; the deploy role's IAM policy denies these writes as well.
+ADMIN_ONLY_UPDATES = {
+    "aws_s3_bucket_policy.site",
+    "aws_s3_bucket_lifecycle_configuration.site",
+    "aws_s3_bucket_versioning.site",
+    "aws_s3_bucket_public_access_block.site",
+    "aws_s3_bucket_ownership_controls.site",
+}
 
 
 def _type_of(address: str) -> str:
@@ -85,7 +99,8 @@ def check_values(rc: dict, account: str, region: str, zone_id: str) -> None:
                 f"{address}: unexpected subject alternative names.")
 
 
-def guard(plan: dict, mode: str, account: str, region: str, zone_id: str) -> tuple[str, list[str]]:
+def guard(plan: dict, mode: str, account: str, region: str, zone_id: str,
+          admin: bool = False) -> tuple[str, list[str]]:
     require(mode in ("plan", "apply", "publish"), "mode must be plan, apply or publish.")
     require(plan.get("errored") is not True, "Terraform reported the plan as errored.")
     require(plan.get("complete", True) is True, "Plan is incomplete (deferred changes); refusing.")
@@ -114,10 +129,14 @@ def guard(plan: dict, mode: str, account: str, region: str, zone_id: str) -> tup
             require(set(actions) <= {"read", "no-op"}, f"{address}: unexpected data source action.")
             continue
         check_values(rc, account, region, zone_id)
+        require(admin or "update" not in actions or address not in ADMIN_ONLY_UPDATES,
+                f"{address}: changing this bucket guardrail is an administrative change; apply it locally with "
+                "the admin identity (docs/operations.md#infrastructure-changes).")
         if set(actions) & CHANGE_ACTIONS:
             summary.append(f"{'+'.join(actions)}: {address}")
-            changes.append({"address": address, "actions": actions, "after": change.get("after"),
-                            "after_unknown": change.get("after_unknown"),
+            changes.append({"address": address, "actions": actions,
+                            "before": change.get("before"), "before_sensitive": change.get("before_sensitive"),
+                            "after": change.get("after"), "after_unknown": change.get("after_unknown"),
                             "after_sensitive": change.get("after_sensitive")})
 
     if mode == "publish":
@@ -135,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--account", required=True)
     p.add_argument("--region", required=True)
     p.add_argument("--zone-id", required=True)
+    p.add_argument("--admin", action="store_true",
+                   help="allow changes to bucket guardrails (local administrator only; never in CI)")
     p.add_argument("--expect-digest")
     p.add_argument("--github-output")
     p.add_argument("--summary")
@@ -142,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with open(a.plan_json, encoding="utf-8") as fh:
             plan = json.load(fh)
-        digest, summary = guard(plan, a.mode, a.account, a.region, a.zone_id)
+        digest, summary = guard(plan, a.mode, a.account, a.region, a.zone_id, admin=a.admin)
         if a.expect_digest is not None:
             require(a.expect_digest == digest,
                     "This plan differs from the plan that was reviewed and approved. Run the operation again.")

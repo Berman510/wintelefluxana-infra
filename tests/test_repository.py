@@ -65,6 +65,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("name: production", DEPLOY)
         self.assertNotIn("upload-artifact", DEPLOY)
 
+    def _job(self, name):
+        jobs = DEPLOY.split("\njobs:\n", 1)[1]
+        return re.search(rf"(?ms)^  {name}:\n(.*?)(?=^  [a-z]+:\n|\Z)", jobs).group(1)
+
+    def test_publishing_uses_its_own_role_and_environment(self):
+        publish, apply = self._job("publish"), self._job("apply")
+        self.assertIn("name: production-publish", publish)
+        self.assertIn("vars.AWS_PUBLISH_ROLE_ARN", publish)
+        self.assertIn("scripts/publish.py", publish)
+        self.assertNotIn("terraform", publish)
+        self.assertNotIn("TF_STATE", publish.replace("TF_STATE_REGION", ""))
+        self.assertNotIn("publish.py", apply)
+        self.assertIn("vars.AWS_ROLE_ARN", apply)
+
+    def test_rendered_policies_are_not_published_in_logs(self):
+        self.assertNotIn("render.py", DEPLOY)
+        self.assertNotIn("terraform output", DEPLOY)
+
     def test_terraform_init_uses_readonly_lockfile(self):
         for text in (CI, DEPLOY):
             for line in text.splitlines():
@@ -145,7 +163,7 @@ class IamTemplateTests(unittest.TestCase):
     def test_templates_are_valid_iam_json(self):
         allowed_keys = {"Sid", "Effect", "Principal", "Action", "Resource", "NotResource", "Condition"}
         for name in ("trust-policy.json.tmpl", "plan-policy.json.tmpl", "deploy-policy.json.tmpl",
-                     "state-bucket-policy.json.tmpl", "bootstrap-plan-policy.json.tmpl",
+                     "state-bucket-policy.json.tmpl", "bootstrap-plan-policy.json.tmpl", "publish-policy.json.tmpl",
                      "bootstrap-deploy-policy.json.tmpl"):
             for st in self.statements(name):
                 self.assertLessEqual(set(st), allowed_keys, f"{name}: unsupported policy element")
@@ -231,6 +249,33 @@ class IamTemplateTests(unittest.TestCase):
             if writes:
                 self.assertEqual(st["Sid"], "StateLockFile")
                 self.assertTrue(st["Resource"].endswith(".tflock"))
+
+    def test_publisher_is_limited_to_website_content(self):
+        sts = self.statements("publish-policy.json.tmpl")
+        text = json.dumps(sts)
+        for forbidden in ("route53:", "acm:", "tfstate", "${STATE_BUCKET}", "s3:*", "cloudfront:Update"):
+            allows = json.dumps([s for s in sts if s["Effect"] == "Allow"])
+            self.assertNotIn(forbidden, allows.replace("arn:aws:s3:::w", "SITE"))
+        deny = next(s for s in sts if s["Effect"] == "Deny")
+        for action in ("s3:DeleteObjectVersion", "s3:PutLifecycleConfiguration", "s3:PutBucketPolicy",
+                       "s3:PutBucketVersioning", "cloudfront:TagResource", "iam:*"):
+            self.assertIn(action, deny["Action"])
+        inval = next(s for s in sts if s["Sid"] == "ProjectDistributionReadAndInvalidate")
+        self.assertEqual(inval["Condition"]["StringEquals"]["aws:ResourceTag/Project"], "wtfa-site")
+        self.assertIn("s3:GetObjectVersion", text)
+
+    def test_infrastructure_role_cannot_rewrite_content_or_history(self):
+        sts = self.statements("deploy-policy.json.tmpl")
+        allowed = {a for s in sts if s["Effect"] == "Allow"
+                   for a in (s["Action"] if isinstance(s["Action"], list) else [s["Action"]])}
+        for action in ("s3:PutLifecycleConfiguration", "s3:PutBucketPolicy", "cloudfront:CreateInvalidation"):
+            self.assertNotIn(action, allowed)
+        denied = {a for s in sts if s["Effect"] == "Deny" for a in s["Action"]}
+        for action in ("s3:PutLifecycleConfiguration", "s3:PutBucketPolicy", "s3:DeleteObjectVersion",
+                       "s3:PutObject", "s3:DeleteObject", "cloudfront:CreateInvalidation"):
+            self.assertIn(action, denied)
+        content = next(s for s in sts if s["Sid"] == "NoWebsiteContentWrites")
+        self.assertEqual(content["Resource"][0], "arn:aws:s3:::w/*")   # never the state bucket
 
     def test_trust_policy_is_exact_repository_environment(self):
         st = self.statements("trust-policy.json.tmpl")[0]

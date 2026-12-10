@@ -110,12 +110,15 @@ def site_bucket_responses() -> dict:
         "s3api delete-object": {},
         "s3api get-object": AwsFail("NoSuchKey"),
         "s3api list-objects-v2": {"Contents": []},
+        "cloudfront list-distributions": {"DistributionList": {"Items": [
+            {"Id": DIST_ID, "Aliases": {"Items": [HOST]}},
+            {"Id": "EOTHERDIST0000", "Aliases": {"Items": ["shop.bermanoc.net"]}}]}},
+        "s3api head-object": lambda cmd: {"VersionId": "v-" + cmd[cmd.index("--key") + 1]},
+        "s3api copy-object": {"CopyObjectResult": {}},
     })
     return r
 
 
-OUTPUTS = {"website_bucket": SITE_BUCKET, "distribution_id": DIST_ID, "website_url": f"https://{HOST}",
-           "account_id": ACCOUNT}
 
 
 def deep(obj):

@@ -11,10 +11,10 @@ inventories or rendered policies.
 ## 0. Summary and safety rules
 
 **What gets removed:** the 16 Terraform-managed resources in `infra/main.tf`, every website object version,
-the Terraform state bucket (`scripts/bootstrap-state.sh`), the two GitHub OIDC roles and their inline
-policies (bootstrap and/or pinned),
+the Terraform state bucket (`scripts/bootstrap-state.sh`), the three GitHub OIDC roles and their inline
+policies (plan and infrastructure roles: bootstrap and/or pinned; publisher role: `wtfa-site-publish`),
 the AWS Budget if one was created, the GitHub OIDC provider only if nothing else uses it, and the GitHub
-environments and variables.
+environments (`production-plan`, `production`, `production-publish`) and their variables.
 
 **What must survive (never delete or modify):**
 
@@ -33,7 +33,9 @@ environments and variables.
    anything anyway. CI has **no destroy path**: `deploy.yml` has no destroy operation, `plan_guard.py`
    rejects deletes, and both the one-time bootstrap deploy policy (`iam/bootstrap-deploy-policy.json.tmpl`)
    and the pinned deploy policy (`iam/deploy-policy.json.tmpl`) explicitly deny `Delete*` on CloudFront
-   and ACM and `s3:DeleteBucket`. (The legacy over-broad inline policy `wtfa-site-deploy`, which did grant
+   and ACM and `s3:DeleteBucket`. The publisher policy (`iam/publish-policy.json.tmpl`) can only write and
+   delete current website objects and invalidate the WTFA distribution; it explicitly denies
+   `s3:DeleteObjectVersion`, `s3:DeleteBucket` and CloudFront update/delete. (The legacy over-broad inline policy `wtfa-site-deploy`, which did grant
    those deletes on `*`, was deleted on 2026-12-09.)
 2. **Confirm before every destructive command.** The helpers in 0.2 refuse to continue unless you type the
    exact resource name. Do not paste destructive commands without the guard.
@@ -53,6 +55,11 @@ may carry the bootstrap inline policies (`wtfa-site-deploy-bootstrap`, `wtfa-sit
 pinned ones (`wtfa-site-deploy`, `wtfa-site-plan`), or both. §4.1 deletes whatever inline policies exist.
 If the stack is still not deployed when you decommission, section 3 has nothing to destroy: confirm that
 state is empty and go on.
+
+**Update (2026-12-10):** the stack was deployed from CI and the plan and infrastructure roles were pinned.
+Website publishing moves to a third role, `wtfa-site-github-publish` (inline policy `wtfa-site-publish`,
+GitHub environment `production-publish`, variable `AWS_PUBLISH_ROLE_ARN`). The owner creates it as a
+one-time step; until then it may not exist. §4.1 handles it either way.
 
 ### 0.1 Execution order
 
@@ -163,12 +170,14 @@ from the official AWS pages on 2026-12-09. S3 prices were not verified.
 | State bucket `wtfa-tfstate-<ACCOUNT_ID>-us-west-2` and its bucket policy | `aws s3api list-buckets`; `get-bucket-tagging` | Tags `Project=wtfa-site`, `Purpose=terraform-state`, `ManagedBy=bootstrap-state.sh` | `scripts/bootstrap-state.sh` (outside Terraform) | Yes, storage (KBs; negligible) | **Last.** Terraform state must be empty and backed up. `DenyStateDeletion` blocks deleting versions and the bucket until the policy is removed | §4.4 | `head-bucket` returns 404 |
 | State objects: `wtfa-site/production.tfstate` (all versions), `.tflock` | `list-object-versions --prefix wtfa-site/` | Key and bucket | Terraform backend | In the bucket's storage | Back up first (§2.5) | §4.4 `empty_bucket "$STATE_BUCKET"` | Gone with the bucket |
 | IAM role `wtfa-site-github-plan` and its inline policies (`wtfa-site-plan-bootstrap` until pinned, then `wtfa-site-plan`; either or both may exist) | `aws iam get-role`; `list-role-policies` | Trust names environment `production-plan` of this repo (immutable `repo:OWNER@ID/REPO@ID` subject) | Manual (`iam/README.md`) | No | None | §4.1 | `get-role` returns NoSuchEntity |
-| IAM role `wtfa-site-github-deploy` and its inline policies (`wtfa-site-deploy-bootstrap` until pinned, then `wtfa-site-deploy`; either or both may exist) | Same | Trust names environment `production` of this repo | Manual | No | None | §4.1 | Same |
+| IAM role `wtfa-site-github-deploy` (infrastructure role) and its inline policies (`wtfa-site-deploy-bootstrap` until pinned, then `wtfa-site-deploy`; either or both may exist) | Same | Trust names environment `production` of this repo | Manual | No | None | §4.1 | Same |
+| IAM role `wtfa-site-github-publish` (publisher role) and its inline policy `wtfa-site-publish` (may not exist if the owner never created it) | Same | Trust names environment `production-publish` of this repo; tag `Project=wtfa-site` | Manual (`iam/README.md`) | No | None | §4.1 | Same |
 | IAM users or access keys (none expected; the access-key fallback was removed) | `aws iam list-users`; inventory `iam-user` | A name with `wtfa`/`wintelefluxana`; CloudTrail | Manual | No | Keys, policies, groups, login profile go first | §4.1 (only if found) | Inventory has no `iam-user` |
-| GitHub OIDC provider `token.actions.githubusercontent.com` | `aws iam list-open-id-connect-providers` | Created for this project on 2026-12-09. Remove it only if no role outside `wtfa-site-*` trusts it | Manual | No | The roles are deleted first | §4.2 (conditional) | Decision recorded (§8) |
+| GitHub OIDC provider `token.actions.githubusercontent.com` | `aws iam list-open-id-connect-providers` | Created for this project on 2026-12-09. Remove it only if no role outside `wtfa-site-*` (the plan, infrastructure and publisher roles) trusts it | Manual | No | The roles are deleted first | §4.2 (conditional) | Decision recorded (§8) |
 | AWS Budget (suggested name `wtfa-site-monthly`; none at the time of writing) | `aws budgets describe-budgets` | Name, and the owner's own record | Manual | No (Budgets monitoring is free) | None; keep it until the billing check in §8 if you want alerts | §4.3 | No budget with `wtfa` in its name |
 | CloudWatch log groups and alarms (none by default; CloudFront logging is off, Trivy exception AWS-0010) | `describe-log-groups` / `describe-alarms` with prefix `wtfa`, in us-west-2 and us-east-1 | Name and creation event | Manual | Yes if any exist | None | §4.3 | Empty queries |
 | Leftovers from failed or interrupted deploys (a duplicate certificate, a distribution or bucket that is not in state, records without state) | §5 | Alias, domain, origin, CloudTrail session `wtfa-deploy-*`, historical state | None (orphans) | Depends | Same as the Terraform type | §6 import-and-destroy, or the manual commands in §6.2 | Inventory `resources: []` |
+| GitHub environments `production-plan`, `production`, `production-publish` and their variables (`AWS_PLAN_ROLE_ARN`, `AWS_ROLE_ARN`, `AWS_PUBLISH_ROLE_ARN`, and the shared settings) | `gh api "repos/$REPO/environments"`; `gh variable list` | This repository | Manual (GitHub settings) | No | Delete after the roles, so no run can start | §7 | §8 environments query is empty |
 | Local files: state backups, plans, inventories, rendered IAM policies (outside the repo) | `ls "$WORK"`, render `--out` directory | You created them | You | No | Keep until §8 passes | Encrypt the state backup, delete the rest | - |
 
 ## 2. Pre-decommission checklist
@@ -192,7 +201,7 @@ IAM, Route 53 and Budgets are global (CloudTrail records them in us-east-1).
 ### 2.2 Disable automated deployments, prove nothing is running
 
 ```bash
-gh workflow disable "Manage production website" -R "$REPO"
+gh workflow disable "Manage production website" -R "$REPO"     # stops plan, apply and publish runs
 gh workflow list -R "$REPO" --all                               # "Manage production website" shows disabled_manually
 gh run list -R "$REPO" --workflow deploy.yml --limit 20 \
   --json databaseId,status,createdAt --jq '.[] | select(.status != "completed")'   # expect no output
@@ -232,6 +241,7 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
 # Buckets and roles
 aws s3api list-buckets --query "Buckets[?starts_with(Name, 'wtfa-')].Name" --output text
 aws iam list-roles --query "Roles[?starts_with(RoleName, 'wtfa-site-')].[RoleName,Arn]" --output text
+# expect wtfa-site-github-plan, wtfa-site-github-deploy and (once created) wtfa-site-github-publish
 ```
 
 Stop if the two sources disagree, for example if the alias match finds a distribution that Terraform does
@@ -273,7 +283,7 @@ Optional content backup. The site source is in git, but this keeps exactly what 
 - [ ] Admin identity verified (`right_account`), not a CI role
 - [ ] Zone ID verified public `bermanoc.net`; `zone-before.json` saved
 - [ ] Deploy workflow disabled; no active run; no `.tflock`
-- [ ] Distribution, certificate, records, buckets and roles cross-checked
+- [ ] Distribution, certificate, records, buckets and roles (plan, infrastructure, publisher) cross-checked
 - [ ] `inventory-before.json` reviewed; every `uncertain` item decided
 - [ ] State versions backed up outside the repo
 - [ ] Destroy plan reviewed (§3.3) **before** emptying the bucket
@@ -400,10 +410,10 @@ Run §5 (orphan discovery) before this section, and finish 4.1-4.3 before 4.4.
 ### 4.1 IAM roles (admin identity, independent of these roles)
 
 Deleting the roles revokes all CI access. Sessions already issued expire on their own, after at most
-1800 s (plan) or 3600 s (deploy).
+1800 s (plan and publish) or 3600 s (deploy).
 
 ```bash
-for role in wtfa-site-github-plan wtfa-site-github-deploy; do
+for role in wtfa-site-github-plan wtfa-site-github-deploy wtfa-site-github-publish; do
   echo "== $role"
   aws iam get-role --role-name "$role" --query 'Role.[Arn,AssumeRolePolicyDocument]' --output json || continue
   aws iam list-role-policies --role-name "$role" --output text
@@ -413,16 +423,21 @@ done
 ```
 
 Before deleting, confirm the trust policy names `token.actions.githubusercontent.com` and an
-`...wintelefluxana-infra@...:environment:production[-plan]` subject. Expected inline policies:
-`wtfa-site-plan-bootstrap` and/or `wtfa-site-plan` on the plan role, `wtfa-site-deploy-bootstrap` and/or
-`wtfa-site-deploy` on the deploy role (the bootstrap ones remain if the pin step was never done). No
-attached policies are expected. `delete_role` deletes **every** inline policy the role has, whatever its
+`...wintelefluxana-infra@...:environment:production`, `...:production-plan` or `...:production-publish`
+subject. Expected inline policies: `wtfa-site-plan-bootstrap` and/or `wtfa-site-plan` on the plan role,
+`wtfa-site-deploy-bootstrap` and/or `wtfa-site-deploy` on the deploy role (the bootstrap ones remain if
+the pin step was never done), and `wtfa-site-publish` on the publisher role (`NoSuchEntity` for that role
+just means it was never created). No attached policies are expected. `delete_role` deletes **every** inline policy the role has, whatever its
 name, then detaches managed policies, then deletes the role. Then, for each role:
 
 ```bash
 delete_role() {
   local role="$1" p
-  [[ "$role" == wtfa-site-github-plan || "$role" == wtfa-site-github-deploy ]] || { echo "Refusing $role" >&2; return 1; }
+  case "$role" in
+    wtfa-site-github-plan|wtfa-site-github-deploy|wtfa-site-github-publish) ;;
+    *) echo "Refusing $role" >&2; return 1 ;;
+  esac
+  aws iam get-role --role-name "$role" >/dev/null || { echo "$role does not exist; nothing to do."; return 0; }
   right_account && confirm "$role" || return 1
   for p in $(aws iam list-role-policies --role-name "$role" --query 'PolicyNames[]' --output text | nocr); do
     aws iam delete-role-policy --role-name "$role" --policy-name "$p" && echo "deleted inline $p"
@@ -434,6 +449,7 @@ delete_role() {
 }
 delete_role wtfa-site-github-plan
 delete_role wtfa-site-github-deploy
+delete_role wtfa-site-github-publish
 ```
 
 Detaching a customer-managed policy does not delete it. If a policy was created only for these roles
@@ -450,7 +466,10 @@ aws iam list-roles \
   --query "Roles[?contains(to_string(AssumeRolePolicyDocument), 'token.actions.githubusercontent.com')].RoleName" --output text
 ```
 
-- **Any output** (other roles trust it): the provider is shared. **Preserve** it and record the role names
+Ignore the project's own `wtfa-site-github-plan`, `wtfa-site-github-deploy` and `wtfa-site-github-publish`
+(they should already be deleted by 4.1).
+
+- **Any other output** (roles outside `wtfa-site-*` trust it): the provider is shared. **Preserve** it and record the role names
   in your decommission notes.
 - **No output:** it served only this project, which matches its 2026-12-09 creation. It costs nothing,
   but removing it shrinks the attack surface:
@@ -542,13 +561,14 @@ for spec in us-east-1:CreateDistribution us-east-1:CreateOriginAccessControl us-
     --lookup-attributes AttributeKey=EventName,AttributeValue="$e" \
     --query 'Events[].[EventTime,Username,join(`,`, Resources[].ResourceName || `[]`)]' --output text
 done > "$WORK/cloudtrail-creates.txt"
-grep -E 'wtfa-(deploy|plan)-|wtfa|<ADMIN_USER_OR_SESSION>' "$WORK/cloudtrail-creates.txt"
+grep -E 'wtfa-(deploy|plan|publish)-|wtfa|<ADMIN_USER_OR_SESSION>' "$WORK/cloudtrail-creates.txt"
 ```
 
-CI sessions are named `wtfa-plan-<run_id>-<attempt>` and `wtfa-deploy-<run_id>-<attempt>`, and that name
-is the `Username` in CloudTrail; the first deployment also runs in CI, as a `wtfa-deploy-*` session. The
-state bucket bootstrap, the one-time IAM grant, the pin step and any local fallback deployment show your
-admin user or session name. For any event that interests you, read the full event (`lookup-events ... --query 'Events[].CloudTrailEvent'`)
+CI sessions are named `wtfa-plan-<run_id>-<attempt>`, `wtfa-deploy-<run_id>-<attempt>` (infrastructure)
+and `wtfa-publish-<run_id>-<attempt>` (website objects and invalidations only), and that name is the
+`Username` in CloudTrail; the first deployment also runs in CI, as a `wtfa-deploy-*` session. The state
+bucket bootstrap, the one-time IAM grant, the pin step, the creation of the publisher role and any local
+fallback deployment show your admin user or session name. For any event that interests you, read the full event (`lookup-events ... --query 'Events[].CloudTrailEvent'`)
 to get the created resource ID, then check whether it still exists.
 
 ```bash
@@ -720,20 +740,20 @@ Never touch `Berman510/wintelefluxana`.
 
 ```bash
 gh workflow disable "Manage production website" -R "$REPO"      # if not already done in 2.2
-for env in production production-plan; do
+for env in production production-plan production-publish; do
   echo "== $env"; gh variable list -R "$REPO" --env "$env"; gh secret list -R "$REPO" --env "$env"
 done
 gh variable list -R "$REPO"; gh secret list -R "$REPO"           # secrets: expect none anywhere
 
-confirm "delete variables" && for env in production production-plan; do
+confirm "delete variables" && for env in production production-plan production-publish; do
   for v in $(gh variable list -R "$REPO" --env "$env" --json name --jq '.[].name' | nocr); do
     gh variable delete "$v" -R "$REPO" --env "$env"
   done
 done
-# Repository-level copies, if any (AWS_ACCOUNT_ID, AWS_REGION, TF_STATE_BUCKET, TF_STATE_REGION, ROUTE53_ZONE_ID, AWS_ROLE_ARN, AWS_PLAN_ROLE_ARN):
+# Repository-level copies, if any (AWS_ACCOUNT_ID, AWS_REGION, TF_STATE_BUCKET, TF_STATE_REGION, ROUTE53_ZONE_ID, AWS_ROLE_ARN, AWS_PLAN_ROLE_ARN, AWS_PUBLISH_ROLE_ARN):
 # gh variable delete <NAME> -R "$REPO"
 
-for env in production production-plan; do
+for env in production production-plan production-publish; do
   confirm "$env" && gh api -X DELETE "repos/$REPO/environments/$env"
 done
 gh api "repos/$REPO/environments" --jq '.environments[].name'   # expect no output
@@ -747,9 +767,8 @@ repository read-only and keeps the code, history, issues and PRs.
 
 **Restoring hosting later:**
 
-1. `gh repo unarchive "$REPO" --yes`.
-Everything except the state bucket, the one-time IAM grant and the pin step runs in CI. See
-[operations.md](operations.md) and `iam/README.md` for the full procedure.
+Everything except the state bucket, the one-time IAM grant (including the publisher role) and the pin step
+runs in CI. See [operations.md](operations.md) and `iam/README.md` for the full procedure.
 
 1. `gh repo unarchive "$REPO" --yes`. Add `deploy.yml` back if it was removed, and re-enable the workflow.
 2. Re-run `scripts/bootstrap-state.sh` ([State bucket bootstrap](operations.md#state-bucket-bootstrap))
@@ -764,19 +783,27 @@ Everything except the state bucket, the one-time IAM grant and the pin step runs
    ```
 
    If the OIDC provider was deleted, recreate it. Apply `state-bucket-policy.json` to the state bucket.
-   Create both roles (`trust-plan.json`, `trust-deploy.json`, max session 3600 s) with the inline policies
-   `wtfa-site-plan-bootstrap` (`bootstrap-plan-policy.json`) and `wtfa-site-deploy-bootstrap`
-   (`bootstrap-deploy-policy.json`), per `iam/README.md`. Recreate the `production` and `production-plan`
-   environments (master only, with a required reviewer on `production`) and the variables, including
-   `AWS_PLAN_ROLE_ARN` and `AWS_ROLE_ARN`.
+   Create the plan and infrastructure roles (`trust-plan.json`, `trust-deploy.json`, max session 3600 s)
+   with the inline policies `wtfa-site-plan-bootstrap` (`bootstrap-plan-policy.json`) and
+   `wtfa-site-deploy-bootstrap` (`bootstrap-deploy-policy.json`), and the publisher role
+   `wtfa-site-github-publish` (`trust-publish.json`, max session 3600 s, tag `Project=wtfa-site`) with the
+   inline policy `wtfa-site-publish` (`publish-policy.json`; it needs no resource IDs, so the bootstrap
+   rendering is already final), per `iam/README.md`. Recreate the `production-plan`, `production` (required
+   reviewer) and `production-publish` environments, all limited to `master`, and the variables, including
+   `AWS_PLAN_ROLE_ARN`, `AWS_ROLE_ARN` and `AWS_PUBLISH_ROLE_ARN` (on `production-publish`).
 4. First deployment from CI: Actions, "Manage production website", operation `apply`. The plan job plans
-   the 16 creations; after approval the deploy job applies, publishes, smoke-tests and prints the pinned
-   steady-state IAM policies in the job summary.
-5. Pin (admin identity, one-time): render the pinned policies from the new Terraform outputs
-   (`iam/render.py --terraform-outputs ...`, or copy them from the job summary), validate and simulate
-   them, put the inline policies `wtfa-site-plan` and `wtfa-site-deploy`, then delete
-   `wtfa-site-plan-bootstrap` and `wtfa-site-deploy-bootstrap`. From then on publishing and infrastructure
-   updates run in CI.
+   the 16 creations; after approval the apply job applies with the infrastructure role, then the publish
+   job uploads the site with the publisher role, smoke-tests it and restores the previous revision if
+   verification fails (there is no previous revision on the first publish). No IAM policies are printed
+   in the job summary.
+5. Pin (admin identity, one-time): render the pinned plan and deploy policies locally, outside the repo,
+   from the new Terraform outputs (`terraform -chdir=infra output -json > ../wtfa-outputs.json`, then
+   `python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2
+   --github-sub-prefix "repo:OWNER@OWNER_ID/REPO@REPO_ID" --validate`), simulate them
+   (`python3 iam/simulate.py --rendered ../wtfa-iam-rendered`), put the inline policies `wtfa-site-plan` and
+   `wtfa-site-deploy`, then delete `wtfa-site-plan-bootstrap` and `wtfa-site-deploy-bootstrap`. The
+   publisher policy does not change. From then on infrastructure updates (operation `apply`) and
+   publishing (operation `publish`) run in CI, each with its own role.
 
 Never commit rendered policies, outputs, state or plans.
 
@@ -799,6 +826,9 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
   --query "ResourceRecordSets[?Name=='$SITE_HOST.' || ends_with(Name, '.$SITE_HOST.')].[Name,Type]" --output text  # empty
 aws s3api list-buckets --query "Buckets[?starts_with(Name, 'wtfa-site-') || starts_with(Name, 'wtfa-tfstate-')].Name" --output text  # empty
 aws iam list-roles --query "Roles[?starts_with(RoleName, 'wtfa-site-')].RoleName" --output text               # empty
+for role in wtfa-site-github-plan wtfa-site-github-deploy wtfa-site-github-publish; do
+  aws iam get-role --role-name "$role" >/dev/null 2>&1 && echo "STILL EXISTS: $role"
+done                                                            # no output
 aws iam list-open-id-connect-providers --output text            # provider absent, or kept with the decision recorded
 aws budgets describe-budgets --account-id "$ACCOUNT_ID" --query 'Budgets[].BudgetName' --output text            # no wtfa budget
 for r in "$REGION" us-east-1; do
@@ -806,7 +836,8 @@ for r in "$REGION" us-east-1; do
   aws cloudwatch describe-alarms --region "$r" --alarm-name-prefix wtfa --query 'MetricAlarms[].AlarmName' --output text
 done                                                            # empty
 gh workflow list -R "$REPO" --all                               # deploy workflow disabled or removed
-gh api "repos/$REPO/environments" --jq '.environments[].name'   # empty
+gh api "repos/$REPO/environments" --jq '.environments[].name'   # empty (no production-plan, production, production-publish)
+gh variable list -R "$REPO"                                     # no WTFA variables (AWS_*_ROLE_ARN and the rest)
 
 # Shared resources intact: the zone exists and only WTFA records disappeared
 aws route53 get-hosted-zone --id "$ZONE_ID" --query 'HostedZone.Name' --output text   # bermanoc.net.
@@ -860,8 +891,8 @@ trail.
 
 ## 9. Maintenance rule
 
-Any change that adds an AWS resource, a bootstrap dependency, an IAM identity or a recurring cost must
-update the §1 inventory and this runbook **in the same PR**. `tests/test_repository.py` fails CI if any
+Any change that adds an AWS resource, a bootstrap dependency, an IAM identity, a GitHub environment or
+variable, or a recurring cost must update the §1 inventory and this runbook **in the same PR**. `tests/test_repository.py` fails CI if any
 Terraform resource type used in `infra/*.tf` does not appear in this file.
 
 ## 10. Known gaps
@@ -881,5 +912,5 @@ Terraform resource type used in `infra/*.tf` does not appear in this file.
 
 **Shared resources to preserve (repeat):** the `bermanoc.net` public hosted zone and all non-WTFA records;
 the `deploy.bermanoc.net` zone; unrelated CloudFront distributions and ACM certificates; other S3 buckets,
-IAM roles and users; the GitHub OIDC provider whenever another role trusts it; the
+IAM roles and users; the GitHub OIDC provider whenever a role outside `wtfa-site-*` trusts it; the
 `Berman510/wintelefluxana` repository; this repository's code, history, issues and PRs.

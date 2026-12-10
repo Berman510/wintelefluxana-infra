@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify the live site serves exactly the published revision, with the expected security behaviour.
 
-Checks every manifest file by SHA-256 over HTTPS, the deployed revision, the HTTP->HTTPS redirect,
-the security response headers and the custom 404 page.
+Checks every manifest file over HTTPS by SHA-256, Content-Type and security response headers; the deployed
+revision; the custom 404 page (body and headers); and the HTTP->HTTPS redirect.
 
 Usage: smoke_test.py [--base-url https://wtfa.bermanoc.net] MANIFEST_JSON
 """
@@ -18,7 +18,10 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Callable
 
+from site_manifest import CONTENT_TYPES
 from wtfa_common import EXPECTED_HEADERS, HOSTNAME, MANIFEST_KEY, GuardError, require
+
+MANIFEST_CONTENT_TYPE = "application/json"
 
 
 @dataclass
@@ -56,6 +59,12 @@ def check_headers(resp: Response, what: str) -> None:
             require(got == want, f"{what}: header {name} is {got!r}, expected {want!r}.")
 
 
+def check_content_type(resp: Response, key: str, what: str) -> None:
+    want = MANIFEST_CONTENT_TYPE if key == MANIFEST_KEY else CONTENT_TYPES["." + key.rsplit(".", 1)[-1].lower()]
+    got = resp.headers.get("content-type", "")
+    require(got == want, f"{what}: Content-Type is {got!r}, expected {want!r}.")
+
+
 def verify(base_url: str, manifest: dict, fetch: Fetch = http_fetch, http_url: str | None = None) -> list[str]:
     base = base_url.rstrip("/")
     results = []
@@ -66,12 +75,14 @@ def verify(base_url: str, manifest: dict, fetch: Fetch = http_fetch, http_url: s
         r = fetch(url)
         require(r.status == 200, f"{url} returned HTTP {r.status}.")
         require(hashlib.sha256(r.body).hexdigest() == meta["sha256"], f"{url} does not match the published file.")
-        if key == "index.html":
-            check_headers(r, url)
-    results.append(f"{len(files)} files match the published SHA-256 hashes.")
+        check_content_type(r, key, url)
+        check_headers(r, url)
+    results.append(f"{len(files)} files match the published SHA-256 hashes, MIME types and security headers.")
 
     r = fetch(f"{base}/{MANIFEST_KEY}")
     require(r.status == 200, f"{MANIFEST_KEY} returned HTTP {r.status}.")
+    check_content_type(r, MANIFEST_KEY, MANIFEST_KEY)
+    check_headers(r, MANIFEST_KEY)
     live = json.loads(r.body or b"{}")
     require(live.get("revision") == manifest["revision"],
             f"Live revision {live.get('revision')!r} is not the published revision {manifest['revision']!r}.")
@@ -81,7 +92,9 @@ def verify(base_url: str, manifest: dict, fetch: Fetch = http_fetch, http_url: s
     r = fetch(missing)
     require(r.status == 404, f"Missing page returned HTTP {r.status}, expected 404.")
     require(hashlib.sha256(r.body).hexdigest() == files["404.html"]["sha256"], "Missing page is not the custom 404.")
-    results.append("Unknown paths return the custom 404 page.")
+    check_content_type(r, "404.html", missing)
+    check_headers(r, missing)
+    results.append("Unknown paths return the custom 404 page with the security headers.")
 
     insecure = http_url or base.replace("https://", "http://", 1)
     r = fetch(f"{insecure}/")

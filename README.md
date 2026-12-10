@@ -4,7 +4,7 @@ Static landing page and infrastructure for **https://wtfa.bermanoc.net**, the we
 **WTFA / Windows Telemetry & Failure Analysis**, published from
 [`Berman510/wintelefluxana`](https://github.com/Berman510/wintelefluxana). This repository hosts the public
 website only: a private S3 bucket behind CloudFront, deployed with Terraform from a manual GitHub Actions
-workflow. It does not install, host or receive telemetry from the monitoring application.
+workflow that uses three separate OIDC identities (plan, infrastructure, publisher). It does not install, host or receive telemetry from the monitoring application.
 
 > **Status**
 >
@@ -13,14 +13,24 @@ workflow. It does not install, host or receive telemetry from the monitoring app
 > decisions) and checked with IAM Access Analyzer; a credentialed `terraform plan` succeeded before hardening.
 >
 > **Deployed 2026-12-10** from CI (`apply`), then pinned; a `publish` run on the pinned policies succeeded.
+>
+> **Pending owner activation (this branch):** the separate publisher identity (`wtfa-site-github-publish`,
+> environment `production-publish`, variable `AWS_PUBLISH_ROLE_ARN`) and the updated pinned infrastructure
+> policy are not yet created or applied in AWS. Until then the `publish` job fails closed. Order: create the
+> environment, role and variable; merge; replace the infrastructure role policy; run `publish`, then `plan`.
+> See [iam/README.md](iam/README.md). Code-level checks: 147 unit tests, 7 `terraform test` tests, IAM
+> simulation 70 pinned and 68 bootstrap cases (0 unexpected), no Access Analyzer findings.
+>
 > Lifecycle (for re-creating the stack), all deployments from CI:
 >
 > 1. One-time IAM grant (owner/admin): render the bootstrap policies with
->    `iam/render.py --bootstrap`, simulate them, apply the state bucket policy, create the plan role and put
->    the bootstrap policies on both roles; configure the GitHub environments and variables.
-> 2. First deployment from CI: **Manage production website**, operation `apply`. The job summary shows the
->    steady-state policies pinned to the created resources.
-> 3. Pin (one-time, owner/admin): replace the bootstrap policies with the pinned policies. From then on
+>    `iam/render.py --bootstrap`, simulate them, apply the state bucket policy, create the plan,
+>    infrastructure and publisher roles, put the bootstrap policies on the plan and infrastructure roles and
+>    the publisher policy (no resource IDs, unchanged after deployment) on the publisher role; configure the
+>    GitHub environments and variables.
+> 2. First deployment from CI: **Manage production website**, operation `apply`.
+> 3. Pin (one-time, owner/admin): render the pinned policies **locally** from `terraform output -json`
+>    (they are not printed to the public job summary) and replace the bootstrap policies. From then on
 >    publishing and infrastructure updates run only from CI.
 >
 > See [docs/operations.md](docs/operations.md) and [iam/README.md](iam/README.md).
@@ -30,7 +40,7 @@ workflow. It does not install, host or receive telemetry from the monitoring app
 | [docs/operations.md](docs/operations.md) | Setup, first deployment, publishing, rollback, incidents, cost |
 | **[docs/decommission.md](docs/decommission.md)** | **Kill switch: take the site offline, remove everything, verify nothing is left** |
 | [docs/security-review.md](docs/security-review.md) | Threat model, findings, accepted risks |
-| [iam/README.md](iam/README.md) | Plan and deploy roles, trust policies, rendering and simulation |
+| [iam/README.md](iam/README.md) | Plan, infrastructure and publisher roles, trust policies, rendering and simulation |
 | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
 ## Architecture
@@ -42,13 +52,21 @@ flowchart LR
   ACM["ACM certificate<br/>us-east-1, DNS validated"] --> CF
   CF -->|"OAC, SigV4"| S3["Private S3 site bucket<br/>versioned, 30-day noncurrent"]
   subgraph GHA[GitHub Actions: Manage production website]
-    Plan["plan job<br/>env production-plan<br/>read-only role"] -->|reviewed digest| Deploy["deploy job<br/>env production<br/>deploy role"]
+    Plan["plan job<br/>env production-plan<br/>read-only role"] -->|reviewed digest| Apply["apply job (apply only)<br/>env production, reviewer<br/>infrastructure role"]
+    Plan -->|no pending changes| Publish["publish job<br/>env production-publish<br/>publisher role"]
+    Apply --> Publish
   end
   Plan -->|plan + lock| State["Separate state bucket<br/>wtfa-tfstate-&lt;ACCOUNT_ID&gt;-us-west-2"]
-  Deploy -->|apply| CF
-  Deploy -->|publish site/| S3
-  Deploy --> State
+  Apply -->|apply| CF
+  Apply --> State
+  Publish -->|"site/ objects, restore"| S3
+  Publish -->|invalidate| CF
 ```
+
+The publisher role has no Terraform state, DNS, ACM or IAM access; the infrastructure role cannot write
+website objects or invalidate. Neither CI role can change the lifecycle, bucket policy or versioning of the
+site bucket, or delete object versions: those are owner/admin operations (the one-time bootstrap policy may
+create them on first deployment).
 
 - Site bucket `wtfa-site-<ACCOUNT_ID>-us-west-2`: all public access blocked, `BucketOwnerEnforced`, SSE-S3,
   bucket policy allows only this distribution. Versioning keeps replaced objects 30 days for rollback.
@@ -62,20 +80,31 @@ flowchart LR
 
 ## Deploy workflow (`.github/workflows/deploy.yml`)
 
-Manual `workflow_dispatch` on `master` only, AWS access via GitHub OIDC only (no access keys). Role trust policies match GitHub's *immutable* subject (`repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:ENV`); the plain `repo:OWNER/REPO` form is rejected for this repository. See [iam/README.md](iam/README.md).
+Manual `workflow_dispatch` on `master` only, AWS access via GitHub OIDC only (no access keys). Each job
+assumes its own role through its own GitHub environment: `production-plan` (`AWS_PLAN_ROLE_ARN`),
+`production` (`AWS_ROLE_ARN`) and `production-publish` (`AWS_PUBLISH_ROLE_ARN`). Role trust policies match GitHub's *immutable* subject (`repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:ENV`); the plain `repo:OWNER/REPO` form is rejected for this repository. See [iam/README.md](iam/README.md).
 
 | Operation | Effect |
 | --- | --- |
 | `plan` | Plan job only: settings check, state bucket preflight, `terraform init -lockfile=readonly`, plan printed to the log (never uploaded), `plan_guard.py` |
-| `publish` | Plan job, then deploy job: re-plan must match the reviewed digest and contain no infrastructure changes; `publish.py` uploads `site/`, invalidates and smoke-tests |
-| `apply` | Plan job, then deploy job: re-plan must match the reviewed digest; `terraform apply` of that re-plan, then `publish.py`; also used for the first deployment, and renders the pinned IAM policies into the job summary (applies nothing to IAM) |
+| `publish` | Plan job (must show no pending infrastructure changes), then publish job: `publish.py` uploads `site/`, invalidates and smoke-tests, restoring the previous revision on failure |
+| `apply` | Plan job, then apply job (required reviewer): re-plan must match the reviewed digest; `terraform apply` of that re-plan; then the publish job. Also used for the first deployment. Nothing is rendered into the job summary; render pinned IAM policies locally |
 
 There is **no destroy operation**. The plan guard rejects deletes, replacements, imports, moves, forgets,
 resources outside its allowlist, and changes that break production invariants (Terraform variables, DNS
-zone/name/type, bucket name, aliases, certificate name). The deploy job fails closed if its plan digest differs
-from the reviewed one. Add a required reviewer to the `production` environment (owner configuration, not set
-today). `publish.py` deletes objects that are in neither the current nor the previous manifest, and only after
-the smoke test passes; on failure it deletes nothing and names the previous revision to roll back to.
+zone/name/type, bucket name, aliases, certificate name). It also rejects CI *updates* to the bucket policy,
+lifecycle, versioning, public access block and ownership controls (administrative changes, local `--admin`
+only). The apply job fails closed if its plan digest differs from the reviewed one; the digest covers the
+before and after values of every change (a change-set digest, not a byte-identical plan).
+
+`publish.py` does not read Terraform state: it derives the bucket from account and region, finds the single
+distribution aliased to the hostname (or `SITE_DISTRIBUTION_ID`) and verifies both before uploading. It
+records the current version of every object it overwrites; if the smoke test still fails, it copies those
+versions back, removes keys only the failed revision added, invalidates, verifies the previous revision is
+live and fails the job (a first publish has nothing to restore). Objects in neither the current nor the
+previous manifest are deleted only after a passing smoke test; deletions keep noncurrent versions for 30
+days. Asset names are not content-hashed (no build step; short cache TTLs; assets are uploaded before HTML),
+so a mixed-version window of a few minutes during a publish is an accepted risk.
 
 ## CI (`.github/workflows/ci.yml`, required check `validate`)
 
@@ -84,7 +113,8 @@ by `scripts/ci/install-tools.sh`.
 
 - gitleaks over full history
 - `scripts/check-site.py` (static site checks)
-- `python -m unittest discover -s tests` (plan guard, publish, smoke test, preflight, settings)
+- `python -m unittest discover -s tests` (plan guard, publish and restore, smoke test, state preflight
+  including negative paths, settings, repository consistency)
 - shellcheck, `node --check site/assets/site.js`, actionlint
 - `terraform fmt -check`, `init -backend=false -lockfile=readonly`, `validate`, `test`
 - tflint with the AWS ruleset
@@ -126,7 +156,8 @@ Update all of these in one PR:
 
 1. **New AWS resource, bootstrap dependency, IAM identity or recurring cost**: update
    [docs/decommission.md](docs/decommission.md) (inventory and runbook) and the allowlist in
-   `scripts/plan_guard.py` (`ALLOWED_MANAGED`) in the same PR. CI enforces both: `tests/test_repository.py`
+   `scripts/plan_guard.py` (`ALLOWED_MANAGED`) in the same PR. IAM roles, GitHub environments and variables
+  are created by the owner outside Terraform, so the runbook must list them by hand. CI enforces both: `tests/test_repository.py`
    fails if a Terraform resource type in `infra/*.tf` is missing from docs/decommission.md, or if the managed
    resource addresses differ from `ALLOWED_MANAGED`.
 2. **Terraform and provider updates**: change versions deliberately in `infra/versions.tf`, then refresh the
@@ -148,16 +179,17 @@ Update all of these in one PR:
 .github/
   dependabot.yml             dependency update proposals (Actions, Terraform)
   workflows/ci.yml           credential-free validation (required check "validate")
-  workflows/deploy.yml       manual plan | publish | apply
+  workflows/deploy.yml       manual plan | publish | apply (jobs plan, apply, publish)
 .trivyignore.yaml            justified, expiring Trivy exceptions
 iam/
   trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)
   plan-policy.json.tmpl      read-only plan role
-  deploy-policy.json.tmpl    deploy role, pinned to resource ARNs
+  deploy-policy.json.tmpl    infrastructure role, pinned to resource ARNs (no content writes)
+  publish-policy.json.tmpl   publisher role: site objects + tagged-distribution invalidation only
   bootstrap-plan-policy.json.tmpl    one-time plan role policy for the first deployment
-  bootstrap-deploy-policy.json.tmpl  one-time deploy role policy for the first deployment
+  bootstrap-deploy-policy.json.tmpl  one-time infrastructure role policy for the first deployment
   state-bucket-policy.json.tmpl  TLS-only + DenyStateDeletion
-  render.py                  render templates (--bootstrap, or from terraform outputs)
+  render.py                  render templates locally (--bootstrap, or from terraform outputs)
   simulate.py                IAM policy simulation cases (--bootstrap for bootstrap policies)
 infra/
   versions.tf  main.tf  variables.tf  outputs.tf
@@ -169,11 +201,11 @@ scripts/
   bootstrap-state.sh         create the state bucket once
   check-site.py              static site validation
   check_deploy_settings.py   workflow settings check
-  state_preflight.py         state bucket checks (fails closed)
-  plan_guard.py              plan allowlist and digest
-  publish.py                 verify, upload, invalidate, smoke test, prune
+  state_preflight.py         state bucket checks: deny scopes, foreign principals (fails closed)
+  plan_guard.py              plan allowlist, admin-only updates, change-set digest
+  publish.py                 verify, upload, invalidate, smoke test, restore on failure, prune
   site_manifest.py           manifest of site/
-  smoke_test.py              live content, revision and header checks
+  smoke_test.py              live hashes, MIME types, headers on every file, revision, 404, redirect
   inventory-aws.sh / inventory_aws.py  read-only AWS inventory
   wtfa_common.py             shared constants (HOSTNAME, ZONE_NAME)
   ci/install-tools.sh        pinned, checksum-verified CI tools

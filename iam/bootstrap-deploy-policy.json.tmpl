@@ -45,12 +45,6 @@
       "Resource": "arn:aws:s3:::${SITE_BUCKET}"
     },
     {
-      "Sid": "SiteObjectsPublish",
-      "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::${SITE_BUCKET}/*"
-    },
-    {
       "Sid": "CloudFrontCreateTaggedDistribution",
       "Effect": "Allow",
       "Action": "cloudfront:CreateDistribution",
@@ -95,15 +89,6 @@
         "arn:aws:cloudfront::${ACCOUNT_ID}:cache-policy/*",
         "arn:aws:cloudfront::${ACCOUNT_ID}:response-headers-policy/*"
       ]
-    },
-    {
-      "Sid": "CloudFrontInvalidateTaggedDistribution",
-      "Effect": "Allow",
-      "Action": ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"],
-      "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/*",
-      "Condition": {
-        "StringEquals": {"aws:ResourceTag/Project": "wtfa-site"}
-      }
     },
     {
       "Sid": "CertificateRequestForSiteOnly",

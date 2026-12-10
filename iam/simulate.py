@@ -70,7 +70,7 @@ def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (b, "DENY update a response headers policy", "cloudfront:UpdateResponseHeadersPolicy",
          f"arn:aws:cloudfront::{acct}:response-headers-policy/x", []),
         (b, "DENY untag a distribution", "cloudfront:UntagResource", other_dist, []),
-        (b, "ALLOW invalidate project-tagged distribution", "cloudfront:CreateInvalidation", new_dist, own),
+        (b, "DENY bootstrap invalidates (publisher's job)", "cloudfront:CreateInvalidation", new_dist, own),
         (b, "DENY invalidate untagged distribution", "cloudfront:CreateInvalidation", other_dist, []),
         (b, "DENY delete a distribution", "cloudfront:DeleteDistribution", new_dist, own),
         (b, "ALLOW request site certificate", "acm:RequestCertificate", "*", cert_ctx([host])),
@@ -90,7 +90,7 @@ def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (b, "DENY change another bucket's versioning", "s3:PutBucketVersioning", f"arn:aws:s3:::{state}", []),
         (b, "DENY delete website bucket", "s3:DeleteBucket", f"arn:aws:s3:::{site}", []),
         (b, "DENY delete website object versions", "s3:DeleteObjectVersion", f"arn:aws:s3:::{site}/index.html", []),
-        (b, "ALLOW publish website object", "s3:PutObject", f"arn:aws:s3:::{site}/index.html", []),
+        (b, "DENY bootstrap writes website content", "s3:PutObject", f"arn:aws:s3:::{site}/index.html", []),
         (b, "ALLOW write state", "s3:PutObject", state_key, []),
         (b, "DENY delete state object", "s3:DeleteObject", state_key, []),
         (b, "ALLOW create site A record", rr, zone_arn, ctx([host], ["A"], ["CREATE"])),
@@ -107,6 +107,38 @@ def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (r, "DENY bootstrap plan requests a certificate", "acm:RequestCertificate", "*", cert_ctx([host])),
         (r, "DENY bootstrap plan creates the bucket", "s3:CreateBucket", f"arn:aws:s3:::{site}", []),
         (r, "DENY bootstrap plan changes DNS", rr, zone_arn, ctx([host], ["A"], ["UPSERT"])),
+    ]
+
+
+def publish_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
+    acct, zone, host = p["account"], p["zone"], p["host"]
+    site, state = p["site_bucket"], p["state_bucket"]
+    dist = f"arn:aws:cloudfront::{acct}:distribution/ESITEDIST000000"
+    other_dist = f"arn:aws:cloudfront::{acct}:distribution/EOTHERDIST00000"
+    obj = f"arn:aws:s3:::{site}/index.html"
+    own = [tag("Project", "wtfa-site", "aws:ResourceTag")]
+    u = "publish"
+    return [
+        (u, "ALLOW publisher uploads website object", "s3:PutObject", obj, []),
+        (u, "ALLOW publisher removes a stale object (version kept)", "s3:DeleteObject", obj, []),
+        (u, "ALLOW publisher reads an old version (restore)", "s3:GetObjectVersion", obj, []),
+        (u, "ALLOW publisher checks bucket versioning", "s3:GetBucketVersioning", f"arn:aws:s3:::{site}", []),
+        (u, "ALLOW publisher finds the distribution", "cloudfront:ListDistributions", "*", []),
+        (u, "ALLOW publisher invalidates the project distribution", "cloudfront:CreateInvalidation", dist, own),
+        (u, "DENY publisher invalidates an untagged distribution", "cloudfront:CreateInvalidation", other_dist, []),
+        (u, "DENY publisher deletes object versions", "s3:DeleteObjectVersion", obj, []),
+        (u, "DENY publisher changes lifecycle", "s3:PutLifecycleConfiguration", f"arn:aws:s3:::{site}", []),
+        (u, "DENY publisher changes bucket policy", "s3:PutBucketPolicy", f"arn:aws:s3:::{site}", []),
+        (u, "DENY publisher suspends versioning", "s3:PutBucketVersioning", f"arn:aws:s3:::{site}", []),
+        (u, "DENY publisher writes another bucket", "s3:PutObject", "arn:aws:s3:::some-other-bucket/index.html", []),
+        (u, "DENY publisher reads Terraform state", "s3:GetObject", f"arn:aws:s3:::{state}/wtfa-site/production.tfstate", []),
+        (u, "DENY publisher writes Terraform state", "s3:PutObject", f"arn:aws:s3:::{state}/wtfa-site/production.tfstate", []),
+        (u, "DENY publisher updates the distribution", "cloudfront:UpdateDistribution", dist, own),
+        (u, "DENY publisher tags a distribution", "cloudfront:TagResource", other_dist, [tag("Project", "wtfa-site")]),
+        (u, "DENY publisher changes DNS", "route53:ChangeResourceRecordSets", f"arn:aws:route53:::hostedzone/{zone}",
+         ctx([host], ["A"], ["UPSERT"])),
+        (u, "DENY publisher requests a certificate", "acm:RequestCertificate", "*", cert_ctx([host])),
+        (u, "DENY publisher creates IAM role", "iam:CreateRole", "*", []),
     ]
 
 
@@ -152,14 +184,19 @@ def cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (d, "DENY request without record context", rr, zone_arn, []),
         (d, "DENY site record in another zone", rr, other_zone, ctx([host], ["A"], ["UPSERT"])),
         (d, "ALLOW update own distribution", "cloudfront:UpdateDistribution", dist, []),
-        (d, "ALLOW invalidate own distribution", "cloudfront:CreateInvalidation", dist, []),
+        (d, "DENY deploy role invalidates (publisher's job)", "cloudfront:CreateInvalidation", dist, []),
         (d, "DENY update another distribution", "cloudfront:UpdateDistribution", other_dist, []),
         (d, "DENY invalidate another distribution", "cloudfront:CreateInvalidation", other_dist, []),
         (d, "DENY delete own distribution", "cloudfront:DeleteDistribution", dist, []),
         (d, "DENY create a distribution", "cloudfront:CreateDistribution", "*", []),
         (d, "DENY delete own certificate", "acm:DeleteCertificate", cert, []),
         (d, "DENY request a certificate", "acm:RequestCertificate", "*", []),
-        (d, "ALLOW publish website object", "s3:PutObject", f"arn:aws:s3:::{site}/index.html", []),
+        (d, "DENY deploy role writes website content", "s3:PutObject", f"arn:aws:s3:::{site}/index.html", []),
+        (d, "DENY deploy role deletes website content", "s3:DeleteObject", f"arn:aws:s3:::{site}/index.html", []),
+        (d, "DENY change website lifecycle (expiry could erase rollback history)", "s3:PutLifecycleConfiguration",
+         f"arn:aws:s3:::{site}", []),
+        (d, "DENY change website bucket policy", "s3:PutBucketPolicy", f"arn:aws:s3:::{site}", []),
+        (d, "ALLOW change website encryption settings", "s3:PutEncryptionConfiguration", f"arn:aws:s3:::{site}", []),
         (d, "DENY write to another bucket", "s3:PutObject", "arn:aws:s3:::some-other-bucket/index.html", []),
         (d, "DENY delete website bucket", "s3:DeleteBucket", f"arn:aws:s3:::{site}", []),
         (d, "DENY delete website object versions", "s3:DeleteObjectVersion", f"arn:aws:s3:::{site}/index.html", []),
@@ -224,11 +261,15 @@ def main(argv=None) -> int:
     if a.bootstrap:
         policies = {"bootstrap": (rendered / "bootstrap-deploy-policy.json").read_text(),
                     "bootstrap-plan": (rendered / "bootstrap-plan-policy.json").read_text()}
-        selected = bootstrap_cases(bootstrap_params(rendered))
+        p = bootstrap_params(rendered)
+        selected = bootstrap_cases(p)
     else:
         policies = {"deploy": (rendered / "deploy-policy.json").read_text(),
                     "plan": (rendered / "plan-policy.json").read_text()}
-        selected = cases(params(rendered))
+        p = params(rendered)
+        selected = cases(p)
+    policies["publish"] = (rendered / "publish-policy.json").read_text()
+    selected += publish_cases(p)
     failures = 0
     for role, desc, action, resource, context in selected:
         decision = simulate(policies[role], action, resource, context)

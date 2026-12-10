@@ -3,15 +3,21 @@
 
 Order of operations:
  1. Build and validate the manifest of site/ (allowlisted files only) before touching AWS.
- 2. Independently verify the target: account, bucket identity and security, bucket policy scoped to the
-    distribution, and the distribution's alias, origin, OAC, TLS and methods.
- 3. Upload assets, then HTML pages (index.html last), each with an S3-verified SHA-256 checksum.
- 4. Upload deploy-manifest.json, invalidate CloudFront and wait.
- 5. Smoke test the live site against the manifest (hashes, revision, headers, 404, HTTPS redirect).
- 6. Only after a passing smoke test, delete objects that neither this nor the previous revision uses.
+ 2. Independently verify the target without Terraform state: account, the dedicated bucket (derived from the
+    account and region) and its security settings, the single distribution whose alias is the hostname,
+    its origin, OAC, TLS and methods, and the bucket policy scoped to that distribution.
+ 3. Record the current S3 version of every object this publish will overwrite (the restore point).
+ 4. Upload assets, then HTML pages (index.html last), each with an S3-verified SHA-256 checksum.
+ 5. Upload deploy-manifest.json, invalidate CloudFront and wait.
+ 6. Smoke test the live site against the manifest (hashes, revision, MIME types, headers, 404, redirect).
+    On failure, restore the recorded versions of the previous revision, invalidate, verify the previous
+    revision is live again, and fail.
+ 7. Only after a passing smoke test, delete objects that neither this nor the previous revision uses.
     Deletions leave noncurrent versions (bucket versioning) for rollback.
 
-Settings (environment): AWS_ACCOUNT_ID, AWS_REGION, TF_STATE_BUCKET. Optional: GITHUB_SHA.
+Runs with the publisher role: website bucket objects and CloudFront invalidation only, no Terraform state.
+Settings (environment): AWS_ACCOUNT_ID, AWS_REGION. Optional: TF_STATE_REGION (default AWS_REGION),
+SITE_DISTRIBUTION_ID (otherwise found by alias), GITHUB_SHA.
 Usage: publish.py [--dry-run]
 """
 from __future__ import annotations
@@ -23,34 +29,46 @@ import json
 import os
 import subprocess
 import sys
+import re
 import tempfile
 import time
+import urllib.parse
 from pathlib import Path
 from typing import Callable
 
 import site_manifest
 import smoke_test
 from wtfa_common import (HOSTNAME, MANIFEST_KEY, PROJECT_TAG_KEY, PROJECT_TAG_VALUE, Aws, AwsError, GuardError,
-                         require, require_env, site_bucket_name, terraform_outputs, validate_identity_settings)
+                         require, require_env, site_bucket_name, state_bucket_name, validate_identity_settings)
 
 SMOKE_ATTEMPTS = 10
 SMOKE_DELAY_SECONDS = 15
 
 
-def verify_targets(aws: Aws, outputs: dict, env: dict) -> dict:
-    s = require_env(env, "AWS_ACCOUNT_ID", "AWS_REGION", "TF_STATE_BUCKET")
+def find_distribution(aws: Aws, env: dict) -> str:
+    """The distribution to publish through: SITE_DISTRIBUTION_ID, or the only one whose aliases include HOSTNAME."""
+    explicit = env.get("SITE_DISTRIBUTION_ID", "")
+    if explicit:
+        require(bool(re.fullmatch(r"E[A-Z0-9]{5,20}", explicit)), "SITE_DISTRIBUTION_ID is malformed.")
+        return explicit
+    items = aws.json("cloudfront", "list-distributions").get("DistributionList", {}).get("Items") or []
+    matches = [d.get("Id", "") for d in items if HOSTNAME in ((d.get("Aliases") or {}).get("Items") or [])]
+    require(len(matches) == 1, f"Expected exactly one distribution with alias {HOSTNAME}, found {len(matches)}.")
+    return matches[0]
+
+
+def verify_targets(aws: Aws, env: dict) -> dict:
+    s = require_env(env, "AWS_ACCOUNT_ID", "AWS_REGION")
     account, region = s["AWS_ACCOUNT_ID"], s["AWS_REGION"]
     validate_identity_settings(account, region)
-    bucket = outputs.get("website_bucket") or ""
-    dist_id = outputs.get("distribution_id") or ""
-    require(outputs.get("account_id") == account, "Terraform state belongs to a different AWS account.")
-    require(outputs.get("website_url") == f"https://{HOSTNAME}", f"Terraform output website_url is not https://{HOSTNAME}.")
-    require(bucket == site_bucket_name(account, region), "Terraform website_bucket is not the dedicated site bucket.")
-    require(bucket != s["TF_STATE_BUCKET"], "Website bucket must never be the state bucket.")
-    require(dist_id.isalnum() and dist_id.isupper(), "Terraform distribution_id is missing or malformed.")
+    bucket = site_bucket_name(account, region)
+    state_bucket = state_bucket_name(account, env.get("TF_STATE_REGION") or region)
+    require(bucket != state_bucket and bucket != env.get("TF_STATE_BUCKET"), "Website bucket must never be the state bucket.")
 
     caller = aws.json("sts", "get-caller-identity")
     require(caller.get("Account") == account, "Credentials are for a different AWS account than AWS_ACCOUNT_ID.")
+    dist_id = find_distribution(aws, env)
+    require(dist_id.isalnum() and dist_id.isupper(), "Distribution ID is missing or malformed.")
 
     owner = ("--expected-bucket-owner", account)
     try:
@@ -115,55 +133,108 @@ def previous_manifest(aws: Aws, bucket: str, account: str) -> dict | None:
             return json.load(fh)
 
 
+def current_versions(aws: Aws, t: dict, keys: set[str]) -> dict[str, str]:
+    """Current S3 version ID of each existing key (the restore point before overwriting it)."""
+    versions = {}
+    for key in sorted(keys):
+        try:
+            head = aws.json("s3api", "head-object", "--bucket", t["bucket"], "--key", key,
+                            "--expected-bucket-owner", t["account"])
+        except AwsError as e:
+            if e.code in ("404", "NoSuchKey", "NotFound"):
+                continue
+            raise
+        version = head.get("VersionId") or ""
+        require(version not in ("", "null"), f"{key} has no version ID; bucket versioning must be enabled.")
+        versions[key] = version
+    return versions
+
+
+def invalidate(aws: Aws, t: dict) -> str:
+    inv = aws.json("cloudfront", "create-invalidation", "--distribution-id", t["distribution_id"],
+                   "--paths", "/*").get("Invalidation", {}).get("Id")
+    require(bool(inv), "CloudFront did not return an invalidation ID.")
+    aws.run("cloudfront", "wait", "invalidation-completed", "--distribution-id", t["distribution_id"], "--id", inv)
+    return inv
+
+
+def smoke_until_ok(smoke: Callable[[dict], list[str]], manifest: dict,
+                   sleep: Callable[[float], None]) -> tuple[list[str] | None, GuardError | None]:
+    last_error = None
+    for attempt in range(1, SMOKE_ATTEMPTS + 1):
+        try:
+            return smoke(manifest), None
+        except GuardError as e:
+            last_error = e
+            if attempt < SMOKE_ATTEMPTS:
+                sleep(SMOKE_DELAY_SECONDS)
+    return None, last_error
+
+
+def restore_previous(aws: Aws, t: dict, previous: dict, restore_point: dict[str, str], uploaded: set[str],
+                     smoke: Callable[[dict], list[str]], sleep: Callable[[float], None]) -> str:
+    """Make the previous revision current again from its recorded S3 versions and verify it live."""
+    for key, version in sorted(restore_point.items()):
+        source = f"{t['bucket']}/{urllib.parse.quote(key)}?versionId={urllib.parse.quote(version)}"
+        aws.run("s3api", "copy-object", "--bucket", t["bucket"], "--key", key, "--copy-source", source,
+                "--checksum-algorithm", "SHA256", "--expected-bucket-owner", t["account"],
+                "--expected-source-bucket-owner", t["account"])
+    for key in sorted(uploaded - set(restore_point)):   # new in the failed revision; versions are retained
+        aws.run("s3api", "delete-object", "--bucket", t["bucket"], "--key", key, "--expected-bucket-owner", t["account"])
+    invalidate(aws, t)
+    _, error = smoke_until_ok(smoke, previous, sleep)
+    if error:
+        raise GuardError(f"restored revision {previous.get('revision')} but it did not verify: {error}")
+    return f"Restored and verified previous revision {previous.get('revision')}."
+
+
 def put(aws: Aws, t: dict, key: str, path: str, content_type: str, cache: str, sha256_b64: str) -> None:
     aws.run("s3api", "put-object", "--bucket", t["bucket"], "--key", key, "--body", path,
             "--content-type", content_type, "--cache-control", cache, "--checksum-sha256", sha256_b64,
             "--expected-bucket-owner", t["account"])
 
 
-def run_publish(aws: Aws, outputs: dict, env: dict, site_root: Path, revision: str,
+def run_publish(aws: Aws, env: dict, site_root: Path, revision: str,
                 smoke: Callable[[dict], list[str]], sleep: Callable[[float], None] = time.sleep,
                 dry_run: bool = False) -> list[str]:
     entries = site_manifest.build(site_root)          # 1. before any AWS call
     manifest = site_manifest.manifest_document(entries, revision)
-    t = verify_targets(aws, outputs, env)              # 2.
+    t = verify_targets(aws, env)                       # 2.
     log = [f"Verified target bucket {t['bucket']} and distribution {t['distribution_id']}."]
     if dry_run:
         return log + [f"Dry run: would upload {len(entries)} files for revision {revision}."]
 
     previous = previous_manifest(aws, t["bucket"], t["account"])
-    for e in site_manifest.upload_order(entries):      # 3.
+    uploaded = set(manifest["files"]) | {MANIFEST_KEY}
+    restore_point = {}                                 # 3.
+    if previous:
+        restore_point = current_versions(aws, t, (set(previous.get("files", {})) & uploaded) | {MANIFEST_KEY})
+    for e in site_manifest.upload_order(entries):      # 4.
         put(aws, t, e["key"], e["path"], e["content_type"], e["cache_control"], e["sha256_b64"])
     log.append(f"Uploaded {len(entries)} files (assets before HTML).")
 
-    with tempfile.TemporaryDirectory() as tmp:         # 4.
+    with tempfile.TemporaryDirectory() as tmp:         # 5.
         mpath = Path(tmp) / MANIFEST_KEY
         data = json.dumps(manifest, indent=2, sort_keys=True).encode()
         mpath.write_bytes(data)
         put(aws, t, MANIFEST_KEY, str(mpath), "application/json", site_manifest.CACHE_MANIFEST,
             base64.b64encode(hashlib.sha256(data).digest()).decode())
-    inv = aws.json("cloudfront", "create-invalidation", "--distribution-id", t["distribution_id"],
-                   "--paths", "/*").get("Invalidation", {}).get("Id")
-    require(bool(inv), "CloudFront did not return an invalidation ID.")
-    aws.run("cloudfront", "wait", "invalidation-completed", "--distribution-id", t["distribution_id"], "--id", inv)
-    log.append(f"CloudFront invalidation {inv} completed.")
+    log.append(f"CloudFront invalidation {invalidate(aws, t)} completed.")
 
-    last_error = None                                  # 5.
-    for attempt in range(1, SMOKE_ATTEMPTS + 1):
+    results, error = smoke_until_ok(smoke, manifest, sleep)   # 6.
+    if error:
+        if not previous:
+            raise GuardError(f"Smoke test failed after the first publish: {error}. There is no previous revision "
+                             "to restore; fix the content and publish again.")
         try:
-            log += smoke(manifest)
-            break
-        except GuardError as e:
-            last_error = e
-            if attempt < SMOKE_ATTEMPTS:
-                sleep(SMOKE_DELAY_SECONDS)
-    else:
-        prev = (previous or {}).get("revision", "unknown")
-        raise GuardError(f"Smoke test failed after upload: {last_error}. Nothing was deleted; the previous "
-                         f"revision's files are still in the bucket. Roll back by publishing revision {prev} "
-                         "(see docs/operations.md#content-rollback).")
+            outcome = restore_previous(aws, t, previous, restore_point, uploaded, smoke, sleep)
+        except (GuardError, AwsError) as e:
+            outcome = (f"Automatic restore failed ({e}); roll back manually "
+                       "(see docs/operations.md#content-rollback)")
+        raise GuardError(f"Smoke test failed for revision {revision}: {error}. {outcome} Nothing was pruned.")
+    log += results
 
-    keep = set(manifest["files"]) | set((previous or {}).get("files", {})) | {MANIFEST_KEY}   # 6.
+    keep = set(manifest["files"]) | set((previous or {}).get("files", {})) | {MANIFEST_KEY}   # 7.
     listing = aws.json("s3api", "list-objects-v2", "--bucket", t["bucket"], "--expected-bucket-owner", t["account"])
     stale = sorted(o["Key"] for o in listing.get("Contents") or [] if o["Key"] not in keep)
     for key in stale:
@@ -190,9 +261,8 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(__file__).resolve().parents[1]
     try:
         revision = git_revision(env)
-        outputs = terraform_outputs(chdir=str(root / "infra"))
         smoke = lambda m: smoke_test.verify(f"https://{HOSTNAME}", m)  # noqa: E731
-        for line in run_publish(Aws(), outputs, env, root / "site", revision, smoke, dry_run=a.dry_run):
+        for line in run_publish(Aws(), env, root / "site", revision, smoke, dry_run=a.dry_run):
             print(line)
     except (GuardError, subprocess.CalledProcessError) as e:
         print(f"Publish failed: {e}", file=sys.stderr)
