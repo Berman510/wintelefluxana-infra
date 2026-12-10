@@ -1,0 +1,19 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+*.override.tf
+*.override.tf.json
+*_override.tf
+*_override.tf.json
+.env
+.env.*
+.DS_Store
+__pycache__/
+# Commit infra/.terraform.lock.hcl after initial terraform init.
