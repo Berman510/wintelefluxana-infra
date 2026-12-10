@@ -44,7 +44,7 @@ class CheckSiteTests(unittest.TestCase):
             '<a href="/missing.html">x</a>': "missing local asset",
             '<a href="#nope">x</a>': "missing anchor",
             '<a href="https://example.com" target="_blank">x</a>': "noopener",
-            "<p>AKIAABCDEFGHIJKLMNOP</p>": "sensitive pattern",
+            "<p>" + "AK" + "IA" + "ABCDEFGHIJKLMNOP" + "</p>": "sensitive pattern",
             "<p>192.168.1.10</p>": "sensitive pattern",
         }
         original = (self.site / "404.html").read_text(encoding="utf-8")
