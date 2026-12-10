@@ -1,161 +1,173 @@
-# WTFA website
+# WTFA website infrastructure
 
-Static landing page and independent infrastructure repository for **https://wtfa.bermanoc.net**. GitHub repository: `Berman510/wintelefluxana-infra`. This repository deploys the public project website only. It does not install, host, or receive PC telemetry from the monitoring application.
+Static landing page and infrastructure for **https://wtfa.bermanoc.net**, the website of
+**WTFA / Windows Telemetry & Failure Analysis**, published from
+[`Berman510/wintelefluxana`](https://github.com/Berman510/wintelefluxana). This repository hosts the public
+website only: a private S3 bucket behind CloudFront, deployed with Terraform from a manual GitHub Actions
+workflow. It does not install, host or receive telemetry from the monitoring application.
 
-The site uses **WTFA / Windows Telemetry & Failure Analysis** as provisional branding, with the previously selected blue-bar/green-status icon recreated as an SVG. All download and documentation links still target `Berman510/wintelefluxana`. No application repo changes are needed. The hero is an explicitly labeled, synthetic dashboard illustration; actual Grafana screenshots are linked in the upstream documentation. No external images, fonts, JavaScript, trackers, build dependencies, or client-side API credentials.
+> **Status**
+>
+> Implemented and verified: CI checks below pass; `terraform test` guard tests (mock providers); IAM
+> policies simulated with `iam/simulate.py` (47 cases, 0 unexpected decisions) and checked with IAM Access
+> Analyzer; a credentialed `terraform plan` succeeded before hardening.
+>
+> Requires owner action: **the stack is not deployed yet.** The first creation is a one-time local bootstrap
+> with an administrative identity, followed by rendering and applying the pinned IAM policies, the state
+> bucket policy and the GitHub environment settings. See [docs/operations.md](docs/operations.md).
 
-## 1. Preview and edit
+| Document | Use it for |
+| --- | --- |
+| [docs/operations.md](docs/operations.md) | Setup, first deployment, publishing, rollback, incidents, cost |
+| **[docs/decommission.md](docs/decommission.md)** | **Kill switch: take the site offline, remove everything, verify nothing is left** |
+| [docs/security-review.md](docs/security-review.md) | Threat model, findings, accepted risks |
+| [iam/README.md](iam/README.md) | Plan and deploy roles, trust policies, rendering and simulation |
+| [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
-```bash
-python3 -m http.server 8000 --directory site
-```
-
-Open <http://localhost:8000>. Edit `site/index.html`, `site/assets/site.css`, and `site/assets/logo.svg`. The install command copy button uses the Clipboard API on HTTPS or localhost. `site/404.html`, `robots.txt` and `sitemap.xml` are included. Update canonical URLs, sitemap, workflow confirmations and `scripts/publish.sh` together if you change the domain. The footer contribution link can be changed to GitHub Sponsors once your sponsor profile exists; no payment URL has been invented.
-
-## 2. Infrastructure
+## Architecture
 
 ```mermaid
 flowchart LR
   Browser -->|HTTPS| CF[CloudFront]
-  DNS[Route 53 A / AAAA] --> CF
-  ACM[ACM us-east-1] --> CF
-  CF -->|Signed OAC requests| S3[Private S3 website bucket]
-  GHA[GitHub Actions] -->|Terraform| CF
-  GHA -->|Publish site/| S3
-  GHA -->|Remote state and lock| State[Separate private versioned S3 state bucket]
+  DNS["Route 53 A/AAAA alias<br/>(existing bermanoc.net zone)"] --> CF
+  ACM["ACM certificate<br/>us-east-1, DNS validated"] --> CF
+  CF -->|"OAC, SigV4"| S3["Private S3 site bucket<br/>versioned, 30-day noncurrent"]
+  subgraph GHA[GitHub Actions: Manage production website]
+    Plan["plan job<br/>env production-plan<br/>read-only role"] -->|reviewed digest| Deploy["deploy job<br/>env production<br/>deploy role"]
+  end
+  Plan -->|plan + lock| State["Separate state bucket<br/>wtfa-tfstate-&lt;ACCOUNT_ID&gt;-us-west-2"]
+  Deploy -->|apply| CF
+  Deploy -->|publish site/| S3
+  Deploy --> State
 ```
 
-- Website bucket in `us-west-2`, name `wtfa-site-ACCOUNT_ID-us-west-2`; no public ACLs, website endpoint, or public S3 bucket policy. CloudFront Origin Access Control (OAC) grants read access scoped to this distribution. Encryption at rest with SSE-S3.
-- CloudFront PriceClass_100, HTTP/2 + HTTP/3, IPv6, redirect HTTP to HTTPS, ACM certificate in `us-east-1`, TLS 1.2+ policy, security response headers (including restrictive CSP and HSTS on this hostname only), custom 404 page.
-- DNS validation and A/AAAA aliases in your **existing public** `bermanoc.net` Route 53 zone. No hosted zone creation, NS modification, wildcard record, or existing record overwrite is requested. If the name or certificate validation record already exists, inspect/import it rather than enabling overwrite blindly. The hosted zone must be in the same account as the deployment credentials (unless you extend the providers for cross-account DNS).
-- Terraform backend uses separate S3 state, server-side encryption, versioning and native `.tflock` locking. State is never a website object or Actions artifact. State bucket intentionally stays after destroy.
-- No EC2, load balancer, Lambda, API Gateway, database, container, or NAT gateway. This is intentionally a small static site. AWS usage and requests are still billable; CloudFront cache invalidations, DNS, S3 and data transfer have pricing/limits. Check current [CloudFront pricing](https://aws.amazon.com/cloudfront/pricing/) and [S3 pricing](https://aws.amazon.com/s3/pricing/); set a small AWS Budget before going live. CloudFront standard logging is off by default (no analytics). AWS service operational records may still exist.
+- Site bucket `wtfa-site-<ACCOUNT_ID>-us-west-2`: all public access blocked, `BucketOwnerEnforced`, SSE-S3,
+  bucket policy allows only this distribution. Versioning keeps replaced objects 30 days for rollback.
+- CloudFront: PriceClass_100, redirect HTTP to HTTPS, TLSv1.2_2021, security response headers, custom 404.
+- DNS: A/AAAA aliases and the ACM validation CNAME in the **existing** public `bermanoc.net` zone, looked up by
+  ID. The zone itself is never created or changed; records use `allow_overwrite = false`.
+- State: `wtfa-tfstate-<ACCOUNT_ID>-us-west-2`, key `wtfa-site/production.tfstate`, native S3 lockfile.
+  Created once by `scripts/bootstrap-state.sh`, outside Terraform.
+- Guards: `allowed_account_ids` on both providers; `prevent_destroy` on the site bucket, distribution and
+  validation record (removal is a deliberate local code change, see docs/decommission.md).
 
-## 3. Bootstrap once
+## Deploy workflow (`.github/workflows/deploy.yml`)
 
-Prerequisites: AWS CLI v2 configured locally with a trusted administrative/bootstrap identity, Terraform CLI, Git, Python 3. Git Bash or WSL works on Windows. Commands below are bash. Check the account and hosted zone first:
+Manual `workflow_dispatch` on `master` only, AWS access via GitHub OIDC only (no access keys). Role trust policies match GitHub's *immutable* subject (`repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:ENV`); the plain `repo:OWNER/REPO` form is rejected for this repository. See [iam/README.md](iam/README.md).
+
+| Operation | Effect |
+| --- | --- |
+| `plan` | Plan job only: settings check, state bucket preflight, `terraform init -lockfile=readonly`, plan printed to the log (never uploaded), `plan_guard.py` |
+| `publish` | Plan job, then deploy job: re-plan must match the reviewed digest and contain no infrastructure changes; `publish.py` uploads `site/`, invalidates and smoke-tests |
+| `apply` | Plan job, then deploy job: re-plan must match the reviewed digest; `terraform apply` of that re-plan, then `publish.py` |
+
+There is **no destroy operation**. The plan guard rejects deletes, replacements, imports, moves, forgets,
+resources outside its allowlist, and changes that break production invariants (Terraform variables, DNS
+zone/name/type, bucket name, aliases, certificate name). The deploy job fails closed if its plan digest differs
+from the reviewed one. Add a required reviewer to the `production` environment (owner configuration, not set
+today). `publish.py` deletes objects that are in neither the current nor the previous manifest, and only after
+the smoke test passes; on failure it deletes nothing and names the previous revision to roll back to.
+
+## CI (`.github/workflows/ci.yml`, required check `validate`)
+
+Credential-free (no AWS, no secrets, no `id-token`), safe for fork PRs. Tools are pinned and SHA-256 verified
+by `scripts/ci/install-tools.sh`.
+
+- gitleaks over full history
+- `scripts/check-site.py` (static site checks)
+- `python -m unittest discover -s tests` (plan guard, publish, smoke test, preflight, settings)
+- shellcheck, `node --check site/assets/site.js`, actionlint
+- `terraform fmt -check`, `init -backend=false -lockfile=readonly`, `validate`, `test`
+- tflint with the AWS ruleset
+- `trivy config` with four justified, expiring exceptions in `.trivyignore.yaml`
+
+## Local development
 
 ```bash
-aws sts get-caller-identity
-aws route53 list-hosted-zones-by-name --dns-name bermanoc.net
-# Confirm the public hosted zone is delegated and the wtfa hostname is unused.
-export AWS_REGION=us-west-2
-./scripts/bootstrap-state.sh
-```
+# Preview at http://localhost:8000
+python -m http.server 8000 --directory site
 
-The script creates a **new** state bucket only, asks for confirmation, and enables encryption, versioning, public-access blocking, bucket-owner-enforced ownership and a TLS-only policy. It refuses to reuse or modify an existing bucket; if a previous bootstrap partially completed, inspect and repair it manually. If you already have an appropriate dedicated state bucket, skip the script and use that bucket instead after verifying the same protections. Restrict state access to the deploy identity and authorized administrators. Do not set a lifecycle policy that deletes the current state. Keep version history according to your recovery needs.
-
-Initialize locally once to generate the provider dependency lock file and normalize formatting. Terraform CLI 1.15.5 and AWS provider 6.75.0 are selected in the starter; update them deliberately after checking upstream releases and CI. The provider lock file is **not included** because the authoring environment could not install the Terraform provider. Generate and commit it before deploying:
-
-```bash
-terraform -chdir=infra fmt -recursive
-terraform -chdir=infra init -backend=false
-terraform -chdir=infra providers lock -platform=linux_amd64 -platform=windows_amd64 -platform=darwin_arm64
+# Same checks as CI (no AWS credentials needed)
+python scripts/check-site.py
+python -m unittest discover -s tests
+terraform -chdir=infra fmt -check -recursive
+terraform -chdir=infra init -backend=false -lockfile=readonly
 terraform -chdir=infra validate
+terraform -chdir=infra test
 ```
 
-## 4. Create the separate repo and configure Actions
+Edit `site/index.html`, `site/404.html` and `site/assets/`. Only `site/` is uploaded; `publish.py` accepts a
+fixed set of file extensions, no hidden files or symlinks, and at most 5 MB per file.
 
-The repository is `https://github.com/Berman510/wintelefluxana-infra` (default branch `master`). Changes go through pull requests; `infra/.terraform.lock.hcl` is committed.
+## Changing the domain
 
-In GitHub: **Settings → Environments → New environment → `production`**. Restrict deployments to the protected `master` branch, configure required reviewers if your plan/repository visibility supports it, and protect `master` with required CI and reviews as appropriate. The management workflow only runs on `master`; environment protection must be configured in GitHub (the YAML does not create it).
+Update all of these in one PR:
 
-Create these environment **variables** (not secrets):
+- `infra/variables.tf`: `domain_name` and `hosted_zone_name` defaults
+- `scripts/wtfa_common.py`: `HOSTNAME`, `ZONE_NAME`
+- `infra/terraform.tfvars.example`, `infra/tests/guards.tftest.hcl`
+- `site/index.html` (canonical, `og:url`), `site/sitemap.xml`, `site/robots.txt`
+- `.github/workflows/deploy.yml`: `environment.url`
+- IAM: templates use the `HOSTNAME` placeholder; re-render with `iam/render.py` and re-apply the policies;
+  the `iam/simulate.py` cases hard-code the zone name
+- `tests/` (fixtures and assertions use the hostname)
+- GitHub variable `ROUTE53_ZONE_ID` if the zone changes, and the docs
 
-| Variable | Value |
-|---|---|
-| `AWS_ACCOUNT_ID` | Your 12-digit AWS account ID (required guard) |
-| `AWS_REGION` | `us-west-2` (default) |
-| `TF_STATE_BUCKET` | Name printed by bootstrap (required) |
-| `TF_STATE_REGION` | Region of state bucket, `us-west-2` default |
-| `ROUTE53_ZONE_ID` | Optional explicit public hosted zone ID; recommended if duplicate zone names |
-| `AWS_ROLE_ARN` | Recommended: dedicated GitHub OIDC role ARN; leave unset for access keys |
+## Maintenance rules
 
-### Recommended authentication: GitHub OIDC
+1. **New AWS resource, bootstrap dependency, IAM identity or recurring cost**: update
+   [docs/decommission.md](docs/decommission.md) (inventory and runbook) and the allowlist in
+   `scripts/plan_guard.py` (`ALLOWED_MANAGED`) in the same PR. CI enforces both: `tests/test_repository.py`
+   fails if a Terraform resource type in `infra/*.tf` is missing from docs/decommission.md, or if the managed
+   resource addresses differ from `ALLOWED_MANAGED`.
+2. **Terraform and provider updates**: change versions deliberately in `infra/versions.tf`, then refresh the
+   lock file for all platforms and commit it (CI and deploy use `-lockfile=readonly`):
 
-Do this once in AWS IAM with your own trusted administrative identity. Create or reuse the OIDC provider `https://token.actions.githubusercontent.com` with audience `sts.amazonaws.com`, then create a dedicated role. Use a trust policy like the following (replace account ID and the repository if different). The environment subject is exact and does not grant access to all repos in the account.
+   ```bash
+   terraform -chdir=infra providers lock \
+     -platform=linux_amd64 -platform=windows_amd64 -platform=darwin_arm64
+   git add infra/.terraform.lock.hcl
+   ```
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": {"Federated": "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"},
-    "Action": "sts:AssumeRoleWithWebIdentity",
-    "Condition": {
-      "StringEquals": {
-        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:Berman510/wintelefluxana-infra:environment:production"
-      }
-    }
-  }]
-}
-```
-
-Use the `production` environment's branch restrictions as well: the environment-based subject does not contain the branch name. [GitHub's AWS OIDC guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws). Set `AWS_ROLE_ARN`; no static AWS secrets are necessary.
-
-### Alternatively: access key secrets
-
-Use a **dedicated deployment IAM user**, not your root or everyday administrator credentials. In the `production` environment, add `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` secrets. If using temporary credentials also set `AWS_SESSION_TOKEN` (these expire). Leave `AWS_ROLE_ARN` unset. The workflow checks the AWS account before accessing state or publishing. Rotate/delete keys when no longer needed. Do not add keys to Terraform files, tfvars, or logs.
-
-### IAM scope
-
-Attach a deploy policy to the OIDC role or dedicated IAM user. The bootstrap identity, not the CI identity, creates the state bucket. This starter intentionally does **not** create IAM roles or attach AdministratorAccess. IAM policy authoring depends on your account, zone ID, state bucket and organizational guardrails. Review and narrow these permissions to the following resources; use CloudTrail/IAM Access Analyzer and actual plan/apply failures to refine the exact action set. Some CloudFront list/create APIs and Route 53 zone discovery require `Resource: *`; scope other operations wherever the service permits. Do not blindly grant `iam:*` or access to unrelated buckets.
-
-| Purpose | Scope / operations |
-|---|---|
-| Identity | STS GetCallerIdentity |
-| State | Bucket ListBucket, GetBucketLocation, GetBucketVersioning (also HeadBucket via ListBucket); GetObject and PutObject on `wtfa-site/production.tfstate`; GetObject/PutObject/DeleteObject on `wtfa-site/production.tfstate.tflock`. No state deletion required. |
-| Website S3 | Create/delete/list dedicated `wtfa-site-ACCOUNT_ID-REGION` bucket; read/write its ownership, encryption, public access block, tags and bucket policy; GetObject/PutObject/DeleteObject for publishing. Terraform provider may read additional bucket configuration APIs; scope them to this bucket. |
-| CloudFront | Create/read/update/delete distribution, cache policy, response headers policy and OAC; tagging; create/read invalidations for this distribution. |
-| ACM | Request/describe/list/tag/delete site certificate in us-east-1. |
-| Route 53 | List hosted zones when using discovery, get zone, list records, change only wtfa A/AAAA and the matching ACM validation CNAME in the existing public zone, GetChange. Consider record-name and record-type IAM conditions. |
-
-The policy table is a permission design, **not a tested drop-in IAM policy**. Test against a scoped deploy identity before granting broader access. A separate read-only planner identity is an optional later improvement; the manual workflow currently uses the same deploy identity for all three operations.
-
-## 5. Deploy and manage
-
-1. Check `Validate website and infrastructure` on the initial push. This checks local asset links, JavaScript/shell syntax and Terraform init/validate with **no AWS credentials**, including PRs from forks.
-2. Actions → **Manage production website** → Run workflow → branch `master` → operation `plan`. Review the Terraform plan and verify it creates only the intended WTFA resources and DNS records. Nothing is applied.
-3. Run again with `deploy`. It makes a fresh saved plan, refuses unexpected delete/replace operations, applies that plan, publishes only `site/` with S3 sync, invalidates CloudFront cache and checks HTTPS and CSS. The first run may take a while because ACM validation and CloudFront provisioning are asynchronous AWS operations.
-4. Subsequent site edits: push/merge to master, wait for validation, run `deploy`. No code changes trigger automatic AWS deployment by default. To roll back a website change, revert the commit and deploy again. S3 website objects are not versioned; the Git repo is the content history.
-5. To remove the website, use `destroy` and enter the exact confirmation `wtfa.bermanoc.net`. The workflow plans destruction, verifies the account and dedicated website bucket, empties its objects and applies the destroy plan. It removes only the resources in this Terraform state, never the parent hosted zone or state bucket. This is destructive and can leave the site empty if destroy fails mid-run; review before approving. If versioning was enabled later on the site bucket, remove object versions explicitly before retrying.
-
-The Actions concurrency group prevents overlapping workflow executions; the S3 backend lock protects state operations including local Terraform. Do not run concurrent local publishes or manual changes during a workflow. The plan-only run is an advisory review, not an immutable approval of a future plan; the deploy run generates its own plan. No state/plan is uploaded to GitHub artifacts. If a normal deploy proposes deletion/replacement, investigate and perform an intentionally reviewed local Terraform operation instead. Do not disable the guard to make an unexplained replacement pass.
-
-### Local Terraform operations (optional)
-
-```bash
-export AWS_REGION=us-west-2
-export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-export TF_STATE_BUCKET="wtfa-tfstate-${AWS_ACCOUNT_ID}-${AWS_REGION}"
-export TF_STATE_REGION=us-west-2
-terraform -chdir=infra init -reconfigure \
-  -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=$TF_STATE_REGION"
-terraform -chdir=infra plan -lock-timeout=5m
-# After reviewing the plan, use the workflow or apply locally deliberately.
-```
-
-Keep your CLI and Actions settings consistent. Terraform variables can be set with `TF_VAR_*` or a local `terraform.tfvars` (see `.example`); if changing deployment configuration, set equivalent environment variables/workflow inputs so the next Actions run does not undo it. The supplied publishing script is intentionally scoped to the configured WTFA hostname and naming scheme. Terraform's `.terraform.lock.hcl` belongs in Git; `.terraform`, state files, plans and credentials do not.
-
-## 6. Validation status and next steps
-
-This starter was assembled and statically checked in a sandbox: local HTML asset/anchor checks, SVG/XML parsing, JavaScript and Bash syntax checks, and workflow YAML parsing passed. Chromium rendered the desktop (1440 px) and mobile (390 px) layouts without horizontal overflow using inlined preview assets; the local HTTP server was blocked by the sandbox, so the Clipboard API and end-to-end HTTP serving were not exercised. It has not been applied to AWS. The Terraform CLI/provider were not available in the authoring environment, so run `terraform fmt`, `init`, `validate`, and the credentialed `plan` before any apply. There is no live DNS/ACM or existing AWS resource verification. The AWS account, hosted-zone ID, role, state bucket and GitHub environment must be configured by you.
-
-Recommended next iteration: replace the illustration with vetted, sanitized screenshots of the actual dashboard; keep them in `site/assets/`, update the markup/alt text and review for hostnames, usernames, IPs and other identifiable information. Optionally add real funding links and an OG/social preview image. Use the original upstream project license and credit for any reused assets. No sponsor relationship is implied.
+3. **CI tool versions** in `scripts/ci/install-tools.sh` are pinned with SHA-256 checksums and are not covered
+   by Dependabot. Review them monthly and update version and checksum together.
+4. **Never commit** state, plan files, rendered IAM policies or `*.tfvars` (render IAM output outside the repo).
 
 ## Repo map
 
 ```
-site/                      static document root (only this is uploaded)
-  index.html               landing page
-  404.html
-  assets/                  logo, CSS, clipboard script
-infra/                     Terraform (S3, CloudFront, ACM, Route 53)
-scripts/bootstrap-state.sh  create dedicated remote state once
-scripts/publish.sh         sync, invalidate, verify HTTPS
-scripts/check-site.py      dependency-free local validation
-.github/workflows/ci.yml   credential-free validation
-.github/workflows/deploy.yml  manual plan/deploy/destroy
-.github/dependabot.yml     dependency update proposals
+.github/
+  dependabot.yml             dependency update proposals (Actions, Terraform)
+  workflows/ci.yml           credential-free validation (required check "validate")
+  workflows/deploy.yml       manual plan | publish | apply
+.trivyignore.yaml            justified, expiring Trivy exceptions
+iam/
+  trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)
+  plan-policy.json.tmpl      read-only plan role
+  deploy-policy.json.tmpl    deploy role, pinned to resource ARNs
+  state-bucket-policy.json.tmpl  TLS-only + DenyStateDeletion
+  render.py                  render templates from terraform outputs
+  simulate.py                IAM policy simulation cases
+infra/
+  versions.tf  main.tf  variables.tf  outputs.tf
+  .terraform.lock.hcl        committed provider lock
+  .tflint.hcl                tflint config (AWS ruleset)
+  terraform.tfvars.example
+  tests/guards.tftest.hcl    terraform test with mock providers
+scripts/
+  bootstrap-state.sh         create the state bucket once
+  check-site.py              static site validation
+  check_deploy_settings.py   workflow settings check
+  state_preflight.py         state bucket checks (fails closed)
+  plan_guard.py              plan allowlist and digest
+  publish.py                 verify, upload, invalidate, smoke test, prune
+  site_manifest.py           manifest of site/
+  smoke_test.py              live content, revision and header checks
+  inventory-aws.sh / inventory_aws.py  read-only AWS inventory
+  wtfa_common.py             shared constants (HOSTNAME, ZONE_NAME)
+  ci/install-tools.sh        pinned, checksum-verified CI tools
+site/
+  index.html  404.html  robots.txt  sitemap.xml
+  assets/                    logo.svg, site.css, site.js
+tests/                       unit and negative-path tests
 ```
