@@ -12,7 +12,8 @@ workflow. It does not install, host or receive telemetry from the monitoring app
 > policies simulated with `iam/simulate.py` (47 steady-state and 49 bootstrap cases, 0 unexpected
 > decisions) and checked with IAM Access Analyzer; a credentialed `terraform plan` succeeded before hardening.
 >
-> Requires owner action: **the stack is not deployed yet.** Lifecycle, all deployments from CI:
+> **Deployed 2026-12-10** from CI (`apply`), then pinned; a `publish` run on the pinned policies succeeded.
+> Lifecycle (for re-creating the stack), all deployments from CI:
 >
 > 1. One-time IAM grant (owner/admin): render the bootstrap policies with
 >    `iam/render.py --bootstrap`, simulate them, apply the state bucket policy, create the plan role and put

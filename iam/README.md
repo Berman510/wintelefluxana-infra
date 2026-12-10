@@ -310,17 +310,21 @@ python3 iam/simulate.py --rendered ../wtfa-iam-rendered
 ```
 
 Compare the rendered `deploy-policy.json` and `plan-policy.json` with the job summary; they must be
-identical. Then put the pinned policies first and delete the bootstrap policies second, so neither role is
-ever without a policy:
+identical. Then swap each role's policy: delete its bootstrap policy, then put the pinned one (putting first fails
+on the deploy role because of IAM's inline-policy size limit):
 
 ```bash
 R=../wtfa-iam-rendered
+# Swap one role at a time: delete the bootstrap policy, then put the pinned one. IAM limits a role's inline
+# policies to 10,240 characters in total, and bootstrap + pinned deploy policies together exceed it, so
+# "put first" fails for the deploy role. The role has no permissions for a few seconds; do this while no
+# deployment is running. Each line runs only if the previous one succeeded.
+aws iam delete-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan-bootstrap &&
 aws iam put-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan \
-  --policy-document file://$R/plan-policy.json
+  --policy-document file://$R/plan-policy.json &&
+aws iam delete-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy-bootstrap &&
 aws iam put-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy \
   --policy-document file://$R/deploy-policy.json
-aws iam delete-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan-bootstrap
-aws iam delete-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy-bootstrap
 # Confirm each role now has exactly its pinned inline policy and no managed policies
 for r in wtfa-site-github-plan wtfa-site-github-deploy; do
   aws iam list-role-policies --role-name $r; aws iam list-attached-role-policies --role-name $r
