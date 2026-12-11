@@ -13,7 +13,7 @@
 <header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html" aria-current="page">Failures</a><a href="/get-started.html">Get started</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
 <main id="main">
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Investigating failures</p><p class="kicker">FAILURE ANALYSIS</p><h1>Something went wrong. Now find out what.</h1><p class="lede">WTFA keeps the Windows events, sensor readings and configuration changes from the minutes before a crash, freeze or reboot. One command turns them into a report that separates what was measured from what it might mean. WTFA records evidence and flags candidates to check; it does not diagnose the root cause for you.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#evidence">What is recorded</a><a href="#walkthrough">Step by step</a><a href="#incident-reports">Incident reports</a><a href="#evidence-inference">Evidence and inference</a><a href="#pcie">PCIe recoveries</a><a href="#changes">Changes and notes</a><a href="#trust">Trusting the data</a><a href="#sharing">Sharing a report</a><a href="#alerts">Alerts</a><a href="#limits">Limits</a><a href="#troubleshooting">Troubleshooting</a></aside><article class="prose">
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#evidence">What is recorded</a><a href="#walkthrough">Step by step</a><a href="#incident-reports">Incident reports</a><a href="#evidence-inference">Evidence and inference</a><a href="#pcie">PCIe recoveries</a><a href="#changes">Changes and notes</a><a href="#trust">Trusting the data</a><a href="#sharing">Sharing a report</a><a href="#export">Exporting diagnostics</a><a href="#alerts">Alerts</a><a href="#limits">Limits</a><a href="#troubleshooting">Troubleshooting</a></aside><article class="prose">
 <h2 id="evidence">What is recorded</h2>
 <p>A crash rarely explains itself. The useful questions are what the PC was doing just before, and what changed recently. WTFA's collector (the Telegraf service) records both, continuously, in your own InfluxDB.</p>
 <div class="callout"><b>EVIDENCE, NOT A DIAGNOSIS</b> WTFA records what happened and flags candidates worth checking, such as a WHEA error, a 12 V dip or a suspected PCIe recovery. It does not decide what caused a crash. Incident reports keep the two apart: <a href="#evidence-inference">evidence and inference</a>.</div>
@@ -41,7 +41,7 @@
 <li><b>Check commit charge.</b> Near 100% means the game ran out of memory: enlarge the page file.</li>
 <li><b>Look at the subsystem rows at the exact moment.</b> Clocks collapsing, voltages dipping, fans stopping.</li>
 <li><b>Check the blue markers.</b> Did a driver, BIOS, Windows build or setting change just before it started?</li>
-<li><b>Generate an incident report</b> for that time, and keep it with your notes.</li>
+<li><b>Generate an incident report</b> for that time, and keep it with your notes. To send the data behind it to a vendor or a forum, use <a href="#export">Export diagnostics</a> &gt; <b>Around a crash</b> in the tray.</li>
 </ol>
 <figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1600" height="496" src="/assets/img/dashboard-overview.webp" alt="Grafana Overview row for a selected time range: sampled FPS and 1% low, counts of GPU driver faults, WHEA errors, app crashes and suspected PCIe recoveries, peak temperatures and power, and gauges for VRAM and commit charge" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Overview row summarises the selected range. Start here. <span class="full">Select the image for full resolution (1600 × 496 PNG).</span></figcaption></figure>
 <p>How to read the common tiles:</p>
@@ -62,7 +62,7 @@
 .\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14' -Before 60 -After 10
 .\scripts\Get-IncidentReport.ps1 -Start '2026-12-08 20:00' -End '2026-12-08 22:00'
 .\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14' -Redact -Bundle      # to share</code></pre>
-<p>The report is written to <code>output\incidents\</code> in the setup folder, as Markdown and JSON. It contains:</p>
+<p>The report is written as Markdown and JSON to <code>%ProgramData%\wintelefluxana\incidents\</code>, a folder only administrators can read, because a report names events, programs and serial numbers. Pass <code>-OutDir</code> to write it elsewhere. Reports from earlier versions, which were in the setup folder and readable by every user, are moved there on upgrade. It contains:</p>
 <ul>
 <li><b>Coverage per source:</b> the share of polling intervals with data, separately for Telegraf's Windows metrics and for HWiNFO, with the longest gap, and whether Windows restarted. The lower of the two is the headline figure.</li>
 <li><b>Windows events:</b> GPU driver faults and timeouts, WHEA errors, unexpected restarts, planned shutdowns, application crashes and hangs.</li>
@@ -129,7 +129,7 @@
 <p>Notes and detected changes appear in the <b>Changes and notes</b> table and in every incident report from the following 7 days. To see the current snapshot without writing anything:</p>
 <pre tabindex="0"><code>.\scripts\Watch-ConfigChanges.ps1 -Show</code></pre>
 <p>Serial numbers, user names and the computer's network identity are never collected.</p>
-<p>Annotations and incident reports are not in the tray menu: use the scripts. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">Change tracking and annotations</a>.</p>
+<p>Annotations are not in the tray menu: use the script. Incident reports run from the script, or inside a tray <a href="#export">diagnostics export</a>. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">Change tracking and annotations</a>.</p>
 
 <h2 id="trust">Trusting the data</h2>
 <p>An empty panel can mean "nothing happened" or "no data was collected". The dashboard's <b>Collector &amp; pipeline health</b> row tells them apart: pipeline status per source, last seen, telemetry coverage for the range, dropped or failed writes, Windows uptime, collector throughput, output buffer fill and HWiNFO samples per interval. <a href="/dashboards.html#collector-health">Each panel explained</a>.</p>
@@ -151,8 +151,29 @@
 <li>GPU UUIDs and drive serial numbers.</li>
 </ul>
 <p>Before anything is written, the redacted output is checked for leftovers. If anything is found, nothing is written and the script stops with an error.</p>
+<p><code>-OmitFreeText</code> also leaves out event messages and the titles and text of changes and notes.</p>
 <p><code>-Bundle</code> adds a ZIP with the report, a CSV of the events, and a manifest listing each file with its size and SHA-256 hash.</p>
 <div class="callout warn"><b>READ IT BEFORE POSTING</b> Even with <code>-Redact</code>, read the report before sharing it: event messages from third-party software can contain anything.</div>
+
+<h2 id="export">Exporting diagnostics</h2>
+<p>A report summarises a window. To send the data behind it, such as to a GPU vendor or a forum, <b>Export diagnostics</b> in the tray icon's menu saves this PC's measurements for a window as one ZIP. Nothing is uploaded anywhere.</p>
+<ul>
+<li><b>Last 30 minutes...</b></li>
+<li><b>Around a crash:</b> the crash events of the last 24 hours, newest first (GPU driver faults and timeouts, WHEA errors, restarts without a shutdown, application crashes and hangs). One exports 10 minutes before it to 2 minutes after.</li>
+<li><b>Custom range...:</b> type the start and end as you would say them, such as <code>yesterday at 10pm</code>, <code>2 hours ago</code> or <code>2026-12-08 21:14</code>. The dialog shows the times it understood, in local time, before anything runs.</li>
+<li><b>Open exports folder:</b> <code>%LOCALAPPDATA%\wintelefluxana\exports</code>.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Kinds of export (table)"><table>
+<thead><tr><th>Kind</th><th>For</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><b>Shareable</b> (default)</td><td>a vendor, a forum or a bug report</td><td>Hardware telemetry, event sources and IDs, marker kinds. No PC, user or domain names, event messages, notes, serial numbers or GPU UUIDs.</td></tr>
+<tr><td><b>Full</b></td><td>your own analysis</td><td>Everything recorded for this PC in the window, including its name, event messages and serial numbers. Do not post it.</td></tr>
+</tbody></table></div>
+<p>The ZIP holds the incident report for the window, one CSV per measurement (time in UTC), a README, and a manifest with each measurement's status and limits and the SHA-256 of every file. Before a shareable export is saved, it is checked for this PC's own identifiers (names, accounts, addresses, serial numbers, the database server and user) and the install's credentials; if anything is found, nothing is saved. A window can be up to 24 hours. Up to 15 minutes, every HWiNFO sample is kept; longer windows keep the mean and maximum of each reading per 10 seconds (up to 1 hour), per minute (up to 6 hours) or per 5 minutes.</p>
+<p>Reading InfluxDB needs the collector's credentials, so the export asks through UAC, like pausing, and collection goes on meanwhile. The same from an elevated PowerShell in the setup folder:</p>
+<pre tabindex="0"><code>.\scripts\Export-Diagnostics.ps1 -Start '2026-12-08 21:00' -End '2026-12-08 21:20'
+.\scripts\Export-Diagnostics.ps1 -Start '2026-12-08 21:00' -End '2026-12-08 21:20' -Privacy Full -OutDir C:\Temp</code></pre>
+<div class="callout warn"><b>SHAREABLE IS NOT ANONYMOUS</b> A shareable export still holds hardware models, driver and firmware versions, game process names and the times of events. A combination of hardware and times can still be distinctive. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md#exporting-diagnostics">What is kept and what is checked</a>.</div>
 
 <h2 id="alerts">Alerts</h2>
 <p>The dashboard is for looking back. Optional Grafana alert rules tell you while it happens:</p>
