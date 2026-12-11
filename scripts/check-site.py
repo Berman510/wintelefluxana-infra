@@ -42,6 +42,7 @@ class Page(HTMLParser):
         self.headings: list[int] = []
         self.imgs: list[dict] = []
         self.a11y: list[str] = []
+        self.region_labels: set[str] = set()
         self.release: list[str] = []
         self._th_text: list[str] | None = None
         self.ids: set[str] = set()
@@ -72,6 +73,10 @@ class Page(HTMLParser):
         if tag == "div" and "table-wrap" in (a.get("class") or "").split():
             if a.get("tabindex") != "0" or a.get("role") != "region" or not a.get("aria-label"):
                 self.a11y.append("table-wrap needs tabindex=\"0\", role=\"region\" and an aria-label")
+            elif a.get("aria-label") in self.region_labels:
+                self.a11y.append(f"two scrollable regions share the label \"{a.get('aria-label')}\" (labels must be unique)")
+            else:
+                self.region_labels.add(a.get("aria-label"))
         if tag == "th":
             self._th_text = []
         if "id" in a:

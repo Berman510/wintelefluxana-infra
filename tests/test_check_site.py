@@ -157,6 +157,10 @@ class SiteWideChecksTests(unittest.TestCase):
         self.edit("index.html", 'data-release="version">v', 'data-release="version">v9', 1)
         self.assertRejected("Release version markers disagree")
 
+    def test_duplicate_table_region_labels_rejected(self):
+        self.edit("get-started.html", 'aria-label="Useful installer parameters (table)"', 'aria-label="Local or your own server (table)"')
+        self.assertRejected("share the label")
+
     def test_cross_page_anchor_must_exist(self):
         self.edit("index.html", 'href="/dashboards.html#collector-health"', 'href="/dashboards.html#no-such-section"')
         self.assertRejected("points to a missing anchor in dashboards.html")
