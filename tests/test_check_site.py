@@ -82,5 +82,90 @@ class CheckSiteTests(unittest.TestCase):
         self.assertIn("canonical", self.errors())
 
 
+class SiteWideChecksTests(unittest.TestCase):
+    """Metadata, accessibility and inventory checks added for the launch pass."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.site = Path(self.tmp) / "site"
+        shutil.copytree(ROOT / "site", self.site)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def edit(self, name, old, new, count=1):
+        p = self.site / name
+        text = p.read_text(encoding="utf-8")
+        self.assertIn(old, text, f"fixture text not found in {name}")
+        p.write_text(text.replace(old, new, count), encoding="utf-8")
+
+    def errors(self):
+        return "\n".join(check_site.check(self.site))
+
+    def assertRejected(self, contains):
+        self.assertIn(contains, self.errors())
+
+    def test_every_page_has_its_own_canonical_and_social_metadata(self):
+        self.edit("features.html", '<link rel="canonical" href="https://wtfa.bermanoc.net/features.html">',
+                  '<link rel="canonical" href="https://wtfa.bermanoc.net/">')
+        self.assertRejected("features.html: canonical URL must be https://wtfa.bermanoc.net/features.html")
+
+    def test_social_image_must_be_local_and_present(self):
+        (self.site / "assets" / "social-card.png").unlink()
+        self.assertRejected("og:image must be a file on this site")
+
+    def test_duplicate_titles_and_descriptions_rejected(self):
+        index = (self.site / "index.html").read_text(encoding="utf-8")
+        import re
+        title = re.search(r"<title>.*?</title>", index).group(0)
+        p = self.site / "features.html"
+        p.write_text(re.sub(r"<title>.*?</title>", title, p.read_text(encoding="utf-8")), encoding="utf-8")
+        self.assertRejected("title duplicates")
+
+    def test_missing_open_graph_rejected(self):
+        self.edit("dashboards.html", '<meta name="twitter:card" content="summary_large_image">', "")
+        self.assertRejected("dashboards.html: missing twitter:card")
+
+    def test_heading_structure(self):
+        self.edit("benchmarking.html", "<h2 ", "<h4 ")
+        self.assertRejected("heading level jumps")
+        shutil.copy(ROOT / "site" / "benchmarking.html", self.site / "benchmarking.html")
+        self.edit("benchmarking.html", "</h1>", "</h1><h1>Second</h1>")
+        self.assertRejected("exactly one <h1>")
+
+    def test_images_need_alt_and_dimensions(self):
+        self.edit("index.html", '<img width="1600" height="496" src="/assets/img/dashboard-overview.webp" alt=',
+                  '<img src="/assets/img/dashboard-overview.webp" alt=')
+        self.assertRejected("without width and height")
+
+    def test_scrollable_regions_are_keyboard_accessible(self):
+        self.edit("get-started.html", '<pre tabindex="0">', "<pre>")
+        self.assertRejected("<pre> without tabindex")
+        shutil.copy(ROOT / "site" / "get-started.html", self.site / "get-started.html")
+        self.edit("get-started.html", 'tabindex="0" role="region"', 'role="region"')
+        self.assertRejected("table-wrap needs")
+
+    def test_empty_table_header_rejected(self):
+        self.edit("how-it-works.html", "<th>", "<th></th><th>")
+        self.assertRejected("empty <th>")
+
+    def test_sitemap_matches_pages(self):
+        self.edit("sitemap.xml", "<url><loc>https://wtfa.bermanoc.net/benchmarking.html</loc></url>", "")
+        self.assertRejected("sitemap.xml: missing https://wtfa.bermanoc.net/benchmarking.html")
+
+    def test_release_markers_must_agree(self):
+        self.edit("index.html", 'data-release="version">v', 'data-release="version">v9', 1)
+        self.assertRejected("Release version markers disagree")
+
+    def test_cross_page_anchor_must_exist(self):
+        self.edit("index.html", 'href="/dashboards.html#collector-health"', 'href="/dashboards.html#no-such-section"')
+        self.assertRejected("points to a missing anchor in dashboards.html")
+
+    def test_unreferenced_publishable_file_rejected(self):
+        (self.site / "assets" / "img" / "stray.png").write_bytes(
+            (self.site / "assets" / "img" / "gpu.png").read_bytes())
+        self.assertRejected("assets/img/stray.png: published but not referenced")
+
+
 if __name__ == "__main__":
     unittest.main()
