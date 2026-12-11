@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboards · WTFA</title>
+<meta name="description" content="The provisioned WTFA Grafana dashboards: rows, markers, collector health, case display and kiosk mode, keeping your edits, customization and alerting.">
+<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/dashboards.html">
+<meta property="og:title" content="Dashboards · WTFA"><meta property="og:description" content="The provisioned WTFA Grafana dashboards: rows, markers, collector health, case display and kiosk mode, keeping your edits, customization and alerting."><meta property="og:type" content="website"><meta property="og:url" content="https://wtfa.bermanoc.net/dashboards.html">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/get-started.html">Get started</a><a href="/benchmarking.html">Benchmarking</a><a href="/dashboards.html" aria-current="page">Dashboards</a><a href="/investigating-failures.html">Failures</a></nav><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></header>
+<main id="main">
+<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Dashboards</p><p class="kicker">WHAT IT LOOKS LIKE</p><h1>Grafana dashboards built from your hardware.</h1><p class="lede">WTFA generates its Grafana dashboards from the sensors your PC actually exposes. Every panel has a reading behind it, and every gap on a graph has its reason drawn next to it.</p></div></section>
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#overview">The main dashboard</a><a href="#generated">Built from your sensors</a><a href="#controls">Time range and variables</a><a href="#markers">Markers on the timeline</a><a href="#rows">Row by row</a><a href="#collector-health">Collector health</a><a href="#gaming-gpu">Gaming and GPU</a><a href="#pcie">PCIe link health</a><a href="#multiple-pcs">Several PCs</a><a href="#case-display">Case display and kiosk</a><a href="#your-edits">Keeping your edits</a><a href="#customize">Customizing</a><a href="#alerting">Alerting</a></aside><article class="prose">
+<h2 id="overview">The main dashboard</h2>
+<p>The main dashboard is called <b>Gaming PC Health &amp; Performance</b>. It is for everyday monitoring and for working out, afterwards, what happened. Every panel has an <b>(i)</b> tooltip that says how to read it and what "bad" looks like.</p>
+<figure class="shot"><img src="/assets/img/dashboard-overview.png" width="1600" height="496" alt="Overview row of the Grafana dashboard during a 3DMark session: game FPS and 1% low, counts of GPU driver faults, WHEA errors and app crashes, PCIe link, peak power, peak temperature bars, time spent limited or throttling, and gauges for VRAM, commit charge and RAM"><figcaption>The Overview row over a 3DMark session: what happened in the selected time range, on one screen.</figcaption></figure>
+<p>The <b>Overview</b> row answers the first question: did anything go wrong in this range? It shows game FPS and 1% low (sampled) for the game played longest, counts of GPU driver faults, WHEA hardware errors and app crashes or power loss, suspected PCIe recoveries under load, the best PCIe link per GPU, and peak power with the GPU power limit. Bars show peak temperatures and the share of time spent limited or throttling. Gauges show peak VRAM, commit charge, RAM, CPU limit use and, with a WireView, peak pin current.</p>
+<p>The first row, <b>Legend &amp; help</b>, is collapsed. Click it to open a short explanation of the markers and how to use the dashboard, with links to the guides.</p>
+
+<h2 id="generated">Built from the sensors your PC exposes</h2>
+<p>The installer reads HWiNFO's sensors and records them in a hardware profile (<code>output\hardware-profile.json</code>). The dashboard generator keeps a panel only if the profile has the readings it needs. A PC without a WireView gets no WireView row, and a row whose panels all lack readings disappears.</p>
+<p>After a hardware change, such as a new GPU, a WireView or a fan controller, use <b>Rescan hardware...</b> in the tray, or run <code>.\rescan-hardware.ps1</code> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>. HWiNFO's sensors are read again, the devices that came or went are listed, and this PC's dashboards are rebuilt. No flag is needed for any device. One change needs <code>.\install.ps1 -Upgrade</code> instead: an NVIDIA GPU arriving or leaving. The rescan says so when it happens.</p>
+<div class="callout"><b>NOTE</b> The dashboard matches sensors by HWiNFO's default name patterns, such as <code>GPU [#0]: ...</code> and <code>CPU [#0]: ...</code>. Renaming a sensor in HWiNFO can hide it from the dashboard. Renaming readings is safer.</div>
+
+<h2 id="controls">Time range and variables</h2>
+<p>The main dashboard opens on the last 3 hours and refreshes every 10 seconds. Use Grafana's time picker to zoom in on the few minutes around a problem; every count and peak on the Overview row follows the range.</p>
+<p>Variables at the top:</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it selects</th></tr></thead><tbody>
+<tr><td><b>InfluxDB</b></td><td>The Grafana datasource.</td></tr>
+<tr><td><b>Host</b></td><td>The PC. Only on a local install's dashboard; a PC's own dashboard on your Grafana has the PC fixed.</td></tr>
+<tr><td><b>GPU</b></td><td>The GPU, for PCs with more than one.</td></tr>
+</tbody></table></div>
+
+<h2 id="markers">Markers on the timeline</h2>
+<p>Events and changes are drawn on every graph, so a spike, a crash and the change before it line up on one timeline. Each kind has a toggle at the top of the dashboard and shows only the PC chosen in <b>Host</b>.</p>
+<div class="table-wrap"><table><thead><tr><th>Marker</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Red line</td><td>Crash-relevant Windows events: GPU driver faults, TDRs, WHEA, Kernel-Power, unexpected shutdowns, app crashes.</td></tr>
+<tr><td>Blue line</td><td>Configuration changes and your notes.</td></tr>
+<tr><td>Purple region</td><td>A benchmark session, from start to end.</td></tr>
+<tr><td>Slate region</td><td>The PC was off or asleep, from the shutdown, crash or sleep to the next start.</td></tr>
+<tr><td>Grey region</td><td>Collection paused on purpose from the tray.</td></tr>
+</tbody></table></div>
+<p>So a gap in the data has its reason on the graph. <b>Benchmark start and stop</b> (off by default) shows the older start and end lines, with the results.</p>
+<p>Driver, BIOS, hardware, memory, Windows and software changes are detected by the collector every 10 minutes. Anything the PC cannot detect, such as an overclock or a reseated cable, you add as a note:</p>
+<pre><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock
+.\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
+<p>Details: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">change tracking and annotations</a>.</p>
+
+<h2 id="rows">Row by row</h2>
+<p>Below the Overview, each row covers one part of the PC. Rows for hardware your PC does not have are left out.</p>
+<div class="table-wrap"><table><thead><tr><th>Row</th><th>What is in it</th></tr></thead><tbody>
+<tr><td><b>Collector &amp; pipeline health</b></td><td>Whether the data can be trusted. See <a href="#collector-health">below</a>.</td></tr>
+<tr><td><b>Gaming</b></td><td>Every game played in the range, longest first, with time played, average FPS and 1% low; FPS and frame time per game; CPU-bound vs GPU-bound from PresentMon busy and wait times.</td></tr>
+<tr><td><b>GPU</b></td><td>Temperatures with the driver's slowdown threshold, power with the enforced limit, clocks and core voltage, utilization, VRAM against the card's total, VRAM module temps, a limit-reason timeline and PCIe link health.</td></tr>
+<tr><td><b>GPU power connector (WireView)</b></td><td>Only with a Thermal Grizzly WireView Pro II: per-pin current and power, pin imbalance, totals against the cable's rating, temperatures, pin voltages and fault flags. Informational only: it does not replace the device's own protection.</td></tr>
+<tr><td><b>CPU</b></td><td>Temperatures, power, PPT/TDC/EDC headroom, total CPU vs busiest thread, effective clocks against the frequency limit, a throttling timeline.</td></tr>
+<tr><td><b>System memory &amp; DRAM</b></td><td>Memory pressure, commit charge vs commit limit, DIMM temps and voltages, DDR5 PMIC fault flags, memory clock and timing tiles (they show if the BIOS reset or EXPO/XMP switched off).</td></tr>
+<tr><td><b>Power, board &amp; cooling</b></td><td>12 V, 5 V and 3.3 V rails (lowest value per interval, so dips show), CPU and SoC voltages, VRM and board temps, every fan and pump.</td></tr>
+<tr><td><b>Storage</b></td><td>Drive temperatures, system-drive I/O, SMART health.</td></tr>
+<tr><td><b>Other devices (found by HWiNFO)</b></td><td>Any device HWiNFO reports that no other row is made for, one panel per device and kind of reading. A new device appears here after <b>Rescan hardware...</b>.</td></tr>
+<tr><td><b>Network</b></td><td>Throughput per physical adapter, peak rate, packet errors and discards, link speed. Answers "was it lag or the PC?"</td></tr>
+<tr><td><b>Windows Event Log &amp; configuration changes</b></td><td>Errors and criticals, GPU driver, Display, WHEA and Kernel-Power warnings, boot and shutdown events, and the change log.</td></tr>
+<tr><td><b>Benchmark sessions</b></td><td>Completed benchmark runs, newest first, for before/after comparisons. See <a href="/benchmarking.html">Benchmarking</a>.</td></tr>
+</tbody></table></div>
+
+<h2 id="collector-health">Collector health: can you trust what you see?</h2>
+<p>An empty panel can mean "nothing happened" or "no data was collected". The <b>Collector &amp; pipeline health</b> row tells them apart.</p>
+<figure class="shot"><img src="/assets/img/collector-health.png" width="1600" height="495" loading="lazy" decoding="async" alt="Collector and pipeline health row across a 3-minute InfluxDB outage: write errors appear, the output buffer fill rises to about 60 percent and drains in one burst, and the HWiNFO sample bars show no gap"><figcaption>InfluxDB stopped for 3 minutes. Telegraf buffered the readings, then wrote them in one burst. No samples are missing.</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th>Panel</th><th>Healthy</th><th>What else it can say</th></tr></thead><tbody>
+<tr><td><b>Pipeline status (last 3 min)</b></td><td>OK for each source</td><td><b>NO RECENT DATA</b>: Telegraf fresh and HWiNFO stale means HWiNFO closed or its shared memory expired; everything stale means Telegraf, the PC or the network is down.</td></tr>
+<tr><td><b>Telemetry coverage (range)</b></td><td>~100%</td><td>Below 100% means gaps: PC off or asleep, collector stopped, or an outage longer than the buffer.</td></tr>
+<tr><td><b>Dropped / failed writes</b></td><td>0</td><td>Metrics lost to a full buffer, failed writes or failed collections.</td></tr>
+<tr><td><b>HWiNFO samples per interval</b></td><td>steady bars</td><td>Zero means a gap in HWiNFO data.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><b>HWINFO FREE</b> HWiNFO Free's shared memory support ends after up to 12 hours. HWiNFO then goes stale while Telegraf and the Windows counters stay fresh. That is expected, not a fault.</div>
+
+<h2 id="gaming-gpu">Gaming and GPU</h2>
+<figure class="shot"><img src="/assets/img/gaming.png" width="1600" height="690" loading="lazy" decoding="async" alt="Gaming row: a table of games played with time, average FPS and 1% low, FPS and frame time graphs per game, and a CPU-bound versus GPU-bound graph"><figcaption>The Gaming row: FPS, frame time and CPU vs GPU bound per game, from HWiNFO's PresentMon support.</figcaption></figure>
+<p>Game data comes from HWiNFO's PresentMon support. It reports values over its own recent window, and the dashboard averages those samples. So "1% low (sampled)" is an approximation, not the true 1% low of the range. Exact values need every frame: use a <a href="/benchmarking.html">benchmark session</a> with a PresentMon capture.</p>
+<figure class="shot"><img src="/assets/img/gpu.png" width="1600" height="955" loading="lazy" decoding="async" alt="Top part of the GPU row: GPU temperatures with the slowdown threshold, power against the enforced power limit, clocks and core voltage, utilization and VRAM use against the card's total"><figcaption>The GPU row (top part): temperatures, power against the limit, clocks and voltage, utilization, VRAM.</figcaption></figure>
+
+<h2 id="pcie">PCIe link health</h2>
+<figure class="shot"><img src="/assets/img/pcie-health.png" width="1400" height="1030" loading="lazy" decoding="async" alt="PCIe link health panel: link speed dropping at idle and returning to full speed under load, with each recovery classified as low load or link speed change and none as suspected"><figcaption>The link drops speed to save power at idle and returns to full speed under load. Every recovery here is classified as low load or a speed change; none as suspected.</figcaption></figure>
+<p>HWiNFO's PCIe Recovery Count (NVIDIA GPUs) also rises on power-saving speed changes and driver resets, so a raw count is not a fault indicator. WTFA classifies every increase, per GPU:</p>
+<ul>
+<li><b>Suspected (under load):</b> GPU at or above the load threshold (default 50%) and the link steady at the highest speed seen for that GPU. Worth investigating.</li>
+<li><b>Link speed change / reset:</b> the link speed changed around the recovery.</li>
+<li><b>Low load:</b> below the threshold. Usually power management.</li>
+<li><b>Unclassified:</b> not enough fresh evidence, for example right after a restart.</li>
+</ul>
+<p>A suspected recovery is a lead worth checking (seating, riser, PCIe generation), not proof of a hardware fault.</p>
+
+<h2 id="multiple-pcs">Several PCs</h2>
+<p>Every PC writes with its own <code>host</code> tag, its Windows computer name, so data never mixes.</p>
+<ul>
+<li><b>Your own Grafana (remote install):</b> each PC gets its own dashboard, built from its own hardware, named "Gaming PC Health &amp; Performance: <i>PC name</i>". The shared <b>All PCs</b> overview shows every PC side by side: when it last sent data, CPU and GPU temperature, load and power, game FPS and crash events. The <b>All PCs</b> menu at the top of every dashboard opens the others. They all go to a <code>wintelefluxana</code> folder. Installing another PC never removes any.</li>
+<li><b>Local install</b> (<code>-Local</code>, Grafana on the PC): one dashboard, with the <b>Host</b> dropdown.</li>
+</ul>
+
+<h2 id="case-display">Case display and kiosk mode</h2>
+<p>A second, small dashboard, <b>Gaming PC - case display</b>, is made for a screen inside the PC case, a bar monitor, a wall tablet or a kiosk. Large live tiles with a short sparkline show CPU and GPU temperature, game FPS (<code>no game</code> when none runs), CPU and GPU load, and GPU and CPU power. It shows the last 5 minutes and refreshes every 5 seconds. Tiles the PC has no readings for are left out.</p>
+<p>The installer generates it next to the full dashboard. <code>-CaseDisplay</code> picks the arrangement, and <code>-Upgrade</code> keeps it:</p>
+<div class="table-wrap"><table><thead><tr><th><code>-CaseDisplay</code></th><th>Arrangement</th><th>For</th></tr></thead><tbody>
+<tr><td><code>Wide</code> (default)</td><td>one row of tiles</td><td>bar screens such as 1920x480 or 1280x400</td></tr>
+<tr><td><code>Tall</code></td><td>one column</td><td>the same screens mounted upright</td></tr>
+<tr><td><code>Small</code></td><td>two rows</td><td>800x480, 1024x600 and similar panels, tablets</td></tr>
+<tr><td><code>None</code></td><td>not generated</td><td></td></tr>
+</tbody></table></div>
+<p>Signed in to Grafana, open <code>&lt;Grafana&gt;/d/wintelefluxana-case?kiosk&amp;autofitpanels</code>. <code>kiosk</code> hides Grafana's menus and <code>autofitpanels</code> stretches the tiles to the screen.</p>
+<h3 id="kiosk-link">A screen nobody signs in on</h3>
+<p>The installer saves a copy of the case display for this PC and shares it as a Grafana <b>public dashboard</b>: a secret link that opens it without an account. Nothing else in Grafana becomes visible. This works for a local install, using the install's own Grafana token, and for your own Grafana server, using the token or account you give the installer. On your server, sharing a public link needs an organization <b>Admin</b> account; with an Editor the dashboards are sent, but no link is made, and the installer says so. The installer prints the link, upgrades keep it, and the tray's <b>Open case display</b> opens it. <code>-NoKioskLink</code> skips all this.</p>
+<p>Then choose the screen, as the user who signs in on the PC:</p>
+<pre><code>.\scripts\Register-CaseDisplay.ps1               # lists the screens
+.\scripts\Register-CaseDisplay.ps1 -Screen 2     # Edge full-screen on screen 2 at logon, and now
+.\scripts\Register-CaseDisplay.ps1 -Unregister</code></pre>
+<p>It registers a logon task for your account (normal rights, never SYSTEM) that opens Microsoft Edge in kiosk mode; Alt+F4 closes it. Only screens Windows sees as a normal monitor work: vendor LCDs driven by their own software cannot show a browser.</p>
+<div class="callout warn"><b>TREAT THE LINK LIKE A PASSWORD</b> Anyone with the link who can reach your Grafana sees this PC's case display tiles. To take it back, revoke it in Grafana under <b>Dashboards &gt; Shared dashboards</b> (or <b>Public dashboards</b>). The next install or upgrade shares it again unless you pass <code>-NoKioskLink</code>.</div>
+<p>If public dashboards are turned off on your Grafana, or it is older than 10, the installer says so. You can turn them on and run the installer again, or use anonymous viewing, which makes every dashboard of the organization readable without signing in. Details: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/dashboard.md#kiosk-mode-setup">kiosk mode setup</a>.</p>
+
+<h2 id="your-edits">Keeping your own dashboard edits</h2>
+<p>A dashboard you edited in Grafana is not overwritten without asking. WTFA compares the dashboard in Grafana with the version it last sent. Saving another time range or a selected PC does not count; changing panels does. For an edited dashboard, <code>-DashboardUpdate</code> (on the installer and <code>import-dashboard.ps1</code>) decides:</p>
+<div class="table-wrap"><table><thead><tr><th><code>-DashboardUpdate</code></th><th>What happens</th></tr></thead><tbody>
+<tr><td><code>Ask</code> (default at a console)</td><td>You choose one of the three below.</td></tr>
+<tr><td><code>Copy</code> (default without a console)</td><td>Your dashboard stays. The new one is sent as a separate dashboard, "<i>title</i> (wintelefluxana <i>version</i>)".</td></tr>
+<tr><td><code>Keep</code></td><td>Your dashboard stays. The new one is not sent; it is in <code>output\</code>.</td></tr>
+<tr><td><code>Replace</code></td><td>Replaced. Your version stays in Grafana's history (<b>Dashboard settings &gt; Versions</b> &gt; Restore).</td></tr>
+</tbody></table></div>
+<p>Local installs work the same way, using the install's own Grafana token. An unedited dashboard is replaced without asking.</p>
+
+<h2 id="customize">Customizing</h2>
+<p>Panels are defined in <code>scripts/New-Dashboard.ps1</code> with helpers from <code>scripts/DashboardKit.psm1</code>. Add a panel there, add its id to the layout table at the end of the script, and regenerate. Editing in Grafana works too, but regenerating with the same UID overwrites those edits unless <code>-DashboardUpdate</code> keeps them. To regenerate after hardware or HWiNFO changes:</p>
+<pre><code>.\install.ps1 -Upgrade</code></pre>
+<p>Other case display tiles or order are one command. <code>-Uid</code> makes a separate variant; import it like the main dashboard:</p>
+<pre><code>.\scripts\New-CaseDisplayDashboard.ps1 -Tiles GpuTemp,Fps,GpuPower</code></pre>
+<p>The hardware profile can be edited too, for example to pick the right GPU or to exclude apps that draw frames but are not games. Details: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">configuration and customization</a>.</p>
+
+<h2 id="alerting">Alerting</h2>
+<p>The dashboard is for looking back. Optional Grafana alerts tell you while it happens, or when you are away from the PC. Alerting is off unless you set it up, and it runs in Grafana, so Grafana must be running all the time.</p>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Fires when</th></tr></thead><tbody>
+<tr><td>GPU driver fault or timeout</td><td>an nvlddmkm, amdkmdag or Display event in the last 10 min</td></tr>
+<tr><td>Hardware error (WHEA)</td><td>a WHEA-Logger event in the last 10 min</td></tr>
+<tr><td>Unexpected restart</td><td>Kernel-Power 41 or EventLog 6008 in the last 15 min</td></tr>
+<tr><td>GPU hot spot or memory at its limit</td><td>100 C (<code>-GpuHotC</code>) for about 5 min</td></tr>
+<tr><td>CPU at its temperature limit</td><td>95 C (<code>-CpuHotC</code>) for about 5 min</td></tr>
+<tr><td>12 V rail below the ATX limit</td><td>any 12 V reading under 11.4 V (<code>-Rail12vMinV</code>)</td></tr>
+<tr><td>PCIe link recoveries under load</td><td>the classifier counted a recovery under load</td></tr>
+<tr><td>Telemetry being dropped</td><td>Telegraf's buffer overflowed in the last 15 min</td></tr>
+<tr><td>Telegraf input failing</td><td>one input reported more than 2 errors in 15 min</td></tr>
+<tr><td>HWiNFO data stopped</td><td>Telegraf runs, but HWiNFO delivered nothing for 10 min, then 5 more</td></tr>
+<tr><td>Collector offline</td><td>with <code>-ExpectOnline</code>: a PC that reported in the last 24 h has been quiet for 10 min or more</td></tr>
+<tr><td>GPU power connector pin above its rating</td><td>with <code>-WireView</code>: a pin above 9.2 A for 30 s</td></tr>
+</tbody></table></div>
+<p>Rules work per PC. No data means OK, because a PC that is off is not a problem. The temperature defaults are typical values, not your hardware's limits: check your CPU and GPU and set the thresholds. With HWiNFO Free, "HWiNFO data stopped" fires when its session ends; mute it or leave it out.</p>
+<ol class="steps">
+<li><b>Install the rules.</b> Run <code>scripts\New-GrafanaAlerts.ps1</code> with your Grafana address and a service account token with the Editor role; the rules go to the <b>wintelefluxana</b> folder, group <b>PC health</b>. Or write a provisioning file and copy it to Grafana's <code>provisioning/alerting/</code> folder:
+<pre><code>.\scripts\New-GrafanaAlerts.ps1 -DatasourceUid &lt;uid&gt; -OutFile .\output\wintelefluxana-alerts.yaml</code></pre></li>
+<li><b>Add a contact point.</b> In Grafana, <b>Alerting &gt; Contact points</b>: e-mail, Discord, Telegram, ntfy, or a webhook into Home Assistant.</li>
+<li><b>Route the alerts.</b> Select it in <b>Notification policies &gt; Default policy</b>. Every rule carries <code>source=wintelefluxana</code>, <code>severity</code> and <code>rule</code> labels, so a nested policy can route only these.</li>
+</ol>
+<p>Re-running the script replaces the whole group, so set options on the script rather than in the UI. Full options and the exact temperature rule: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">alerting guide</a>.</p>
+
+<nav class="pager" aria-label="More pages"><a href="/get-started.html">← Get started</a><a href="/benchmarking.html">Benchmarking →</a></nav>
+</article></div>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData or HWiNFO.</p></div><div class="footer-links"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana">Source</a><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a></div></div><div class="wrap footer-end"><span>WTFA · Currently published as wintelefluxana</span><span>Self-hosted. No analytics on this site.</span></div></footer>
+</body></html>
