@@ -76,6 +76,7 @@
 <li><b>Event log backfill</b> picks up selected events logged while Telegraf was not running, including early boot events, as long as Windows still has them.</li>
 <li><b>PCIe diagnostics</b> for supported GPU counters, mainly NVIDIA: link generation and width, and recovery events classified per GPU (under load at steady speed, link-speed change, low load, unclassified). A classification is a lead, not proof of faulty hardware.</li>
 <li><b>Incident reports</b> collect everything recorded around a time into Markdown and JSON, with optional redaction (<code>-Redact</code>) and a ZIP bundle (<code>-Bundle</code>).</li>
+<li><b>Diagnostics export</b> from the tray saves the measurements of a window as CSV, with the incident report, in one ZIP to send to a vendor or a forum: shareable (hardware telemetry only, checked for this PC's identifiers before it is saved) or full. <a href="/investigating-failures.html#export">Exporting diagnostics</a>.</li>
 </ul>
 <p>Run a report from an elevated PowerShell in the setup folder:</p>
 <pre tabindex="0"><code>.\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14'                     # 15 min before, 5 after</code></pre>
@@ -142,9 +143,9 @@
 
 <h2 id="tray">Tray icon</h2>
 <p>A new install adds an icon to the Windows notification area for whoever is signed in at the console (leave it out with <code>-Tray:$false</code>). It is a small bar chart with a status dot: the worst of three lines for the collector, HWiNFO and InfluxDB. <a href="/how-it-works.html#tray">How the tray icon gets its status</a>.</p>
-<p>The menu has <b>Open dashboard</b>, <b>Open case display</b>, <b>Pause collection</b> / <b>Resume collection</b>, <b>Start benchmark</b> / <b>Stop benchmark</b>, <b>Check for updates</b>, <b>Settings...</b>, <b>Rescan hardware...</b> and <b>Exit</b>.</p>
+<p>The menu has <b>Open dashboard</b>, <b>Open case display</b>, <b>Pause collection</b> / <b>Resume collection</b>, <b>Start benchmark</b> / <b>Stop benchmark</b>, <b>Check for updates</b>, <b>Export diagnostics</b>, <b>Settings...</b>, <b>Rescan hardware...</b> and <b>Exit</b>.</p>
 <ul>
-<li>It runs as you, not elevated. Pause, resume, benchmarks, settings and rescan ask through a normal UAC prompt.</li>
+<li>It runs as you, not elevated. Pause, resume, benchmarks, diagnostics exports, settings and rescan ask through a normal UAC prompt.</li>
 <li>Pausing stops Telegraf; on a local install also the local Grafana and InfluxDB. HWiNFO is never touched. A pause lasts until you resume, also across restarts, unless you untick <b>Stay paused after a restart</b>.</li>
 <li>It reads a credential-free local status file and the collector service's state. It never reads credentials and never queries InfluxDB or Grafana itself.</li>
 <li>Update checks link to the release page; nothing is downloaded or installed automatically.</li>
