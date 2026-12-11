@@ -1,0 +1,21 @@
+name: Site release version
+# Reminder, not a gate: this is NOT a required check, so an application release never blocks website pull requests.
+# It fails (and GitHub emails the repository owner) when the version shown on the site is older than the latest
+# application release. Fix: python3 scripts/check_release_version.py --write, review the pages (docs/website-content.md).
+# Credential-free: follows the public github.com/.../releases/latest redirect; no API, no token, no secrets.
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  latest-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Site shows the latest application release
+        run: python3 scripts/check_release_version.py

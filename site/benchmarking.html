@@ -5,12 +5,12 @@
 <title>Benchmarking · WTFA</title>
 <meta name="description" content="Run named before/after benchmark sessions with WTFA: sampled or exact FPS, frame times, thermals, power and configuration, compared side by side.">
 <meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/benchmarking.html">
-<meta property="og:title" content="Benchmarking · WTFA"><meta property="og:description" content="Run named before/after benchmark sessions with WTFA: sampled or exact FPS, frame times, thermals, power and configuration, compared side by side."><meta property="og:type" content="website"><meta property="og:url" content="https://wtfa.bermanoc.net/benchmarking.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Benchmarking · WTFA"><meta property="og:description" content="Run named before/after benchmark sessions with WTFA: sampled or exact FPS, frame times, thermals, power and configuration, compared side by side."><meta property="og:url" content="https://wtfa.bermanoc.net/benchmarking.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/get-started.html">Get started</a><a href="/benchmarking.html" aria-current="page">Benchmarking</a><a href="/dashboards.html">Dashboards</a><a href="/investigating-failures.html">Failures</a></nav><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></header>
+<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html" aria-current="page">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
 <main id="main">
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Benchmarking</p><p class="kicker">BEFORE / AFTER</p><h1>Benchmarking</h1><p class="lede">Turn &ldquo;did the new driver help?&rdquo; into a comparison of two recorded sessions instead of a guess. Each run keeps its FPS, its telemetry and the PC&rsquo;s configuration at the time.</p></div></section>
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#what-a-session-is">What a session is</a><a href="#running-one">Running one</a><a href="#sampled-or-exact">Sampled or exact FPS</a><a href="#frame-capture">Frame capture</a><a href="#what-is-recorded">What is recorded</a><a href="#comparing">Comparing runs</a><a href="#in-grafana">Reading results in Grafana</a><a href="#method">Repeatable runs</a><a href="#limits">Limits and overhead</a></aside><article class="prose">
@@ -20,16 +20,17 @@
 <p>Each session stores:</p>
 <ul>
 <li>its results;</li>
-<li>a snapshot of the PC&rsquo;s configuration (driver, BIOS, power limit, memory speed and so on, the same items as change tracking);</li>
+<li>a snapshot of the PC&rsquo;s configuration (driver, BIOS, power limit, memory speed and so on, the same items as <a href="/features.html#change-tracking">change tracking</a>);</li>
 <li>its start and end times.</li>
 </ul>
-<p>Sessions are kept on the PC in <code>%LOCALAPPDATA%\wintelefluxana\benchmarks\&lt;id&gt;\session.json</code>. That file is the record of truth: it is written atomically, before anything is sent to InfluxDB. They are also written to InfluxDB (<code>wtf_benchmark</code>), and each session is drawn on the dashboard as a purple region from start to end.</p>
-<div class="callout good"><b>WORKS WITH HWINFO FREE</b>The free version of HWiNFO publishes sensor data for up to 12 hours per session. A before/after comparison fits easily. Start HWiNFO before the first run.</div>
+<p>Sessions are kept on the PC in <code>%LOCALAPPDATA%\wintelefluxana\benchmarks\&lt;id&gt;\session.json</code> (the scripts, folders and service keep the project&rsquo;s published name, wintelefluxana). That file is the record of truth: it is written atomically, before anything is sent to InfluxDB.</p>
+<p>Sessions are also written to InfluxDB (<code>wtf_benchmark</code>, and the span as <code>wtf_benchmark_span</code>), and each one is drawn on the dashboard as a purple region from start to end.</p>
+<div class="callout good"><b>WORKS WITH HWINFO FREE</b>Benchmarks need HWiNFO64 running (separate software with its own license). The free version publishes shared memory for up to 12 hours per HWiNFO session: a before/after comparison fits easily, so start HWiNFO before the first run. Continuous, always-on monitoring needs HWiNFO Pro (<a href="/get-started.html#hwinfo">HWiNFO setup</a>).</div>
 
 <h2 id="running-one">Running one</h2>
 <h3 id="from-the-tray">From the tray</h3>
-<p>The tray icon has <strong>Start benchmark...</strong> and <strong>Stop benchmark</strong>. The tray and the scripts share the same sessions.</p>
-<div class="table-wrap"><table>
+<p>The <a href="/features.html#tray">tray icon</a> has <strong>Start benchmark...</strong> and <strong>Stop benchmark</strong>. The tray and the scripts share the same sessions.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="From the tray (table)"><table>
 <thead><tr><th>Field</th><th>What for</th></tr></thead>
 <tbody>
 <tr><td><strong>Name</strong></td><td>Use the same name before and after a change, to compare the runs.</td></tr>
@@ -43,8 +44,8 @@
 <p>You cannot start a benchmark while collection is paused, or pause collection while a benchmark runs: the session would have no data.</p>
 
 <h3 id="from-powershell">From PowerShell</h3>
-<p>The scripts are in the setup folder. Run them from an elevated PowerShell.</p>
-<pre><code># 70 s session, sampled FPS from HWiNFO (no extra tools)
+<p>The scripts are in the <code>scripts</code> folder of the setup folder. Run them from an elevated PowerShell: reading the collector&rsquo;s InfluxDB credentials and frame capture both need administrator rights.</p>
+<pre tabindex="0"><code># 70 s session, sampled FPS from HWiNFO (no extra tools)
 .\scripts\Start-Benchmark.ps1 -Name 'Cyberpunk built-in, RT Overdrive' -Game Cyberpunk2077 -DurationSeconds 70 -DelaySeconds 10
 
 # Open-ended: start, play, then stop
@@ -54,35 +55,46 @@
 <li><code>-DelaySeconds</code> gives you time to switch to the game before the timer starts.</li>
 <li><code>-Notes</code> records what is being tested, for example a driver version or a setting.</li>
 <li><code>-NoInflux</code> keeps the session on this PC only.</li>
-<li><code>-Gpu &lt;n&gt;</code> picks the GPU for the telemetry summary. Without it, the busiest GPU is used.</li>
+<li><code>-Gpu &lt;n&gt;</code> picks the GPU for the telemetry summary. Without it, the busiest GPU is used, with a note if two GPUs were both busy (or none was).</li>
 </ul>
 
 <h2 id="sampled-or-exact">Sampled or exact FPS</h2>
-<p>Every run has sampled FPS. Exact FPS needs frame capture, which is off by default.</p>
-<div class="table-wrap"><table>
-<thead><tr><th></th><th>Sampled (every run)</th><th>Exact (frame capture)</th></tr></thead>
+<p>Every run has sampled FPS. Exact FPS needs frame capture, which is off by default. Each FPS number WTFA shows comes from one of the two, and its name says which:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Sampled or exact FPS (table)"><table>
+<thead><tr><th><span class="sr-only">Aspect</span></th><th>Sampled (every run)</th><th>Exact (frame capture)</th></tr></thead>
 <tbody>
 <tr><td>Source</td><td>HWiNFO&rsquo;s PresentMon sensor, one value per second</td><td>Intel PresentMon capture of every frame</td></tr>
 <tr><td>Extra tools</td><td>None</td><td>Intel&rsquo;s PresentMon console app</td></tr>
 <tr><td>Values</td><td><code>sampled_fps_avg</code>, <code>sampled_fps_1pct_low</code></td><td><code>fps_avg</code>, <code>fps_1pct_low</code>, <code>fps_01pct_low</code>, frame-time percentiles, stutters</td></tr>
+<tr><td>Dashboard columns</td><td><strong>FPS avg (sampled)</strong>, <strong>1% low (sampled)</strong></td><td><strong>FPS avg (exact)</strong>, <strong>1% low (exact)</strong>, <strong>Frame time p99 ms</strong>, <strong>Stutters</strong> (only on installs with frame capture)</td></tr>
 <tr><td>Good for</td><td>Trends, big differences</td><td>Small differences, stutter</td></tr>
 </tbody></table></div>
+<ul>
+<li><strong>Always sampled:</strong> the dashboard&rsquo;s Gaming row (FPS per game, CPU-bound vs GPU-bound) and every FPS stat outside the benchmark table.</li>
+<li><strong>Not FPS at all:</strong> temperatures, power, clocks, load and coverage come from the collector&rsquo;s HWiNFO data for the session window, with or without frame capture.</li>
+</ul>
 <p>Sampled values are an approximation. HWiNFO reports each value over its own recent window, so a sampled &ldquo;1% low&rdquo; is not the true 1% low of the session.</p>
 
 <h2 id="frame-capture">Frame capture</h2>
 <p>Turn it on with the setup wizard&rsquo;s option <strong>Exact benchmark FPS (frame capture)</strong>, or:</p>
-<pre><code>.\install.ps1 -Upgrade -FrameCapture          # on; -FrameCapture:$false turns it off again</code></pre>
+<pre tabindex="0"><code>.\install.ps1 -Upgrade -FrameCapture          # on; -FrameCapture:$false turns it off again</code></pre>
 <ul>
 <li><strong>Already on this PC?</strong> A PresentMon console app installed through WinGet (<code>Intel.PresentMon.Console</code>) or on PATH is found and used, if it carries Intel&rsquo;s valid signature and is a supported 2.x version.</li>
 <li><strong>Otherwise</strong> the installer downloads the pinned version (2.6.1, about 1 MB) from Intel&rsquo;s GitHub releases and checks its SHA-256 and Intel&rsquo;s signature.</li>
 <li><strong>Where it goes:</strong> <code>C:\Program Files\wintelefluxana\presentmon\PresentMon.exe</code>, which only administrators can change, because benchmarks run it elevated.</li>
 <li><strong>Turned off</strong> stays off on later upgrades. <code>-FrameCapture:$false</code>, or uninstalling, deletes the copy. A PresentMon you installed yourself is never removed.</li>
 </ul>
-<p>With frame capture set up, every benchmark captures, from the tray or from an elevated PowerShell. Capturing needs administrator rights; without them the run has sampled values only. <code>-NoCapture</code> skips it for one run, and <code>-PresentMonPath</code> uses another copy of Intel&rsquo;s signed console app:</p>
-<pre><code>.\scripts\Start-Benchmark.ps1 -Name 'CP2077' -Game Cyberpunk2077 -DurationSeconds 70
+<p>With frame capture set up, every benchmark captures, from the tray or from an elevated PowerShell. Capturing needs administrator rights; without them the run has sampled values only.</p>
+<ul>
+<li><code>-NoCapture</code> skips it for one run.</li>
+<li><code>-PresentMonPath</code> uses another copy. Only Intel&rsquo;s signed console app (<code>PresentMon.exe</code> or <code>PresentMon-&lt;version&gt;-x64.exe</code>) is accepted.</li>
+</ul>
+<p>For example:</p>
+<pre tabindex="0"><code>.\scripts\Start-Benchmark.ps1 -Name 'CP2077' -Game Cyberpunk2077 -DurationSeconds 70
 .\scripts\Start-Benchmark.ps1 -Name 'CP2077' -Game Cyberpunk2077 -PresentMonPath C:\Tools\PresentMon.exe -DurationSeconds 70</code></pre>
 <div class="callout"><b>NAME THE GAME</b>With <code>-Game</code>, only that process is captured. Without it, every process except desktop apps, browsers and launchers is captured, and the game is the application with the most frames. If another application had at least a quarter as many frames, the result says so: run it again with the game&rsquo;s name.</div>
-<p>Each session gets its own admin-only folder, <code>C:\ProgramData\wintelefluxana\captures\&lt;session id&gt;</code>, holding a checked copy of PresentMon, the capture CSV and the capture&rsquo;s record. If that folder could be changed by a non-administrator, there are no exact values: it fails closed. The newest 10 capture folders are kept.</p>
+<p>Each session gets its own admin-only folder, <code>C:\ProgramData\wintelefluxana\captures\&lt;session id&gt;</code>, holding a checked copy of PresentMon, the capture CSV and the capture&rsquo;s record. If that folder could be changed by a non-administrator, there are no exact values: it fails closed.</p>
+<p>The newest 10 capture folders are kept, and older ones also go while all of them together take more than 10 GB. Their results stay in the sessions.</p>
 <h3 id="capture-limits">Capture limits</h3>
 <ul>
 <li>A capture stops after the session length (<code>-DurationSeconds</code>), or after <code>-MaxCaptureMinutes</code> (default 120) for a session you stop yourself.</li>
@@ -116,21 +128,31 @@
 <li>Run it again with the <strong>same name</strong>.</li>
 <li>Compare the two sessions.</li>
 </ol>
-<pre><code>.\scripts\Get-Benchmark.ps1                       # all sessions
+<pre tabindex="0"><code>.\scripts\Get-Benchmark.ps1                       # all sessions
 .\scripts\Get-Benchmark.ps1 -Id latest -Detail    # results and configuration
 .\scripts\Get-Benchmark.ps1 -OutFile sessions.csv # or .json
 
 .\scripts\Compare-Benchmark.ps1 -Baseline 20261201-2030 -Candidate latest
 .\scripts\Compare-Benchmark.ps1 -Baseline 20261201-2030 -Candidate latest -OutFile compare.md   # .md, .csv, .json</code></pre>
-<p>Ids can be shortened to any unique prefix. The comparison shows every metric side by side with its change, and whether that is <strong>better</strong>, <strong>worse</strong> or <strong>same (within noise)</strong>. It also lists the configuration differences between the two runs, from the snapshots, so a driver or memory-speed change shows up even if you forgot to write it down.</p>
-<p>It warns, before the numbers, when the sessions measured different applications, when one is exact and the other sampled, when a capture is incomplete, when the names differ, or when telemetry is incomplete.</p>
-<p>Driver, BIOS, memory and power-limit changes are also detected on their own and drawn as blue markers on the dashboard. For changes the PC cannot see, such as an overclock, add a note:</p>
-<pre><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock</code></pre>
+<p>Ids can be shortened to any unique prefix. The id above is an example of the format, not a published result.</p>
+<p>The comparison shows every metric with its change, and whether that is <strong>better</strong>, <strong>worse</strong> or <strong>same (within noise)</strong>. It also lists the configuration differences between the two runs, from the snapshots, so a driver or memory-speed change shows up even if you forgot to write it down.</p>
+<p>Before the numbers, it warns when:</p>
+<ul>
+<li>the sessions measured different applications;</li>
+<li>one session is exact and the other sampled;</li>
+<li>a session&rsquo;s application was ambiguous, or its capture is incomplete;</li>
+<li>the benchmarks have different names;</li>
+<li>a session has incomplete telemetry.</li>
+</ul>
+<div class="callout"><b>NO PUBLISHED RESULTS</b>WTFA has not published a measured before/after comparison. This page describes the tool; any numbers you compare are the ones your own PC records.</div>
+<p>Driver, BIOS, memory and power-limit changes are also detected on their own and drawn as blue markers on the dashboard (<a href="/investigating-failures.html#changes">changes and notes</a>). For changes the PC cannot see, such as an overclock, add a note:</p>
+<pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock</code></pre>
 
 <h2 id="in-grafana">Reading results in Grafana</h2>
-<p>Each session appears on every graph as a purple region from start to end, so its temperatures, clocks and power are right there on the same timeline. The <strong>Benchmark sessions</strong> table lists completed runs, newest first: start, end, duration, name, sampled FPS average and 1% low, GPU maximum temperature, GPU average power, CPU maximum temperature and coverage. With frame capture set up, it adds <strong>FPS avg (exact)</strong>, <strong>1% low (exact)</strong>, <strong>Frame time p99 ms</strong> and <strong>Stutters</strong>.</p>
-<figure class="shot"><img src="/assets/img/gaming.png" width="1600" height="690" alt="Grafana Gaming row: per-game FPS and frame time over time, and a CPU-bound versus GPU-bound panel built from PresentMon busy and wait times" loading="lazy" decoding="async"><figcaption>The Gaming row between sessions: FPS and frame time per game, and CPU-bound vs GPU-bound, from HWiNFO&rsquo;s PresentMon support.</figcaption></figure>
-<p>The Gaming row covers everything you play, not only benchmark runs. Use it to spot a drop in daily play, then confirm it with a benchmark session. See <a href="/dashboards.html">Dashboards</a> for the other rows.</p>
+<p>Each session appears on every graph as a purple region from start to end (<a href="/dashboards.html#markers">markers</a>), so its temperatures, clocks and power are right there on the same timeline.</p>
+<p>The <strong>Benchmark sessions</strong> table lists completed runs, newest first: start, end, duration, name, session id, sampled FPS average and 1% low, GPU maximum temperature, GPU average power, CPU maximum temperature and coverage. With frame capture set up, it adds the exact columns <strong>FPS avg (exact)</strong>, <strong>1% low (exact)</strong>, <strong>Frame time p99 ms</strong> and <strong>Stutters</strong>; a run without a capture shows &ldquo;no capture&rdquo; there.</p>
+<figure class="shot"><a href="/assets/img/gaming.png"><img width="1600" height="690" src="/assets/img/gaming.webp" alt="Grafana Gaming row: per-game FPS and frame time over time, and a CPU-bound versus GPU-bound panel built from PresentMon busy and wait times" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Gaming row between sessions: FPS and frame time per game, and CPU-bound vs GPU-bound, from HWiNFO&rsquo;s PresentMon support. <span class="full">Select the image for full resolution (1600 × 690 PNG).</span></figcaption></figure>
+<p>The Gaming row covers everything you play, not only benchmark runs, and its FPS values are always sampled. Use it to spot a drop in daily play, then confirm it with a benchmark session. See <a href="/dashboards.html#gaming-gpu">Gaming and GPU</a> for the other panels.</p>
 
 <h2 id="method">Repeatable runs</h2>
 <ul>
@@ -138,21 +160,33 @@
 <li><strong>Keep everything else the same:</strong> resolution, settings, background apps, and a similar room temperature.</li>
 <li><strong>Repeat each side two or three times.</strong> Run-to-run variation of game benchmarks is usually 1-3%, so the noise threshold is 2% (<code>-NoisePct</code>).</li>
 <li><strong>Name the game</strong> with <code>-Game</code> for the most reliable result.</li>
-<li><strong>Do not compare sampled with exact.</strong> The comparison flags it, and the dashboard table&rsquo;s tooltip says so.</li>
+<li><strong>Do not compare sampled with exact.</strong> The comparison flags it, and on installs with frame capture the dashboard table&rsquo;s description says so.</li>
 </ul>
 
 <h2 id="limits">Limits and overhead</h2>
 <ul>
-<li><strong>Windows only</strong>, with HWiNFO running and its PresentMon support enabled for sampled FPS.</li>
-<li><strong>Administrator rights</strong> for frame capture and for stopping a session that captured.</li>
+<li><strong>Windows 10/11 x64 only</strong>, with administrator rights for setup.</li>
+<li><strong>HWiNFO64 is required</strong> and licensed separately, with its PresentMon support enabled for sampled FPS. HWiNFO Free stops shared memory after 12 hours; continuous monitoring needs HWiNFO Pro. An open-source sensor backend is planned, not available.</li>
+<li><strong>Administrator rights</strong> to read the collector&rsquo;s InfluxDB credentials (the tray asks each time), for frame capture, and for stopping a session that captured.</li>
 <li><strong>Fast Startup:</strong> a session cut short by a restart is marked <code>interrupted</code>. A plain Shut down with Fast Startup on is a hibernation, so it is not detected; pass <code>-Status interrupted</code> to <code>Stop-Benchmark.ps1</code>.</li>
 <li><strong>InfluxDB unreachable at stop:</strong> the result is kept locally with <code>synced = false</code>. Send it later with <code>.\scripts\Stop-Benchmark.ps1 -Id &lt;id&gt; -Resync</code>; it does not create a duplicate.</li>
 </ul>
-<p>Overhead, measured on one PC (Ryzen 7 9850X3D, RTX 5090, everything on the PC with <code>-Local</code>): Telegraf, InfluxDB and Grafana together used about 0.08% of the whole CPU, with no increase while gaming, and about 460 MB of memory. HWiNFO costs more than all of them together; a longer polling period lowers it. Whether collection changes frame rates was not measured there: compare benchmark sessions with the service stopped and started to check on your own PC. These are numbers from that hardware, not guarantees.</p>
+<h3 id="overhead">Overhead</h3>
+<p>Measured on one PC (Ryzen 7 9850X3D, RTX 5090, Windows 11, everything on the PC with <code>-Local</code>, HWiNFO at 2 s polling):</p>
+<ul>
+<li>Telegraf, InfluxDB and Grafana together used about 0.08% of the whole CPU, with no increase while gaming, and about 460 MB of memory.</li>
+<li>HWiNFO costs more than all of them together; a longer polling period lowers it.</li>
+<li><strong>Frame rates were not measured.</strong> To check on your own PC, compare benchmark sessions with the Telegraf service (<code>wintelefluxana-telegraf</code>) stopped and running.</li>
+</ul>
+<p>These are numbers from that hardware, not guarantees. More in <a href="/how-it-works.html#overhead">How it works</a>.</p>
 <div class="actions"><a class="button primary" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/benchmarks.md">Full benchmark guide <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/performance.md">Overhead measurements <span aria-hidden="true">↗</span></a></div>
 
 <nav class="pager" aria-label="More pages"><a href="/dashboards.html">← Dashboards</a><a href="/investigating-failures.html">Investigating failures →</a></nav>
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData or HWiNFO.</p></div><div class="footer-links"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana">Source</a><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a></div></div><div class="wrap footer-end"><span>WTFA · Currently published as wintelefluxana</span><span>Self-hosted. No analytics on this site.</span></div></footer>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
+<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
+<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
+<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/roadmap.md">Roadmap</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
+<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No analytics, cookies or third-party scripts.</span></div></footer>
 </body></html>

@@ -1,0 +1,67 @@
+# Website content: sources and release checklist
+
+The website (`site/`) explains the application in
+[Berman510/wintelefluxana](https://github.com/Berman510/wintelefluxana). The application repository is the
+authority for every technical detail. The pages summarize it for first-time visitors and link to its docs
+for depth. This file says which application files each page depends on, and what to check when the
+application ships a release.
+
+Kept deliberately simple: no cross-repository publishing system, no build step. The repositories change
+together rarely enough that a checklist is cheaper than automation.
+
+## Rules for site content
+
+- **Released behavior only.** Describe the latest *published* release, never `master` of the application
+  (it can contain merged but unreleased features). Read the files at the release tag:
+  `git -C <app checkout> show vX.Y.Z:docs/installation.md`.
+- **Nothing invented.** No performance numbers, test results, counts, testimonials or comparisons that the
+  application's docs do not record. Measurements keep their context, for example "on the author's PC".
+- **Planned is labelled planned.** Today that includes the open-source sensor backend (LibreHardwareMonitor).
+- **Third-party licensing stays visible.** HWiNFO64 is required and licensed separately by REALiX; HWiNFO Free
+  publishes shared memory for up to 12 hours per session; continuous monitoring needs HWiNFO Pro.
+- **Funding links point only at the live GitHub Sponsors profile** (`https://github.com/sponsors/Berman510`); no other payment links.
+- **Commands are copied, not retyped.** Take them character for character from the application docs.
+- **Screenshots are real and unaltered.** They come from `docs/images/` in the application repository.
+  The pages show a WebP copy (quality 90) and link to the original PNG at full resolution. Check every new
+  screenshot for hostnames, usernames, IP addresses, paths, serial numbers, tokens and URLs before adding it.
+- **Names.** The product is WTFA; release files, scripts, folders and the Windows service are `wintelefluxana`.
+
+## Source map
+
+| Page | Depends on (application repository) |
+|---|---|
+| `index.html` | `README.md`, `docs/features.md`, `docs/dashboard.md` (collector-health outage test), `docs/performance.md` (overhead numbers), `docs/installation.md` (local vs server), `docs/security.md`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*`, `docs/images/*` |
+| `features.html` | `docs/features.md`, `README.md`, `docs/benchmarks.md`, `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/alerting.md`, `docs/operations.md`, `docs/tray.md`, `docs/installation.md`, `docs/security.md` |
+| `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/Install-LocalStack.ps1` |
+| `get-started.html` | `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
+| `dashboards.html` | `docs/dashboard.md`, `docs/screenshots.md`, `docs/customization.md`, `docs/alerting.md`, `docs/annotations.md`, `src/scripts/New-Dashboard.ps1`, `src/scripts/DashboardKit.psm1`, `src/scripts/New-CaseDisplayDashboard.ps1`, `src/scripts/Register-CaseDisplay.ps1`, `src/scripts/New-GrafanaAlerts.ps1` |
+| `benchmarking.html` | `docs/benchmarks.md`, `docs/performance.md`, `docs/annotations.md`, `docs/tray.md`, `src/scripts/Start-Benchmark.ps1`, `src/scripts/Stop-Benchmark.ps1`, `src/scripts/Compare-Benchmark.ps1`, `src/scripts/Benchmark.psm1`, `src/scripts/FrameCapture.psm1` |
+| `investigating-failures.html` | `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/operations.md`, `docs/alerting.md`, `docs/troubleshooting.md`, `src/scripts/Get-IncidentReport.ps1`, `src/scripts/Incident.psm1` |
+
+Links into the application docs point at `blob/master/...`. A link's `#anchor` must exist in `master`'s
+version of the file (GitHub lowercases the heading, turns spaces into hyphens and drops other punctuation).
+
+## When the application publishes a release
+
+The **Site release version** workflow runs `scripts/check_release_version.py` every Monday (and on demand). It is
+not a required check, so a release never blocks website pull requests; it fails, and GitHub emails you, when the version shown on the
+site (elements marked `data-release="version"`) is older than the latest application release. To update:
+
+1. Read the release notes and diff the docs: `git -C <app checkout> diff vOLD vNEW --stat -- README.md docs src/VERSION`.
+2. For each changed application file, update the pages that depend on it (table above). Typical triggers:
+   - a new or renamed installer parameter, script, tray menu item or default: `get-started.html`, `how-it-works.html`;
+   - a new dashboard row or screenshot: `dashboards.html` and, if it is the Overview row, `index.html`;
+   - benchmark or incident report changes: `benchmarking.html`, `investigating-failures.html`;
+   - a feature becoming available (for example the open-source sensor backend): every page that says it is planned
+     (`git grep -n -i planned site/`), and the requirements on `index.html` and `get-started.html`.
+3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, check it for identifying
+   information, and use explicit `width`/`height` (see the existing `figure.shot` markup).
+4. `python3 scripts/check_release_version.py --write` to update the version markers.
+5. `python3 scripts/check-site.py` and `python3 -m unittest discover -s tests`, then open a pull request.
+   Publishing stays the usual reviewed `operation=publish` run.
+
+## Social card
+
+`site/assets/social-card.png` (1200 × 630) shows the logo, the tagline and the real Overview screenshot. It was
+rendered from a local HTML composition with a headless browser; regenerate it the same way if the branding or
+the Overview screenshot changes. Every page's `og:image` points at it.

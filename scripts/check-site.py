@@ -7,6 +7,12 @@
   no external scripts, styles, images or fonts.
 - SVGs contain no scripts, event handlers, foreignObject or external references.
 - Canonical URLs point at the production hostname; no obvious secrets or private addresses.
+- Every indexable page: unique title and description, self-canonical URL, Open Graph and Twitter card metadata
+  with a local social image, one <h1> and no skipped heading levels.
+- Accessibility basics the browser audit found: images have alt, width and height; scrollable code blocks and
+  tables are keyboard-focusable (tables as labelled regions); no empty table header cells.
+- sitemap.xml lists exactly the indexable pages; robots.txt points to it; release-version markers agree;
+  every published file is referenced by a page (no stray publishable files).
 """
 from __future__ import annotations
 
@@ -30,6 +36,14 @@ SECRET_PATTERNS = [re.compile(p) for p in (
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.title = ""
+        self._in_title = False
+        self.meta: dict[str, str] = {}
+        self.headings: list[int] = []
+        self.imgs: list[dict] = []
+        self.a11y: list[str] = []
+        self.release: list[str] = []
+        self._th_text: list[str] | None = None
         self.ids: set[str] = set()
         self.links: list[tuple[str, str, str, str]] = []
         self.errors: list[str] = []
@@ -38,6 +52,28 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "title":
+            self._in_title = True
+        if tag == "meta" and a.get("content") is not None:
+            key = a.get("property") or a.get("name")
+            if key:
+                self.meta[key] = a["content"]
+        if "data-release" in a:
+            if a.get("content") is not None:
+                self.release.append(a["content"].strip())
+            else:
+                self._release_next = True
+        if re.fullmatch(r"h[1-6]", tag):
+            self.headings.append(int(tag[1]))
+        if tag == "img":
+            self.imgs.append(a)
+        if tag == "pre" and a.get("tabindex") != "0":
+            self.a11y.append("<pre> without tabindex=\"0\" (scrollable code must be keyboard-focusable)")
+        if tag == "div" and "table-wrap" in (a.get("class") or "").split():
+            if a.get("tabindex") != "0" or a.get("role") != "region" or not a.get("aria-label"):
+                self.a11y.append("table-wrap needs tabindex=\"0\", role=\"region\" and an aria-label")
+        if tag == "th":
+            self._th_text = []
         if "id" in a:
             if a["id"] in self.ids:
                 self.errors.append(f"Duplicate id: {a['id']}")
@@ -64,6 +100,23 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "script":
             self._in_script = False
+        if tag == "title":
+            self._in_title = False
+        if tag == "th" and self._th_text is not None:
+            if not "".join(self._th_text).strip():
+                self.a11y.append("empty <th> (add text, visually hidden if needed)")
+            self._th_text = None
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if self._th_text is not None:
+            self._th_text.append(data)
+        if self._release_next:
+            self.release.append(data.strip())
+            self._release_next = False
+
+    _release_next = False
 
 
 def check_html(path: Path, root: Path) -> list[str]:
@@ -99,6 +152,97 @@ def check_html(path: Path, root: Path) -> list[str]:
             errors.append(f"{path.name}: missing local asset {link}")
     if path.name == "index.html" and p.canonical != f"https://{HOSTNAME}/":
         errors.append(f"index.html: canonical URL must be https://{HOSTNAME}/")
+    for img in p.imgs:
+        if "alt" not in img:
+            errors.append(f"{path.name}: <img src={img.get('src')}> without alt text")
+        if not (img.get("width") and img.get("height")):
+            errors.append(f"{path.name}: <img src={img.get('src')}> without width and height (layout shift)")
+    errors += [f"{path.name}: {e}" for e in sorted(set(p.a11y))]
+    PAGES[path.name] = p
+    return errors
+
+
+PAGES: dict[str, "Page"] = {}
+SEMVER = re.compile(r"^v?\d+\.\d+\.\d+$")
+
+
+def page_url(name: str) -> str:
+    return f"https://{HOSTNAME}/" if name == "index.html" else f"https://{HOSTNAME}/{name}"
+
+
+def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
+    errors: list[str] = []
+    indexable = {n: p for n, p in PAGES.items() if n != "404.html"}
+    titles: dict[str, str] = {}
+    descriptions: dict[str, str] = {}
+    for name, p in sorted(indexable.items()):
+        title, desc = p.title.strip(), p.meta.get("description", "")
+        if not title:
+            errors.append(f"{name}: missing <title>")
+        if not 50 <= len(desc) <= 170:
+            errors.append(f"{name}: meta description must be 50-170 characters (has {len(desc)})")
+        if title in titles:
+            errors.append(f"{name}: title duplicates {titles[title]}")
+        if desc in descriptions:
+            errors.append(f"{name}: description duplicates {descriptions[desc]}")
+        titles.setdefault(title, name)
+        descriptions.setdefault(desc, name)
+        if p.canonical != page_url(name):
+            errors.append(f"{name}: canonical URL must be {page_url(name)}")
+        for key in ("og:title", "og:description", "og:url", "og:image", "og:image:alt", "twitter:card"):
+            if not p.meta.get(key):
+                errors.append(f"{name}: missing {key} metadata")
+        if p.meta.get("og:url") and p.meta["og:url"] != page_url(name):
+            errors.append(f"{name}: og:url must be {page_url(name)}")
+        image = p.meta.get("og:image", "")
+        if image and not (image.startswith(f"https://{HOSTNAME}/") and (root / image.split(HOSTNAME + "/", 1)[1]).is_file()):
+            errors.append(f"{name}: og:image must be a file on this site: {image}")
+        if p.headings.count(1) != 1:
+            errors.append(f"{name}: needs exactly one <h1> (has {p.headings.count(1)})")
+        for prev, cur in zip(p.headings, p.headings[1:]):
+            if cur > prev + 1:
+                errors.append(f"{name}: heading level jumps from h{prev} to h{cur}")
+                break
+    try:
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = {e.text.strip() for e in ET.parse(root / "sitemap.xml").getroot().findall("s:url/s:loc", ns)}
+        expected = {page_url(n) for n in indexable}
+        for missing in sorted(expected - locs):
+            errors.append(f"sitemap.xml: missing {missing}")
+        for extra in sorted(locs - expected):
+            errors.append(f"sitemap.xml: lists {extra}, which is not an indexable page")
+    except (ET.ParseError, FileNotFoundError) as e:
+        errors.append(f"sitemap.xml: {e}")
+    robots = (root / "robots.txt").read_text(encoding="utf-8") if (root / "robots.txt").is_file() else ""
+    if f"Sitemap: https://{HOSTNAME}/sitemap.xml" not in robots:
+        errors.append("robots.txt must point to the sitemap")
+    versions = {v.lstrip("v") for p in PAGES.values() for v in p.release}
+    if len(versions) > 1:
+        errors.append(f"Release version markers disagree: {sorted(versions)}")
+    for v in versions:
+        if not SEMVER.match(v):
+            errors.append(f"Release version marker is not a version: {v!r}")
+    # Every published file must be used: linked or loaded by a page, or a well-known file.
+    referenced = {"index.html", "404.html", "robots.txt", "sitemap.xml"}
+    for p in PAGES.values():
+        for _, _, link, _ in p.links:
+            u = urlsplit(link)
+            if not (u.scheme or u.netloc) and u.path:
+                referenced.add(unquote(u.path).lstrip("/") or "index.html")
+        image = p.meta.get("og:image", "")
+        if image.startswith(f"https://{HOSTNAME}/"):
+            referenced.add(image.split(HOSTNAME + "/", 1)[1])
+    for name, p in PAGES.items():
+        for _, _, link, _ in p.links:
+            u = urlsplit(link)
+            if u.scheme or u.netloc or not u.path or not u.fragment:
+                continue
+            target = unquote(u.path).lstrip("/") or "index.html"
+            if target in PAGES and u.fragment not in PAGES[target].ids:
+                errors.append(f"{name}: link {link} points to a missing anchor in {target}")
+    for e in entries:
+        if e["key"] not in referenced:
+            errors.append(f"{e['key']}: published but not referenced by any page")
     return errors
 
 
@@ -125,6 +269,7 @@ def check(root: Path) -> list[str]:
     except GuardError as e:
         return [str(e)]
     errors: list[str] = []
+    PAGES.clear()
     for e in entries:
         path = Path(e["path"])
         if path.suffix == ".html":
@@ -141,6 +286,8 @@ def check(root: Path) -> list[str]:
             # XML namespace URIs (xmlns="http://...") are identifiers, not links.
             if re.search(r'(?<!xmlns=")(?<!xmlns:xlink=")http://', text):
                 errors.append(f"{e['key']}: contains an http:// URL")
+    if not errors:
+        errors += check_site_wide(root, entries)
     for required in ("index.html", "404.html", "robots.txt", "sitemap.xml"):
         if not (root / required).is_file():
             errors.append(f"Missing {required}")
