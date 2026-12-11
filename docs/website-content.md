@@ -19,6 +19,7 @@ together rarely enough that a checklist is cheaper than automation.
 - **Planned is labelled planned.** Today that includes the open-source sensor backend (LibreHardwareMonitor).
 - **Third-party licensing stays visible.** HWiNFO64 is required and licensed separately by REALiX; HWiNFO Free
   publishes shared memory for up to 12 hours per session; continuous monitoring needs HWiNFO Pro.
+- **Funding links point only at the live GitHub Sponsors profile** (`https://github.com/sponsors/Berman510`); no other payment links.
 - **Commands are copied, not retyped.** Take them character for character from the application docs.
 - **Screenshots are real and unaltered.** They come from `docs/images/` in the application repository.
   The pages show a WebP copy (quality 90) and link to the original PNG at full resolution. Check every new
