@@ -96,7 +96,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <div><h3>On this PC (<code>-Local</code>)</h3><p>One command and no server needed, but the dashboard and history are only there while the PC is on.</p><p class="flow">HWiNFO → Telegraf → InfluxDB + Grafana on this PC</p></div>
 <div><h3>Your own server (recommended)</h3><p>Needs an InfluxDB and Grafana you run yourself; in return, history is kept and the dashboard stays reachable while the PC is off.</p><p class="flow">HWiNFO → Telegraf on this PC → InfluxDB + Grafana on your server</p></div>
 </div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Your own server (recommended) (table)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Local or your own server (table)"><table>
 <thead><tr><th><span class="sr-only">Aspect</span></th><th>Your own server (recommended)</th><th>Local (<code>-Local</code>)</th></tr></thead>
 <tbody>
 <tr><td>Runs on the gaming PC</td><td>Telegraf only</td><td>Telegraf + InfluxDB 1.13 + Grafana 13</td></tr>
@@ -112,7 +112,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 .\install.ps1 -InfluxUrl http&#x3A;//influx:8181 -Database pcmetrics                      # 3.x
 .\install.ps1 -InfluxUrl http&#x3A;//influx:8086 -WhatIf          # prints every planned action</code></pre>
 <p>Useful parameters:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Your own server (recommended) (table)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Useful installer parameters (table)"><table>
 <thead><tr><th>Parameter</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>-Local</code></td><td>Install InfluxDB + Grafana on this PC too.</td></tr>
