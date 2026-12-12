@@ -73,6 +73,78 @@
       "reviewed_by": "agent",
       "notes": "Grafana PCIe link health panel: classification series and link speed. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
     },
+    "assets/img/wizard-case.png": {
+      "sha256": "723940df10e0d79881e978557f43e10eef4b9cc036b6858772f65eb1363f0965",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard case display layout question. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/wizard-case.webp": {
+      "sha256": "c582dd0a6f599f7be5242594c884603a5b73e25b97a63c4874128152465a218d",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard case display layout question. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/wizard-history.png": {
+      "sha256": "9205896b6c55291b3266d0669f09cd80e0c582a0e81b4be3b09fd75e483dd2cd",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/wizard-history.webp": {
+      "sha256": "d7398e461df40c4d35b870fb6d38f3980f93648c9c5b9bae0cc797c4c0372254",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/wizard-local.png": {
+      "sha256": "584185aad4daff5cf5b20f39d23d4b30ca47eec01db55841b66a0eaa3bc6e389",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard first question (what do you want to do) with the local install option highlighted. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/wizard-local.webp": {
+      "sha256": "0d483d1f727d5e74f89984a434ca96f86effb2a76111fbac54a219e63efc0cfb",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard first question (what do you want to do) with the local install option highlighted. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/wizard-options.png": {
+      "sha256": "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture and others). Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/wizard-options.webp": {
+      "sha256": "8849572bba04af805114f88168d3de188813dcb8c42fb8061c0b6b558b4c6627",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture and others). Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/wizard-ready.png": {
+      "sha256": "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard summary and Ready step (Install, Only show what would be done, Cancel). Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/wizard-ready.webp": {
+      "sha256": "a091add15237a943f5b960bf559e308e8320d5f69e951dfe45a5df155b069502",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard summary and Ready step (Install, Only show what would be done, Cancel). Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/wizard-signin.png": {
+      "sha256": "6dff3fde16882b54d5b51f081dafe807d9c1d7626a7c6759c0ade9a0d94cb5f9",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard question about signing in to Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/wizard-signin.webp": {
+      "sha256": "3650d994399928a185ec1407cc91e3bd6e7e47397c76e75acfde0d383f878a7b",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Install wizard question about signing in to Grafana. Display copy (WebP q90) of the reviewed PNG."
+    },
     "assets/social-card.png": {
       "sha256": "40be6a09a5122a2b56e418a5b14d045c729b509d00b350514c09fcdbb8ae6951",
       "reviewed": "2026-12-12",

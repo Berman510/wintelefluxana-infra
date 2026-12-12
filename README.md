@@ -41,6 +41,9 @@ GitHub Actions workflow that uses three separate OIDC identities (plan, infrastr
 | **[docs/decommission.md](docs/decommission.md)** | **Kill switch: take the site offline, remove everything, verify nothing is left** |
 | [docs/security-review.md](docs/security-review.md) | Threat model, findings, accepted risks |
 | [docs/security-scanning.md](docs/security-scanning.md) | What is scanned, when and with what data; pinned components and updates; exceptions; owner settings |
+| [docs/website-content.md](docs/website-content.md) | Rules for site content, which application files each page depends on, release checklist |
+| [docs/website-acceptance-test.md](docs/website-acceptance-test.md) | Manual clean-install test of the Get started walkthrough |
+| [docs/roadmap.md](docs/roadmap.md) | Website and infrastructure roadmap (the application has its own) |
 | [iam/README.md](iam/README.md) | Plan, infrastructure and publisher roles, trust policies, rendering and simulation |
 | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
