@@ -152,6 +152,36 @@
       "upstream": "actions/checkout"
     },
     {
+      "name": "actions/download-artifact",
+      "version": "8.0.2",
+      "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "source": "github-action",
+      "pinned_in": ".github/workflows/site-stats.yml",
+      "integrity": "Full commit SHA (repository setting requires SHA pinning)",
+      "aws_credentials": false,
+      "updates": "Dependabot (github-actions)",
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "actions/download-artifact"
+      },
+      "upstream": "actions/download-artifact"
+    },
+    {
+      "name": "actions/upload-artifact",
+      "version": "7.0.2",
+      "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "source": "github-action",
+      "pinned_in": ".github/workflows/site-stats.yml",
+      "integrity": "Full commit SHA (repository setting requires SHA pinning)",
+      "aws_credentials": true,
+      "updates": "Dependabot (github-actions)",
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "actions/upload-artifact"
+      },
+      "upstream": "actions/upload-artifact"
+    },
+    {
       "name": "hashicorp/setup-terraform",
       "version": "4.0.1",
       "sha": "dfe3c3f87815947d99a8997f908cb6525fc44e9e",

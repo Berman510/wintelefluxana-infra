@@ -4,8 +4,10 @@ misconfigurations:
   - id: AWS-0010
     paths: ["main.tf"]
     statement: >-
-      CloudFront access logging is off on purpose: the site promises no analytics, logs would hold visitor
-      IP addresses, and they add storage cost. Enable temporarily during an incident (docs/operations.md).
+      CloudFront access logging is off on purpose: the site promises no individual visitor tracking and
+      keeps no visitor IP addresses, and CloudFront's built-in reports and free metrics already give the
+      aggregate statistics it uses (docs/website-statistics.md). Logs would hold visitor IP addresses and add
+      storage cost. Enable temporarily during an incident (docs/operations.md).
     expired_at: 2027-12-31
   - id: AWS-0089
     paths: ["main.tf"]

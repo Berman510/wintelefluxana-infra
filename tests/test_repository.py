@@ -222,7 +222,7 @@ class IamTemplateTests(unittest.TestCase):
         allowed_keys = {"Sid", "Effect", "Principal", "Action", "Resource", "NotResource", "Condition"}
         for name in ("trust-policy.json.tmpl", "plan-policy.json.tmpl", "deploy-policy.json.tmpl",
                      "state-bucket-policy.json.tmpl", "bootstrap-plan-policy.json.tmpl", "publish-policy.json.tmpl",
-                     "bootstrap-deploy-policy.json.tmpl"):
+                     "bootstrap-deploy-policy.json.tmpl", "stats-policy.json.tmpl"):
             for st in self.statements(name):
                 self.assertLessEqual(set(st), allowed_keys, f"{name}: unsupported policy element")
 
@@ -359,6 +359,20 @@ class IamTemplateTests(unittest.TestCase):
                     self.assertIn(action.split(":")[0], {"s3", "cloudfront", "acm", "route53"}, f"{name}: {action}")
                     self.assertNotIn("*", action.split(":")[1][:1], f"{name}: {action} starts with a wildcard")
                 self.assertNotIn("NotAction", st, name)
+
+    def test_statistics_role_only_reads_metrics_in_us_east_1(self):
+        # CloudWatch metric reads cannot be limited to one distribution or namespace (docs/website-statistics.md).
+        (st,) = self.statements("stats-policy.json.tmpl")
+        self.assertEqual((st["Effect"], self.as_list(st["Action"])), ("Allow", ["cloudwatch:GetMetricData"]))
+        self.assertEqual(st["Condition"], {"StringEquals": {"aws:RequestedRegion": "us-east-1"}})
+
+    def test_statistics_workflow_uses_its_own_role_and_environment(self):
+        text = (WORKFLOWS / "site-stats.yml").read_text(encoding="utf-8")
+        self.assertIn("vars.SITE_STATS_ROLE_ARN", text)
+        self.assertIn("environment: site-stats", text)
+        for other in ("AWS_PLAN_ROLE_ARN", "AWS_ROLE_ARN }}", "AWS_PUBLISH_ROLE_ARN", "secrets."):
+            self.assertNotIn(other, text)
+        self.assertNotIn("pull_request", text)
 
     def test_publisher_wildcard_resource_is_only_for_listing(self):
         for st in self.statements("publish-policy.json.tmpl"):
