@@ -78,6 +78,8 @@ jobs:
           CREATE_BRANCH: ${{ inputs.create_branch && 'true' || 'false' }}
         run: |
           set -euo pipefail
+          # The token expands when git runs the helper, so it never appears in a command line or a file.
+          # shellcheck disable=SC2016
           auth() { git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=${GH_TOKEN}"; }; f' "$@"; }
           obs="$RUNNER_TEMP/observation/observation.json"
           tool="$GITHUB_WORKSPACE/source/tools/site-stats/site_stats.py"
