@@ -39,6 +39,9 @@ OUTPUTS = {
     "publish-policy.json": ("publish-policy.json.tmpl", {}),
     "deploy-policy.json": ("deploy-policy.json.tmpl", {}),
     "state-bucket-policy.json": ("state-bucket-policy.json.tmpl", {}),
+    # Proposed, not applied: the read-only role for the website statistics workflow (docs/website-statistics.md).
+    "trust-stats.json": ("trust-policy.json.tmpl", {"ENVIRONMENT": "site-stats"}),
+    "stats-policy.json": ("stats-policy.json.tmpl", {}),
 }
 BOOTSTRAP_OUTPUTS = {
     "trust-plan.json": OUTPUTS["trust-plan.json"],
@@ -56,6 +59,8 @@ POLICY_TYPES = {"bootstrap-plan-policy.json": ("IDENTITY_POLICY", None),
                 "trust-deploy.json": ("RESOURCE_POLICY", "AWS::IAM::AssumeRolePolicyDocument"),
                 "trust-publish.json": ("RESOURCE_POLICY", "AWS::IAM::AssumeRolePolicyDocument"),
                 "publish-policy.json": ("IDENTITY_POLICY", None),
+                "trust-stats.json": ("RESOURCE_POLICY", "AWS::IAM::AssumeRolePolicyDocument"),
+                "stats-policy.json": ("IDENTITY_POLICY", None),
                 "plan-policy.json": ("IDENTITY_POLICY", None), "deploy-policy.json": ("IDENTITY_POLICY", None),
                 "state-bucket-policy.json": ("RESOURCE_POLICY", "AWS::S3::Bucket")}
 

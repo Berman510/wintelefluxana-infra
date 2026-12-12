@@ -11,16 +11,19 @@ How this file is kept:
   **Future** holds ideas that need a decision or data first. **Ongoing** is routine work that never finishes.
 - Finished items are removed in the pull request that finishes them; the pull request is the record.
 - Constraints for every item: static HTML/CSS/JavaScript on S3 and CloudFront; no CMS, backend, runtime
-  framework, analytics or mandatory external service; no new AWS resources for content work; content follows
+  framework or mandatory external service; no analytics scripts, visitor tracking or application telemetry
+  (aggregate statistics only, as in [website-statistics.md](website-statistics.md) and the
+  [privacy page](../site/privacy.html)); no new AWS resources for content work; content follows
   [website-content.md](website-content.md) (released behaviour only, nothing invented).
 
 Last updated: 2026-12-12.
 
 ## Now
 
-- **Beginner onboarding** (this pull request): a local-first Get started walkthrough with the real wizard
-  screens, plain-language terms, FAQ, troubleshooting, glossary, hardware compatibility and a public roadmap
-  page; correctness fixes against v1.11.0; copy buttons on command blocks.
+- **Privacy-preserving website statistics** (this pull request): evaluation of what CloudFront already
+  provides, a privacy page that separates hosting metrics, aggregate statistics, visitor tracking and
+  application telemetry, and a daily totals workflow that stays off until the owner approves its read-only
+  role ([website-statistics.md](website-statistics.md)).
 
 ## Next
 
@@ -34,7 +37,10 @@ Last updated: 2026-12-12.
    reset the local Grafana password. Once released, update the pages that depend on them.
 3. **Owner review of the wizard screenshots.** They are console captures of the released wizard
    (`tools/wizard-capture/`), recorded as agent-reviewed; the owner confirms or replaces them.
-4. **Accessibility pass with assistive technology:** a screen reader run (NVDA) through Get started and the
+4. **Website statistics, owner decisions:** approve or decline the read-only `wtfa-site-github-stats` role
+   (it can read every CloudWatch metric in us-east-1, not only the site's); if approved, create it and run the
+   workflow once. Start the monthly console exports either way, and decide on Search Console (HTML tag).
+5. **Accessibility pass with assistive technology:** a screen reader run (NVDA) through Get started and the
    help pages, in addition to the automated axe checks.
 
 ## Later

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: what WTFA and this website collect · WTFA</title>
+<meta name="description" content="WTFA sends nothing home. This website sets no cookies and runs no trackers; it uses only aggregate hosting and search statistics. What we see, and what we never do.">
+<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/privacy.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Privacy: what WTFA and this website collect · WTFA"><meta property="og:description" content="WTFA sends nothing home. This website sets no cookies and runs no trackers; it uses only aggregate hosting and search statistics. What we see, and what we never do."><meta property="og:url" content="https://wtfa.bermanoc.net/privacy.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<main id="main">
+<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Privacy</p><p class="kicker">PROJECT · PRIVACY</p><h1>Privacy</h1><p class="lede">What the WTFA application sends (nothing, to us), what this website measures (only totals), and what neither of them will ever do.</p></div></section>
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#by-design">Privacy by design</a><a href="#application">The application</a><a href="#kinds">Four kinds of data</a><a href="#hosting">How the site is served</a><a href="#statistics">What we look at</a><a href="#never">What we never do</a><a href="#search">Search engines</a><a href="#changes">Changes</a></aside><article class="prose">
+
+<h2 id="by-design">Privacy by design</h2>
+<p>WTFA is self-hosted. Your PC's collected hardware measurements, performance history and diagnostic data remain on infrastructure you control. The application does not send usage analytics or diagnostic information to us.</p>
+<p>This website does not use tracking cookies, browser fingerprinting, advertising trackers or persistent visitor identifiers.</p>
+<p>We use aggregate hosting and search statistics to understand which documentation is useful, how people discover the project and whether the website is operating correctly.</p>
+<p>We do not build individual visitor profiles, sell visitor information or attempt to associate website activity with installations of WTFA.</p>
+
+<h2 id="application">The application</h2>
+<p>WTFA has no account, no usage analytics and no crash or diagnostic reporting to the project. Your measurements go only to the InfluxDB you chose. The only network connections it makes on its own:</p>
+<ul>
+<li>the installer downloads its pinned components from their publishers and checks them;</li>
+<li>the tray icon asks GitHub for the latest release, at most once a day. GitHub sees that request like any other web request; the project receives nothing from it.</li>
+</ul>
+<p>Diagnostic exports and incident reports are files you create and share yourself, if you choose to. Details: <a href="/faq.html#data-leaves">Does WTFA send my data anywhere?</a></p>
+
+<h2 id="kinds">Four kinds of data, kept apart</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Four kinds of data (table)"><table>
+<thead><tr><th>Kind</th><th>What it means</th><th>Here</th></tr></thead>
+<tbody>
+<tr><td><b>Operational hosting metrics</b></td><td>Totals the hosting service computes to keep the site running: requests, data transferred, error rates.</td><td>Yes, from CloudFront's built-in metrics.</td></tr>
+<tr><td><b>Aggregate website statistics</b></td><td>Totals across everyone: most requested pages, referring websites, countries, broad device and browser categories, search impressions and clicks.</td><td>Yes, as totals only.</td></tr>
+<tr><td><b>Individual visitor tracking</b></td><td>Following one person: cookies, identifiers, fingerprints, browsing histories, session recordings.</td><td>No.</td></tr>
+<tr><td><b>Application telemetry</b></td><td>WTFA reporting from your PC to the project.</td><td>No.</td></tr>
+</tbody></table></div>
+
+<h2 id="hosting">How the site is served</h2>
+<p>This is a static site served by Amazon CloudFront. To deliver a page, CloudFront receives what every web server receives: your IP address, the page requested, your browser's user agent and the page that linked here. AWS processes that under its own <a href="https://aws.amazon.com/privacy/">privacy notice</a>.</p>
+<p>Request logging is turned off for this site, so the project does not receive or keep IP addresses or a record of individual requests. The site sets no cookies and loads nothing from other websites: its content security policy blocks third-party scripts.</p>
+
+<h2 id="statistics">What we look at</h2>
+<p>CloudFront produces reports and metrics from its traffic without request logging. We may look at:</p>
+<ul>
+<li>daily totals of requests, data transferred and error responses;</li>
+<li>the most requested pages and files;</li>
+<li>the top referring websites;</li>
+<li>countries, and broad device, browser and operating system categories.</li>
+</ul>
+<p>These are totals over all requests, including search engine crawlers and other automated clients. A request is not a visitor, and none of these numbers can identify or follow anyone. Daily totals may be kept as a public history in the project's <a href="https://github.com/Berman510/wintelefluxana-infra">website repository</a>. We do not collect information just because it is available.</p>
+
+<h2 id="never">What we never do</h2>
+<ul>
+<li>Tracking cookies, or identifiers stored in your browser.</li>
+<li>Persistent visitor identifiers, including identifiers derived from IP addresses.</li>
+<li>Browser fingerprinting.</li>
+<li>Cross-site tracking or advertising trackers.</li>
+<li>Session recordings or individual browsing histories.</li>
+<li>Keeping visitor IP addresses for statistics.</li>
+<li>Sending statistics to an external tracking or analytics platform.</li>
+<li>Selling or sharing visitor information.</li>
+<li>Linking website visits to WTFA installations, or adding phone-home behaviour to the application.</li>
+</ul>
+
+<h2 id="search">Search engines</h2>
+<p>We may use Google Search Console, which reports how this site appears in Google Search: impressions, clicks, search terms, pages, countries and device types, all as totals. That information comes from Google's own search records, not from this website. Setting it up adds no script to the site.</p>
+
+<h2 id="changes">Changes</h2>
+<p>Last updated 12 December 2026. Every change to this page is public in the <a href="https://github.com/Berman510/wintelefluxana-infra/commits/master/site/privacy.html">website repository's history</a>. Questions are welcome as <a href="https://github.com/Berman510/wintelefluxana/issues">issues</a>.</p>
+
+<nav class="pager" aria-label="More pages"><a href="/roadmap.html">← Roadmap</a><a href="/faq.html">FAQ →</a></nav>
+</article></div>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
+<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
+<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
+<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
+<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
+<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
+</body></html>

@@ -37,6 +37,7 @@ and re-create.
 | `plan-policy.json.tmpl` | `plan-policy.json` | Read-only role for the workflow's plan job: state read + lock file, read this stack's resources |
 | `deploy-policy.json.tmpl` | `deploy-policy.json` | Infrastructure role for the apply job: write state, update (never create/delete) this stack's resources. No website content, invalidations, lifecycle or bucket policy changes |
 | `publish-policy.json.tmpl` | `publish-policy.json` | Publisher role for the publish job: website objects in the site bucket and invalidation of the project distribution. No Terraform state, DNS, ACM or configuration changes. Needs no resource IDs: the same policy before and after the first deployment |
+| `stats-policy.json.tmpl` | `stats-policy.json` (with `trust-stats.json`, environment `site-stats`) | **Proposed, not applied.** Read-only role for the website statistics workflow: `cloudwatch:GetMetricData` in us-east-1. CloudWatch cannot limit reads to one distribution: see [website-statistics.md](../docs/website-statistics.md#8-iam-requirements-and-limitations) |
 | `state-bucket-policy.json.tmpl` | `state-bucket-policy.json` | State bucket resource policy: TLS only, and nobody may delete the bucket or state history |
 | `render.py` | | Substitutes placeholders, checks values, optional Access Analyzer validation (read-only). `--bootstrap` renders the trust, bootstrap, publisher and state bucket policies; without it, the trust, pinned, publisher and state bucket policies |
 | `simulate.py` | | Allow/deny cases via `aws iam simulate-custom-policy` (read-only, no account data): 70 pinned, 68 with `--bootstrap` (both include the 19 publisher cases) |
@@ -71,6 +72,7 @@ required: the resources do not exist yet. `ACCOUNT_ID` and `ZONE_ID` then come f
 | `wtfa-site-github-plan` | environment `production-plan` | `wtfa-site-plan-bootstrap`, then `wtfa-site-plan` | 3600 s | 1800 s, session `wtfa-plan-<run_id>-<attempt>` |
 | `wtfa-site-github-deploy` (infrastructure) | environment `production` | `wtfa-site-deploy-bootstrap`, then `wtfa-site-deploy` | 3600 s | 3600 s, session `wtfa-deploy-<run_id>-<attempt>` |
 | `wtfa-site-github-publish` | environment `production-publish` | `wtfa-site-publish` (same in both phases) | 3600 s | 1800 s, session `wtfa-publish-<run_id>-<attempt>` |
+| `wtfa-site-github-stats` (proposed, only if approved) | environment `site-stats` | `wtfa-site-stats` | 3600 s | 900 s, session `wtfa-stats-<run_id>-<attempt>` |
 
 The workflow runs Terraform through Terragrunt (`root.hcl`, `infra/terragrunt.hcl`). Terragrunt only passes
 the backend settings and inputs to Terraform, which makes the same AWS calls as before, so no role needs an extra

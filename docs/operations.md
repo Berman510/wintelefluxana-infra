@@ -910,8 +910,9 @@ Incident procedure for cost spikes (see also Cost monitoring below).
 1. Find the service: Billing -> Cost Explorer, group by Service, daily granularity, or
    `aws ce get-cost-and-usage --time-period Start=<YYYY-MM-01>,End=<YYYY-MM-DD> --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE`.
 2. CloudFront: console -> CloudFront -> Reports & analytics (usage, popular objects, top referrers, viewers)
-   for this distribution. Standard logging is off by design (no visitor IPs stored); enable it temporarily if
-   you need request-level detail, and turn it off afterwards.
+   for this distribution. These need no logging and are also the site's routine aggregate statistics
+   ([website-statistics.md](website-statistics.md)). Standard logging is off by design (no visitor IPs
+   stored); enable it temporarily if you need request-level detail, and turn it off afterwards.
 3. Stop the bleeding if traffic is abusive: disable the distribution (the site goes offline; DNS stays).
 
    ```bash
