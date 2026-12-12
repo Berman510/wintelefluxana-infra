@@ -47,8 +47,8 @@ Last updated: 2026-12-12.
 - **Hardware compatibility reports from users** on the compatibility page, once reports arrive through the
   hardware compatibility issue template; each entry links its report.
 - **FPS impact** on the FAQ and Get started pages once the application measures it (its roadmap, Later).
-- **Annotated screenshots** of the first dashboard session (Overview, collector health) taken on a fresh
-  install, replacing text-only steps where a picture helps.
+- **Screenshots of a fresh install's first minutes** (tray first states, the HWiNFO prompts, a short Overview).
+  The first-session example on Get started is a real hour from the owner's dashboard (2026-12-11, RDR2).
 
 ## Future
 

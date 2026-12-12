@@ -23,7 +23,8 @@ together rarely enough that a checklist is cheaper than automation.
 - **Commands are copied, not retyped.** Take them character for character from the application docs.
 - **Screenshots are real and unaltered.** They come from `docs/images/` in the application repository, or,
   for the install wizard, from the released wizard code captured with [`tools/wizard-capture/`](../tools/wizard-capture/README.md)
-  (a console capture of the real prompts, never a drawn mock-up). The pages show a WebP copy (quality 90) and
+  (a console capture of the real prompts, never a drawn mock-up), or from the owner's own live dashboard captured
+  in kiosk mode (so the dashboard title with the PC name is hidden) and cropped to whole rows, with the date range in the caption. The pages show a WebP copy (quality 90) and
   link to the original PNG at full resolution. Check every new screenshot for hostnames, usernames, IP
   addresses, paths, serial numbers, tokens and URLs before adding it, and record it in
   `security/reviewed-images.json`.
