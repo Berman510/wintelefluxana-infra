@@ -44,6 +44,32 @@ class WorkflowTests(unittest.TestCase):
         self.assertRegex(CI, r"(?m)^permissions:\n  contents: read$")
         self.assertIn("persist-credentials: false", CI)
 
+    def test_security_and_codeql_workflows_are_credential_free(self):
+        for name, writable in (("security.yml", set()), ("codeql.yml", {"security-events"})):
+            text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+            text = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+            self.assertNotIn("id-token", text, name)
+            self.assertNotIn("secrets.", text, name)
+            self.assertNotIn("vars.", text, name)
+            self.assertNotIn("configure-aws-credentials", text, name)
+            writes = set(re.findall(r"^\s+([a-z-]+): write", text, re.M))
+            self.assertEqual(writes, writable, name)
+
+    def test_deploy_requires_validated_commit_before_credentials(self):
+        text = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        plan = text[text.index("  plan:"):text.index("  apply:")]
+        self.assertLess(plan.index("require_ci_passed.py"), plan.index("configure-aws-credentials"))
+        self.assertLess(plan.index("require_ci_passed.py"), plan.index("install-tools.sh"))
+        self.assertIn("actions: read", plan)
+        self.assertEqual(text.count("actions: read"), 1, "only the plan job reads workflow runs")
+        for job in ("  apply:", "  publish:"):
+            self.assertIn("needs:", text[text.index(job):text.index(job) + 200])
+
+    def test_publish_scans_content_before_any_aws_call(self):
+        src = (ROOT / "scripts/publish.py").read_text(encoding="utf-8")
+        body = src[src.index("def run_publish"):]
+        self.assertLess(body.index("content_scan.scan_entries"), body.index("verify_targets("))
+
     def test_deploy_has_no_destroy_and_no_static_keys(self):
         self.assertNotRegex(DEPLOY, r"options:.*destroy")
         self.assertNotIn("destroy", re.sub(r"(?m)^#.*$", "", DEPLOY).replace("docs/decommission.md", ""))
@@ -301,6 +327,48 @@ class IamTemplateTests(unittest.TestCase):
         self.assertEqual(eq["token.actions.githubusercontent.com:aud"], "sts.amazonaws.com")
         self.assertTrue(eq["token.actions.githubusercontent.com:sub"].endswith(":environment:production"))
         self.assertNotIn("StringLike", st["Condition"])
+
+    IDENTITY = ("plan-policy.json.tmpl", "deploy-policy.json.tmpl", "publish-policy.json.tmpl",
+                "bootstrap-plan-policy.json.tmpl", "bootstrap-deploy-policy.json.tmpl")
+
+    @staticmethod
+    def as_list(value):
+        return value if isinstance(value, list) else [value]
+
+    def test_roles_can_only_touch_the_four_site_services(self):
+        # Escalation guard: no IAM, STS, Organizations, KMS, compute or secrets access in any allow, in any phase.
+        for name in self.IDENTITY:
+            for st in self.statements(name):
+                if st["Effect"] != "Allow":
+                    continue
+                for action in self.as_list(st["Action"]):
+                    self.assertIn(action.split(":")[0], {"s3", "cloudfront", "acm", "route53"}, f"{name}: {action}")
+                    self.assertNotIn("*", action.split(":")[1][:1], f"{name}: {action} starts with a wildcard")
+                self.assertNotIn("NotAction", st, name)
+
+    def test_publisher_wildcard_resource_is_only_for_listing(self):
+        for st in self.statements("publish-policy.json.tmpl"):
+            if st["Effect"] == "Allow" and "*" in self.as_list(st["Resource"]):
+                self.assertEqual(self.as_list(st["Action"]), ["cloudfront:ListDistributions"], st["Sid"])
+
+    def test_trust_is_only_this_accounts_github_oidc_provider(self):
+        doc = self.load("trust-policy.json.tmpl")
+        self.assertEqual(len(doc["Statement"]), 1)
+        st = doc["Statement"][0]
+        self.assertEqual(st["Principal"], {
+            "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"})
+        self.assertEqual(st["Action"], "sts:AssumeRoleWithWebIdentity")
+        self.assertNotIn("NotPrincipal", st)
+        self.assertEqual(set(st["Condition"]), {"StringEquals"})
+        sub = st["Condition"]["StringEquals"]["token.actions.githubusercontent.com:sub"]
+        self.assertRegex(sub, r"^repo:[^/@]+@\d+/[^/@]+@\d+:environment:[a-z-]+$",
+                         "immutable owner and repository IDs, exactly one environment, no wildcards")
+
+    def test_state_bucket_policy_grants_nothing(self):
+        sts = self.statements("state-bucket-policy.json.tmpl")
+        self.assertEqual({s["Effect"] for s in sts}, {"Deny"}, "only denies: access comes from the roles' policies")
+        tls = next(s for s in sts if s["Sid"] == "DenyInsecureTransport")
+        self.assertEqual(tls["Condition"], {"Bool": {"aws:SecureTransport": "false"}})
 
 
 if __name__ == "__main__":

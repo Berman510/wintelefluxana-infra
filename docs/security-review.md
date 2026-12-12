@@ -467,3 +467,22 @@ The post-deployment review items are fixed in code in this PR (item 7 partly). I
 role; no lifecycle, bucket policy or content writes for the infrastructure role) become effective only after the
 owner activates them (section 6 step 8, steps a-e); until then production keeps running on the current pinned
 policies. Section 5 and the post-deployment review list the accepted residual risks.
+
+## 9. Scanning coverage review (2026-12-12)
+
+Focused on continuous vulnerability detection for the deployment supply chain. Details, coverage matrix and
+procedures: [security-scanning.md](security-scanning.md).
+
+| ID | Finding | Resolution |
+|---|---|---|
+| S-1 | No vulnerability monitoring for the tools Dependabot cannot see (`install-tools.sh`, `terraform_version`, the TFLint ruleset), several of which run with AWS credentials. `trivy config` is a misconfiguration scan, not a CVE scan | Fixed: `security/components.json` inventory (kept exact by required CI) and the weekly `security.yml` check of every pinned version against OSV |
+| S-2 | Off-the-shelf checks give wrong answers here: OSV does not match versions for GitHub Actions (the compromised `tj-actions/changed-files` 45.0.7 returns nothing); open-ended GHSA branch ranges flag every later version; binary module scans see Terraform and the provider as `(devel)` and Terragrunt as 0.0.0 | Fixed: ranges evaluated locally, advisory bounds honoured, components queried by their real pinned version; regression tests use the real records |
+| S-3 | Deployments relied on branch protection alone to ensure the deployed commit had passed validation | Fixed: `require_ci_passed.py` in the plan job, before any credentials |
+| S-4 | `publish.py` did not scan the bytes it uploads; images were not checked at all; account IDs, ARNs, e-mail addresses and profile paths were not detected | Fixed: `content_scan.py` in CI and in `publish.py` before any AWS call; image metadata refused; every image recorded after a human review by hash |
+| S-5 | No code scanning | Fixed: CodeQL for Python, JavaScript and Actions |
+| S-6 | `.gitleaksignore` pointed at a commit no longer in the repository's history | Removed; the weekly job now fails on stale or expired scanner exceptions |
+| S-7 | Dependabot ran monthly | Weekly, with a 7-day cooldown for version updates (security updates are not delayed) |
+| S-8 | Terraform 1.15.5 is pinned; 1.17.3 is released | Open: update in its own PR, proven by a production `plan` run (it runs with AWS credentials) |
+| S-9 | `hashicorp/setup-terraform` pins Terraform by version, not by a hash this repository records | Accepted residual risk; see security-scanning.md limitations |
+| S-10 | Live IAM compared with the templates (read-only) | Verified: the three roles and the state bucket policy are identical to freshly rendered templates; Access Analyzer results as in I-7; 70 simulation cases pass; only these three roles trust the GitHub OIDC provider |
+| S-11 | Scheduled drift detection with the plan role | Not added, by choice (justification in security-scanning.md); the weekly live check is credential-free |

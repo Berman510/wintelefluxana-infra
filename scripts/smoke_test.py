@@ -5,6 +5,7 @@ Checks every manifest file over HTTPS by SHA-256, Content-Type and security resp
 revision; the custom 404 page (body and headers); and the HTTP->HTTPS redirect.
 
 Usage: smoke_test.py [--base-url https://wtfa.bermanoc.net] MANIFEST_JSON
+       smoke_test.py --live    # verify the live site against the manifest it publishes itself (weekly, no AWS)
 """
 from __future__ import annotations
 
@@ -106,13 +107,21 @@ def verify(base_url: str, manifest: dict, fetch: Fetch = http_fetch, http_url: s
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("manifest")
+    p.add_argument("manifest", nargs="?")
     p.add_argument("--base-url", default=f"https://{HOSTNAME}")
+    p.add_argument("--live", action="store_true", help="use the live site's own deploy-manifest.json")
     a = p.parse_args(argv)
     try:
-        with open(a.manifest, encoding="utf-8") as fh:
-            for line in verify(a.base_url, json.load(fh)):
-                print(line)
+        if a.live:
+            r = http_fetch(f"{a.base_url.rstrip('/')}/{MANIFEST_KEY}")
+            require(r.status == 200, f"{MANIFEST_KEY} returned HTTP {r.status}.")
+            manifest = json.loads(r.body)
+        else:
+            require(bool(a.manifest), "Give MANIFEST_JSON or --live.")
+            with open(a.manifest, encoding="utf-8") as fh:
+                manifest = json.load(fh)
+        for line in verify(a.base_url, manifest):
+            print(line)
     except (GuardError, OSError, ValueError) as e:
         print(f"Smoke test failed: {e}", file=sys.stderr)
         return 1

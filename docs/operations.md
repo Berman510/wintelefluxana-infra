@@ -19,7 +19,7 @@ Related: [iam/README.md](../iam/README.md) (roles and policies), [decommission.m
 
 | Implemented and verified in this repository | Requires owner configuration (not done by code) |
 |---|---|
-| Credential-free CI (`validate`): secret scan, site checks, unit tests, shellcheck, actionlint, `terraform fmt/validate/test`, tflint, Trivy | Remove the over-broad inline policy on the existing deploy role (checklist step 1): **done 2026-12-09** |
+| Credential-free CI (`validate`): secret scan, site checks and published-content scan, pinned-component inventory, unit tests, shellcheck, actionlint, `terraform fmt/validate/test`, tflint, Trivy; CodeQL; weekly Security workflow ([security-scanning.md](security-scanning.md)) | Remove the over-broad inline policy on the existing deploy role (checklist step 1): **done 2026-12-09** |
 | Manual `plan` / `publish` / `apply` workflow: read-only `plan` job, `apply` job (infrastructure only, reviewed-digest check, no destroy), `publish` job (content only, separate publisher role) | Apply the state bucket deletion-deny policy (step 2) |
 | Plan guard (rejects CI updates to bucket guardrails: policy, lifecycle, versioning, public access block, ownership), state preflight, publish verification and smoke test (all fail closed) | One-time IAM grant: plan role, publisher role and bootstrap policies (step 3) |
 | Automatic restore of the previous content revision when the post-publish smoke test fails | GitHub variables, `production-plan` / `production` / `production-publish` environments, required reviewer (step 4) |

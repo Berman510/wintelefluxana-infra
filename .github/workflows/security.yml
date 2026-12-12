@@ -1,0 +1,99 @@
+name: Security
+# Weekly and credential-free: catches what changes while the repository does not.
+#   dependencies - newly published advisories for every pinned tool, provider and action (security/components.json),
+#                  newer upstream releases, and the Go code compiled into each pinned binary.
+#   scans        - full-history secret scan, IaC scan (embedded Trivy checks only: --skip-check-update), the
+#                  published-content scan, and a review of every scanner exception (stale or expiring).
+#   live         - the live site against its own published manifest: content hashes, security headers, 404, HTTPS.
+# No AWS credentials, secrets or id-token; it never publishes, applies or changes anything. Not a required check:
+# failures show here (and GitHub e-mails the repository owner); fixes go through normal pull requests.
+# Advisory data is fetched at run time (OSV); scanner rules are not (pinned scanners, embedded checks): see
+# docs/security-scanning.md.
+on:
+  schedule:
+    - cron: '41 6 * * 1' # Mondays
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/security.yml
+      - security/**
+      - scripts/check_dependencies.py
+      - scripts/check_exceptions.py
+      - scripts/content_scan.py
+      - scripts/ci/install-tools.sh
+      - infra/versions.tf
+      - infra/.terraform.lock.hcl
+      - infra/.tflint.hcl
+      - .trivyignore.yaml
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dependencies:
+    name: Known vulnerabilities in pinned components
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned, checksum-verified tools
+        run: bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: '1.15.5'
+          terraform_wrapper: false
+      - name: Fetch the locked AWS provider and the pinned TFLint plugin (no AWS access)
+        working-directory: infra
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; avoids API rate limits when fetching the pinned ruleset
+        run: |
+          terraform init -backend=false -input=false -lockfile=readonly
+          "$RUNNER_TEMP/bin/tflint" --init
+          mkdir -p "$RUNNER_TEMP/terraform"
+          cp "$(command -v terraform)" "$RUNNER_TEMP/terraform/"
+      - name: Check advisories, upstream releases and compiled-in code
+        run: >
+          python3 scripts/check_dependencies.py --summary "$GITHUB_STEP_SUMMARY"
+          --binaries "$RUNNER_TEMP/bin" "$RUNNER_TEMP/terraform" infra/.terraform/providers "$HOME/.tflint.d/plugins"
+
+  scans:
+    name: Secrets, IaC, published content and exceptions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # full history for the secret scan
+      - name: Install the pinned, checksum-verified tools
+        run: |
+          bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin" gitleaks trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Secret scan (full history)
+        run: gitleaks git --no-banner --redact --exit-code 1 .
+      - name: IaC misconfiguration scan (embedded checks only, as in required CI)
+        run: trivy config --skip-check-update --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL --ignorefile .trivyignore.yaml infra
+      - name: Published content (text patterns, image metadata, reviewed images)
+        run: python3 scripts/content_scan.py
+      - name: Exceptions still needed and in date
+        run: |
+          mkdir -p "$RUNNER_TEMP/no-ignores"
+          trivy config --skip-check-update --format json --output "$RUNNER_TEMP/trivy-all.json" --exit-code 0 infra
+          gitleaks git --no-banner --redact --gitleaks-ignore-path "$RUNNER_TEMP/no-ignores" \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks-all.json" --exit-code 0 .
+          python3 scripts/check_exceptions.py --trivy-json "$RUNNER_TEMP/trivy-all.json" \
+            --gitleaks-json "$RUNNER_TEMP/gitleaks-all.json"
+
+  live:
+    name: Live site security behaviour
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Content, headers, 404 and HTTPS against the live manifest (public HTTPS only)
+        run: python3 scripts/smoke_test.py --live

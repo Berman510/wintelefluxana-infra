@@ -310,6 +310,32 @@ class PublishTests(unittest.TestCase):
         self.assertIn("Symlink", str(ctx.exception))
         self.assertEqual(runner.calls, [])
 
+    def test_private_content_is_refused_before_any_aws_call(self):
+        cases = {
+            "404.html": ("</body>", "<p>" + "AK" + "IA" + "ABCDEFGHIJKLMNOP" + "</p></body>", "AWS access key ID"),
+            "robots.txt": ("Allow: /", "Allow: /\n# 192.168.1.20", "private or loopback IPv4 address"),
+        }
+        for name, (old, new, rule) in cases.items():
+            with self.subTest(name):
+                path = self.site / name
+                original = path.read_text(encoding="utf-8")
+                path.write_text(original.replace(old, new, 1), encoding="utf-8")
+                runner = FakeRunner(site_bucket_responses())
+                with self.assertRaises(GuardError) as ctx:
+                    publish.run_publish(Aws(runner), dict(ENV), self.site, REV, ok_smoke)
+                self.assertIn(rule, str(ctx.exception))
+                self.assertEqual(runner.calls, [], "no AWS call when the content check fails")
+                path.write_text(original, encoding="utf-8")
+
+    def test_unreviewed_image_is_refused_before_any_aws_call(self):
+        img = self.site / "assets" / "img" / "gpu.webp"
+        img.write_bytes(img.read_bytes() + b"\x00")
+        runner = FakeRunner(site_bucket_responses())
+        with self.assertRaises(GuardError) as ctx:
+            publish.run_publish(Aws(runner), dict(ENV), self.site, REV, ok_smoke)
+        self.assertIn("has not been reviewed", str(ctx.exception))
+        self.assertEqual(runner.calls, [])
+
     def test_revision_must_be_a_full_git_sha(self):
         with self.assertRaises(GuardError):
             publish.run_publish(Aws(FakeRunner(site_bucket_responses())), dict(ENV), self.site,

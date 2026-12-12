@@ -24,13 +24,10 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import content_scan  # noqa: E402
 import site_manifest  # noqa: E402
 from wtfa_common import HOSTNAME, GuardError  # noqa: E402
 
-SECRET_PATTERNS = [re.compile(p) for p in (
-    r"AKIA[0-9A-Z]{16}", r"ASIA[0-9A-Z]{16}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    r"\b(?:10|127)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", r"\b192\.168\.\d{1,3}\.\d{1,3}\b",
-    r"\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b", r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}")]
 
 
 class Page(HTMLParser):
@@ -283,16 +280,10 @@ def check(root: Path) -> list[str]:
             errors += check_svg(path)
         elif path.suffix == ".xml":
             ET.parse(path)
-        if path.suffix in (".html", ".css", ".js", ".svg", ".txt", ".xml"):
-            text = path.read_text(encoding="utf-8")
-            for pat in SECRET_PATTERNS:
-                if pat.search(text):
-                    errors.append(f"{e['key']}: matches sensitive pattern {pat.pattern}")
-            # XML namespace URIs (xmlns="http://...") are identifiers, not links.
-            if re.search(r'(?<!xmlns=")(?<!xmlns:xlink=")http://', text):
-                errors.append(f"{e['key']}: contains an http:// URL")
     if not errors:
         errors += check_site_wide(root, entries)
+    # The same final-content scan publish.py runs on the exact bytes it uploads (secrets, private data, images).
+    errors += content_scan.scan_entries(entries)
     for required in ("index.html", "404.html", "robots.txt", "sitemap.xml"):
         if not (root / required).is_file():
             errors.append(f"Missing {required}")
