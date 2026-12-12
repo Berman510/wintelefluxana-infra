@@ -298,6 +298,9 @@ def main(argv: list[str] | None = None) -> int:
         print("Static site checks failed:\n" + "\n".join(f"- {e}" for e in errors), file=sys.stderr)
         return 1
     print("Static site checks passed.")
+    notice = content_scan.owner_notice(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+    if notice:
+        print(notice)
     return 0
 
 

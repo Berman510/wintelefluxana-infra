@@ -1,5 +1,12 @@
 import hashlib
+import io
+import json
+import shutil
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from helpers import ROOT
 
@@ -139,3 +146,60 @@ class ManifestTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepositoryProvenanceTests(unittest.TestCase):
+    """--live --from-repository: the live site must match the git commit it names, not only its own manifest."""
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.repo), *args], capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def commit(self, files, message):
+        for rel, data in files.items():
+            path = self.repo / "site" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def setUp(self):
+        self.repo = Path(tempfile.mkdtemp())
+        self.git("init", "-q", "-b", "master")
+        self.first = self.commit({"index.html": b"<p>one</p>", "404.html": b"missing"}, "one")
+        self.second = self.commit({"index.html": b"<p>two</p>"}, "two")
+
+    def tearDown(self):
+        shutil.rmtree(self.repo, ignore_errors=True)
+
+    def test_manifest_is_rebuilt_from_the_named_commit(self):
+        m = smoke_test.repository_manifest(self.first, self.repo)
+        self.assertEqual(m["revision"], self.first)
+        self.assertEqual(m["files"]["index.html"]["sha256"], hashlib.sha256(b"<p>one</p>").hexdigest())
+        self.assertNotEqual(m, smoke_test.repository_manifest(self.second, self.repo))
+
+    def test_commit_outside_the_branch_history_is_refused(self):
+        self.git("checkout", "-q", "-b", "other", self.first)
+        stray = self.commit({"index.html": b"<p>unreviewed</p>"}, "stray")
+        self.git("checkout", "-q", "master")
+        with self.assertRaisesRegex(GuardError, "not a commit in this repository's history"):
+            smoke_test.repository_manifest(stray, self.repo)
+
+    def test_malformed_revision_is_refused(self):
+        for bad in (None, "", "HEAD", "abc", "master"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(GuardError, "not a full git commit ID"):
+                smoke_test.repository_manifest(bad, self.repo)
+
+    def test_live_manifest_that_disagrees_with_the_repository_fails(self):
+        expected = smoke_test.repository_manifest(self.second, self.repo)
+        tampered = json.loads(json.dumps(expected))
+        tampered["files"]["index.html"]["sha256"] = "0" * 64
+        served = smoke_test.Response(200, {}, json.dumps(tampered).encode())
+        with mock.patch.object(smoke_test, "http_fetch", return_value=served), \
+                mock.patch.object(smoke_test, "repository_manifest", return_value=expected), \
+                mock.patch.object(smoke_test, "verify") as verify, \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(smoke_test.main(["--live", "--from-repository"]), 1)
+        verify.assert_not_called()
+        self.assertIn("does not list exactly the files and hashes", err.getvalue())

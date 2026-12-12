@@ -105,6 +105,12 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertEqual(len(runner.calls), 1)
 
+    def test_root_user_refused(self):
+        r = responses()
+        r["sts get-caller-identity"] = {"Account": ACCOUNT, "Arn": f"arn:aws:iam::{ACCOUNT}:root"}
+        code, out, runner = run(["--account", ACCOUNT], r)
+        self.assertEqual((code, out, len(runner.calls)), (2, "", 1))
+
     def test_bad_account_argument(self):
         code, _, runner = run(["--account", "abc"])
         self.assertEqual(code, 2)

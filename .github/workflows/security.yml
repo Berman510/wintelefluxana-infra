@@ -1,10 +1,12 @@
 name: Security
 # Weekly and credential-free: catches what changes while the repository does not.
 #   dependencies - newly published advisories for every pinned tool, provider and action (security/components.json),
-#                  newer upstream releases, and the Go code compiled into each pinned binary.
+#                  each action SHA against its upstream tag, newer upstream releases, and the Go code compiled into
+#                  each pinned binary (govulncheck, binary mode: advisory IDs, severity, fixed versions; warnings).
 #   scans        - full-history secret scan, IaC scan (embedded Trivy checks only: --skip-check-update), the
 #                  published-content scan, and a review of every scanner exception (stale or expiring).
-#   live         - the live site against its own published manifest: content hashes, security headers, 404, HTTPS.
+#   live         - the live site against the repository: the revision it reports must be a commit on master, and
+#                  every live file must match that commit's site/ (hashes), plus headers, 404 and HTTPS.
 # No AWS credentials, secrets or id-token; it never publishes, applies or changes anything. Not a required check:
 # failures show here (and GitHub e-mails the repository owner); fixes go through normal pull requests.
 # Advisory data is fetched at run time (OSV); scanner rules are not (pinned scanners, embedded checks): see
@@ -15,13 +17,13 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - .github/workflows/security.yml
+      - .github/workflows/**
       - security/**
       - scripts/check_dependencies.py
       - scripts/check_exceptions.py
       - scripts/content_scan.py
       - scripts/ci/install-tools.sh
-      - infra/versions.tf
+      - infra/**/*.tf
       - infra/.terraform.lock.hcl
       - infra/.tflint.hcl
       - .trivyignore.yaml
@@ -54,9 +56,19 @@ jobs:
           "$RUNNER_TEMP/bin/tflint" --init
           mkdir -p "$RUNNER_TEMP/terraform"
           cp "$(command -v terraform)" "$RUNNER_TEMP/terraform/"
-      - name: Check advisories, upstream releases and compiled-in code
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false # no caches anywhere: nothing to poison
+      - name: Install govulncheck (module version verified against the Go checksum database)
+        env:
+          GOBIN: ${{ runner.temp }}/gobin
+          GOFLAGS: -mod=mod
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+      - name: Check advisories, action tags, upstream releases and compiled-in code
         run: >
           python3 scripts/check_dependencies.py --summary "$GITHUB_STEP_SUMMARY"
+          --govulncheck "$RUNNER_TEMP/gobin/govulncheck"
           --binaries "$RUNNER_TEMP/bin" "$RUNNER_TEMP/terraform" infra/.terraform/providers "$HOME/.tflint.d/plugins"
 
   scans:
@@ -88,12 +100,13 @@ jobs:
             --gitleaks-json "$RUNNER_TEMP/gitleaks-all.json"
 
   live:
-    name: Live site security behaviour
+    name: Live site against the repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Content, headers, 404 and HTTPS against the live manifest (public HTTPS only)
-        run: python3 scripts/smoke_test.py --live
+          fetch-depth: 0 # the live revision must be found in master's history
+      - name: Live content matches the commit it claims, on master; headers, 404 and HTTPS (public HTTPS only)
+        run: python3 scripts/smoke_test.py --live --from-repository

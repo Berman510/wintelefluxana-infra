@@ -255,7 +255,12 @@ def main(argv: list[str] | None = None, aws: ReadOnlyAws | None = None) -> int:
         print("--account must be a 12-digit account ID", file=sys.stderr)
         return 2
     aws = aws or ReadOnlyAws()
-    caller = aws.json("sts", "get-caller-identity").get("Account")
+    identity = aws.json("sts", "get-caller-identity")
+    caller = identity.get("Account")
+    if str(identity.get("Arn", "")).endswith(":root"):
+        print("Refusing to use the AWS account root user. Use temporary, non-root administrative credentials "
+              "(docs/operations.md#local-administrative-credentials).", file=sys.stderr)
+        return 2
     if caller != a.account:
         print(f"Refusing: credentials are for account {caller}, not {a.account}.", file=sys.stderr)
         return 2

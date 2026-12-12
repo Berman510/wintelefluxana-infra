@@ -89,6 +89,27 @@ class ImageTests(unittest.TestCase):
         for key, meta in content_scan.load_reviewed().items():
             self.assertRegex(meta["reviewed"], r"^\d{4}-\d{2}-\d{2}$", key)
             self.assertGreater(len(meta["notes"]), 20, key)
+            self.assertIn(meta["reviewed_by"], ("owner", "agent"), key)
+
+    def test_reviewer_must_be_recorded(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        base = {"sha256": "0" * 64, "reviewed": "2026-12-12", "notes": "n"}
+        for bad in (base, dict(base, reviewed_by="person"), dict(base, reviewed_by="")):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "r.json"
+                path.write_text(json.dumps({"images": {"a.png": bad}}), encoding="utf-8")
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    content_scan.load_reviewed(path)
+
+    def test_agent_reviews_are_not_reported_as_owner_approval(self):
+        reviewed = {"a.png": {"reviewed_by": "agent"}, "b.png": {"reviewed_by": "owner"},
+                    "c.png": {"reviewed_by": "agent"}}
+        self.assertEqual(content_scan.not_owner_confirmed(["a.png", "b.png", "x.html"], reviewed), ["a.png"])
+        self.assertIn("1 published image(s) were reviewed by an automated agent only",
+                      content_scan.owner_notice(["a.png", "b.png"], reviewed))
+        self.assertEqual(content_scan.owner_notice(["b.png"], reviewed), "")
 
 
 if __name__ == "__main__":

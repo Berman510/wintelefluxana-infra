@@ -111,6 +111,42 @@ Tools: AWS CLI v2, Terraform 1.15.5 and Terragrunt 1.2.4 (as pinned in the workf
 `gh`. Do steps 1-6 in order; steps 7 and 8 are independent of them. Step 9 applies only to the stack that was
 deployed before the publisher role existed; a fresh setup gets the publisher role in steps 3 and 4.
 
+### Local administrative credentials
+
+Owner steps that use the AWS CLI (rendering and validating IAM policies, `iam/simulate.py`, the state bucket
+bootstrap, the read-only inventory, the IAM grants below) must run with **temporary credentials of a non-root
+administrative identity**. Never with the account root user, and never with long-lived access keys.
+`iam/render.py --validate`, `iam/simulate.py`, `scripts/inventory_aws.py` and `scripts/bootstrap-state.sh`
+refuse to run when the caller is the root user.
+
+**Migration away from root access keys** (the owner does this by hand; nothing in this repository reads, prints,
+rotates or deletes credentials):
+
+1. Sign in to the console as the root user with MFA. If root has no MFA device, add one first
+   (IAM -> Security credentials).
+2. Create a non-root administrative identity with no long-lived keys. Either option is free and adds no
+   billable service:
+   - **IAM Identity Center** (recommended): enable it, create your user with MFA, and assign it to this account
+     with a permission set (`AdministratorAccess`, or narrower once the work is known). Locally:
+     `aws configure sso --profile wtfa-admin`, then `aws sso login --profile wtfa-admin` whenever the session
+     has expired.
+   - **Console-only IAM user**: an IAM user with a console password, MFA and administrator permissions, but
+     **no access keys**. Locally: `aws login --profile wtfa-admin` (AWS CLI v2.32 or later) opens the browser
+     and returns temporary credentials.
+3. Use it for every owner command: `export AWS_PROFILE=wtfa-admin`. Check it before anything else:
+   ```bash
+   aws sts get-caller-identity --query Arn --output text
+   # expected: arn:aws:sts::<ACCOUNT_ID>:assumed-role/AWSReservedSSO_.../<you>  or  arn:aws:iam::<ACCOUNT_ID>:user/<you>
+   # never:    arn:aws:iam::<ACCOUNT_ID>:root
+   ```
+4. In the console, as root: IAM -> Security credentials -> Access keys -> **Deactivate** the root access key.
+   Work normally for a few days with the new profile; anything that still used the root key will fail and
+   show what to move. Then **Delete** the key.
+5. Remove the root key from the local AWS CLI configuration (`~/.aws/credentials`, usually the `[default]`
+   profile) and from any other machine or tool it was copied to.
+6. Optional: review CloudTrail event history for `userIdentity.type = Root` with the new profile to see what the
+   key was used for.
+
 Install Terragrunt v1.2.4 from its GitHub release and check the binary against the release's `SHA256SUMS`
 before use (CI pins the same version and hash in `scripts/ci/install-tools.sh`). Every operational Terraform
 command against the production state (`init`, `plan`, `apply`, `show`, `output`, `state`, `force-unlock`,
@@ -180,11 +216,12 @@ permissions. The steady-state policies are pinned to resource IDs that do not ex
 one-time **bootstrap** policies that let CI create exactly this stack (scope and residual risk: [Threat
 model](#threat-model-and-trust-boundaries), statement-by-statement reasoning: [iam/README.md](../iam/README.md)).
 The new publisher role gets its final policy right away: it contains no resource IDs.
-Run with the owner's admin identity; `render.py` and `simulate.py` only read (Access Analyzer, policy
-simulator), the `aws iam` commands at the end change the roles.
+Run with the owner's temporary, non-root admin identity
+([Local administrative credentials](#local-administrative-credentials)); `render.py` and `simulate.py` only
+read (Access Analyzer, policy simulator), the `aws iam` commands at the end change the roles.
 
 ```bash
-aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
+aws sts get-caller-identity          # must be <ACCOUNT_ID>, your non-root admin identity (not :root)
 SUB=$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)
 python3 iam/render.py --bootstrap --out ../wtfa-iam-bootstrap --account "<ACCOUNT_ID>" --zone-id "<ZONE_ID>" \
   --region us-west-2 --github-sub-prefix "$SUB" --validate
@@ -311,7 +348,7 @@ Only if CI is unavailable (for example GitHub Actions is down) or a partial boot
 bootstrap policy denies. Same checks, run by the owner from a clean checkout of reviewed `master`:
 
 ```bash
-aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
+aws sts get-caller-identity          # must be <ACCOUNT_ID>, your non-root admin identity (not :root)
 git switch master && git pull --ff-only && git status --short   # clean checkout of reviewed master
 
 export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2
@@ -348,7 +385,7 @@ pinned to the created resources. Details and recorded results:
 Admin identity; render locally from the Terraform outputs:
 
 ```bash
-aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
+aws sts get-caller-identity          # must be <ACCOUNT_ID>, your non-root admin identity (not :root)
 export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID>
 export TF_STATE_BUCKET=wtfa-tfstate-$AWS_ACCOUNT_ID-us-west-2 TF_STATE_REGION=us-west-2
 export TG_TF_PATH=terraform TG_NON_INTERACTIVE=true TG_NO_AUTO_INIT=true TG_TF_FORWARD_STDOUT=true
@@ -464,7 +501,7 @@ reviewed PR branch, because `master` does not have the publisher templates yet).
 read; the `aws iam` commands and `gh variable set` change things.
 
 ```bash
-aws sts get-caller-identity          # must be <ACCOUNT_ID>, your admin identity
+aws sts get-caller-identity          # must be <ACCOUNT_ID>, your non-root admin identity (not :root)
 git status --short                   # clean checkout of the reviewed PR branch
 REPO=Berman510/wintelefluxana-infra
 export AWS_ACCOUNT_ID=<ACCOUNT_ID> AWS_REGION=us-west-2 ROUTE53_ZONE_ID=<ZONE_ID>

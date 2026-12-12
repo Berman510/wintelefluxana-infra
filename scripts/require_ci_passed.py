@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Refuse to deploy a commit that has not passed the required validation workflow.
 
-Branch protection should make this impossible already; this checks it at deployment time instead of assuming
-it. Requires a completed, successful run of .github/workflows/ci.yml (the `validate` check) for the push of
-exactly GITHUB_SHA to master. A run still in progress (deploying right after a merge) is waited for, up to
-WAIT_SECONDS. Runs before any AWS credentials are requested; needs only `actions: read`.
+Requires a completed, successful run of .github/workflows/ci.yml (the `validate` check) for the push of exactly
+GITHUB_SHA to master, as reported by the GitHub API at deployment time. A run still in progress (deploying right
+after a merge) is waited for, up to WAIT_SECONDS. Runs in the deploy workflow's `verify` job, which has only
+`contents: read` and `actions: read`, no id-token permission and no environment: it cannot obtain AWS credentials.
+
+Guarantees: no deploy job starts for a commit whose validation failed, was cancelled or never ran on master
+(for example after an administrator push, or while the required check was misconfigured).
+Does not guarantee: anything against someone who can change deploy.yml or ci.yml on master (both come from the
+commit being deployed), a re-run of a flaky validation until it passes, or a compromise of GitHub itself.
 
 Settings (environment): GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_TOKEN; optional GITHUB_API_URL.
 """

@@ -55,15 +55,29 @@ class WorkflowTests(unittest.TestCase):
             writes = set(re.findall(r"^\s+([a-z-]+): write", text, re.M))
             self.assertEqual(writes, writable, name)
 
-    def test_deploy_requires_validated_commit_before_credentials(self):
+    def test_no_dependency_caches(self):
+        # A cache restored into a later run is code nobody reviewed; setup-go caches unless told not to.
+        for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            text = wf.read_text(encoding="utf-8")
+            self.assertNotIn("actions/cache", text, wf.name)
+            for block in re.findall(r"uses: actions/setup-[a-z]+@.*\n((?:\s{8,}.*\n)*)", text):
+                self.assertIn("cache: false", block, wf.name)
+
+    def test_deploy_requires_validated_commit_in_a_job_without_credentials(self):
         text = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
-        plan = text[text.index("  plan:"):text.index("  apply:")]
-        self.assertLess(plan.index("require_ci_passed.py"), plan.index("configure-aws-credentials"))
-        self.assertLess(plan.index("require_ci_passed.py"), plan.index("install-tools.sh"))
-        self.assertIn("actions: read", plan)
-        self.assertEqual(text.count("actions: read"), 1, "only the plan job reads workflow runs")
-        for job in ("  apply:", "  publish:"):
-            self.assertIn("needs:", text[text.index(job):text.index(job) + 200])
+        jobs = re.split(r"^  (?=[a-z]+:\n)", text.split("\njobs:\n", 1)[1], flags=re.M)
+        jobs = {j.split(":", 1)[0]: j for j in jobs if j.strip()}
+        self.assertEqual(list(jobs), ["verify", "plan", "apply", "publish"])
+        verify = re.sub(r"\s+#.*", "", jobs["verify"])
+        self.assertIn("require_ci_passed.py", verify)
+        for forbidden in ("id-token", "environment:", "configure-aws-credentials", "vars.", "secrets."):
+            self.assertNotIn(forbidden, verify)
+        self.assertEqual(set(re.findall(r"^      ([a-z-]+): (?:read|write)", verify, re.M)), {"contents", "actions"})
+        self.assertIn("needs: verify", jobs["plan"])
+        self.assertNotIn("require_ci_passed", "".join(jobs[j] for j in ("plan", "apply", "publish")))
+        self.assertEqual(text.count("actions: read"), 1, "only the verify job reads workflow runs")
+        for job in ("apply", "publish"):
+            self.assertRegex(jobs[job], r"needs: \[?plan")
 
     def test_publish_scans_content_before_any_aws_call(self):
         src = (ROOT / "scripts/publish.py").read_text(encoding="utf-8")

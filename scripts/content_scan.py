@@ -18,12 +18,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEWERS = ("owner", "agent")
 REVIEWED_IMAGES = ROOT / "security" / "reviewed-images.json"
 TEXT_SUFFIXES = {".html", ".css", ".js", ".svg", ".txt", ".xml", ".json"}
 IMAGE_SUFFIXES = {".png", ".webp", ".jpg", ".jpeg", ".ico"}
@@ -96,10 +98,27 @@ def load_reviewed(path: Path = REVIEWED_IMAGES) -> dict:
     doc = json.loads(path.read_text(encoding="utf-8"))
     images = doc.get("images", {})
     for key, meta in images.items():
-        for field in ("sha256", "reviewed", "notes"):
+        for field in ("sha256", "reviewed", "reviewed_by", "notes"):
             if not meta.get(field):
                 raise ValueError(f"{path.name}: {key} needs {field}")
+        if meta["reviewed_by"] not in REVIEWERS:
+            raise ValueError(f"{path.name}: {key} reviewed_by must be one of {', '.join(REVIEWERS)}")
     return images
+
+
+def not_owner_confirmed(published_keys, reviewed: dict | None = None) -> list[str]:
+    """Published images whose only review was by an automated agent: recorded, but not approved by the owner."""
+    reviewed = load_reviewed() if reviewed is None else reviewed
+    return sorted(k for k in published_keys if k in reviewed and reviewed[k]["reviewed_by"] != "owner")
+
+
+def owner_notice(published_keys, reviewed: dict | None = None) -> str:
+    pending = not_owner_confirmed(published_keys, reviewed)
+    if not pending:
+        return ""
+    return (f"Note: {len(pending)} published image(s) were reviewed by an automated agent only and are not owner "
+            f"approvals: {', '.join(pending)}. To approve, look at each image and set reviewed_by to \"owner\" "
+            f"in security/reviewed-images.json.")
 
 
 def scan_files(files: list[tuple[str, bytes]], reviewed: dict | None = None) -> list[str]:
@@ -137,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     for p in problems:
         print(p, file=sys.stderr)
     print(f"Published content: {len(entries)} files checked, {len(problems)} problem(s).")
+    notice = owner_notice(e["key"] for e in entries)
+    if notice:
+        print(f"::notice::{notice}" if os.environ.get("GITHUB_ACTIONS") else notice)
     return 1 if problems else 0
 
 

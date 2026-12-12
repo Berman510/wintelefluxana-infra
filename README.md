@@ -132,10 +132,10 @@ by `scripts/ci/install-tools.sh`.
   placeholder values (no AWS access)
 - tflint with the AWS ruleset
 - `trivy config` with four justified, expiring exceptions in `.trivyignore.yaml`
-- `scripts/check_dependencies.py --offline`: `security/components.json` lists exactly the pinned tools, provider
-  and actions
+- `scripts/check_dependencies.py --inventory`: `security/components.json` lists exactly the pinned tools,
+  providers and actions, and nothing else downloads or runs outside code without a recorded review
 - the published-content scan (`scripts/content_scan.py`, through `check-site.py`): secrets, account IDs,
-  private addresses and profile paths in text, image metadata, and a recorded human review of every image
+  private addresses and profile paths in text, image metadata, and a review of every image recorded by hash with who reviewed it
 
 Also: CodeQL (`codeql.yml`, every change and weekly) and the weekly, credential-free `security.yml` (advisories
 for every pinned component, secret and IaC scans, exception review, live site checks). See

@@ -108,6 +108,22 @@ def render(values: dict, bootstrap: bool = False) -> dict[str, str]:
     return rendered
 
 
+
+ROOT_REFUSAL = "Refusing to use the AWS account root user. Use temporary, non-root administrative credentials (docs/operations.md#local-administrative-credentials)."
+
+
+def refuse_root_caller(run=subprocess.run) -> str:
+    """The caller's ARN; exits if it is the account root user (never use root credentials for these checks)."""
+    res = run(["aws", "sts", "get-caller-identity", "--query", "Arn", "--output", "text"],
+              capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit(f"Cannot identify the AWS caller: {res.stderr.strip()}")
+    arn = res.stdout.strip()
+    if arn.endswith(":root"):
+        sys.exit(ROOT_REFUSAL)
+    return arn
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Render WTFA IAM policies (no AWS changes).")
     p.add_argument("--out", required=True)
@@ -130,6 +146,8 @@ def main(argv=None) -> int:
     if out == REPO or REPO in out.parents:
         sys.exit("--out must be outside the repository (rendered policies are never committed).")
     out.mkdir(parents=True, exist_ok=True)
+    if a.validate:
+        print(f"AWS caller: {refuse_root_caller()}")
     failed = False
     for name, text in render(values_from(a), a.bootstrap).items():
         (out / name).write_text(text, encoding="utf-8")

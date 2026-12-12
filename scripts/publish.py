@@ -203,6 +203,9 @@ def run_publish(aws: Aws, env: dict, site_root: Path, revision: str,
     problems = content_scan.scan_entries(entries)
     problems += content_scan.scan_files([(MANIFEST_KEY, json.dumps(manifest).encode())], reviewed={})
     require(not problems, "Published content check failed, nothing was uploaded:\n  " + "\n  ".join(problems))
+    notice = content_scan.owner_notice(e["key"] for e in entries)
+    if notice:
+        print(notice)
     t = verify_targets(aws, env)                       # 2.
     log = [f"Verified target bucket {t['bucket']} and distribution {t['distribution_id']}."]
     if dry_run:

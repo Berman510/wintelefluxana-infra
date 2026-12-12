@@ -1,5 +1,5 @@
 {
-  "_about": "Every pinned executable and action in CI and the deployment pipeline. scripts/check_dependencies.py --offline (required CI) fails when this file and the actual pins disagree; the weekly Security workflow checks each entry against current advisories (OSV: GitHub Security Advisories and the Go vulnerability database) and against upstream releases. Process: docs/security-scanning.md.",
+  "_about": "Every pinned executable and action in CI and the deployment pipeline. scripts/check_dependencies.py --inventory (required CI) fails when this file and the actual pins disagree, or when a workflow, script or Terragrunt/Terraform file downloads or runs outside code that is neither inventoried here nor listed in reviewed_fetches. The weekly Security workflow checks each entry against current advisories (OSV), each action SHA against its upstream tag, and the code compiled into each binary (govulncheck). Process: docs/security-scanning.md.",
   "components": [
     {
       "name": "terraform",
@@ -9,7 +9,10 @@
       "integrity": "Downloaded from releases.hashicorp.com by hashicorp/setup-terraform; version pinned, not hash pinned (see limitations)",
       "aws_credentials": true,
       "updates": "manual (Dependabot does not track terraform_version)",
-      "advisories": {"ecosystem": "Go", "package": "github.com/hashicorp/terraform"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/hashicorp/terraform"
+      },
       "upstream": "hashicorp/terraform",
       "binary": "terraform"
     },
@@ -21,7 +24,10 @@
       "integrity": "Lock file hashes (terraform init -lockfile=readonly); HashiCorp-signed registry release",
       "aws_credentials": true,
       "updates": "Dependabot (terraform, /infra)",
-      "advisories": {"ecosystem": "Go", "package": "github.com/hashicorp/terraform-provider-aws"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/hashicorp/terraform-provider-aws"
+      },
       "upstream": "hashicorp/terraform-provider-aws",
       "binary": "terraform-provider-aws_v*"
     },
@@ -33,7 +39,10 @@
       "integrity": "SHA-256 from the release's SHA256SUMS, checked by install-tools.sh",
       "aws_credentials": true,
       "updates": "manual",
-      "advisories": {"ecosystem": "Go", "package": "github.com/gruntwork-io/terragrunt"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/gruntwork-io/terragrunt"
+      },
       "upstream": "gruntwork-io/terragrunt",
       "binary": "terragrunt"
     },
@@ -45,7 +54,10 @@
       "integrity": "SHA-256 from the release checksums, checked by install-tools.sh",
       "aws_credentials": false,
       "updates": "manual",
-      "advisories": {"ecosystem": "Go", "package": "github.com/zricethezav/gitleaks/v8"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/zricethezav/gitleaks/v8"
+      },
       "upstream": "gitleaks/gitleaks",
       "binary": "gitleaks"
     },
@@ -57,7 +69,10 @@
       "integrity": "SHA-256 from the release checksums, checked by install-tools.sh; runs with embedded checks only (--skip-check-update)",
       "aws_credentials": false,
       "updates": "manual",
-      "advisories": {"ecosystem": "Go", "package": "github.com/aquasecurity/trivy"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/aquasecurity/trivy"
+      },
       "upstream": "aquasecurity/trivy",
       "binary": "trivy"
     },
@@ -69,7 +84,10 @@
       "integrity": "SHA-256 from the release checksums, checked by install-tools.sh",
       "aws_credentials": false,
       "updates": "manual",
-      "advisories": {"ecosystem": "Go", "package": "github.com/terraform-linters/tflint"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/terraform-linters/tflint"
+      },
       "upstream": "terraform-linters/tflint",
       "binary": "tflint"
     },
@@ -81,7 +99,10 @@
       "integrity": "Release signature verified by tflint --init",
       "aws_credentials": false,
       "updates": "manual",
-      "advisories": {"ecosystem": "Go", "package": "github.com/terraform-linters/tflint-ruleset-aws"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/terraform-linters/tflint-ruleset-aws"
+      },
       "upstream": "terraform-linters/tflint-ruleset-aws",
       "binary": "tflint-ruleset-aws"
     },
@@ -93,7 +114,10 @@
       "integrity": "SHA-256 recorded from the release asset (upstream publishes no checksum file)",
       "aws_credentials": false,
       "updates": "manual",
-      "advisories": {"ecosystem": "Hackage", "package": "ShellCheck"},
+      "advisories": {
+        "ecosystem": "Hackage",
+        "package": "ShellCheck"
+      },
       "upstream": "koalaman/shellcheck",
       "binary": null
     },
@@ -105,7 +129,10 @@
       "integrity": "SHA-256 from the release checksums, checked by install-tools.sh",
       "aws_credentials": false,
       "updates": "manual",
-      "advisories": {"ecosystem": "Go", "package": "github.com/rhysd/actionlint"},
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "github.com/rhysd/actionlint"
+      },
       "upstream": "rhysd/actionlint",
       "binary": "actionlint"
     },
@@ -118,7 +145,10 @@
       "integrity": "Full commit SHA (repository setting requires SHA pinning)",
       "aws_credentials": true,
       "updates": "Dependabot (github-actions)",
-      "advisories": {"ecosystem": "GitHub Actions", "package": "actions/checkout"},
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "actions/checkout"
+      },
       "upstream": "actions/checkout"
     },
     {
@@ -130,7 +160,10 @@
       "integrity": "Full commit SHA",
       "aws_credentials": true,
       "updates": "Dependabot (github-actions)",
-      "advisories": {"ecosystem": "GitHub Actions", "package": "hashicorp/setup-terraform"},
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "hashicorp/setup-terraform"
+      },
       "upstream": "hashicorp/setup-terraform"
     },
     {
@@ -142,7 +175,10 @@
       "integrity": "Full commit SHA",
       "aws_credentials": true,
       "updates": "Dependabot (github-actions)",
-      "advisories": {"ecosystem": "GitHub Actions", "package": "aws-actions/configure-aws-credentials"},
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "aws-actions/configure-aws-credentials"
+      },
       "upstream": "aws-actions/configure-aws-credentials"
     },
     {
@@ -154,12 +190,72 @@
       "integrity": "Full commit SHA",
       "aws_credentials": false,
       "updates": "Dependabot (github-actions)",
-      "advisories": {"ecosystem": "GitHub Actions", "package": "github/codeql-action"},
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "github/codeql-action"
+      },
       "upstream": "github/codeql-action"
+    },
+    {
+      "name": "actions/setup-go",
+      "version": "7.1.0",
+      "sha": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+      "source": "github-action",
+      "pinned_in": ".github/workflows/security.yml",
+      "integrity": "Full commit SHA",
+      "aws_credentials": false,
+      "updates": "Dependabot (github-actions)",
+      "advisories": {
+        "ecosystem": "GitHub Actions",
+        "package": "actions/setup-go"
+      },
+      "upstream": "actions/setup-go"
+    },
+    {
+      "name": "go",
+      "version": "1.27.5",
+      "source": "workflow-go",
+      "pinned_in": "go-version in .github/workflows/security.yml",
+      "integrity": "Downloaded by actions/setup-go from GitHub's go-versions mirror of the official release; version pinned, not hash pinned. Only runs govulncheck in the credential-free weekly job",
+      "aws_credentials": false,
+      "updates": "manual",
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "stdlib"
+      },
+      "upstream": "golang/go",
+      "tag_prefix": "go"
+    },
+    {
+      "name": "govulncheck",
+      "version": "1.11.0",
+      "source": "go-install",
+      "pinned_in": "go install in .github/workflows/security.yml",
+      "integrity": "Module version checked against the Go checksum database (sum.golang.org) by go install",
+      "aws_credentials": false,
+      "updates": "manual",
+      "advisories": {
+        "ecosystem": "Go",
+        "package": "golang.org/x/vuln"
+      },
+      "upstream": "golang/vuln"
+    }
+  ],
+  "reviewed_fetches": [
+    {
+      "file": "scripts/ci/install-tools.sh",
+      "contains": "curl --fail",
+      "reason": "fetch(): downloads only the release URLs on the fetch lines below it, each pinned by version and SHA-256 and inventoried above; a fetch line the inventory does not understand fails"
     }
   ],
   "unpinned": [
-    {"name": "GitHub-hosted runner image ubuntu-24.04", "note": "Maintained and patched by GitHub. Provides python3 (the scripts use the standard library only), node (syntax check of site.js only), git and curl. Not version pinned; the scripts need no third-party Python packages."},
-    {"name": "GitHub Actions runner and OIDC token service", "note": "Operated by GitHub."}
+    {
+      "name": "GitHub-hosted runner image ubuntu-24.04",
+      "note": "Maintained and patched by GitHub. Provides python3 (the scripts use the standard library only), node (syntax check of site.js only), git and curl. Not version pinned; the scripts need no third-party Python packages."
+    },
+    {
+      "name": "GitHub Actions runner and OIDC token service",
+      "note": "Operated by GitHub."
+    }
   ]
 }

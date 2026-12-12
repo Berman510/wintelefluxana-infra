@@ -11,7 +11,11 @@ from helpers import ACCOUNT, ROOT
 FAKE_AWS = r"""#!/usr/bin/env bash
 echo "$*" >> "$FAKE_LOG"
 case "$1 $2" in
-  "sts get-caller-identity") echo "$FAKE_ACCOUNT" ;;
+  "sts get-caller-identity")
+    case "$*" in
+      *"--query Arn"*) echo "${FAKE_ARN:-arn:aws:sts::$FAKE_ACCOUNT:assumed-role/Admin/owner}" ;;
+      *) echo "$FAKE_ACCOUNT" ;;
+    esac ;;
   "s3api head-bucket")
     case "$FAKE_HEAD" in
       ok) exit 0 ;;
@@ -53,6 +57,11 @@ class BootstrapRefusalTests(unittest.TestCase):
         self.assertIn(contains, proc.stderr)
         self.assertNotIn("create-bucket", calls)
         self.assertNotIn("put-", calls)
+
+    def test_refuses_root_user(self):
+        proc, calls = self.run_script(FAKE_ARN=f"arn:aws:iam::{ACCOUNT}:root")
+        self.assertRefused(proc, calls, "root user")
+        self.assertNotIn("head-bucket", calls)
 
     def test_requires_expected_account(self):
         proc, calls = self.run_script(AWS_ACCOUNT_ID="")
