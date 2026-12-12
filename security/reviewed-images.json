@@ -61,6 +61,42 @@
       "reviewed_by": "agent",
       "notes": "Installer console: generic path C:\\Tools\\wintelefluxana and menu text. No user name, host, address or token. Display copy (WebP q90) of the reviewed PNG."
     },
+    "assets/img/live-bench-gaming.png": {
+      "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Gaming row 2026-12-09 17:15-18:45 with two purple benchmark session regions. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-bench-gaming.webp": {
+      "sha256": "fdd7025a47b5cee22cfc03b927a5c4af3bfe6614160edf04d7f4290dd2297dd7",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Gaming row 2026-12-09 17:15-18:45 with two purple benchmark session regions. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/live-bench-table.png": {
+      "sha256": "8b82a02fc24a2efdd66d2a7f3a3332e79d3ab709c338fe6ad99dd467068b6c94",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Benchmark sessions table: a 10-minute RDR2 session and a 2-minute span test; session ids are dates and names. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-bench-table.webp": {
+      "sha256": "eaedd0e15732995328975e19574f6f9013437da878683170e6cdc777f5b8752e",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Benchmark sessions table: a 10-minute RDR2 session and a 2-minute span test; session ids are dates and names. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/live-case-display.png": {
+      "sha256": "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's case display (Wide, 1920x480) from its public link, tiles only; the title row with the PC name cropped off. Live idle values: CPU and GPU temperature, FPS (no game), loads and power. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-case-display.webp": {
+      "sha256": "a606e06607e0253aae67bca5ce641889a1907962160868290f02df638858da2c",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's case display (Wide, 1920x480) from its public link, tiles only; the title row with the PC name cropped off. Live idle values: CPU and GPU temperature, FPS (no game), loads and power. Display copy (WebP q90) of the reviewed PNG."
+    },
     "assets/img/live-cpu.png": {
       "sha256": "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
       "reviewed": "2026-12-12",
@@ -73,6 +109,42 @@
       "reviewed_by": "agent",
       "notes": "Owner's live dashboard, CPU row for the same hour: temperatures, power, limit headroom, usage, effective clocks, throttling flags. Display copy (WebP q90) of the reviewed PNG."
     },
+    "assets/img/live-fail-events.png": {
+      "sha256": "502461d4c70f34a60da93720713858a1156659bdc0ea946be3961cceaae299c0",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Windows Event Log table for the same window: four nvlddmkm event 153 rows (time, level, log, source, ID, a device path and GPU ID only; no message text). Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-fail-events.webp": {
+      "sha256": "b9434f51bd4a2dbe37382de01c6ba993ab325b8d14a8afe37148816ead04aac5",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Windows Event Log table for the same window: four nvlddmkm event 153 rows (time, level, log, source, ID, a device path and GPU ID only; no message text). Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/live-fail-gpu.png": {
+      "sha256": "bfad1c8b1fc602cec2dec8450a535c56b8748efce4db8cffc6d09f28613f6d3c",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, GPU row for the same window: clocks, power and VRAM collapse at the two driver resets (red markers at 19:21 and 20:10), PCIe link speed drops, limit reasons. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-fail-gpu.webp": {
+      "sha256": "1865122b09f05a802331b3544b1796270aa1ebcdcfa8717db32bf9efbff8d53a",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, GPU row for the same window: clocks, power and VRAM collapse at the two driver resets (red markers at 19:21 and 20:10), PCIe link speed drops, limit reasons. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/live-fail-overview.png": {
+      "sha256": "ae5fd37dd17814f44cca58770dbb9f9f886e7710120756c21f29eb58fc7c020a",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Overview row, 2026-12-05 18:50-20:30: RDR2, 4 GPU driver fault events (two resets), other error tiles 0, peak temperatures, throttling 0%. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-fail-overview.webp": {
+      "sha256": "d77edf557541a2fc1345023fc61e0c23dd351ec5fe1c6537f0053a520ac830b6",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, Overview row, 2026-12-05 18:50-20:30: RDR2, 4 GPU driver fault events (two resets), other error tiles 0, peak temperatures, throttling 0%. Display copy (WebP q90) of the reviewed PNG."
+    },
     "assets/img/live-gaming.png": {
       "sha256": "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
       "reviewed": "2026-12-12",
@@ -84,6 +156,30 @@
       "reviewed": "2026-12-12",
       "reviewed_by": "agent",
       "notes": "Owner's live dashboard, Gaming row for the same hour: RDR2 60 min, sampled FPS and lows, frame time, CPU-bound vs GPU-bound. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/live-markers-off.png": {
+      "sha256": "063154b9bc27b6bbecd7a344902af03f768b30215d6d676de0010e1e12f78428",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, GPU temperature and power panels 2026-12-10 17:40-19:20: an unexpected shutdown shown as a shaded off region 18:04-18:52. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-markers-off.webp": {
+      "sha256": "48d76fe437f147191149c8e6d23b6c3312d7051c6a37f3b83f0f186b596dee0f",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, GPU temperature and power panels 2026-12-10 17:40-19:20: an unexpected shutdown shown as a shaded off region 18:04-18:52. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/live-memory.png": {
+      "sha256": "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, System memory & DRAM row 2026-12-11 20:15-21:15: memory pressure, commit charge vs limit, DIMM temperatures and voltages, PMIC flags, memory configuration. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token."
+    },
+    "assets/img/live-memory.webp": {
+      "sha256": "b43dc2852336e5406e2f3f81ab47ecfb012f110a841568ca2237c4e49576b21d",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Owner's live dashboard, System memory & DRAM row 2026-12-11 20:15-21:15: memory pressure, commit charge vs limit, DIMM temperatures and voltages, PMIC flags, memory configuration. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/live-overview.png": {
       "sha256": "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
