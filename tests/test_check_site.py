@@ -44,8 +44,8 @@ class CheckSiteTests(unittest.TestCase):
             '<a href="/missing.html">x</a>': "missing local asset",
             '<a href="#nope">x</a>': "missing anchor",
             '<a href="https://example.com" target="_blank">x</a>': "noopener",
-            "<p>" + "AK" + "IA" + "ABCDEFGHIJKLMNOP" + "</p>": "sensitive pattern",
-            "<p>192.168.1.10</p>": "sensitive pattern",
+            "<p>" + "AK" + "IA" + "ABCDEFGHIJKLMNOP" + "</p>": "AWS access key ID",
+            "<p>192.168.1.10</p>": "private or loopback IPv4 address",
         }
         original = (self.site / "404.html").read_text(encoding="utf-8")
         for html, contains in cases.items():

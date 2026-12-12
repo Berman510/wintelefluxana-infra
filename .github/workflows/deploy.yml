@@ -7,6 +7,10 @@ name: Manage production website
 #   publish - (publish and apply) environment production-publish, publisher role: website objects and
 #             CloudFront invalidation only, no Terraform state, DNS or certificates. Uploads site/, verifies
 #             the live revision and restores the previous revision automatically if verification fails.
+#   verify  - before all of them, in a job with no OIDC permission and no environment (it cannot obtain AWS
+#             credentials): GitHub must report a successful .github/workflows/ci.yml push run on master for
+#             exactly this commit. plan needs verify; apply and publish need plan.
+#             What this guarantees and what it does not: docs/security-scanning.md#deployment-pipeline-review.
 # There is deliberately no destroy operation: see docs/decommission.md.
 on:
   workflow_dispatch:
@@ -36,7 +40,24 @@ env:
   TG_NO_AUTO_INIT: 'true'
   TG_TF_FORWARD_STDOUT: 'true'
 jobs:
+  verify:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # require_ci_passed.py reads this commit's validation runs; no id-token, no environment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require that this exact commit passed validation on master
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/require_ci_passed.py
+
   plan:
+    needs: verify
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 20

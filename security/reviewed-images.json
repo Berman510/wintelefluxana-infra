@@ -1,0 +1,83 @@
+{
+  "_about": "Published images checked for user names, host names, IP addresses, serial numbers, tokens, URLs and other private information (text scanners cannot read pixels). A new or changed image fails scripts/content_scan.py until it is recorded here with its SHA-256. reviewed_by says who looked: \"agent\" (an automated coding agent inspected the image) or \"owner\" (the repository owner looked at it and approves it). An agent review is a record, not an approval: the checks print every image the owner has not confirmed. The field is set in a commit like any other change; git history and pull request review show who changed it. See docs/security-scanning.md.",
+  "images": {
+    "assets/img/collector-health.png": {
+      "sha256": "df1870d69f54ed62d0d80e6c9ef2e5d0a2804f679613e3b626ce0903da779a66",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana Collector & pipeline health row: status, counts and buffer fill. No host, user, address, serial, URL or token. Original from the application's docs/images."
+    },
+    "assets/img/collector-health.webp": {
+      "sha256": "b94d4810d1aff3451eb06c615499bbaf4864abd215e8d3b62253e84643cbabeb",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana Collector & pipeline health row: status, counts and buffer fill. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/dashboard-overview.png": {
+      "sha256": "829875f4d25e0749854c35ff57fbb3a3fa5a0b6f3a1e970dc42642e9aaa04751",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana Overview row: metric values, sensor labels and gauges only. No host, user, address, serial, URL or token. Original from the application's docs/images."
+    },
+    "assets/img/dashboard-overview.webp": {
+      "sha256": "3e953339e0fb62a68ff03ad62c32fe0aa0dbf2d804ddf5ef3411ad7f7cd63aa8",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana Overview row: metric values, sensor labels and gauges only. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/gaming.png": {
+      "sha256": "871f3a5db247e0d1c970700d29c7ff06c71d6da6897abbbd82df890eadf9c50b",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana Gaming row: PresentMon series for 3DMark.exe / 3DMarkSteelNomad.exe (benchmark process names) and values. No host, user, address, serial, URL or token. Original from the application's docs/images."
+    },
+    "assets/img/gaming.webp": {
+      "sha256": "c58184808f1ad80e99800b06798aba23d9226c175978830ec324b18ff547987a",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana Gaming row: PresentMon series for 3DMark.exe / 3DMarkSteelNomad.exe (benchmark process names) and values. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/gpu.png": {
+      "sha256": "fa98e1269985b11db76ab21bb51b8874da26b502ee8a35ebb30f0b36a134336b",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana GPU row: sensor names and values only. No host, user, address, serial, URL or token. Original from the application's docs/images."
+    },
+    "assets/img/gpu.webp": {
+      "sha256": "d359815d17cd13715a6005500f968d675dcd78db7693cd516f969806d22fef62",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana GPU row: sensor names and values only. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/install-wizard.png": {
+      "sha256": "fcd2c34686621bac7a3ab3e8e88c7422b078952c09f1c90b183ff9b6e2dbda78",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Installer console: generic path C:\\Tools\\wintelefluxana and menu text. No user name, host, address or token. Original from the application's docs/images."
+    },
+    "assets/img/install-wizard.webp": {
+      "sha256": "b1a9c7f1b965c726da3be4841ebd5c84f94ded94382181fabd1692af079d0fdf",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Installer console: generic path C:\\Tools\\wintelefluxana and menu text. No user name, host, address or token. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/img/pcie-health.png": {
+      "sha256": "7f02d1dd12add5327b92aa9a8dbc76b5673979bb143c743992586281183c374d",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana PCIe link health panel: classification series and link speed. No host, user, address, serial, URL or token. Original from the application's docs/images."
+    },
+    "assets/img/pcie-health.webp": {
+      "sha256": "00e76572769fa874be334ffde6a23ce4d739337581762700f48696832d8cbe16",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Grafana PCIe link health panel: classification series and link speed. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
+    },
+    "assets/social-card.png": {
+      "sha256": "40be6a09a5122a2b56e418a5b14d045c729b509d00b350514c09fcdbb8ae6951",
+      "reviewed": "2026-12-12",
+      "reviewed_by": "agent",
+      "notes": "Social preview card: logo, tagline and the reviewed dashboard-overview screenshot. No host, user, address, serial, URL or token."
+    }
+  }
+}

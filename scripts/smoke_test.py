@@ -5,19 +5,33 @@ Checks every manifest file over HTTPS by SHA-256, Content-Type and security resp
 revision; the custom 404 page (body and headers); and the HTTP->HTTPS redirect.
 
 Usage: smoke_test.py [--base-url https://wtfa.bermanoc.net] MANIFEST_JSON
+       smoke_test.py --live [--from-repository]
+
+--live alone checks the live site against the manifest it serves itself: that detects an inconsistent site,
+not tampering, because whoever can change the files can change the manifest. --from-repository (weekly, no
+AWS) adds provenance: the revision the live manifest names must be a commit in this checkout's history (the
+weekly run checks out master), and the expected files and hashes are rebuilt from that commit's site/, so every
+live file must match the repository, not just the manifest.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
+import re
 import secrets
+import subprocess
 import sys
+import tarfile
+import tempfile
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
 
+import site_manifest
 from site_manifest import CONTENT_TYPES
 from wtfa_common import EXPECTED_HEADERS, HOSTNAME, MANIFEST_KEY, GuardError, require
 
@@ -104,16 +118,48 @@ def verify(base_url: str, manifest: dict, fetch: Fetch = http_fetch, http_url: s
     return results
 
 
+def repository_manifest(revision: str, repo: str | Path = ".") -> dict:
+    """The manifest publish.py would have produced from `revision`, rebuilt from git, not from the website."""
+    require(isinstance(revision, str) and bool(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision)),
+            f"Live revision {revision!r} is not a full git commit ID.")
+    ancestor = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", revision, "HEAD"],
+                              capture_output=True)
+    require(ancestor.returncode == 0, f"Live revision {revision} is not a commit in this repository's history.")
+    archive = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", revision, "site"],
+                             capture_output=True, check=True).stdout
+    with tempfile.TemporaryDirectory() as tmp:
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(tmp, filter="data")
+        return site_manifest.manifest_document(site_manifest.build(Path(tmp) / "site"), revision)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("manifest")
+    p.add_argument("manifest", nargs="?")
     p.add_argument("--base-url", default=f"https://{HOSTNAME}")
+    p.add_argument("--live", action="store_true", help="use the live site's own deploy-manifest.json")
+    p.add_argument("--from-repository", action="store_true",
+                   help="with --live: expect the files of the commit the live manifest names, rebuilt from git")
     a = p.parse_args(argv)
     try:
-        with open(a.manifest, encoding="utf-8") as fh:
-            for line in verify(a.base_url, json.load(fh)):
-                print(line)
-    except (GuardError, OSError, ValueError) as e:
+        if a.live:
+            r = http_fetch(f"{a.base_url.rstrip('/')}/{MANIFEST_KEY}")
+            require(r.status == 200, f"{MANIFEST_KEY} returned HTTP {r.status}.")
+            manifest = json.loads(r.body)
+            if a.from_repository:
+                expected = repository_manifest(manifest.get("revision"))
+                require(manifest.get("files") == expected["files"],
+                        f"The live manifest does not list exactly the files and hashes of commit "
+                        f"{expected['revision']}'s site/.")
+                manifest = expected
+                print(f"Live revision {expected['revision']} is a commit on this branch; expecting its site/ files.")
+        else:
+            require(bool(a.manifest), "Give MANIFEST_JSON or --live.")
+            with open(a.manifest, encoding="utf-8") as fh:
+                manifest = json.load(fh)
+        for line in verify(a.base_url, manifest):
+            print(line)
+    except (GuardError, OSError, ValueError, subprocess.CalledProcessError, tarfile.TarError) as e:
         print(f"Smoke test failed: {e}", file=sys.stderr)
         return 1
     return 0

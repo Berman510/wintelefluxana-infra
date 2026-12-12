@@ -18,6 +18,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render import refuse_root_caller  # noqa: E402
+
 ALLOWED = "allowed"
 
 
@@ -257,6 +260,7 @@ def main(argv=None) -> int:
     p.add_argument("--rendered", required=True)
     p.add_argument("--bootstrap", action="store_true", help="test the one-time bootstrap policies")
     a = p.parse_args(argv)
+    print(f"AWS caller: {refuse_root_caller()}")
     rendered = Path(a.rendered)
     if a.bootstrap:
         policies = {"bootstrap": (rendered / "bootstrap-deploy-policy.json").read_text(),

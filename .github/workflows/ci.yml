@@ -27,8 +27,10 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Secret scan (full history)
         run: gitleaks git --no-banner --redact --exit-code 1 .
-      - name: Static site
+      - name: Static site (includes the published-content scan publish.py repeats on the uploaded bytes)
         run: python3 scripts/check-site.py
+      - name: Pinned-component inventory matches the repository; no unreviewed downloads (no network)
+        run: python3 scripts/check_dependencies.py --inventory
       - name: Unit and negative-path tests
         run: python3 -m unittest discover -s tests -v
       - name: Shell scripts

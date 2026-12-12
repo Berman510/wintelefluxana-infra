@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install pinned, checksum-verified CI tools into a private directory (Linux x86_64 runners only).
 # Update deliberately: change version AND sha256 together, from the project's release checksums.
-# Dependabot does not track these; review them when the monthly Dependabot PRs arrive.
+# Dependabot does not track these: the weekly Security workflow reports advisories and newer releases
+# (security/components.json lists every pin; docs/security-scanning.md has the update steps).
 set -euo pipefail
 
 dest="${1:?usage: install-tools.sh DEST_DIR [TOOL...]}"

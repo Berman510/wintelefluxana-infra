@@ -40,6 +40,7 @@ GitHub Actions workflow that uses three separate OIDC identities (plan, infrastr
 | [docs/operations.md](docs/operations.md) | Setup, first deployment, publishing, rollback, incidents, cost |
 | **[docs/decommission.md](docs/decommission.md)** | **Kill switch: take the site offline, remove everything, verify nothing is left** |
 | [docs/security-review.md](docs/security-review.md) | Threat model, findings, accepted risks |
+| [docs/security-scanning.md](docs/security-scanning.md) | What is scanned, when and with what data; pinned components and updates; exceptions; owner settings |
 | [iam/README.md](iam/README.md) | Plan, infrastructure and publisher roles, trust policies, rendering and simulation |
 | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
@@ -131,6 +132,14 @@ by `scripts/ci/install-tools.sh`.
   placeholder values (no AWS access)
 - tflint with the AWS ruleset
 - `trivy config` with four justified, expiring exceptions in `.trivyignore.yaml`
+- `scripts/check_dependencies.py --inventory`: `security/components.json` lists exactly the pinned tools,
+  providers and actions, and nothing else downloads or runs outside code without a recorded review
+- the published-content scan (`scripts/content_scan.py`, through `check-site.py`): secrets, account IDs,
+  private addresses and profile paths in text, image metadata, and a review of every image recorded by hash with who reviewed it
+
+Also: CodeQL (`codeql.yml`, every change and weekly) and the weekly, credential-free `security.yml` (advisories
+for every pinned component, secret and IaC scans, exception review, live site checks). See
+[docs/security-scanning.md](docs/security-scanning.md).
 
 ## Local development
 
@@ -206,9 +215,11 @@ Update all of these in one PR:
    git add infra/.terraform.lock.hcl
    ```
 
-3. **CI tool versions** in `scripts/ci/install-tools.sh` (including Terragrunt, used by the deploy workflow) are
-   pinned with SHA-256 checksums and are not covered by Dependabot. Review them monthly and update version and
-   checksum together; keep `terragrunt_version_constraint` in `root.hcl` consistent with the Terragrunt pin.
+3. **CI tool versions** in `scripts/ci/install-tools.sh` (including Terragrunt, used by the deploy workflow),
+   `terraform_version` and the TFLint ruleset are pinned and not covered by Dependabot. The weekly Security
+   workflow reports advisories and newer releases. Update version and checksum together, update
+   `security/components.json` (CI checks it), and keep `terragrunt_version_constraint` in `root.hcl` consistent with
+   the Terragrunt pin. Steps: [docs/security-scanning.md](docs/security-scanning.md#pinned-components-and-updates).
 4. **Never commit** state, plan files, rendered IAM policies or `*.tfvars` (render IAM output outside the repo).
 
 ## Repo map
@@ -218,6 +229,13 @@ Update all of these in one PR:
   dependabot.yml             dependency update proposals (Actions, Terraform)
   workflows/ci.yml           credential-free validation (required check "validate")
   workflows/deploy.yml       manual plan | publish | apply (jobs plan, apply, publish)
+  workflows/codeql.yml       CodeQL code scanning (Python, JavaScript, Actions)
+  workflows/security.yml     weekly credential-free security checks
+  workflows/release-version.yml  weekly reminder when the site shows an old app release
+security/
+  components.json            inventory of every pinned tool, provider and action
+  vulnerability-exceptions.json  accepted advisories (expiring)
+  reviewed-images.json       published images reviewed for private information, by SHA-256
 .trivyignore.yaml            justified, expiring Trivy exceptions
 root.hcl                     shared Terragrunt settings: backend bucket/region, inputs, locking (from env)
 iam/
@@ -240,6 +258,11 @@ infra/
 scripts/
   bootstrap-state.sh         create the state bucket once
   check-site.py              static site validation
+  content_scan.py            final-content scan of everything published (also run by publish.py)
+  check_dependencies.py      pinned-component inventory and known-vulnerability check
+  check_exceptions.py        scanner exceptions still needed and in date
+  require_ci_passed.py       deploy only commits that passed ci.yml on master
+  check_release_version.py   site shows the latest application release
   check_deploy_settings.py   workflow settings check
   state_preflight.py         state bucket checks: deny scopes, foreign principals (fails closed)
   plan_guard.py              plan allowlist, admin-only updates, change-set digest

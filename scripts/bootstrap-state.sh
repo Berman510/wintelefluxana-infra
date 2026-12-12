@@ -16,6 +16,8 @@ if [[ "$region" == us-east-1 ]]; then
   exit 1
 fi
 
+caller_arn="$(aws sts get-caller-identity --query Arn --output text)"
+[[ "$caller_arn" != *:root ]] || { echo 'Refusing to use the AWS account root user. Use temporary, non-root administrative credentials (docs/operations.md#local-administrative-credentials).' >&2; exit 1; }
 account="$(aws sts get-caller-identity --query Account --output text)"
 [[ "$account" == "$expected_account" ]] || { echo "Credentials are for account $account, not $expected_account." >&2; exit 1; }
 bucket="wtfa-tfstate-${account}-${region}"

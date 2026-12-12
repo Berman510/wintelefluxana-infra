@@ -467,3 +467,34 @@ The post-deployment review items are fixed in code in this PR (item 7 partly). I
 role; no lifecycle, bucket policy or content writes for the infrastructure role) become effective only after the
 owner activates them (section 6 step 8, steps a-e); until then production keeps running on the current pinned
 policies. Section 5 and the post-deployment review list the accepted residual risks.
+
+## 9. Scanning coverage review (2026-12-12)
+
+Focused on continuous vulnerability detection for the deployment supply chain. Details, coverage matrix and
+procedures: [security-scanning.md](security-scanning.md).
+
+| ID | Finding | Resolution |
+|---|---|---|
+| S-1 | No vulnerability monitoring for the tools Dependabot cannot see (`install-tools.sh`, `terraform_version`, the TFLint ruleset), several of which run with AWS credentials. `trivy config` is a misconfiguration scan, not a CVE scan | Fixed: `security/components.json` inventory (kept exact by required CI) and the weekly `security.yml` check of every pinned version against OSV |
+| S-2 | Off-the-shelf checks give wrong answers here: OSV does not match versions for GitHub Actions (the compromised `tj-actions/changed-files` 45.0.7 returns nothing); open-ended GHSA branch ranges flag every later version; binary module scans see Terraform and the provider as `(devel)` and Terragrunt as 0.0.0 | Fixed: ranges evaluated locally, advisory bounds honoured, components queried by their real pinned version; regression tests use the real records |
+| S-3 | Deployments relied on branch protection alone to ensure the deployed commit had passed validation | Fixed: `require_ci_passed.py` in a separate `verify` job without OIDC permission or environment; `plan` needs it. Guarantees and limits: security-scanning.md |
+| S-4 | `publish.py` did not scan the bytes it uploads; images were not checked at all; account IDs, ARNs, e-mail addresses and profile paths were not detected | Fixed: `content_scan.py` in CI and in `publish.py` before any AWS call; image metadata refused; every image recorded by hash with who reviewed it (`agent` or `owner`) |
+| S-5 | No code scanning | Fixed: CodeQL for Python, JavaScript and Actions |
+| S-6 | `.gitleaksignore` pointed at a commit no longer in the repository's history | Removed; the weekly job now fails on stale or expired scanner exceptions |
+| S-7 | Dependabot ran monthly | Weekly, with a 7-day cooldown for version updates (security updates are not delayed) |
+| S-8 | Terraform 1.15.5 is pinned; 1.17.3 is released | Open: update in its own PR, proven by a production `plan` run (it runs with AWS credentials) |
+| S-9 | `hashicorp/setup-terraform` pins Terraform by version, not by a hash this repository records | Accepted residual risk; see security-scanning.md limitations |
+| S-10 | Live IAM compared with the templates (read-only) | Verified: the three roles and the state bucket policy are identical to freshly rendered templates; Access Analyzer results as in I-7; 70 simulation cases pass; only these three roles trust the GitHub OIDC provider |
+| S-11 | Scheduled drift detection with the plan role | Not added, by choice (justification in security-scanning.md); the weekly live check is credential-free |
+
+Incremental review of this change (head d102470), resolved in the same pull request:
+
+| ID | Finding | Resolution |
+|---|---|---|
+| R-1 | The validation gate ran inside the plan job, which could already request OIDC tokens | Moved to its own `verify` job (`contents` and `actions` read only, no environment); a test pins the job layout. The guarantee is stated precisely, including what it does not cover |
+| R-2 | The OSV matcher ignored GIT ranges and `limit` events and treated what it could not evaluate as clean; embedded pseudo-versions were skipped | The matcher follows the OSV schema (including `limit`), unites its result with OSV's own matching, and reports anything it cannot evaluate as UNKNOWN, which fails; malformed or endless responses fail closed. Embedded modules are now checked by govulncheck, which handles pseudo-versions |
+| R-3 | Inventory completeness: action SHAs not checked against their tags; SHA-pinned actions without a version comment, new providers and other downloads could go unnoticed | Weekly and on PRs, each action SHA must equal its upstream tag's commit. The inventory requires version comments, finds every provider and TFLint plugin, refuses unknown install-tools downloads, and requires review of any other command that downloads or runs code. A real bug found by the new tests: the `uses:` pattern skipped every second step, which was fixed and is now covered |
+| R-4 | Embedded advisories were counts only | govulncheck binary mode: advisory IDs, GitHub severity, fixed version, evidence level (symbol vs module), with AWS-credentialed tools named; warnings, not failures. Results in security-scanning.md |
+| R-5 | The live check compared the site with its own manifest | `--from-repository`: the live revision must be a commit on master and every file must match that commit's `site/` |
+| R-6 | Image reviews did not say who reviewed | `reviewed_by` (`agent` or `owner`) is required; the 13 current images are agent reviews and the checks list them as not owner-approved |
+| R-7 | The read-only IAM checks of S-10 used the account root user's access keys | No further AWS operation with root credentials. The local AWS tools refuse the root user. Migration to temporary non-root credentials and revocation of the root key: operations.md, done by the owner |

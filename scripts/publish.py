@@ -36,6 +36,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Callable
 
+import content_scan
 import site_manifest
 import smoke_test
 from wtfa_common import (HOSTNAME, MANIFEST_KEY, PROJECT_TAG_KEY, PROJECT_TAG_VALUE, Aws, AwsError, GuardError,
@@ -199,6 +200,12 @@ def run_publish(aws: Aws, env: dict, site_root: Path, revision: str,
                 dry_run: bool = False) -> list[str]:
     entries = site_manifest.build(site_root)          # 1. before any AWS call
     manifest = site_manifest.manifest_document(entries, revision)
+    problems = content_scan.scan_entries(entries)
+    problems += content_scan.scan_files([(MANIFEST_KEY, json.dumps(manifest).encode())], reviewed={})
+    require(not problems, "Published content check failed, nothing was uploaded:\n  " + "\n  ".join(problems))
+    notice = content_scan.owner_notice(e["key"] for e in entries)
+    if notice:
+        print(notice)
     t = verify_targets(aws, env)                       # 2.
     log = [f"Verified target bucket {t['bucket']} and distribution {t['distribution_id']}."]
     if dry_run:

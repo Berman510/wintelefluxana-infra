@@ -1,10 +1,18 @@
 version: 2
+# Weekly version updates. A cooldown leaves new releases a few days to be noticed and pulled if they were
+# compromised; security updates (Dependabot alerts) are not delayed by it. Nothing is merged automatically.
+# Tools Dependabot cannot see (scripts/ci/install-tools.sh, terraform_version, the TFLint plugin) are reported
+# by the weekly Security workflow: see docs/security-scanning.md.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: terraform
     directory: /infra
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 7
