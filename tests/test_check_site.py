@@ -158,7 +158,7 @@ class SiteWideChecksTests(unittest.TestCase):
         self.assertRejected("Release version markers disagree")
 
     def test_duplicate_table_region_labels_rejected(self):
-        self.edit("get-started.html", 'aria-label="Useful installer parameters (table)"', 'aria-label="Local or your own server (table)"')
+        self.edit("get-started.html", 'aria-label="Installer options (table)"', 'aria-label="PowerShell commands (table)"')
         self.assertRejected("share the label")
 
     def test_cross_page_anchor_must_exist(self):

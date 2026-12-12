@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary: the words WTFA uses, in plain language · WTFA</title>
+<meta name="description" content="Telemetry, collector, InfluxDB, Grafana, retention, coverage, WHEA, PCIe recoveries, commit charge and more: every term on this site, explained for gamers.">
+<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/glossary.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Glossary: the words WTFA uses, in plain language · WTFA"><meta property="og:description" content="Telemetry, collector, InfluxDB, Grafana, retention, coverage, WHEA, PCIe recoveries, commit charge and more: every term on this site, explained for gamers."><meta property="og:url" content="https://wtfa.bermanoc.net/glossary.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<main id="main">
+<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/faq.html">Help</a> / Glossary</p><p class="kicker">HELP · TERMS</p><h1>Glossary</h1><p class="lede">You do not need to know any of this to install WTFA: a local install sets everything up. These are the words you will meet on this site and in the dashboards, in plain language.</p></div></section>
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#parts">The parts</a><a href="#data">Data and history</a><a href="#dashboard">The dashboard</a><a href="#failures">Errors and failures</a><a href="#performance">Performance</a><a href="#install-terms">Installing</a></aside><article class="prose">
+
+<h2 id="parts">The parts</h2>
+<dl class="terms">
+<dt id="hwinfo">HWiNFO64</dt><dd>A separate hardware monitoring program by REALiX that reads your PC's sensors: temperatures, clocks, voltages, power, fan speeds. WTFA reads its sensors from HWiNFO. It has its own license: HWiNFO Free shares its readings for up to 12 hours per session, HWiNFO Pro without a limit.</dd>
+<dt id="shared-memory">Shared Memory Support</dt><dd>An HWiNFO setting that lets other programs read HWiNFO's sensor values. WTFA needs it on; the installer offers to turn it on.</dd>
+<dt id="telegraf">Telegraf (the collector)</dt><dd>A small open-source program that runs in the background as a Windows service. Every few seconds it gathers HWiNFO's readings, Windows performance counters and Windows events, and sends them to the database. If the database is unreachable, it holds the readings in a buffer and sends them later.</dd>
+<dt id="influxdb">InfluxDB (the history database)</dt><dd>An open-source database made for readings over time. It stores everything the collector sends, so you can look back at last night. A local install runs it on your PC.</dd>
+<dt id="grafana">Grafana (the dashboard)</dt><dd>An open-source dashboard program you open in your web browser. It draws graphs from the history database. A local install runs it on your PC, at <code>http&#x3A;//localhost:3000</code>.</dd>
+<dt id="tray">Tray icon</dt><dd>WTFA's small bar-chart icon in the Windows notification area. Its colour says whether recording works; its menu opens the dashboard, pauses recording and starts benchmarks.</dd>
+<dt id="local">Local install / server install</dt><dd>Where the database and dashboard run. <b>Local:</b> on the gaming PC itself, set up by the installer; the easiest start. <b>Server:</b> on a machine you already run, such as a NAS or home server, so the history is reachable while the PC is off.</dd>
+<dt id="presentmon">PresentMon</dt><dd>An open-source tool by Intel that measures frames as Windows shows them. HWiNFO uses it for FPS readings; WTFA can also run it directly for exact benchmark frame rates.</dd>
+</dl>
+
+<h2 id="data">Data and history</h2>
+<dl class="terms">
+<dt id="telemetry">Telemetry</dt><dd>Measurements recorded automatically over time: here, your PC's sensors, performance counters and events, every few seconds.</dd>
+<dt id="reading">Sensor reading</dt><dd>One value from one sensor, such as "GPU temperature: 67 °C". A typical PC has hundreds.</dd>
+<dt id="retention">Retention</dt><dd>How long the history is kept before old readings are deleted. A local install keeps 30 days by default; you choose this in the installer (<code>0</code> keeps everything).</dd>
+<dt id="coverage">Telemetry coverage</dt><dd>The share of the time range you are looking at that has data. 100% means no gaps. Lower means the PC was off or asleep, the collector was stopped or paused, or an outage lasted longer than the buffer. A count of errors only covers the part that has data.</dd>
+<dt id="gap">Gap</dt><dd>A stretch with no readings. Time the PC was off, asleep or paused is shaded on the graphs with its reason. Other gaps, for example HWiNFO being closed, have no marker: check the collector health row to see which part stopped.</dd>
+<dt id="collector-health">Collector health</dt><dd>A dashboard row that shows whether recording is working: which sources reported recently, coverage, failed writes and the buffer. Look here first when a graph looks empty.</dd>
+<dt id="buffer">Buffer</dt><dd>Readings the collector holds in memory while the database is unreachable. It is sized for a 5-minute outage by default; if it fills up, the oldest readings are dropped and counted as dropped.</dd>
+</dl>
+
+<h2 id="dashboard">The dashboard</h2>
+<dl class="terms">
+<dt id="panel">Panel and row</dt><dd>A panel is one graph, gauge or table. Panels are grouped in rows such as Overview, GPU, CPU and Collector &amp; pipeline health. Every panel has an <b>(i)</b> that explains how to read it.</dd>
+<dt id="time-range">Time range</dt><dd>The period the dashboard shows, picked at the top right: for example <b>Last 15 minutes</b>, or an exact start and end. Errors, peaks and averages are always for the selected range.</dd>
+<dt id="marker">Marker (annotation)</dt><dd>A vertical line or shaded region on the graphs: a Windows error, a driver or BIOS change, a benchmark, a note you added, or time the PC was off or paused.</dd>
+<dt id="case-display">Case display</dt><dd>An optional, simplified dashboard with large tiles for a small screen in or next to the PC case.</dd>
+</dl>
+
+<h2 id="failures">Errors and failures</h2>
+<dl class="terms">
+<dt id="event-log">Windows event log</dt><dd>Windows' own record of errors, warnings and system events. WTFA copies the relevant ones (GPU driver faults, hardware errors, app crashes, unexpected shutdowns) onto the same timeline as the sensors.</dd>
+<dt id="whea">WHEA error</dt><dd>A hardware error reported through Windows Hardware Error Architecture: the processor, memory or a PCIe device told Windows something went wrong. Corrected errors were fixed by the hardware itself; repeated or fatal ones are worth checking against overclocks, undervolts and the hardware.</dd>
+<dt id="gpu-driver-fault">GPU driver fault</dt><dd>The graphics driver stopped responding and Windows reset it (often a black screen for a moment, or a game crashing to the desktop).</dd>
+<dt id="pcie">PCIe link</dt><dd>The connection between the graphics card and the motherboard. Its speed (Gen 4, Gen 5) and width (x16) are shown on the dashboard. A link that runs slower than it should under load is worth a closer look.</dd>
+<dt id="pcie-recovery">PCIe recovery</dt><dd>The link retraining itself. It also happens normally, for example when the link slows down to save power, so WTFA sorts each one: a <b>suspected recovery</b> is one under load, with the link at full speed, which is worth investigating. This is a heuristic from readings taken once per second: it flags leads, not proven faults.</dd>
+<dt id="commit-charge">Commit charge</dt><dd>The memory Windows has promised to running programs, backed by RAM and the page file. Its maximum is the <b>commit limit</b>. Near 100%, Windows may refuse new memory requests, which is consistent with an out-of-memory crash, but not proof of one.</dd>
+<dt id="page-file">Page file</dt><dd>Space on the drive that Windows uses as an extension of RAM. It raises the commit limit.</dd>
+<dt id="incident-report">Incident report</dt><dd>A report WTFA writes for a moment you choose, such as a crash: the readings and Windows events around it, with what was measured kept apart from what it could mean. "No anomaly found in the collected data" means none of the monitored warning signs was seen; the cause is still unknown.</dd>
+<dt id="throttling">Throttling</dt><dd>The CPU or GPU lowering its own speed because it hit a limit: temperature, power or current. The dashboard shows how much of the time each part was limited, and why.</dd>
+</dl>
+
+<h2 id="performance">Performance</h2>
+<dl class="terms">
+<dt id="fps">FPS and 1% low</dt><dd>Frames per second, on average, and the frame rate of the slowest 1% of frames: a low 1% low next to a good average means stutter. Sampled values come from HWiNFO; exact benchmark sessions count every frame.</dd>
+<dt id="frame-time">Frame time</dt><dd>How long one frame took, in milliseconds. Spikes are what you feel as stutters.</dd>
+<dt id="bound">CPU-bound / GPU-bound</dt><dd>Which part held the frame rate back. GPU-bound is common in demanding games.</dd>
+<dt id="benchmark">Benchmark session</dt><dd>A named, timed recording you start and stop (from the tray), for comparing before and after a change.</dd>
+</dl>
+
+<h2 id="install-terms">Installing</h2>
+<dl class="terms">
+<dt id="elevated">Elevated PowerShell</dt><dd>PowerShell started with <b>Run as administrator</b>. The installer needs it because it installs a Windows service.</dd>
+<dt id="checksum">SHA-256 checksum</dt><dd>A fingerprint of a file. If the downloaded file's fingerprint matches the published one, it arrived intact.</dd>
+<dt id="attestation">Build provenance attestation</dt><dd>A signed record that a release file was built by the project's GitHub Actions from its source. <code>gh attestation verify</code> checks it.</dd>
+<dt id="exit-code">Exit code</dt><dd>The number a script ends with. For the installer, <code>0</code> means installed and data verified; <code>10</code> means installed but data not verified.</dd>
+</dl>
+
+<nav class="pager" aria-label="More pages"><a href="/faq.html">← FAQ</a><a href="/troubleshooting.html">Troubleshooting →</a></nav>
+</article></div>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
+<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
+<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
+<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
+<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
+<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No analytics, cookies or third-party scripts.</span></div></footer>
+</body></html>

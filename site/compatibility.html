@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware compatibility: tested, expected and untested · WTFA</title>
+<meta name="description" content="Which CPUs, graphics cards, Windows versions, InfluxDB and Grafana versions WTFA has been tested with on real hardware, and which are expected but untested.">
+<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/compatibility.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Hardware compatibility: tested, expected and untested · WTFA"><meta property="og:description" content="Which CPUs, graphics cards, Windows versions, InfluxDB and Grafana versions WTFA has been tested with on real hardware, and which are expected but untested."><meta property="og:url" content="https://wtfa.bermanoc.net/compatibility.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<main id="main">
+<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/faq.html">Help</a> / Hardware compatibility</p><p class="kicker">HELP · COMPATIBILITY</p><h1>Hardware compatibility</h1><p class="lede">WTFA builds its dashboards from the sensors your PC reports, so it is designed to work on hardware nobody has tested. This page keeps the difference visible: what has run on real hardware, what is only tested with recorded or synthetic data, and what has not been tested at all.</p></div></section>
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#levels">What the levels mean</a><a href="#pc">PC hardware</a><a href="#software">Windows and software</a><a href="#stack">Database and dashboard</a><a href="#report">Report your hardware</a></aside><article class="prose">
+
+<h2 id="levels">What the levels mean</h2>
+<ul>
+<li><b>Tested on real hardware:</b> run on a real PC, as recorded in the application's <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#what-has-been-verified-and-how">verification table</a> (checked 2026-12-08, with later additions).</li>
+<li><b>Tested with recorded or synthetic data:</b> the code is tested with readings from real hardware replayed in tests, or with made-up readings, but has not run live on that hardware.</li>
+<li><b>Expected, untested:</b> supported by design, with no test recorded yet.</li>
+</ul>
+<p>Nothing here is a compatibility promise. These results come from the project's own test PCs; there are no user reports summarized here yet.</p>
+
+<h2 id="pc">PC hardware</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="PC hardware compatibility (table)"><table>
+<thead><tr><th>Hardware</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>AMD Ryzen CPU</td><td><span class="status ok">Tested on real hardware</span></td><td>The author's gaming PC.</td></tr>
+<tr><td>Intel Core CPU</td><td><span class="status partial">Recorded data</span></td><td>History of a real Core i9-12900K PC (Z690), rebuilt into a test profile. It showed that Intel reports thermal throttling per core, which the dashboard now counts. Not run live.</td></tr>
+<tr><td>NVIDIA GeForce</td><td><span class="status ok">Tested on real hardware</span></td><td>RTX 5090 (everything, including the PCIe link checks); an RTX 3080 PC for hardware discovery. NVIDIA cards get the most data, including nvidia-smi.</td></tr>
+<tr><td>AMD Radeon, discrete</td><td><span class="status partial">Synthetic data</span></td><td>Reading names checked on the AMD integrated graphics of the test PC; no discrete Radeon tested. HWiNFO readings only.</td></tr>
+<tr><td>Intel graphics</td><td><span class="status none">Expected, untested</span></td><td>HWiNFO readings only.</td></tr>
+<tr><td>Laptops, integrated graphics only</td><td><span class="status partial">Synthetic data</span></td><td>A made-up laptop profile (no graphics card, no board or memory sensors) generates every dashboard. No real laptop tested.</td></tr>
+<tr><td>Thermal Grizzly WireView Pro II</td><td><span class="status ok">Tested on real hardware</span></td><td>With HWiNFO 8.61 and a real device; its panels are added when it is detected.</td></tr>
+<tr><td>Case display on a second screen at sign-in</td><td><span class="status none">Expected, untested</span></td><td>No second screen was available; only the screen listing is tested.</td></tr>
+</tbody></table></div>
+
+<h2 id="software">Windows and software</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Windows and software compatibility (table)"><table>
+<thead><tr><th>Software</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Windows 11, x64, English</td><td><span class="status ok">Tested on real hardware</span></td><td>Local installs, upgrades and a reboot on the author's PC.</td></tr>
+<tr><td>Windows 10, x64</td><td><span class="status none">Expected, untested</span></td><td>Supported; no real-PC test is recorded. The automated install tests run on GitHub's Windows runners.</td></tr>
+<tr><td>Windows in another language</td><td><span class="status none">Untested, known issue</span></td><td>Performance counters use English names, so those panels may be empty.</td></tr>
+<tr><td>Windows PowerShell 5.1</td><td><span class="status ok">Tested</span></td><td>The installer is tested on 5.1, built into Windows. PowerShell 7 works for the scripts.</td></tr>
+<tr><td>HWiNFO64 7.x and 8.x</td><td><span class="status ok">Tested on real hardware</span></td><td>Settings checked against HWiNFO 8.61; measurements with 8.60. Free or Pro.</td></tr>
+<tr><td>Exact frame capture, PresentMon 2.6.1</td><td><span class="status ok">Tested on real hardware</span></td><td>A real game and a test window measured end to end on a PC with a graphics card.</td></tr>
+<tr><td>Another Telegraf already installed</td><td><span class="status none">Untested</span></td><td>The uninstaller is designed to remove only what it installed; that has not been tested next to another Telegraf service.</td></tr>
+</tbody></table></div>
+
+<h2 id="stack">Database and dashboard</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Database and dashboard compatibility (table)"><table>
+<thead><tr><th>Software</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Local install: InfluxDB 1.13.2 and Grafana 13.3.2</td><td><span class="status ok">Tested on real hardware</span></td><td>Installed by WTFA at these pinned versions.</td></tr>
+<tr><td>InfluxDB 1.x server</td><td><span class="status ok">Tested</span></td><td>The Home Assistant add-on on real hardware; 1.13.2 in automated tests.</td></tr>
+<tr><td>InfluxDB 2.x server</td><td><span class="status partial">Automated tests</span></td><td>Tested with 2.10.1.</td></tr>
+<tr><td>InfluxDB 3.x Core server</td><td><span class="status partial">Automated tests</span></td><td>Tested with 3.12.3 Core. Enterprise is supported in the documentation, but has not been tested separately.</td></tr>
+<tr><td>Grafana 10 or later</td><td><span class="status partial">Tested with 13.3.2</span></td><td>Earlier 10.x to 12.x versions are expected to work, untested.</td></tr>
+<tr><td>Telegraf 1.40.4</td><td><span class="status ok">Pinned and tested</span></td><td>Installed by WTFA at this version.</td></tr>
+</tbody></table></div>
+
+<h2 id="report">Report your hardware</h2>
+<p>Works on something not listed, or panels are empty or wrong? A <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=hardware_compatibility.yml">hardware compatibility report</a> with a redacted hardware profile helps most. This page will only list a result someone actually reported or measured.</p>
+
+<nav class="pager" aria-label="More pages"><a href="/troubleshooting.html">← Troubleshooting</a><a href="/roadmap.html">Roadmap →</a></nav>
+</article></div>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
+<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
+<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
+<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
+<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
+<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No analytics, cookies or third-party scripts.</span></div></footer>
+</body></html>

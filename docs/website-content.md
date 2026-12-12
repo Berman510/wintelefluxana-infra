@@ -21,9 +21,21 @@ together rarely enough that a checklist is cheaper than automation.
   publishes shared memory for up to 12 hours per session; continuous monitoring needs HWiNFO Pro.
 - **Funding links point only at the live GitHub Sponsors profile** (`https://github.com/sponsors/Berman510`); no other payment links.
 - **Commands are copied, not retyped.** Take them character for character from the application docs.
-- **Screenshots are real and unaltered.** They come from `docs/images/` in the application repository.
-  The pages show a WebP copy (quality 90) and link to the original PNG at full resolution. Check every new
-  screenshot for hostnames, usernames, IP addresses, paths, serial numbers, tokens and URLs before adding it.
+- **Screenshots are real and unaltered.** They come from `docs/images/` in the application repository, or,
+  for the install wizard, from the released wizard code captured with [`tools/wizard-capture/`](../tools/wizard-capture/README.md)
+  (a console capture of the real prompts, never a drawn mock-up), or from the owner's own live dashboard captured
+  in kiosk mode (so the dashboard title with the PC name is hidden) and cropped to whole rows, with the date range in the caption. The pages show a WebP copy (quality 90) and
+  link to the original PNG at full resolution. Check every new screenshot for hostnames, usernames, IP
+  addresses, paths, serial numbers, tokens and URLs before adding it, and record it in
+  `security/reviewed-images.json`.
+- **Tested, expected, planned.** Say which: "tested on real hardware" only for what the application's
+  verification table records; "expected" for supported but untested; "planned" for roadmap items. Never claim
+  the website's own walkthrough was tested before [website-acceptance-test.md](website-acceptance-test.md) has a result.
+- **Beginners first.** Explain a term on first use or link the [glossary](../site/glossary.html); lead with the
+  local install; keep advanced options (flags, servers, service management) in clearly marked reference
+  sections.
+- **One source of truth.** When a page and the application docs disagree, fix the page to match the released
+  behaviour and propose the doc fix as an application pull request; never keep two conflicting versions.
 - **Names.** The product is WTFA; release files, scripts, folders and the Windows service are `wintelefluxana`.
 
 ## Source map
@@ -33,9 +45,14 @@ together rarely enough that a checklist is cheaper than automation.
 | `index.html` | `README.md`, `docs/features.md`, `docs/dashboard.md` (collector-health outage test), `docs/performance.md` (overhead numbers), `docs/installation.md` (local vs server), `docs/security.md`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*`, `docs/images/*` |
 | `features.html` | `docs/features.md`, `README.md`, `docs/benchmarks.md`, `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/alerting.md`, `docs/operations.md`, `docs/tray.md`, `docs/installation.md`, `docs/security.md` |
 | `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/Install-LocalStack.ps1` |
-| `get-started.html` | `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
+| `get-started.html` | `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (wizard screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
 | `dashboards.html` | `docs/dashboard.md`, `docs/screenshots.md`, `docs/customization.md`, `docs/alerting.md`, `docs/annotations.md`, `src/scripts/New-Dashboard.ps1`, `src/scripts/DashboardKit.psm1`, `src/scripts/New-CaseDisplayDashboard.ps1`, `src/scripts/Register-CaseDisplay.ps1`, `src/scripts/New-GrafanaAlerts.ps1` |
 | `benchmarking.html` | `docs/benchmarks.md`, `docs/performance.md`, `docs/annotations.md`, `docs/tray.md`, `src/scripts/Start-Benchmark.ps1`, `src/scripts/Stop-Benchmark.ps1`, `src/scripts/Compare-Benchmark.ps1`, `src/scripts/Benchmark.psm1`, `src/scripts/FrameCapture.psm1` |
+| `faq.html` | `README.md`, `docs/installation.md` (HWiNFO Free or Pro, local install), `docs/operations.md` (supported setups, verification, known limitations), `docs/security.md` (network, privacy), `docs/tray.md` (updates, diagnostics export), `docs/performance.md`, `docs/benchmarks.md`, `docs/roadmap.md` |
+| `troubleshooting.html` | `docs/troubleshooting.md`, `docs/installation.md` (exit codes, local install), `docs/tray.md`, `src/scripts/Get-HwinfoStatus.ps1` |
+| `glossary.html` | `docs/dashboard.md`, `docs/incidents.md`, `docs/operations.md`, `docs/installation.md`, `docs/benchmarks.md` |
+| `compatibility.html` | `docs/operations.md` (supported setups, what has been verified), `docs/features.md` |
+| `roadmap.html` | `docs/roadmap.md` (Next up, Later, 2.0 plan, scope) |
 | `investigating-failures.html` | `docs/incidents.md`, `docs/tray.md` (exporting diagnostics), `src/scripts/Export-Diagnostics.ps1`, `docs/annotations.md`, `docs/dashboard.md`, `docs/operations.md`, `docs/alerting.md`, `docs/troubleshooting.md`, `src/scripts/Get-IncidentReport.ps1`, `src/scripts/Incident.psm1` |
 
 Links into the application docs point at `blob/master/...`. A link's `#anchor` must exist in `master`'s
@@ -52,6 +69,9 @@ site (elements marked `data-release="version"`) is older than the latest applica
    - a new or renamed installer parameter, script, tray menu item or default: `get-started.html`, `how-it-works.html`;
    - a new dashboard row or screenshot: `dashboards.html` and, if it is the Overview row, `index.html`;
    - benchmark or incident report changes: `benchmarking.html`, `investigating-failures.html`;
+   - a changed wizard question or default: recapture the wizard screenshots (`tools/wizard-capture/`) and update `get-started.html`;
+   - a changed limitation, tested version or verification result: `faq.html`, `compatibility.html`;
+   - a changed roadmap: `roadmap.html`;
    - a feature becoming available (for example the open-source sensor backend): every page that says it is planned
      (`git grep -n -i planned site/`), and the requirements on `index.html` and `get-started.html`.
 3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, check it for identifying

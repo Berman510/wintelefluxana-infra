@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap: what is planned for WTFA · WTFA</title>
+<meta name="description" content="A plain-language summary of the WTFA roadmap: uninstall choices, using an existing database, 2.0 without HWiNFO, Linux, and what is not planned.">
+<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/roadmap.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: uninstall choices, using an existing database, 2.0 without HWiNFO, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<main id="main">
+<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Roadmap</p><p class="kicker">PROJECT · ROADMAP</p><h1>Roadmap</h1><p class="lede">A short summary of what is planned. Plans change: nothing here is available until it is in a release. The <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/roadmap.md">full roadmap</a> in the application repository is the authority, with every detail and the order of work.</p></div></section>
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#now">Released now</a><a href="#next">Next up</a><a href="#later">Later</a><a href="#v2">WTFA 2.0</a><a href="#not-planned">Not planned</a><a href="#website">This website</a></aside><article class="prose">
+
+<h2 id="now">Released now</h2>
+<p>The current release is <b data-release="version">v1.11.0</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>.</p>
+
+<h2 id="next">Next up</h2>
+<p>In priority order, as of the application's roadmap for 1.11.0:</p>
+<ol class="steps">
+<li><p><b>Choose what the uninstaller removes</b> (planned for 1.12.0). A list of what the install added (collector, tray, frame capture, local database and dashboard, their data, HWiNFO if the installer installed it), each kept or removed. Anything that was on the PC before is never offered for removal.</p></li>
+<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.12.0). Find one already on the PC and offer to use it instead of installing another copy.</p></li>
+<li><p><b>Keeping the pinned downloads current:</b> a weekly check of Telegraf, InfluxDB, Grafana, the HWiNFO plugin and PresentMon against their latest releases.</p></li>
+<li><p><b>A visual view of the PC:</b> the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.</p></li>
+<li><p><b>Tray without the administrator prompt</b> for pausing: a proof of concept first.</p></li>
+<li><p><b>WTFA 2.0</b> without HWiNFO as a requirement (<a href="#v2">below</a>).</p></li>
+</ol>
+
+<h2 id="later">Later</h2>
+<p>Agreed, not scheduled:</p>
+<ul>
+<li>Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.</li>
+<li><b>Measuring the effect of collection on frame rates</b> during a real game.</li>
+<li>Better dashboards for several PCs at once.</li>
+<li>A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.</li>
+</ul>
+
+<h2 id="v2">WTFA 2.0</h2>
+<p>The goal of 2.0 is monitoring with no manual steps on the PC. Today HWiNFO64 is the one requirement WTFA cannot install or license for you, and HWiNFO Free's 12-hour limit is why continuous recording needs HWiNFO Pro.</p>
+<ul>
+<li><b>Planned:</b> an open-source sensor source (LibreHardwareMonitor) as the default instead of HWiNFO, with its optional driver installed only if you agree.</li>
+<li><b>Kept:</b> Telegraf, InfluxDB and Grafana, so recording, outage handling and dashboards work as today, and 1.x history stays usable.</li>
+<li><b>After that:</b> Linux, in a 2.x release.</li>
+</ul>
+<p>2.0 starts with a prototype and a decision; it is not available, and there is no date. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/roadmap.md#20-plan">The 2.0 plan</a>.</p>
+
+<h2 id="not-planned">Not planned</h2>
+<p>WTFA records history for troubleshooting. In-game overlays, desktop widgets, per-app internet tracking and other live-only views are not planned.</p>
+
+<h2 id="website">This website</h2>
+<p>The website has its own short plan for content: more beginner help, real case studies from actual WTFA recordings, and keeping every page checked against the latest release. Suggestions are welcome as <a href="https://github.com/Berman510/wintelefluxana/issues">issues</a>.</p>
+
+<nav class="pager" aria-label="More pages"><a href="/compatibility.html">← Hardware compatibility</a><a href="/faq.html">FAQ →</a></nav>
+</article></div>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
+<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
+<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
+<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
+<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
+<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No analytics, cookies or third-party scripts.</span></div></footer>
+</body></html>
