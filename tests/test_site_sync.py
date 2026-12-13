@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "tools" / "site-sync"))
 import site_sync as ss  # noqa: E402
 
 REPO = "/repos/Berman510/wintelefluxana"
-BOOT = json.loads((ROOT / "content/app/content.json").read_text(encoding="utf-8"))
+BASELINE = ROOT / "tests/fixtures/site-sync"  # hand-maintained content and lock as verified against 1.12.1
+BOOT = json.loads((BASELINE / "content.json").read_text(encoding="utf-8"))
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 
 
@@ -147,10 +148,17 @@ class Checkout(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        for rel in ("site/index.html", "site/roadmap.html", "site/compatibility.html", "security/reviewed-images.json",
-                    "content/app-content.lock.json", "content/app/content.json"):
+        # The repository's pages, with the fixed 1.12.1 baseline in place of the live lock and content, so the
+        # tests do not depend on which release the site is currently synchronized to.
+        for rel in ("site/index.html", "site/roadmap.html", "site/compatibility.html", "security/reviewed-images.json"):
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, self.root / rel)
+        (self.root / "content/app").mkdir(parents=True)
+        shutil.copyfile(BASELINE / "app-content.lock.json", self.root / "content/app-content.lock.json")
+        shutil.copyfile(BASELINE / "content.json", self.root / "content/app/content.json")
+        for page, text in ss.render_site(self.root, ss.stored_content(self.root)).items():
+            (self.root / page).write_bytes(text.encode("utf-8"))
+        self.assertEqual(ss.check(self.root), [])
         self.out = self.root / "snapshot"
 
     def tearDown(self):
