@@ -7,13 +7,13 @@ Aggregate hosting statistics for https://wtfa.bermanoc.net, updated daily by the
 | Week | Complete | Days with requests | Requests | Bytes | Est. 4xx % | Est. 5xx % |
 |---|---|---:|---:|---:|---:|---:|
 | 2026-W50 | no | 3 | 2998 | 114768438 | - | - |
-| 2026-W49 | no | 0 | 0 | 0 | - | - |
-| 2026-W48 | no | 0 | 0 | 0 | - | - |
-| 2026-W47 | no | 0 | 0 | 0 | - | - |
-| 2026-W46 | no | 0 | 0 | 0 | - | - |
-| 2026-W45 | no | 0 | 0 | 0 | - | - |
-| 2026-W44 | no | 0 | 0 | 0 | - | - |
-| 2026-W43 | no | 0 | 0 | 0 | - | - |
+| 2026-W49 | no | 0 | - | - | - | - |
+| 2026-W48 | no | 0 | - | - | - | - |
+| 2026-W47 | no | 0 | - | - | - | - |
+| 2026-W46 | no | 0 | - | - | - | - |
+| 2026-W45 | no | 0 | - | - | - | - |
+| 2026-W44 | no | 0 | - | - | - | - |
+| 2026-W43 | no | 0 | - | - | - | - |
 
 Partial weeks show sums over the days that have values; see `days_with_*` in `data/weekly.csv`. Files: `data/daily.csv` and `data/daily.json` (one row per UTC day), `data/weekly.csv`, `reports/weekly/`, and `data/manual/` (normalized, owner-reviewed exports of CloudFront console reports and Search Console).
 
