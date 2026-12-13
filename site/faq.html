@@ -67,6 +67,9 @@
 <h3 id="change-retention">Can I keep more or less history?</h3>
 <p>Yes: choose the number of days in the installer, or later with <code>.\install.ps1 -ChangeSettings</code> from the setup folder. <code>0</code> keeps everything.</p>
 
+<h3 id="uninstall">What does uninstalling remove?</h3>
+<p>WTFA itself always goes: the collector service, its program folder, its settings with the database password, the tray and its logs. Then you choose. By default the uninstaller also removes the frame-capture copy of PresentMon, the local database and dashboard programs, and reports (incident reports, diagnostics exports and raw benchmark captures), and keeps the local history and HWiNFO. HWiNFO is offered for removal only if WTFA's installer installed it, and its settings and license are never touched. Anything that was on the PC before WTFA is never removed. What you keep is recorded, so a later install picks it up again. <a href="/get-started.html#upgrade">Uninstall options</a>.</p>
+
 <h2 id="games">Games and anti-cheat</h2>
 <h3 id="anti-cheat">Is it safe with anti-cheat?</h3>
 <p>Not tested, so we cannot promise that any particular game's anti-cheat accepts it. WTFA does not add an overlay or anything inside the game; it reads HWiNFO, Windows counters and the Windows event log, and its optional exact frame capture runs Intel's PresentMon. If a game complains, pause recording from the tray and close HWiNFO, then start the game again, and please <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=bug_report.yml">report it</a>.</p>

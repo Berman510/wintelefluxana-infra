@@ -82,7 +82,7 @@
 <li><strong>Already on this PC?</strong> A PresentMon console app installed through WinGet (<code>Intel.PresentMon.Console</code>) or on PATH is found and used, if it carries Intel&rsquo;s valid signature and is a supported 2.x version.</li>
 <li><strong>Otherwise</strong> the installer downloads the pinned version (2.6.1, about 1 MB) from Intel&rsquo;s GitHub releases and checks its SHA-256 and Intel&rsquo;s signature.</li>
 <li><strong>Where it goes:</strong> <code>C:\Program Files\wintelefluxana\presentmon\PresentMon.exe</code>, which only administrators can change, because benchmarks run it elevated.</li>
-<li><strong>Turned off</strong> stays off on later upgrades. <code>-FrameCapture:$false</code>, or uninstalling, deletes the copy. A PresentMon you installed yourself is never removed.</li>
+<li><strong>Turned off</strong> stays off on later upgrades. <code>-FrameCapture:$false</code>, or uninstalling, deletes the copy (unless the uninstall keeps it with <code>-KeepFrameCapture</code>, for the next install). A PresentMon you installed yourself is never removed.</li>
 </ul>
 <p>With frame capture set up, every benchmark captures, from the tray or from an elevated PowerShell. Capturing needs administrator rights; without them the run has sampled values only.</p>
 <ul>

@@ -44,12 +44,12 @@ together rarely enough that a checklist is cheaper than automation.
 |---|---|
 | `index.html` | `README.md`, `docs/features.md`, `docs/dashboard.md` (collector-health outage test), `docs/performance.md` (overhead numbers), `docs/installation.md` (local vs server), `docs/security.md`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*`, `docs/images/*` |
 | `features.html` | `docs/features.md`, `README.md`, `docs/benchmarks.md`, `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/alerting.md`, `docs/operations.md`, `docs/tray.md`, `docs/installation.md`, `docs/security.md` |
-| `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/Install-LocalStack.ps1` |
-| `get-started.html` | `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (wizard screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
+| `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/Install-LocalStack.ps1` |
+| `get-started.html` | `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (wizard screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
 | `dashboards.html` | `docs/dashboard.md`, `docs/screenshots.md`, `docs/customization.md`, `docs/alerting.md`, `docs/annotations.md`, `src/scripts/New-Dashboard.ps1`, `src/scripts/DashboardKit.psm1`, `src/scripts/New-CaseDisplayDashboard.ps1`, `src/scripts/Register-CaseDisplay.ps1`, `src/scripts/New-GrafanaAlerts.ps1` |
 | `benchmarking.html` | `docs/benchmarks.md`, `docs/performance.md`, `docs/annotations.md`, `docs/tray.md`, `src/scripts/Start-Benchmark.ps1`, `src/scripts/Stop-Benchmark.ps1`, `src/scripts/Compare-Benchmark.ps1`, `src/scripts/Benchmark.psm1`, `src/scripts/FrameCapture.psm1` |
 | `faq.html` | `README.md`, `docs/installation.md` (HWiNFO Free or Pro, local install), `docs/operations.md` (supported setups, verification, known limitations), `docs/security.md` (network, privacy), `docs/tray.md` (updates, diagnostics export), `docs/performance.md`, `docs/benchmarks.md`, `docs/roadmap.md` |
-| `troubleshooting.html` | `docs/troubleshooting.md`, `docs/installation.md` (exit codes, local install), `docs/tray.md`, `src/scripts/Get-HwinfoStatus.ps1` |
+| `troubleshooting.html` | `docs/troubleshooting.md`, `docs/installation.md` (exit codes, local install, uninstall), `docs/tray.md`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/Install-Wizard.ps1` (URL validation message), `src/uninstall.ps1` (exit codes) |
 | `glossary.html` | `docs/dashboard.md`, `docs/incidents.md`, `docs/operations.md`, `docs/installation.md`, `docs/benchmarks.md` |
 | `compatibility.html` | `docs/operations.md` (supported setups, what has been verified), `docs/features.md` |
 | `roadmap.html` | `docs/roadmap.md` (Next up, Later, 2.0 plan, scope) |
@@ -60,9 +60,12 @@ version of the file (GitHub lowercases the heading, turns spaces into hyphens an
 
 ## When the application publishes a release
 
-The **Site release version** workflow runs `scripts/check_release_version.py` every Monday (and on demand). It is
+The **Site release version** workflow runs `scripts/check_release_version.py` every day (and on demand). It is
 not a required check, so a release never blocks website pull requests; it fails, and GitHub emails you, when the version shown on the
-site (elements marked `data-release="version"`) is older than the latest application release. To update:
+site (elements marked `data-release="version"`) is older than the latest application release, and lists the pages to review:
+the application files changed between the two releases (GitHub's public compare API, no token), matched against the source map
+above. `python3 scripts/check_release_version.py --changes OLD NEW` prints the same list on demand. Keep the table's
+format (one page per row, paths and `*` patterns in backticks): the script reads it. To update:
 
 1. Read the release notes and diff the docs: `git -C <app checkout> diff vOLD vNEW --stat -- README.md docs src/VERSION`.
 2. For each changed application file, update the pages that depend on it (table above). Typical triggers:

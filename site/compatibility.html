@@ -47,6 +47,7 @@
 <tr><td>Windows PowerShell 5.1</td><td><span class="status ok">Tested</span></td><td>The installer is tested on 5.1, built into Windows. PowerShell 7 works for the scripts.</td></tr>
 <tr><td>HWiNFO64 7.x and 8.x</td><td><span class="status ok">Tested on real hardware</span></td><td>Settings checked against HWiNFO 8.61; measurements with 8.60. Free or Pro.</td></tr>
 <tr><td>Exact frame capture, PresentMon 2.6.1</td><td><span class="status ok">Tested on real hardware</span></td><td>A real game and a test window measured end to end on a PC with a graphics card.</td></tr>
+<tr><td>Choosing what the uninstaller keeps (1.12.0)</td><td><span class="status partial">Automated tests</span></td><td>On GitHub's Windows runners: keeping frame capture and reports, the record of what was kept, a new install taking it over, and a second uninstall removing it. Keeping the local InfluxDB and Grafana, and removing HWiNFO through WinGet, are checked only with unit tests and dry runs. Not yet run on a real PC.</td></tr>
 <tr><td>Another Telegraf already installed</td><td><span class="status none">Untested</span></td><td>The uninstaller is designed to remove only what it installed; that has not been tested next to another Telegraf service.</td></tr>
 </tbody></table></div>
 

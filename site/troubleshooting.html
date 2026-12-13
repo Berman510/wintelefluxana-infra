@@ -44,7 +44,9 @@
 <tr><td><code>WinGet (App Installer) is not available</code></td><td>Install HWiNFO from the <a href="https://www.hwinfo.com/download/">official download page</a> (or App Installer from the Microsoft Store), then run the installer again.</td></tr>
 <tr><td><code>This installer runs as X, but Y is signed in at the screen</code></td><td>PowerShell was opened as a different administrator account. Sign in as the account you play on, and run the installer from that account's elevated PowerShell.</td></tr>
 <tr><td><code>not signed by REALiX</code></td><td>The HWiNFO64.exe found is not signed by its developer, so it is not started. Get HWiNFO from the official site.</td></tr>
+<tr><td><code>Enter a full URL such as https&#x3A;//influx.example.lan:8086</code></td><td>Server install: the wizard's InfluxDB URL field starts empty. Type the whole address, with <code>https://</code> (or plain <code>http</code> if your server has no https), the server's name or IP address and the port, and no user name or password in it.</td></tr>
 </tbody></table></div>
+<p><b>Uninstalling</b> (<code>uninstall.ps1</code>) exits with <code>0</code> when done and <code>1</code> on an error, including a HWiNFO removal you asked for that did not happen: HWiNFO's own uninstaller was cancelled, or WinGet is not on the PC. Remove HWiNFO in <b>Settings &gt; Apps &gt; Installed apps</b> if you want it gone. Keeping the local InfluxDB and Grafana while removing their data (<code>-KeepLocalStack -RemoveData</code>) is refused before anything is changed. <a href="/get-started.html#upgrade">Uninstall options</a>.</p>
 
 <h2 id="hwinfo">HWiNFO readings missing</h2>
 <p>Check HWiNFO's state at any time, read-only, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>

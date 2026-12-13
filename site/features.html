@@ -156,7 +156,7 @@
 
 <h2 id="deployment">Deployment options</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Deployment options (table)"><table>
-<thead><tr><th><span class="sr-only">Aspect</span></th><th>Local (<code>-Local</code>)</th><th>Your own server (recommended)</th></tr></thead>
+<thead><tr><th><span class="sr-only">Aspect</span></th><th>Local (<code>-Local</code>, recommended for a first install)</th><th>Your own server (if you already run one)</th></tr></thead>
 <tbody>
 <tr><td>Runs on the gaming PC</td><td>Telegraf, InfluxDB 1.13 and Grafana 13</td><td>Telegraf only</td></tr>
 <tr><td>Setup</td><td>One command, no existing server needed</td><td>An InfluxDB and Grafana you run, or the included Docker Compose examples</td></tr>
@@ -168,6 +168,7 @@
 <li>Several PCs can report to one database, each identified by its host tag.</li>
 <li><code>setup-influxdb.ps1</code> creates the database and accounts on an existing server.</li>
 <li>Either way, live data is only collected while the PC is running.</li>
+<li>Uninstalling lets you choose what goes: frame capture, the local InfluxDB and Grafana, their history, reports, and HWiNFO if the installer installed it, each kept or removed (<a href="/get-started.html#upgrade">uninstall options</a>). What is kept is recorded, so the next install takes it over.</li>
 </ul>
 <p><a href="/how-it-works.html#setups">What runs where</a>.</p>
 <p>More: <a href="/get-started.html">Get started</a>.</p>
