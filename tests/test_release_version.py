@@ -1,4 +1,6 @@
 import importlib.util
+import io
+import json
 import shutil
 import tempfile
 import unittest
@@ -54,6 +56,52 @@ class ReleaseVersionTests(unittest.TestCase):
         text = (self.site / "index.html").read_text(encoding="utf-8")
         self.assertIn('content="9.8.7" data-release="version"', text)
         self.assertIn('data-release="version">v9.8.7<', text)
+
+
+class FakeJsonOpener:
+    def __init__(self, payload=None, error=None):
+        self.payload, self.error, self.urls = payload, error, []
+
+    def open(self, req, timeout=None):
+        self.urls.append(req.full_url)
+        if self.error:
+            raise self.error
+        return io.BytesIO(json.dumps(self.payload).encode())
+
+
+class SourceMapTests(unittest.TestCase):
+    def test_source_map_read_from_content_doc(self):
+        smap = crv.source_map()
+        self.assertIn("get-started.html", smap)
+        self.assertIn("src/scripts/Install-Wizard.ps1", smap["get-started.html"])
+        self.assertIn("docs/images/*", smap["index.html"])
+        self.assertIn("docs/roadmap.md", smap["roadmap.html"])
+        for page in smap:
+            self.assertTrue((ROOT / "site" / page).is_file(), page)
+
+    def test_changed_files_from_compare_api_without_token(self):
+        opener = FakeJsonOpener({"files": [{"filename": "docs/roadmap.md"},
+                                           {"filename": "docs/new.md", "previous_filename": "docs/old.md"}]})
+        files = crv.changed_files("1.0.0", "1.1.0", opener=opener)
+        self.assertEqual(files, ["docs/roadmap.md", "docs/new.md", "docs/old.md"])
+        self.assertEqual(opener.urls, ["https://api.github.com/repos/Berman510/wintelefluxana/compare/v1.0.0...v1.1.0"])
+
+    def test_pages_to_review_matches_paths_and_globs(self):
+        smap = {"a.html": ["docs/roadmap.md"], "b.html": ["docs/images/*", "README.md"], "c.html": ["src/x.ps1"]}
+        review = crv.pages_to_review(["docs/roadmap.md", "docs/images/cpu.png", "tests/t.ps1"], smap)
+        self.assertEqual(review, {"a.html": ["docs/roadmap.md"], "b.html": ["docs/images/cpu.png"]})
+
+    def test_report_lists_pages_and_unmapped_docs(self):
+        opener = FakeJsonOpener({"files": [{"filename": "docs/roadmap.md"}, {"filename": "docs/unknown-guide.md"},
+                                           {"filename": ".github/workflows/ci.yml"}]})
+        text = crv.report_changes("1.0.0", "1.1.0", opener=opener)
+        self.assertIn("roadmap.html: docs/roadmap.md", text)
+        self.assertIn("no page maps: docs/unknown-guide.md", text)
+        self.assertNotIn("ci.yml", text.split("no page maps:")[1])
+
+    def test_report_survives_network_errors(self):
+        text = crv.report_changes("1.0.0", "1.1.0", opener=FakeJsonOpener(error=urllib.error.URLError("offline")))
+        self.assertIn("Could not list the application changes", text)
 
 
 if __name__ == "__main__":

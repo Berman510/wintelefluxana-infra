@@ -1,4 +1,4 @@
-# Runs only the v1.11.0 install wizard (Invoke-InstallWizard), exactly as install.ps1 calls it for a new
+# Runs only the release's install wizard (Invoke-InstallWizard), exactly as install.ps1 calls it for a new
 # install: no manifest, install.ps1's parameter defaults, the tray preselected, frame capture off (PresentMon
 # not on this PC). The wizard only collects answers; nothing is installed. The answers are printed at the end.
 param([Parameter(Mandatory)][string]$Src)

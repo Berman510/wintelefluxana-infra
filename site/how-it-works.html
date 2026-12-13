@@ -124,7 +124,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 
 <h2 id="setups">What runs where</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="What runs where (table)"><table>
-<thead><tr><th><span class="sr-only">Aspect</span></th><th>Your own server (recommended)</th><th>All on this PC (-Local)</th></tr></thead>
+<thead><tr><th><span class="sr-only">Aspect</span></th><th>Your own server (if you already run one)</th><th>All on this PC (-Local, recommended for a first install)</th></tr></thead>
 <tbody>
 <tr><td>On the gaming PC</td><td>HWiNFO and Telegraf (plus the tray)</td><td>HWiNFO, Telegraf, InfluxDB 1.13.2 and Grafana 13.3.2 (plus the tray)</td></tr>
 <tr><td>Dashboard while the PC is off</td><td>yes, if the server stays up</td><td>no</td></tr>
@@ -144,7 +144,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <li><strong>Verify:</strong> waits until new HWiNFO data from this PC arrives in InfluxDB. Without read access (common for a 1.x write-only account) it checks <code>telegraf.log</code> instead and exits with code <code>10</code>: installed, delivery not verified. Any failure after the backup rolls back.</li>
 <li><strong>Record:</strong> lists everything it created in <code>C:\ProgramData\wintelefluxana\install-manifest.json</code>, without credentials.</li>
 </ol>
-<p>If HWiNFO is missing or not set up, the installer offers to install it through WinGet and set it up, asking first and backing up its settings file (<a href="/get-started.html#hwinfo">HWiNFO setup</a>). It never uninstalls or upgrades HWiNFO.</p>
+<p>If HWiNFO is missing or not set up, the installer offers to install it through WinGet and set it up, asking first and backing up its settings file (<a href="/get-started.html#hwinfo">HWiNFO setup</a>), and records that it installed it. The installer never uninstalls or upgrades HWiNFO; the uninstaller removes it only when you ask (<a href="#lifecycle">below</a>).</p>
 <p><code>-WhatIf</code> prints every planned action and changes nothing. The full table is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#what-the-installer-does">installation guide</a>.</p>
 
 <h2 id="overhead">Overhead</h2>
@@ -181,12 +181,14 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <pre tabindex="0"><code>.\install.ps1 -Upgrade      # after downloading a new release, or after changing hardware
 .\install.ps1 -Repair       # service broken or files damaged: same settings, same hardware profile</code></pre>
 <p>Both reuse the recorded settings and roll back if the new version fails.</p>
-<p>The uninstaller removes only what the manifest records, and only if it still matches:</p>
-<pre tabindex="0"><code>.\uninstall.ps1               # remove what the manifest lists (keeps local InfluxDB/Grafana data)
-.\uninstall.ps1 -RemoveData   # ... and delete C:\ProgramData\wintelefluxana (all local history)
-.\uninstall.ps1 -KeepFiles    # remove services and tasks only
-.\uninstall.ps1 -WhatIf       # show what would be removed</code></pre>
-<p>The config with credentials is always deleted. HWiNFO is never uninstalled. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched.</p>
+<p>The uninstaller removes only what the manifest records, and only if it still matches: a service only if it still runs the recorded program, a folder only after it is checked. WTFA itself (the collector service, its program folder, the config with the credentials, logs, backups, the tray and the setup copy) is always removed. The optional parts this install added are a checklist, each with a flag. By default frame capture, the local InfluxDB and Grafana, and reports are removed; the local history and HWiNFO are kept:</p>
+<pre tabindex="0"><code>.\uninstall.ps1                               # the defaults above
+.\uninstall.ps1 -RemoveData                   # ... and the local history
+.\uninstall.ps1 -KeepLocalStack               # keep the local InfluxDB and Grafana running, with their data
+.\uninstall.ps1 -KeepReports -RemoveHWiNFO    # keep reports; remove the HWiNFO the installer added
+.\uninstall.ps1 -KeepFiles                    # remove services and tasks only
+.\uninstall.ps1 -WhatIf                       # show what would be removed</code></pre>
+<p><code>-KeepFrameCapture</code> keeps the PresentMon copy. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code> (administrators only): running the uninstaller again offers to remove it, and the next install takes it over. HWiNFO is offered only when WTFA's installer installed it through WinGet and it is still that install; it is kept by default, and its settings and license are never touched. Anything that was on the PC before the install is never listed. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="/get-started.html#upgrade">The full list</a>.</p>
 <nav class="pager" aria-label="More pages"><a href="/features.html">← Features</a><a href="/get-started.html">Get started →</a></nav>
 </article></div>
 </main>

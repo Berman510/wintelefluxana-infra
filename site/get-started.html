@@ -53,8 +53,8 @@ if ((Get-FileHash .\wintelefluxana.zip -Algorithm SHA256).Hash -ne (Get-Content 
 Unblock-File .\wintelefluxana.zip
 Expand-Archive .\wintelefluxana.zip -DestinationPath .
 Set-Location .\wintelefluxana</code></pre></li>
-<li><p>Optional: check where the release came from. Each release's ZIP and <code>get.ps1</code> carry a signed build provenance attestation. With the <a href="https://cli.github.com/">GitHub CLI</a>, download the <b>versioned</b> ZIP from the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">release page</a> and use the version you downloaded; for the current release:</p>
-<pre tabindex="0"><code>gh attestation verify .\wintelefluxana-<span data-release="version">1.11.0</span>.zip --repo Berman510/wintelefluxana
+<li><p>Optional: check where the release came from. Each release's ZIPs and <code>get.ps1</code> carry a signed build provenance attestation. With the <a href="https://cli.github.com/">GitHub CLI</a>, run it in the download folder (<code>Set-Location ..</code> goes back there after the step above); download <code>get.ps1</code> from the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">release page</a>:</p>
+<pre tabindex="0"><code>gh attestation verify .\wintelefluxana.zip --repo Berman510/wintelefluxana   # or the versioned ZIP you downloaded
 gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>A file changed after the build, or built anywhere else, fails this check. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Details</a>.</p></li>
 </ol>
@@ -70,11 +70,11 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 
 <h2 id="wizard">3. Answer the wizard</h2>
 <p>The installer starts with a few questions in the PowerShell window. <b>Up</b>/<b>Down</b> move, <b>Enter</b> accepts the highlighted or suggested value, <b>Space</b> ticks a checklist item, <b>Esc</b> cancels. <b>Nothing is changed before the last step</b>, which also offers to only show what would be done.</p>
-<p>The screens below are the real v1.11.0 wizard, captured from a console session that answered a first install the way this guide suggests and then chose <b>Cancel</b>. They are not edited; only the window frame is missing. Your colours depend on your console. <a href="/how-it-works.html#installer">What the installer changes</a>.</p>
+<p>The screens below are the real v1.12.1 wizard, captured from a console session that answered a first install the way this guide suggests and then chose <b>Cancel</b>. They are not edited; only the window frame is missing. Your colours depend on your console. <a href="/how-it-works.html#installer">What the installer changes</a>.</p>
 
 <h3 id="choose">What do you want to do?</h3>
-<figure class="shot"><a href="/assets/img/wizard-local.png"><img width="896" height="242" src="/assets/img/wizard-local.webp" alt="The wizard's first question, What do you want to do, with three options: Send to an existing InfluxDB server (described as recommended: a NAS, Home Assistant add-on and so on), Install InfluxDB + Grafana on this PC (simplest, but stops collecting when this PC is off), highlighted, and Only generate the files." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Press <b>Down</b> once to highlight <b>Install InfluxDB + Grafana on this PC</b>, then <b>Enter</b>. <span class="full">Select the image for full resolution (896 × 242 PNG).</span></figcaption></figure>
-<p>Choose <b>Install InfluxDB + Grafana on this PC</b>. The wizard labels the server option "recommended" because a server keeps the history while the PC is off; that only matters if you already run one. "Stops collecting when this PC is off" is true of any setup: nothing can be recorded from a PC that is off.</p>
+<figure class="shot"><a href="/assets/img/wizard-local.png"><img width="896" height="242" src="/assets/img/wizard-local.webp" alt="The wizard's first question, What do you want to do, with three options: Install InfluxDB + Grafana on this PC (recommended for a first install), highlighted, Send to an existing InfluxDB server (if you already run InfluxDB + Grafana elsewhere), and Only generate the files." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption><b>Install InfluxDB + Grafana on this PC</b> is already highlighted: press <b>Enter</b>. <span class="full">Select the image for full resolution (896 × 242 PNG).</span></figcaption></figure>
+<p>Choose <b>Install InfluxDB + Grafana on this PC</b>, the first option, which the wizard preselects and labels "recommended for a first install". <b>Send to an existing InfluxDB server</b> is for people who already run InfluxDB and Grafana elsewhere (<a href="#where">server setup</a>).</p>
 
 <h3 id="history">History and network</h3>
 <figure class="shot"><a href="/assets/img/wizard-history.png"><img width="896" height="179" src="/assets/img/wizard-history.webp" alt="Local InfluxDB + Grafana: Days of history to keep (0 = forever), suggested 30. Then: Allow phones/other PCs on your network to open Grafana? Yes or No, with No highlighted." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Press <b>Enter</b> twice to keep 30 days and No. <span class="full">Select the image for full resolution (896 × 179 PNG).</span></figcaption></figure>
@@ -176,7 +176,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <tr><td>Several PCs in one place</td><td>no</td><td>yes</td></tr>
 </tbody></table></div>
 <p>Either way, live data is only collected while the PC is running. Requirements: InfluxDB 1.x, 2.x or 3.x reachable from the PC (tested: 1.13.2, 2.10.1 and 3.12.3 Core), and Grafana 10 or later (tested: 13.3.2) with an InfluxDB datasource using <b>InfluxQL</b>; name it <code>PC Metrics</code> and the dashboard selects it automatically.</p>
-<p>In the wizard, choose <b>Send to an existing InfluxDB server</b>. It asks for the InfluxDB URL (the version is detected), the database or bucket and credentials, and then whether to send the dashboard to your Grafana now. <code>.\setup-influxdb.ps1</code> in the setup folder can create the database and accounts. Create accounts just for WTFA; never give it an admin account. Use <code>https://</code> where your server supports it: plain <code>http</code> sends the credentials unencrypted over your network.</p>
+<p>In the wizard, choose <b>Send to an existing InfluxDB server</b>. It asks for the InfluxDB URL (the version is detected), the database or bucket and credentials, and then whether to send the dashboard to your Grafana now. <code>.\setup-influxdb.ps1</code> in the setup folder can create the database and accounts. Create accounts just for WTFA; never give it an admin account. The URL field starts empty: type the full address, starting with <code>https://</code> where your server supports it (plain <code>http</code> sends the credentials unencrypted over your network, and the wizard warns about it).</p>
 <p>The same choices as flags, from an elevated PowerShell in the setup folder (replace the address with your server's):</p>
 <pre tabindex="0"><code>.\install.ps1 -InfluxUrl https&#x3A;//influx.example.lan:8086 -Database pcmetrics -Username telegraf   # 1.x
 .\install.ps1 -InfluxUrl https&#x3A;//influx.example.lan:8086 -Database pcmetrics -Organization home   # 2.x
@@ -246,7 +246,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 </tbody></table></div>
 <p>Through the one-liner (the options are the same as <code>install.ps1</code>'s):</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
-&amp; $get -Local                                                   # InfluxDB + Grafana on this PC
+&amp; $get -Local                                                   # InfluxDB + Grafana on this PC (recommended for a first install)
 &amp; $get -Upgrade                                                 # newest version, same settings
 &amp; $get -Uninstall                                               # remove it again</code></pre>
 <p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#modes-parameters-and-exit-codes">All modes, parameters and exit codes</a>.</p>
@@ -274,12 +274,24 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 &amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Upgrade</code></pre>
 <p>An upgrade is staged and backed up. If the new version fails validation, nothing is replaced; if it fails after the swap, the previous version is restored automatically (exit code <code>4</code>).</p>
 <p>To remove it:</p>
-<pre tabindex="0"><code>&amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Uninstall
-
-.\uninstall.ps1               # remove what the manifest lists (keeps local InfluxDB/Grafana data)
-.\uninstall.ps1 -RemoveData   # ... and delete C:\ProgramData\wintelefluxana (all local history)
-.\uninstall.ps1 -WhatIf       # show what would be removed</code></pre>
-<div class="callout good"><b>WHAT STAYS</b><p>Only what the install manifest records is removed. HWiNFO is never uninstalled, even if the installer installed it. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched.</p></div>
+<pre tabindex="0"><code>&amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Uninstall</code></pre>
+<p>Or, from an elevated PowerShell in the setup folder, run <code>.\uninstall.ps1</code> without flags to see what is installed and choose: the optional parts are a checklist (checked = removed, unchecked = kept). WTFA itself is always removed: the collector service, its program folder, its config (which holds the InfluxDB credentials), logs and backups, the tray and the installer copy it uses. The optional parts, each listed only if this install added it:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="What the uninstaller removes or keeps (table)"><table>
+<thead><tr><th>Part</th><th>What it is</th><th>Default</th><th>Flag</th></tr></thead>
+<tbody>
+<tr><td>Frame capture</td><td>the PresentMon copy in <code>C:\Program Files\wintelefluxana\presentmon</code></td><td>removed</td><td><code>-KeepFrameCapture</code></td></tr>
+<tr><td>Local InfluxDB and Grafana</td><td>the programs, their logon tasks and firewall rule (local installs)</td><td>removed</td><td><code>-KeepLocalStack</code>: they keep running</td></tr>
+<tr><td>Local history</td><td>their data in <code>C:\ProgramData\wintelefluxana\influxdb</code> and <code>grafana</code> (history, Grafana settings and dashboards)</td><td>kept</td><td><code>-RemoveData</code></td></tr>
+<tr><td>Reports</td><td>incident reports, diagnostics exports and raw benchmark captures</td><td>removed</td><td><code>-KeepReports</code></td></tr>
+<tr><td>HWiNFO</td><td>only if WTFA's installer installed it (through WinGet) and it is still that install</td><td>kept</td><td><code>-RemoveHWiNFO</code></td></tr>
+</tbody></table></div>
+<pre tabindex="0"><code>.\uninstall.ps1                               # the defaults above
+.\uninstall.ps1 -RemoveData                   # ... and the local history
+.\uninstall.ps1 -KeepLocalStack               # keep the local InfluxDB and Grafana running, with their data
+.\uninstall.ps1 -KeepReports -RemoveHWiNFO    # keep reports; remove the HWiNFO the installer added
+.\uninstall.ps1 -WhatIf                       # show what would be removed</code></pre>
+<p>The local InfluxDB and Grafana cannot be kept without their data: <code>-KeepLocalStack -RemoveData</code> is refused before anything is changed. Benchmark results stay in the sessions when the raw captures go. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code>: running <code>.\uninstall.ps1</code> again offers to remove it, and installing again takes it over (a local install upgrades a kept InfluxDB and Grafana in place, with their data).</p>
+<div class="callout good"><b>WHAT STAYS</b><p>Anything that was on the PC before the install (HWiNFO, PresentMon, an InfluxDB or Grafana) is never listed or removed. HWiNFO is kept by default even when the installer installed it, because other programs often use it too; with <code>-RemoveHWiNFO</code> (or checked in the list) HWiNFO's own uninstaller opens through WinGet, after everything else. Its settings and license are never touched. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#uninstall">Uninstall details</a>.</p></div>
 
 <nav class="pager" aria-label="More pages"><a href="/how-it-works.html">← How it works</a><a href="/dashboards.html">Dashboards →</a></nav>
 </article></div>

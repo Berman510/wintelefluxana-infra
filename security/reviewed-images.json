@@ -50,16 +50,16 @@
       "notes": "Grafana GPU row: sensor names and values only. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/install-wizard.png": {
-      "sha256": "fcd2c34686621bac7a3ab3e8e88c7422b078952c09f1c90b183ff9b6e2dbda78",
-      "reviewed": "2026-12-12",
+      "sha256": "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
+      "reviewed": "2026-12-13",
       "reviewed_by": "agent",
-      "notes": "Installer console: generic path C:\\Tools\\wintelefluxana and menu text. No user name, host, address or token. Original from the application's docs/images."
+      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Original from the application's docs/images at v1.12.1 (identical to wizard-local.png). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
     },
     "assets/img/install-wizard.webp": {
-      "sha256": "b1a9c7f1b965c726da3be4841ebd5c84f94ded94382181fabd1692af079d0fdf",
-      "reviewed": "2026-12-12",
+      "sha256": "2480e0e29609e639e48b306ef262f0295ca47bb77933a1980ff51a83fd03d74c",
+      "reviewed": "2026-12-13",
       "reviewed_by": "agent",
-      "notes": "Installer console: generic path C:\\Tools\\wintelefluxana and menu text. No user name, host, address or token. Display copy (WebP q90) of the reviewed PNG."
+      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Display copy (WebP q90) of the reviewed PNG. Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
     },
     "assets/img/live-bench-gaming.png": {
       "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
@@ -242,16 +242,16 @@
       "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/wizard-local.png": {
-      "sha256": "584185aad4daff5cf5b20f39d23d4b30ca47eec01db55841b66a0eaa3bc6e389",
-      "reviewed": "2026-12-12",
+      "sha256": "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
+      "reviewed": "2026-12-13",
       "reviewed_by": "agent",
-      "notes": "Install wizard first question (what do you want to do) with the local install option highlighted. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Console capture of the released v1.12.1 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
     },
     "assets/img/wizard-local.webp": {
-      "sha256": "0d483d1f727d5e74f89984a434ca96f86effb2a76111fbac54a219e63efc0cfb",
-      "reviewed": "2026-12-12",
+      "sha256": "2480e0e29609e639e48b306ef262f0295ca47bb77933a1980ff51a83fd03d74c",
+      "reviewed": "2026-12-13",
       "reviewed_by": "agent",
-      "notes": "Install wizard first question (what do you want to do) with the local install option highlighted. Display copy (WebP q90) of the reviewed PNG."
+      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Display copy (WebP q90) of the reviewed PNG. Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
     },
     "assets/img/wizard-options.png": {
       "sha256": "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",

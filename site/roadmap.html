@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap: what is planned for WTFA · WTFA</title>
-<meta name="description" content="A plain-language summary of the WTFA roadmap: uninstall choices, using an existing database, 2.0 without HWiNFO, Linux, and what is not planned.">
+<meta name="description" content="A plain-language summary of the WTFA roadmap: using an existing database, 2.0 without HWiNFO, Linux, and what is not planned.">
 <meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/roadmap.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: uninstall choices, using an existing database, 2.0 without HWiNFO, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: using an existing database, 2.0 without HWiNFO, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
 </head>
 <body>
@@ -16,13 +16,16 @@
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#now">Released now</a><a href="#next">Next up</a><a href="#later">Later</a><a href="#v2">WTFA 2.0</a><a href="#not-planned">Not planned</a><a href="#website">This website</a></aside><article class="prose">
 
 <h2 id="now">Released now</h2>
-<p>The current release is <b data-release="version">v1.11.0</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>.</p>
+<p>The current release is <b data-release="version">v1.12.1</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>. Recently released:</p>
+<ul>
+<li><b>Choosing what the uninstaller removes</b> (1.12.0, first on the previous Next up list): frame capture, the local database and dashboard, their history, reports, and HWiNFO when the installer installed it, each kept or removed. What is kept is recorded, so running the uninstaller again removes it and installing again takes it over (<a href="/get-started.html#upgrade">uninstall options</a>).</li>
+<li><b>The install on this PC first</b> (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one.</li>
+</ul>
 
 <h2 id="next">Next up</h2>
-<p>In priority order, as of the application's roadmap for 1.11.0:</p>
+<p>In priority order, as of the application's roadmap for 1.12.1:</p>
 <ol class="steps">
-<li><p><b>Choose what the uninstaller removes</b> (planned for 1.12.0). A list of what the install added (collector, tray, frame capture, local database and dashboard, their data, HWiNFO if the installer installed it), each kept or removed. Anything that was on the PC before is never offered for removal.</p></li>
-<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.12.0). Find one already on the PC and offer to use it instead of installing another copy.</p></li>
+<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.13.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.</p></li>
 <li><p><b>Keeping the pinned downloads current:</b> a weekly check of Telegraf, InfluxDB, Grafana, the HWiNFO plugin and PresentMon against their latest releases.</p></li>
 <li><p><b>A visual view of the PC:</b> the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.</p></li>
 <li><p><b>Tray without the administrator prompt</b> for pausing: a proof of concept first.</p></li>
@@ -33,6 +36,8 @@
 <p>Agreed, not scheduled:</p>
 <ul>
 <li>Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.</li>
+<li><b>Two dashboard fixes found while taking the website screenshots:</b> the Benchmark sessions table leaves Start empty for a short session, and graph lines are drawn straight across off, asleep and paused regions instead of breaking there.</li>
+<li><b>A documented way to reset a forgotten local Grafana <code>admin</code> password.</b></li>
 <li><b>Measuring the effect of collection on frame rates</b> during a real game.</li>
 <li>Better dashboards for several PCs at once.</li>
 <li>A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.</li>

@@ -3,15 +3,22 @@
 
 The site shows the version in elements marked data-release="version" (text, or the content attribute of a
 <meta>). This compares them with the latest release of the application repository, found by following
-https://github.com/<repo>/releases/latest (no API call, no token).
+https://github.com/<repo>/releases/latest (no token).
 
-  python3 scripts/check_release_version.py           # exit 1 when the site is behind (CI, weekly schedule)
+When the site is behind, it also lists which pages may need review: the application files that changed between
+the release the site shows and the latest one (GitHub's public compare API, unauthenticated, read-only), matched
+against the source map in docs/website-content.md. The list is a reading aid; the exit code does not depend on it.
+
+  python3 scripts/check_release_version.py           # exit 1 when the site is behind (CI, daily schedule)
   python3 scripts/check_release_version.py --write   # update every marker to the latest release
   python3 scripts/check_release_version.py --offline # only check that the markers agree (no network)
+  python3 scripts/check_release_version.py --changes 1.11.0 1.12.1   # only list the pages to review
 """
 from __future__ import annotations
 
 import argparse
+import fnmatch
+import json
 import re
 import sys
 import urllib.error
@@ -20,6 +27,7 @@ from pathlib import Path
 
 REPO = "Berman510/wintelefluxana"
 SITE = Path(__file__).resolve().parents[1] / "site"
+CONTENT_DOC = Path(__file__).resolve().parents[1] / "docs" / "website-content.md"
 TEXT_MARKER = re.compile(r'(data-release="version">v?)(\d+\.\d+\.\d+)(<)')
 META_MARKER = re.compile(r'(content=")(\d+\.\d+\.\d+)("\s+data-release="version")')
 TAG = re.compile(r"/releases/tag/v?(\d+\.\d+\.\d+)$")
@@ -45,6 +53,60 @@ def latest_release(repo: str = REPO, opener=None) -> str:
     if not m:
         raise RuntimeError(f"Could not read the latest release from the redirect: {location!r}")
     return m.group(1)
+
+
+def source_map(doc: Path = CONTENT_DOC) -> dict[str, list[str]]:
+    """Page -> application paths or glob patterns, from the source map table in docs/website-content.md."""
+    pages: dict[str, list[str]] = {}
+    for line in doc.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 2 or not re.fullmatch(r"`[\w.-]+\.html`", cells[0]):
+            continue
+        pages[cells[0].strip("`")] = re.findall(r"`([^`\s]+)`", cells[1])
+    return pages
+
+
+def changed_files(old: str, new: str, repo: str = REPO, opener=None) -> list[str]:
+    """Application files changed between two release tags (public compare API, no token; renames count twice)."""
+    opener = opener or urllib.request.build_opener()
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/compare/v{old}...v{new}",
+                                 headers={"User-Agent": "wtfa-site-release-check",
+                                          "Accept": "application/vnd.github+json"})
+    with opener.open(req, timeout=30) as resp:
+        data = json.load(resp)
+    files: list[str] = []
+    for f in data.get("files") or []:
+        for key in ("filename", "previous_filename"):
+            if f.get(key) and f[key] not in files:
+                files.append(f[key])
+    return files
+
+
+def pages_to_review(changed: list[str], smap: dict[str, list[str]]) -> dict[str, list[str]]:
+    """Page -> the changed application files it depends on (exact paths or glob patterns)."""
+    out: dict[str, list[str]] = {}
+    for page, patterns in smap.items():
+        hits = [f for f in changed if any(fnmatch.fnmatchcase(f, p) for p in patterns)]
+        if hits:
+            out[page] = hits
+    return out
+
+
+def report_changes(old: str, new: str, opener=None, doc: Path = CONTENT_DOC) -> str:
+    """Readable list of the pages to review for a release update. Never raises for network or API errors."""
+    try:
+        changed = changed_files(old, new, opener=opener)
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        return f"Could not list the application changes {old} -> {new} ({e}); diff them by hand (docs/website-content.md)."
+    smap = source_map(doc)
+    review = pages_to_review(changed, smap)
+    mapped = {f for files in review.values() for f in files}
+    lines = [f"Application changes {old} -> {new}: {len(changed)} files. Pages to review (docs/website-content.md source map):"]
+    lines += [f"  {page}: {', '.join(files)}" for page, files in review.items()] or ["  none"]
+    unmapped = [f for f in changed if f not in mapped and (f == "README.md" or f.startswith(("docs/", "src/")))]
+    if unmapped:
+        lines.append(f"Changed docs and sources no page maps: {', '.join(unmapped)}")
+    return "\n".join(lines)
 
 
 def markers(site: Path = SITE) -> dict[str, set[str]]:
@@ -73,7 +135,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--changes", nargs=2, metavar=("OLD", "NEW"), help="only list the pages to review between two releases")
     a = ap.parse_args(argv)
+    if a.changes:
+        print(report_changes(*(v.lstrip("v") for v in a.changes)))
+        return 0
     shown = set().union(*markers().values()) if markers() else set()
     if not shown:
         print("No release version markers found on the site.", file=sys.stderr)
@@ -94,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"The site shows release {sorted(shown)[0]} but the latest release is {latest}. Run "
               "python3 scripts/check_release_version.py --write and review the release notes against "
               "docs/website-content.md.", file=sys.stderr)
+        print(report_changes(sorted(shown)[0], latest))
         return 1
     print(f"Site shows the latest release, {latest}.")
     return 0

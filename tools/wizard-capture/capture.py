@@ -19,7 +19,7 @@ OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 SRC = sys.argv[2]
 # [image name, keys pressed before the capture, title of the question to crop from (None: whole screen)]
 STEPS = json.loads(sys.argv[3]) if len(sys.argv) > 3 else [
-    ["wizard-local", ["down"], None],
+    ["wizard-local", [], None],          # 1.12.1 and later: "Install InfluxDB + Grafana on this PC" is first and preselected
     ["wizard-history", ["enter", "enter"], "Local InfluxDB + Grafana"],
     ["wizard-signin", ["enter"], "Signing in to Grafana"],
     ["wizard-options", ["enter"], "Options"],
