@@ -1,6 +1,7 @@
 # Daily aggregate website statistics, kept on the site-stats branch (tools/site-stats, docs/website-statistics.md).
-# Off until the owner creates the read-only role and sets the SITE_STATS_* variables: the job is skipped, not failed.
-# Reads CloudFront's free CloudWatch metrics only; no access logs, visitor data or third-party service.
+# Off unless the repository variable SITE_STATS_ENABLED is exactly 'true'. The role ARN and distribution ID live
+# in the protected site-stats environment and are checked before any AWS sign-in. Reads CloudFront's free
+# CloudWatch metrics only; no access logs, visitor data or third-party service.
 name: Website statistics
 
 on:
@@ -23,9 +24,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Preflight (no credentials)
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      enabled: ${{ steps.state.outputs.enabled }}
+    steps:
+      - id: state
+        env:
+          ENABLED: ${{ vars.SITE_STATS_ENABLED }}
+        run: |
+          case "$ENABLED" in
+            true)  echo "enabled=true" >> "$GITHUB_OUTPUT"; echo "Collection is enabled." ;;
+            ''|false) echo "enabled=false" >> "$GITHUB_OUTPUT"
+                   echo "::notice::Website statistics collection is intentionally disabled (repository variable SITE_STATS_ENABLED is not 'true')." ;;
+            *)     echo "::error::SITE_STATS_ENABLED must be 'true' or 'false'; collection is misconfigured."; exit 1 ;;
+          esac
+
   collect:
     name: Collect
-    if: github.ref_name == github.event.repository.default_branch && vars.SITE_STATS_ROLE_ARN != ''
+    needs: preflight
+    if: needs.preflight.outputs.enabled == 'true'
     environment: site-stats
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -33,6 +55,18 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Check configuration before any AWS call
+        env:
+          ROLE_ARN: ${{ vars.SITE_STATS_ROLE_ARN }}
+          DISTRIBUTION_ID: ${{ vars.SITE_STATS_DISTRIBUTION_ID }}
+          ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+        run: |
+          fail() { echo "::error::Collection is enabled but misconfigured: $1"; exit 1; }
+          [[ "$ACCOUNT_ID" =~ ^[0-9]{12}$ ]] || fail "AWS_ACCOUNT_ID is not a 12-digit account ID"
+          [ "$ROLE_ARN" = "arn:aws:iam::${ACCOUNT_ID}:role/wtfa-site-github-stats" ] \
+            || fail "SITE_STATS_ROLE_ARN in the site-stats environment must be arn:aws:iam::<AWS_ACCOUNT_ID>:role/wtfa-site-github-stats"
+          [[ "$DISTRIBUTION_ID" =~ ^E[A-Z0-9]{8,20}$ ]] || fail "SITE_STATS_DISTRIBUTION_ID in the site-stats environment is not a CloudFront distribution ID"
+          echo "Configuration looks right."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -83,8 +117,9 @@ jobs:
           auth() { git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=${GH_TOKEN}"; }; f' "$@"; }
           obs="$RUNNER_TEMP/observation/observation.json"
           tool="$GITHUB_WORKSPACE/source/tools/site-stats/site_stats.py"
+          case "$GITHUB_REPOSITORY" in Berman510/wintelefluxana-infra) ;; *) echo "::error::Unexpected repository"; exit 1 ;; esac
           mkdir stats && cd stats
-          git init -q
+          git init -q --object-format=sha256   # this repository uses SHA-256 object IDs
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -95,7 +130,7 @@ jobs:
               auth fetch -q --depth=1 origin +refs/heads/site-stats:refs/remotes/origin/site-stats
               git checkout -q -B site-stats origin/site-stats
               git clean -qfdx
-            elif [ "$status" -eq 2 ] && [ "$CREATE_BRANCH" = true ] && [ "$attempt" -eq 1 ]; then
+            elif [ "$status" -eq 2 ] && [ "$CREATE_BRANCH" = true ]; then
               echo "Creating the site-stats branch (no history shared with the code)"
               git checkout -q --orphan site-stats
             elif [ "$status" -eq 2 ]; then
@@ -105,7 +140,7 @@ jobs:
               echo "::error::Could not reach the repository (git exit $status)."
               exit 1
             fi
-            python3 "$tool" update --observation "$obs" --data-dir .
+            python3 "$tool" update --observation "$obs" --data-dir . --branch site-stats
             git add -A -- README.md data reports
             if [ -n "$(git status --porcelain --untracked-files=all | grep -v '^[MAD]  ' || true)" ]; then
               echo "::error::Unexpected changes outside the statistics files:"; git status --short
@@ -120,7 +155,7 @@ jobs:
               echo "Pushed $(git rev-parse --short HEAD)"
               exit 0
             fi
-            echo "::warning::Push rejected (the branch moved): merging again on top of it (attempt $attempt)"
+            echo "::warning::Push failed (attempt $attempt): fetching the branch again and merging on top of it"
             sleep $((attempt * 5))
           done
           echo "::error::Could not push after 3 attempts; the observation is kept as an artifact for 7 days."

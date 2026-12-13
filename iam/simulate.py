@@ -145,6 +145,34 @@ def publish_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
     ]
 
 
+def region(name):
+    return [{"ContextKeyName": "aws:RequestedRegion", "ContextKeyValues": [name], "ContextKeyType": "string"}]
+
+
+def stats_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
+    """The website statistics role (docs/website-statistics.md): metric reads in us-east-1, nothing else."""
+    acct, site, state = p["account"], p["site_bucket"], p["state_bucket"]
+    u = "stats"
+    return [
+        (u, "ALLOW statistics role reads metrics in us-east-1", "cloudwatch:GetMetricData", "*", region("us-east-1")),
+        (u, "DENY statistics role reads metrics in another region", "cloudwatch:GetMetricData", "*", region("us-west-2")),
+        (u, "DENY statistics role uses GetMetricStatistics", "cloudwatch:GetMetricStatistics", "*", region("us-east-1")),
+        (u, "DENY statistics role lists metrics", "cloudwatch:ListMetrics", "*", region("us-east-1")),
+        (u, "DENY statistics role writes metrics", "cloudwatch:PutMetricData", "*", region("us-east-1")),
+        (u, "DENY statistics role changes alarms", "cloudwatch:PutMetricAlarm", "*", region("us-east-1")),
+        (u, "DENY statistics role reads logs", "logs:GetLogEvents", "*", region("us-east-1")),
+        (u, "DENY statistics role reads website objects", "s3:GetObject", f"arn:aws:s3:::{site}/index.html", []),
+        (u, "DENY statistics role reads Terraform state", "s3:GetObject",
+         f"arn:aws:s3:::{state}/wtfa-site/production.tfstate", []),
+        (u, "DENY statistics role reads distribution config", "cloudfront:GetDistributionConfig",
+         f"arn:aws:cloudfront::{acct}:distribution/ESITEDIST000000", []),
+        (u, "DENY statistics role invalidates", "cloudfront:CreateInvalidation",
+         f"arn:aws:cloudfront::{acct}:distribution/ESITEDIST000000", []),
+        (u, "DENY statistics role creates IAM role", "iam:CreateRole", "*", []),
+        (u, "DENY statistics role assumes another role", "sts:AssumeRole", "*", []),
+    ]
+
+
 def bootstrap_params(rendered: Path) -> dict:
     doc = json.loads((rendered / "bootstrap-deploy-policy.json").read_text())
     text = json.dumps(doc)
@@ -274,6 +302,10 @@ def main(argv=None) -> int:
         selected = cases(p)
     policies["publish"] = (rendered / "publish-policy.json").read_text()
     selected += publish_cases(p)
+    stats = rendered / "stats-policy.json"
+    if stats.exists():
+        policies["stats"] = stats.read_text()
+        selected += stats_cases(p)
     failures = 0
     for role, desc, action, resource, context in selected:
         decision = simulate(policies[role], action, resource, context)
