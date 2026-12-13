@@ -368,8 +368,18 @@ class IamTemplateTests(unittest.TestCase):
 
     def test_statistics_workflow_uses_its_own_role_and_environment(self):
         text = (WORKFLOWS / "site-stats.yml").read_text(encoding="utf-8")
-        self.assertIn("vars.SITE_STATS_ROLE_ARN", text)
-        self.assertIn("environment: site-stats", text)
+        jobs = text.split("\n  persist:\n")
+        collect, persist = jobs[0].split("\n  collect:\n")[1], jobs[1]
+        self.assertIn("vars.SITE_STATS_ENABLED", text.split("\n  collect:\n")[0])  # enablement is repository-level
+        self.assertIn("environment: site-stats", collect)
+        self.assertIn("role-duration-seconds: 900", collect)
+        self.assertIn("id-token: write", collect)
+        self.assertNotIn("contents: write", collect)
+        self.assertNotIn("id-token", persist)
+        self.assertNotIn("configure-aws-credentials", persist)
+        self.assertIn("--object-format=sha256", persist)
+        self.assertNotIn("--force", persist)
+        self.assertLess(collect.index("misconfigured"), collect.index("configure-aws-credentials"))
         for other in ("AWS_PLAN_ROLE_ARN", "AWS_ROLE_ARN }}", "AWS_PUBLISH_ROLE_ARN", "secrets."):
             self.assertNotIn(other, text)
         self.assertNotIn("pull_request", text)

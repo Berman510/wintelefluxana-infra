@@ -4,9 +4,15 @@ How the project learns which documentation is useful, how people find WTFA and w
 without tracking anyone. The public statement is the site's [privacy page](../site/privacy.html); this file is
 the method behind it.
 
-Status, 2026-12-13: **enabled.** The owner approved the role `wtfa-site-github-stats` (created 2026-12-12 with
-exactly the rendered trust and inline policy, tag `Project=wtfa-site`), the `site-stats` environment and the
-variables. The first run read 60 days. No logging or DNS change has been made.
+Status, 2026-12-13:
+
+- **AWS:** the role `wtfa-site-github-stats` exists. The owner approved it and its account-wide us-east-1 metric
+  read on 2026-12-12; it was created with exactly the rendered trust and inline policy and tag `Project=wtfa-site`.
+- **GitHub:** the protected `site-stats` environment exists, with `SITE_STATS_DISTRIBUTION_ID`.
+- **Collection:** a first test run on 2026-12-13 read 60 days, then failed to save them (fixed: the branch push
+  now uses SHA-256 object IDs). Collection is not yet enabled in the current design: the remaining owner steps
+  are in [Owner-only steps](#owner-only-steps).
+- No logging or DNS change has been made.
 
 Facts about AWS and Google below come from their documentation, read on 2026-12-12 (links inline). No AWS call
 was made for this evaluation.
@@ -58,55 +64,125 @@ not needed** ([section 5](#5-access-logging)).
 ## 2. Recommended minimal implementation
 
 1. **Now, no change:** look at the console reports (CloudFront -> Reports & analytics -> this distribution).
-2. **Daily totals history** (needs one approval): the `Website statistics` workflow reads the four free metrics
+2. **Daily totals history** (needs one approval): the `Website statistics` workflow reads the free metrics
    once a day and keeps a public history on a `site-stats` branch, like the application repository's
    `traffic-stats` branch. Files: [`tools/site-stats/site_stats.py`](../tools/site-stats/site_stats.py),
    [`.github/workflows/site-stats.yml`](../.github/workflows/site-stats.yml), tests in
    [`tests/test_site_stats.py`](../tests/test_site_stats.py).
-3. **Monthly by hand** (no approval needed beyond the branch existing): export four console CSVs for the
-   previous month before they pass the 60-day limit, and add them with `site_stats.py import`:
+3. **Monthly by hand, owner-reviewed:** export console CSVs for the previous month before they pass the 60-day
+   limit, preview what `site_stats.py import` would publish, and write it only after reviewing the preview:
    popular objects, top referrers, viewers locations (countries) and viewers devices. Skip browsers and
-   operating systems unless a question needs them.
+   operating systems unless a question needs them ([manual imports](#manual-imports)).
 4. **Google Search Console** for search impressions and clicks ([section 4](#4-google-search-console)).
 
 Not recommended: CloudWatch additional metrics, access logging, event measurement, any analytics script.
 
 ### How the daily workflow works
 
-- Runs daily at 05:23 UTC and by hand, from the default branch only, never for a pull request. The `collect` job
-  is **skipped** (not failed) while `vars.SITE_STATS_ROLE_ARN` is empty, so it is safe to merge before approval.
-- **Collect** (environment `site-stats`, `id-token: write`, `contents: read`): assumes its own role by OIDC for
-  15 minutes and runs one `aws cloudwatch get-metric-data` call in us-east-1 for the last 14 complete UTC days at
-  5-minute resolution. The observation (timestamps and numbers only) is uploaded as an artifact for 7 days.
-- **Persist** (`contents: write`, no AWS credentials): checks out the collector from the default branch,
-  fetches `site-stats` into an empty folder, refuses it if it holds anything but statistics files (no symlinks,
-  no executables, no scripts), merges, and commits only if something changed. It never force-pushes and retries
-  3 times if the branch moved. Nothing from the branch is executed.
-- **Overlap and deduplication:** each run re-reads 14 days. Per UTC day, the newest observation replaces older
-  ones; an older observation never replaces a newer one; re-running the same observation changes nothing.
-  Days read within 6 hours of their end, or from an incomplete CloudWatch result, are marked `provisional`.
-- **Missing is not zero:** a day no run covered is `not-collected`; a covered day with no data points is
-  `no-datapoints` (CloudWatch returns nothing for a day with no requests). Both are listed in `metadata.json`.
-  If runs stop for more than 14 days, run the workflow by hand with `days` up to 60 to fill the gap.
-- **Error responses are estimates:** CloudFront publishes error *rates*, so each 5-minute rate is multiplied by
-  that 5 minutes' requests and summed. This weights by traffic, unlike averaging the rates.
+- Runs daily at 05:23 UTC and by hand, from the default branch only, never for a pull request.
+- **Enablement is one repository variable**, `SITE_STATS_ENABLED`. A job-level `if` cannot read an
+  environment's variables, so enablement cannot live in the environment.
+  - **Preflight** (no permissions, no credentials) reads it. `true`: enabled. Empty or `false`: the run
+    ends with a notice that collection is *intentionally disabled*. Anything else fails as misconfigured.
+  - **Collect** (environment `site-stats`, `id-token: write`, `contents: read`) first checks its environment's
+    configuration without credentials: the role ARN must be exactly
+    `arn:aws:iam::<AWS_ACCOUNT_ID>:role/wtfa-site-github-stats` and the distribution ID well formed.
+    Otherwise it fails as *enabled but misconfigured*, before any AWS sign-in.
+  - It then assumes the role by OIDC for 15 minutes and makes **one** `aws cloudwatch get-metric-data` call in
+    us-east-1, with pagination off: a `NextToken` is an error, so a call is never silently repeated. The call
+    requests 5 metric series: `Requests` and `BytesDownloaded` as daily sums, and `Requests`,
+    `4xxErrorRate` and `5xxErrorRate` at 5 minutes for the error estimates. At 60 days that is about 52,000
+    data points, under the 100,800 per-call limit.
+  - The response is validated before anything is saved: status codes (`Complete` or `PartialData` only),
+    no messages, every metric present once, equal timestamp and value counts, UTC timestamps inside the
+    window and aligned to the period, no repeated timestamps, finite non-negative numbers, rates at most 100.
+    The observation (timestamps and numbers only) is uploaded as an artifact for 7 days.
+- **Persist** (`contents: write`, no AWS credentials, no `id-token`):
+  - checks out the collector from the default branch;
+  - creates a SHA-256 repository (this repository's object format), fetches `site-stats` into it, and checks
+    it is on that branch at the checkout root;
+  - validates the checkout layout, the stored history and the observation again (the artifact is not trusted
+    blindly) before writing anything;
+  - merges, stages only `README.md`, `data` and `reports`, and commits only if something changed;
+  - pushes without force and retries 3 times if the push fails. Nothing from the branch is executed.
+
+**Coverage, per measurement.** Each UTC day has three measurements, each with its own `observed_at` and
+`provisional` flag:
+
+- **Requests** and **bytes** come from the day's own daily-sum data point. If CloudWatch has none, the value is
+  unknown and left empty, never 0. (CloudWatch returns no data point for a period without requests, so a missing
+  point may mean zero traffic, but the collector does not assume it.)
+- **Estimated 4xx and 5xx responses** multiply each 5-minute rate by that 5 minutes' requests. A day's estimate
+  is `complete` only if every 5-minute period with requests has both rates and the 5-minute requests add up to
+  the daily total; otherwise it is `incomplete` and left empty.
+- `provisional`: read within 6 hours of the day's end, or from `PartialData`.
+
+**Merging** (deterministic, idempotent):
+
+- Each measurement merges on its own. A newer reading replaces an older one unless it knows less: a known value
+  is never replaced by an unknown one, and a complete estimate never by an incomplete one.
+- An older reading (a late or re-run artifact) only fills what is still unknown.
+- Merging the same observation again changes nothing.
+
+Each run re-reads 14 days, so revisions and late data are picked up. If runs stop for longer, run the workflow
+by hand with `days` up to 60.
+
+**Day status:** `ok` (requests and bytes known), `partial` (one of them), `no-datapoints` (a run covered the day
+and CloudWatch had neither), `not-collected` (no run covered it). Missing is never shown as zero. A week is
+`complete` only with requests, bytes and error estimates for all 7 days, none provisional; partial weeks show sums
+over the days that have values, with `days_with_*` counts.
 
 ## 3. Historical storage format
 
-Branch `site-stats`, orphaned (no history shared with the code), data only:
+Branch `site-stats`, orphaned (no history shared with the code), data only. Schema 2.
 
 | File | Content |
 |---|---|
-| `data/daily.csv` | One row per UTC day, gaps included: `date, status (ok / no-datapoints / not-collected), requests, bytes_downloaded, est_4xx_responses, est_5xx_responses, error_4xx_pct, error_5xx_pct, provisional, observed_at` |
-| `data/daily.json` | The same days as JSON (`schema: 1`), the merge input for the next run |
-| `data/weekly.csv` | ISO weeks (Monday to Sunday, UTC): totals over days with data, `days_with_data`, `complete` |
-| `data/metadata.json` | Source and method, first and last day, last observation, days not collected, days without data points |
+| `data/daily.csv` | One row per UTC day, gaps included: `date, status, requests, bytes_downloaded, est_4xx_responses, est_5xx_responses, error_estimate (complete / incomplete), error_4xx_pct, error_5xx_pct, provisional, requests_observed_at, bytes_observed_at, errors_observed_at` |
+| `data/daily.json` | The same days with each measurement's value, `observed_at`, `provisional` and, for errors, the coverage counts. The merge input for the next run, validated on every read |
+| `data/weekly.csv` | ISO weeks (Monday to Sunday, UTC): sums over days with values, `days_with_requests`, `days_with_bytes`, `days_with_error_estimates`, `complete` |
+| `data/metadata.json` | Source and method, first and last day, last observation, days by status, days with incomplete error estimates |
 | `reports/weekly/<year>-W<week>.md` | One readable page per ISO week, with the caveats |
-| `data/manual/<report>/<from>_<to>.csv` | Console exports added by hand. Reports: `popular-objects`, `top-referrers`, `viewers-locations`, `viewers-devices`, `viewers-browsers`, `viewers-os`, `usage`, `cache-statistics`, `search-console` |
+| `data/manual/<report>/<from>_<to>.csv` and `.json` | Normalized, owner-reviewed exports and their import record |
 | `README.md` | The last 8 weeks and what the numbers mean |
 
-`import` refuses files over 2 MB, files that are not CSV, unknown report names and any CSV containing something
-that looks like an IP address.
+**Branch safety.** `update` refuses the checkout, writing nothing, if:
+
+- it is not the root of a git checkout on `site-stats`;
+- it holds a link (symlink or junction), a non-regular or executable file, a file over 5 MB, more than 5,000
+  files, or any directory or file outside the layout above;
+- the stored history is invalid: unknown fields, negative or non-whole counts, repeated dates, dates before
+  2026 or in the future, or more than 3,660 days.
+
+Writes resolve inside the checkout, never into `.git`, and never through a link.
+
+### Manual imports
+
+CloudFront has no API for its console reports, so exports are added by hand. Each report has an **approved
+schema**. Only a key column and named count columns are kept. Everything else is dropped, and the import is
+refused outright if it contains a column that must never be published (client IP, cookie, user agent, query
+string, request ID, search query).
+
+| Report | Key, normalized | Kept counts |
+|---|---|---|
+| `popular-objects` | Path, query string removed; only paths that exist in `site/`, everything else in `other` | requests, HTTP 2xx-5xx |
+| `top-referrers` | Lowercase public host name only (scheme, credentials, path and query dropped). IP literals (IPv4 in any form, compressed IPv6, IPv4-mapped IPv6, zone IDs), single-label names and private or reserved suffixes (`.local`, `.lan`, `.internal`, `.corp`, `.home.arpa` and others) go to `other (not a public domain)` | requests |
+| `viewers-locations`, `viewers-browsers`, `viewers-os` | Plain names only; anything else in `other` | requests |
+| `viewers-devices` | CloudFront's device types; anything else in `other` | requests |
+| `search-console-pages`, `-countries`, `-devices`, `-dates` | Site paths, names, device types or dates as above | clicks, impressions |
+
+**Search queries are never imported:** they are free text people typed and can contain names or other
+personal details. Use the aggregate date, page, country and device exports.
+
+Values that look like spreadsheet formulas (`=`, `+`, `-`, `@`, tab, carriage return, `|`) are refused, and
+counts must be whole non-negative numbers.
+
+**Preview first.** Without `--write`, `import` prints exactly the CSV that would be published and writes
+nothing. Writing needs both `--write` and `--owner-reviewed`, and records the source file's SHA-256, row counts,
+dropped columns and `reviewed_by: owner` next to it.
+
+The checks reduce what can leak, but they do not prove a report is anonymous: a rare referring domain can still
+point to a person. The owner's review is the control.
 
 ## 4. Google Search Console
 
@@ -176,7 +252,7 @@ A copied command cannot be told apart from a command that was run, so it would a
   so statistics can never cause a deployment.
 - **Credentials:** the collect job alone holds AWS credentials, for 15 minutes, from a role trusted only for
   environment `site-stats` in this repository. The job that can write to the repository holds none.
-- **Proportionality:** four free metrics and four monthly exports. Browser, operating system and US-state
+- **Proportionality:** five free metric series and four monthly exports. Browser, operating system and US-state
   breakdowns are available but not kept unless a question needs them.
 
 ## 8. IAM requirements and limitations
@@ -200,55 +276,149 @@ If that is unacceptable, the alternative is a separate AWS account for the site.
 Not used: `GetMetricStatistics` (no resource types at all, and one metric per call) and `ListMetrics` (not
 needed: the query names its metrics).
 
+**Checks in the repository:**
+
+- `iam/simulate.py` has 13 cases for the role, run against the rendered policy with a non-root caller:
+  - allowed: `GetMetricData` in us-east-1;
+  - denied: other regions, `GetMetricStatistics`, `ListMetrics`, `PutMetricData`, alarms, logs, website
+    objects, Terraform state, CloudFront reads and invalidation, IAM and STS.
+- `tests/test_iam_tools.py` checks the same cases offline against the policy text, with a minimal evaluator
+  that is not IAM.
+- `scripts/inventory_aws.py` recognises the role from its trust policy: exact provider ARN,
+  `sts:AssumeRoleWithWebIdentity`, and a `sub` of this repository's `site-stats` environment. With
+  `--github-sub-prefix` it also checks the immutable IDs. The role's name alone is never evidence.
+- `docs/decommission.md` lists it.
+
 ## Costs
 
 - **CloudWatch:** default CloudFront metrics are free. `GetMetricData` is always charged, outside the free tier,
-  per 1,000 metrics requested ([pricing](https://aws.amazon.com/cloudwatch/pricing/)). The workflow requests 4 metrics a day, about 120 a
-  month; at the long-standing published rate of $0.01 per 1,000 that is well under one cent (check the pricing
-  page before relying on the figure).
+  per metric requested in each call ([pricing](https://aws.amazon.com/cloudwatch/pricing/)). One call a day
+  requests 5 metric series, and pagination is off, so a month is about 150 metrics; at the long-standing
+  published rate of $0.01 per 1,000 that is well under one cent (check the pricing page before relying on the
+  figure). A 60-day backfill is still one call of 5.
 - **GitHub Actions:** free for public repositories.
 - **Console reports and exports, Search Console:** free.
 - **Not proposed:** additional metrics (a monthly charge per metric, up to 8 per distribution) and logging.
 
 ## Owner-only steps
 
-Each needs the owner's approval and an administrative identity that is not the root user.
+PowerShell, from the repository root. Use a non-root administrative identity for AWS (`--profile <admin>`) and
+check it first; never the root user. Commands marked *(done)* were completed on 2026-12-12 and are kept for a
+rebuild.
 
-1. **Approve** the role, or decide to stay with console reports only.
-2. **Render** the policies outside the repository (the existing pinned render now also writes
-   `trust-stats.json` and `stats-policy.json`), optionally with `--validate` (Access Analyzer, read-only):
+**Required, in order:**
 
-   ```bash
-   python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json \
-       --region us-west-2 --github-sub-prefix "repo:OWNER@OWNER_ID/REPO@REPO_ID" --validate
+1. **Check the immutable OIDC subject prefix** (read-only):
+
+   ```powershell
+   gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub
+   # expect use_immutable_subject: true and sub_claim_prefix repo:Berman510@103206092/wintelefluxana-infra@1490854678
    ```
 
-3. **Create the role** (the only AWS change):
+2. **Render the policies outside the repository** (no AWS call; `outputs.json` is the saved `terraform output -json`):
 
-   ```bash
-   aws iam create-role --role-name wtfa-site-github-stats --max-session-duration 3600 \
-       --assume-role-policy-document file://../wtfa-iam-rendered/trust-stats.json --tags Key=Project,Value=wtfa-site
-   aws iam put-role-policy --role-name wtfa-site-github-stats --policy-name wtfa-site-stats \
-       --policy-document file://../wtfa-iam-rendered/stats-policy.json
+   ```powershell
+   $iam = "$HOME\wtfa-iam\stats"
+   python iam\render.py --out $iam --terraform-outputs "$HOME\wtfa-iam\outputs.json" --region us-west-2 `
+       --github-sub-prefix "repo:Berman510@103206092/wintelefluxana-infra@1490854678"
+   Get-Content "$iam\trust-stats.json", "$iam\stats-policy.json"
    ```
 
-4. **GitHub:** create environment `site-stats` (deployment branches: `master` only, no reviewers so the
-   schedule can run) with the variable `SITE_STATS_DISTRIBUTION_ID`. Set `SITE_STATS_ROLE_ARN` as a
-   **repository** variable: the job-level `if` that keeps the workflow off is evaluated before the
-   environment's variables are loaded, so an environment variable there leaves the job skipped.
-   `AWS_ACCOUNT_ID` is already a repository variable.
-5. **First run:** Actions -> Website statistics -> Run workflow, with `create_branch` ticked and `days` 60 to
-   start with two months of history.
-6. **Monthly:** export the four console reports for the previous month, review them, and add them:
+   Optional, with a non-root caller: `python iam\simulate.py --rendered $iam`. This needs the other rendered
+   files too, and `iam:SimulateCustomPolicy`.
 
-   ```bash
-   git worktree add ../wtfa-site-stats site-stats
-   python3 tools/site-stats/site_stats.py import --report popular-objects --from 2026-12-01 --to 2026-12-31 \
-       --csv ~/Downloads/popular-objects.csv --data-dir ../wtfa-site-stats
+3. **Create the role and its inline policy** *(done)*. Nothing else:
+
+   ```powershell
+   aws sts get-caller-identity --profile <admin> --query Arn --output text   # must not end in :root
+   aws iam create-role --profile <admin> --role-name wtfa-site-github-stats --max-session-duration 3600 `
+       --assume-role-policy-document "file://$iam/trust-stats.json" --tags Key=Project,Value=wtfa-site
+   aws iam put-role-policy --profile <admin> --role-name wtfa-site-github-stats --policy-name wtfa-site-stats `
+       --policy-document "file://$iam/stats-policy.json"
    ```
 
-   Then commit and push the branch.
-7. **Search Console:** add a URL-prefix property for `https://wtfa.bermanoc.net/`, choose the HTML tag method,
-   and add the tag to `site/index.html` in a pull request; publish; verify.
-8. **Removal**, if ever: delete the role (`aws iam delete-role-policy`, then `aws iam delete-role`), the
-   `site-stats` environment and variables, and the branch.
+   Verify: `aws iam list-role-policies` shows only `wtfa-site-stats`, `list-attached-role-policies` shows none,
+   and `get-role-policy` matches the rendered file.
+
+4. **Create the protected environment** *(done)*, deployments from `master` only:
+
+   ```powershell
+   '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+       gh api -X PUT repos/Berman510/wintelefluxana-infra/environments/site-stats --input -
+   gh api -X POST repos/Berman510/wintelefluxana-infra/environments/site-stats/deployment-branch-policies `
+       -f name=master -f type=branch
+   ```
+
+5. **Set the environment variables.** `SITE_STATS_DISTRIBUTION_ID` is done. `AWS_ACCOUNT_ID` is already a
+   repository variable.
+
+   ```powershell
+   gh variable set SITE_STATS_ROLE_ARN --env site-stats --body "arn:aws:iam::321447295215:role/wtfa-site-github-stats"
+   gh variable set SITE_STATS_DISTRIBUTION_ID --env site-stats --body "<distribution ID>"
+   gh variable delete SITE_STATS_ROLE_ARN   # the repository-level copy from the first test, no longer used
+   gh variable list --env site-stats
+   ```
+
+6. **Enable collection last**, then run the 60-day backfill once:
+
+   ```powershell
+   gh variable set SITE_STATS_ENABLED --body true
+   gh workflow run site-stats.yml --ref master -f create_branch=true -f days=60
+   gh run list --workflow site-stats.yml --limit 1
+   ```
+
+7. **Verify the results:** the run's Preflight, Collect and Persist jobs succeed; then:
+
+   ```powershell
+   git fetch origin site-stats
+   git show origin/site-stats:data/metadata.json
+   git show origin/site-stats:README.md
+   ```
+
+   Check that `last_day` is yesterday (UTC), `days_by_status` lists any gaps, and the request totals look
+   plausible next to the CloudFront console's usage report.
+
+8. **Protect the branch:** forbid deletion and force pushes, but allow ordinary commits from the workflow:
+
+   ```powershell
+   @'
+   {"name":"site-stats","target":"branch","enforcement":"active",
+    "conditions":{"ref_name":{"include":["refs/heads/site-stats"],"exclude":[]}},
+    "rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}
+   '@ | gh api -X POST repos/Berman510/wintelefluxana-infra/rulesets --input -
+   ```
+
+   Do not add "require a pull request" or "restrict updates": the workflow pushes commits directly.
+
+**Optional:**
+
+- **Monthly imports** (preview, review, then write):
+
+  ```powershell
+  git worktree add ..\wtfa-site-stats site-stats
+  python tools\site-stats\site_stats.py import --report top-referrers --from 2026-12-01 --to 2026-12-31 `
+      --csv "$HOME\Downloads\top-referrers.csv"
+  # read the preview; then
+  python tools\site-stats\site_stats.py import --report top-referrers --from 2026-12-01 --to 2026-12-31 `
+      --csv "$HOME\Downloads\top-referrers.csv" --data-dir ..\wtfa-site-stats --write --owner-reviewed
+  git -C ..\wtfa-site-stats add data; git -C ..\wtfa-site-stats commit -m "Import top referrers, December 2026"
+  git -C ..\wtfa-site-stats push origin site-stats
+  ```
+
+- **Search Console:** add a URL-prefix property for `https://wtfa.bermanoc.net/`, choose the HTML tag method,
+  and add the tag to `site/index.html` in a pull request; publish; verify.
+
+**Disable or remove:**
+
+- **Pause:** `gh variable set SITE_STATS_ENABLED --body false`. Runs then end with the "intentionally disabled"
+  notice.
+- **Remove:**
+
+  ```powershell
+  gh variable delete SITE_STATS_ENABLED
+  gh api -X DELETE repos/Berman510/wintelefluxana-infra/environments/site-stats
+  aws iam delete-role-policy --profile <admin> --role-name wtfa-site-github-stats --policy-name wtfa-site-stats
+  aws iam delete-role --profile <admin> --role-name wtfa-site-github-stats
+  ```
+
+  Then delete the branch ruleset, and the branch itself if its history is no longer wanted.

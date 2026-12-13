@@ -84,6 +84,7 @@ one-time step; until then it may not exist. §4.1 handles it either way.
 export AWS_PROFILE=<ADMIN_PROFILE>         # administrative identity, never a wtfa-site-* role
 export AWS_PAGER=""
 export ACCOUNT_ID=<ACCOUNT_ID>
+export SUB_PREFIX="$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)"
 export ZONE_ID=<ZONE_ID>                   # public bermanoc.net zone, verified in 2.1
 export REGION=us-west-2                    # website bucket and state bucket region
 export SITE_HOST=wtfa.bermanoc.net         # not HOSTNAME: bash already sets that variable
@@ -259,8 +260,15 @@ not output. That means an orphan or drift: read §5 and §6 first.
 
 ### 2.4 Record the inventory
 
+`SUB_PREFIX` is the immutable OIDC subject prefix (`gh api repos/OWNER/REPO/actions/oidc/customization/sub`,
+field `sub_claim_prefix`). With it, a role is `confirmed` only when its trust policy names this repository by
+its immutable owner and repository IDs and one of its environments (`production-plan`, `production`,
+`production-publish`, `site-stats`). A `wtfa-site-` name alone never makes a role this project's, and the
+GitHub OIDC provider is preserved whenever any role not proven to be this project's trusts it, or a trust
+policy cannot be read. This is a structural reading of the policies, not a full IAM evaluation.
+
 ```bash
-scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --pretty > "$WORK/inventory-before.json"
+scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --github-sub-prefix "$SUB_PREFIX" --pretty > "$WORK/inventory-before.json"
 "$py" -c 'import json,sys; d=json.load(open(sys.argv[1])); [print(r["ownership"].ljust(10), r["type"], r["id"]) for r in d["resources"]]; print("preserve:", [p["id"] for p in d["preserve"]]); print("errors:", d["errors"])' "$WORK/inventory-before.json"
 ```
 
@@ -547,7 +555,7 @@ contains `wtfa`.** Use §6.2 only after you have proved ownership.
 
 ```bash
 # 1. Inventory script (S3, CloudFront, ACM, Route 53, IAM, OIDC, Budgets, CloudWatch, CloudFormation, tags)
-scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --pretty > "$WORK/inventory-orphans.json"
+scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --github-sub-prefix "$SUB_PREFIX" --pretty > "$WORK/inventory-orphans.json"
 
 # 2. Tag API (covers only taggable, supported resource types; untagged leftovers are not listed)
 for r in "$REGION" us-east-1; do
@@ -882,7 +890,7 @@ PY
 aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,Aliases.Items]' --output text   # unrelated distributions still there
 nslookup "$SITE_HOST"                                           # NXDOMAIN once negative caching expires
 
-scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --pretty > "$WORK/inventory-after.json"
+scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --github-sub-prefix "$SUB_PREFIX" --pretty > "$WORK/inventory-after.json"
 "$py" -c 'import json,sys; d=json.load(open(sys.argv[1])); print("resources:", d["resources"]); print("errors:", d["errors"])' "$WORK/inventory-after.json"
 ```
 
