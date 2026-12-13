@@ -1,5 +1,6 @@
 # Daily aggregate website statistics, kept on the site-stats branch (tools/site-stats, docs/website-statistics.md).
-# Off until the owner creates the read-only role and sets the SITE_STATS_* variables: the job is skipped, not failed.
+# Off until the owner creates the read-only role and sets the SITE_STATS_ROLE_ARN repository variable (a job-level
+# `if` cannot see environment variables): the job is skipped, not failed.
 # Reads CloudFront's free CloudWatch metrics only; no access logs, visitor data or third-party service.
 name: Website statistics
 
@@ -84,7 +85,7 @@ jobs:
           obs="$RUNNER_TEMP/observation/observation.json"
           tool="$GITHUB_WORKSPACE/source/tools/site-stats/site_stats.py"
           mkdir stats && cd stats
-          git init -q
+          git init -q --object-format=sha256   # this repository uses SHA-256 object IDs
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -95,7 +96,7 @@ jobs:
               auth fetch -q --depth=1 origin +refs/heads/site-stats:refs/remotes/origin/site-stats
               git checkout -q -B site-stats origin/site-stats
               git clean -qfdx
-            elif [ "$status" -eq 2 ] && [ "$CREATE_BRANCH" = true ] && [ "$attempt" -eq 1 ]; then
+            elif [ "$status" -eq 2 ] && [ "$CREATE_BRANCH" = true ]; then
               echo "Creating the site-stats branch (no history shared with the code)"
               git checkout -q --orphan site-stats
             elif [ "$status" -eq 2 ]; then
@@ -120,7 +121,7 @@ jobs:
               echo "Pushed $(git rev-parse --short HEAD)"
               exit 0
             fi
-            echo "::warning::Push rejected (the branch moved): merging again on top of it (attempt $attempt)"
+            echo "::warning::Push failed (attempt $attempt): fetching the branch again and merging on top of it"
             sleep $((attempt * 5))
           done
           echo "::error::Could not push after 3 attempts; the observation is kept as an artifact for 7 days."

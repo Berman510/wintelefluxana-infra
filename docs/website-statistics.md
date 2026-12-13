@@ -4,9 +4,9 @@ How the project learns which documentation is useful, how people find WTFA and w
 without tracking anyone. The public statement is the site's [privacy page](../site/privacy.html); this file is
 the method behind it.
 
-Status, 2026-12-12: **evaluated, nothing enabled.** The collector, its tests, the workflow and the proposed IAM
-policy are in the repository. The workflow is skipped until the owner creates the role and sets the variables
-([owner steps](#owner-only-steps)). No AWS resource, IAM, logging or DNS change has been made.
+Status, 2026-12-13: **enabled.** The owner approved the role `wtfa-site-github-stats` (created 2026-12-12 with
+exactly the rendered trust and inline policy, tag `Project=wtfa-site`), the `site-stats` environment and the
+variables. The first run read 60 days. No logging or DNS change has been made.
 
 Facts about AWS and Google below come from their documentation, read on 2026-12-12 (links inline). No AWS call
 was made for this evaluation.
@@ -233,8 +233,10 @@ Each needs the owner's approval and an administrative identity that is not the r
    ```
 
 4. **GitHub:** create environment `site-stats` (deployment branches: `master` only, no reviewers so the
-   schedule can run). Set `SITE_STATS_ROLE_ARN` and `SITE_STATS_DISTRIBUTION_ID` as variables, and
-   `AWS_ACCOUNT_ID` too if it is only defined on the production environments.
+   schedule can run) with the variable `SITE_STATS_DISTRIBUTION_ID`. Set `SITE_STATS_ROLE_ARN` as a
+   **repository** variable: the job-level `if` that keeps the workflow off is evaluated before the
+   environment's variables are loaded, so an environment variable there leaves the job skipped.
+   `AWS_ACCOUNT_ID` is already a repository variable.
 5. **First run:** Actions -> Website statistics -> Run workflow, with `create_branch` ticked and `days` 60 to
    start with two months of history.
 6. **Monthly:** export the four console reports for the previous month, review them, and add them:
