@@ -343,6 +343,10 @@ def weekly(rows: list[dict]) -> list[dict]:
         wk["error_5xx_pct"] = pct(wk["est_5xx_responses"], wk["requests"]) if errors_complete else ""
         if not errors_complete:
             wk["est_4xx_responses"] = wk["est_5xx_responses"] = ""
+        if not wk["days_with_requests"]:
+            wk["requests"] = ""  # no known day: unknown, not zero
+        if not wk["days_with_bytes"]:
+            wk["bytes_downloaded"] = ""
         wk["complete"] = "yes" if complete else "no"
         out.append(wk)
     return out
@@ -530,8 +534,8 @@ def render(root: Path, days: dict[str, dict]) -> None:
                "## Recent weeks (UTC)", "",
                "| Week | Complete | Days with requests | Requests | Bytes | Est. 4xx % | Est. 5xx % |",
                "|---|---|---:|---:|---:|---:|---:|"]
-    summary += [f"| {w['week']} | {w['complete']} | {w['days_with_requests']} | {w['requests']} | "
-                f"{w['bytes_downloaded']} | {w['error_4xx_pct'] or '-'} | {w['error_5xx_pct'] or '-'} |"
+    summary += [f"| {w['week']} | {w['complete']} | {w['days_with_requests']} | {w['requests'] if w['requests'] != '' else '-'} | "
+                f"{w['bytes_downloaded'] if w['bytes_downloaded'] != '' else '-'} | {w['error_4xx_pct'] or '-'} | {w['error_5xx_pct'] or '-'} |"
                 for w in reversed(weeks[-8:])]
     summary += ["", "Partial weeks show sums over the days that have values; see `days_with_*` in "
                     "`data/weekly.csv`. Files: `data/daily.csv` and `data/daily.json` (one row per UTC day), "

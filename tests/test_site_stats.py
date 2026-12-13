@@ -225,6 +225,14 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((w50["week"], w50["complete"], w50["days_with_requests"]), ("2026-W50", "yes", 7))
         self.assertNotEqual(w50["error_4xx_pct"], "")
 
+    def test_weeks_without_known_days_are_blank_not_zero(self):
+        o = observe(3, now=dt.datetime(2026, 12, 13, 7, tzinfo=UTC))
+        drop = {q: [t for t in o["series"][q]] for q in ("req_day", "bytes_day")}
+        empty = observe(3, now=dt.datetime(2026, 12, 13, 7, tzinfo=UTC), drop=drop)
+        (wk,) = ss.weekly(ss.rows_with_gaps(ss.merge({}, empty)))
+        self.assertEqual((wk["days_with_requests"], wk["requests"], wk["bytes_downloaded"]), (0, "", ""))
+        self.assertIn(",0,,0,,", ss.to_csv(ss.WEEKLY_FIELDS, [wk]))
+
 
 class BranchTests(unittest.TestCase):
     def setUp(self):
