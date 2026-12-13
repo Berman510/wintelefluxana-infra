@@ -16,23 +16,27 @@
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#now">Released now</a><a href="#next">Next up</a><a href="#later">Later</a><a href="#v2">WTFA 2.0</a><a href="#not-planned">Not planned</a><a href="#website">This website</a></aside><article class="prose">
 
 <h2 id="now">Released now</h2>
-<p>The current release is <b data-release="version">v1.12.1</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>. Recently released:</p>
+<p>The current release is <b data-release="version">v1.13.0</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>. Recently released:</p>
 <!-- wtfa:generated roadmap.recent -->
 <ul>
-<li><b>Choosing what the uninstaller removes</b> (1.12.0, first on the previous Next up list): frame capture, the local database and dashboard, their history, reports, and HWiNFO when the installer installed it, each kept or removed. What is kept is recorded, so running the uninstaller again removes it and installing again takes it over (<a href="/get-started.html#upgrade">uninstall options</a>).</li>
+<li><b>The tray for every user</b> (1.13.0): everyone who signs in to the PC can get the tray, with pausing, benchmarks and diagnostics exports for each; actions that need administrator rights still ask (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.13.0/docs/tray.md#for-every-user">tray for every user</a>).</li>
+<li><b>Graph lines break where nothing was collected</b> (1.12.3): PC off or asleep, collection paused, outages, instead of a straight line across. The benchmark table says <code>not recorded</code> for a start that older versions did not save (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.13.0/docs/dashboard.md">dashboard guide</a>).</li>
+<li><b>A safer uninstaller</b> (1.12.2): it removes only what it can show is WTFA's, and offers HWiNFO for removal only while the copy the installer installed is unchanged (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.13.0/docs/installation.md#uninstall">uninstall</a>).</li>
 <li><b>The install on this PC first</b> (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one.</li>
 </ul>
 <!-- /wtfa:generated roadmap.recent -->
 
 <h2 id="next">Next up</h2>
 <!-- wtfa:generated roadmap.next -->
-<p>In priority order, as of the application's roadmap for 1.12.1:</p>
+<p>In priority order, as of the application's roadmap for 1.13.0:</p>
 <ol class="steps">
-<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.13.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.</p></li>
-<li><p><b>Keeping the pinned downloads current:</b> a weekly check of Telegraf, InfluxDB, Grafana, the HWiNFO plugin and PresentMon against their latest releases.</p></li>
+<li><p><b>A documented reset for a forgotten local Grafana <code>admin</code> password.</b></p></li>
+<li><p><b>More recovery checks for install and upgrade failures</b>, each with a test of what goes wrong.</p></li>
+<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.14.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.</p></li>
+<li><p><b>Keeping the pinned downloads current:</b> a weekly check of the pinned components for known vulnerabilities and newer releases (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.13.0/docs/security-scanning.md">security scanning</a>).</p></li>
 <li><p><b>A visual view of the PC:</b> the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.</p></li>
 <li><p><b>Tray without the administrator prompt</b> for pausing: a proof of concept first.</p></li>
-<li><p><b>WTFA 2.0</b> without HWiNFO as a requirement (<a href="#v2">below</a>).</p></li>
+<li><p><b>WTFA 2.0</b> without HWiNFO as a requirement, then Linux in 2.x (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.13.0/docs/roadmap.md#20-plan">2.0 plan</a>).</p></li>
 </ol>
 <!-- /wtfa:generated roadmap.next -->
 
@@ -41,10 +45,8 @@
 <!-- wtfa:generated roadmap.later -->
 <ul>
 <li>Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.</li>
-<li><b>Two dashboard fixes found while taking the website screenshots:</b> the Benchmark sessions table leaves Start empty for a short session, and graph lines are drawn straight across off, asleep and paused regions instead of breaking there.</li>
-<li><b>A documented way to reset a forgotten local Grafana <code>admin</code> password.</b></li>
-<li><b>Measuring the effect of collection on frame rates</b> during a real game.</li>
 <li>Better dashboards for several PCs at once.</li>
+<li><b>Measuring the effect of collection on frame rates</b> during a real game (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.13.0/docs/performance.md">performance</a>).</li>
 <li>A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.</li>
 </ul>
 <!-- /wtfa:generated roadmap.later -->
