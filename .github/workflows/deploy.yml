@@ -200,3 +200,11 @@ jobs:
           allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
       - name: Publish site, verify the live revision (restores the previous revision on failure)
         run: python3 scripts/publish.py
+      - name: Record the application content this revision was verified against
+        run: |
+          {
+            echo "### Application content"
+            echo '```json'
+            cat content/app-content.lock.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

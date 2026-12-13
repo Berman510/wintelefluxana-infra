@@ -53,6 +53,18 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def content_provenance(revision: str, repo: str | Path = ".") -> str:
+    """The application release and content snapshot the live revision's pages were verified against."""
+    try:
+        lock = json.loads(subprocess.run(["git", "-C", str(repo), "show", f"{revision}:content/app-content.lock.json"],
+                                         check=True, capture_output=True, text=True).stdout)
+    except (subprocess.CalledProcessError, ValueError):
+        return "Live revision records no application content lock (published before tools/site-sync)."
+    return (f"Live content is verified against wintelefluxana {lock['app_version']} ({lock['origin']}; "
+            f"{lock['content_release']} from {lock['source_commit'] or 'an unresolved commit'}; "
+            f"archive {lock['archive_sha256'] or 'none'}; content {lock['content_sha256']}).")
+
+
 def http_fetch(url: str, timeout: float = 20) -> Response:
     opener = urllib.request.build_opener(_NoRedirect)
     req = urllib.request.Request(url, headers={"User-Agent": "wtfa-deploy-smoke-test", "Accept-Encoding": "identity"})
@@ -153,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                         f"{expected['revision']}'s site/.")
                 manifest = expected
                 print(f"Live revision {expected['revision']} is a commit on this branch; expecting its site/ files.")
+                print(content_provenance(expected["revision"]))
         else:
             require(bool(a.manifest), "Give MANIFEST_JSON or --live.")
             with open(a.manifest, encoding="utf-8") as fh:

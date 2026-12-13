@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Keep the application version shown on the website equal to the latest published release.
+"""Compare the application version the website is verified against with the latest published release.
 
 The site shows the version in elements marked data-release="version" (text, or the content attribute of a
-<meta>). This compares them with the latest release of the application repository, found by following
-https://github.com/<repo>/releases/latest (no token).
+<meta>). They must equal the version recorded in content/app-content.lock.json: the release the site's content
+was verified against (by tools/site-sync, or by hand). This compares that with the latest release of the
+application repository, found by following https://github.com/<repo>/releases/latest (no token).
 
 When the site is behind, it also lists which pages may need review: the application files that changed between
 the release the site shows and the latest one (GitHub's public compare API, unauthenticated, read-only), matched
 against the source map in docs/website-content.md. The list is a reading aid; the exit code does not depend on it.
 
   python3 scripts/check_release_version.py           # exit 1 when the site is behind (CI, daily schedule)
-  python3 scripts/check_release_version.py --write   # update every marker to the latest release
-  python3 scripts/check_release_version.py --offline # only check that the markers agree (no network)
+  python3 scripts/check_release_version.py --write   # set every marker to the verified version in the lock
+  python3 scripts/check_release_version.py --offline # markers agree with each other and the lock (no network)
   python3 scripts/check_release_version.py --changes 1.11.0 1.12.1   # only list the pages to review
 """
 from __future__ import annotations
@@ -28,6 +29,12 @@ from pathlib import Path
 REPO = "Berman510/wintelefluxana"
 SITE = Path(__file__).resolve().parents[1] / "site"
 CONTENT_DOC = Path(__file__).resolve().parents[1] / "docs" / "website-content.md"
+LOCK = Path(__file__).resolve().parents[1] / "content" / "app-content.lock.json"
+
+
+def verified_version(lock: Path = LOCK) -> str:
+    """The application version the website content is verified against."""
+    return json.loads(lock.read_text(encoding="utf-8"))["app_version"]
 TEXT_MARKER = re.compile(r'(data-release="version">v?)(\d+\.\d+\.\d+)(<)')
 META_MARKER = re.compile(r'(content=")(\d+\.\d+\.\d+)("\s+data-release="version")')
 TAG = re.compile(r"/releases/tag/v?(\d+\.\d+\.\d+)$")
@@ -148,21 +155,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Release version markers disagree: {sorted(shown)}", file=sys.stderr)
         if not a.write:
             return 1
+    verified = verified_version()
+    if a.write:
+        changed = write(verified)
+        print(f"Set the release version to the verified {verified} in: {', '.join(changed) or 'nothing (already current)'}")
+        return 0
+    if shown != {verified}:
+        print(f"The site shows release {sorted(shown)} but its content is verified against {verified} "
+              "(content/app-content.lock.json). Run python3 scripts/check_release_version.py --write.", file=sys.stderr)
+        return 1
     if a.offline:
-        print(f"Site shows release {shown.pop()} consistently.")
+        print(f"Site shows release {verified} consistently, the version its content is verified against.")
         return 0
     latest = latest_release()
-    if a.write:
-        changed = write(latest)
-        print(f"Set the release version to {latest} in: {', '.join(changed) or 'nothing (already current)'}")
-        return 0
-    if shown != {latest}:
-        print(f"The site shows release {sorted(shown)[0]} but the latest release is {latest}. Run "
-              "python3 scripts/check_release_version.py --write and review the release notes against "
-              "docs/website-content.md.", file=sys.stderr)
-        print(report_changes(sorted(shown)[0], latest))
+    if verified != latest:
+        print(f"The site's content is verified against {verified}; the latest release is {latest}. The content sync "
+              "(.github/workflows/site-sync.yml) opens a pull request when the release publishes website content; "
+              "otherwise update the pages by hand (docs/website-content.md).", file=sys.stderr)
+        print(report_changes(verified, latest))
         return 1
-    print(f"Site shows the latest release, {latest}.")
+    print(f"Site content is verified against the latest release, {latest}.")
     return 0
 
 
