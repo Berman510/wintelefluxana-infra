@@ -1,14 +1,16 @@
 {
  "app_version": "1.12.1",
- "content_commit": "3e926f6c862fadd56b96a663f95fe41fc71ab24f",
- "content_ref": "v1.12.1",
+ "archive_sha256": null,
+ "content_release": "v1.12.1",
  "content_revision": 0,
- "content_sha256": "d8a35404510fcfd9060ae98a194ba0ad880c53623e4c2b453fe2a94fa21b2f49",
+ "content_schema": 1,
+ "content_sha256": "112935c51d8e2be2d1b7689efb2c5a01569d34ac2a664d9dc49be9182d717816",
  "manifest_sha256": null,
- "note": "Converted from the pages reviewed against 1.12.1 (#15). The application does not publish website content yet; until it does, edit content/app/site-content.json by hand and run tools/site-sync/site_sync.py render.",
+ "note": "Converted from the pages reviewed against 1.12.1 (#15). Releases before 1.13.0 publish no website content; until one does, edit content/app/content.json by hand and run tools/site-sync/site_sync.py render.",
  "origin": "manual",
  "release_commit": "3e926f6c862fadd56b96a663f95fe41fc71ab24f",
  "release_tag": "v1.12.1",
  "schema": 1,
+ "source_commit": "3e926f6c862fadd56b96a663f95fe41fc71ab24f",
  "source_repository": "Berman510/wintelefluxana"
 }

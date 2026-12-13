@@ -238,8 +238,8 @@ Update all of these in one PR:
   workflows/release-version.yml  daily reminder when the site is verified against an older app release
   workflows/site-sync.yml    every 30 min: propose app website content as one pull request (no AWS)
 content/
-  app-content.lock.json      app release and content hashes the site is verified against
-  app/site-content.json      app-owned website content (contract: docs/website-content-contract.md)
+  app-content.lock.json      app release, source commit and archive hash the site is verified against
+  app/content.json           app-owned website content (contract: docs/website-content-contract.md)
 security/
   components.json            inventory of every pinned tool, provider and action
   vulnerability-exceptions.json  accepted advisories (expiring)

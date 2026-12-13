@@ -41,7 +41,7 @@ Last updated: 2026-12-12.
    (it can read every CloudWatch metric in us-east-1, not only the site's); if approved, create it and run the
    workflow once. Start the monthly console exports either way, and decide on Search Console (HTML tag).
 5. **Website content contract adoption** ([website-content-contract.md](website-content-contract.md)): the
-   application publishes `website/manifest.json` and `website/site-content.json` with its releases; the
+   application attaches the attested `website-content-X.Y.Z` assets to its releases (application PR #52, from 1.13.0); the
    owner enables pull request creation for workflows, and the first sync pull request is reviewed against the
    release. Then retire the daily *Site release version* reminder, and move further high-churn content into the
    contract one region at a time (uninstall options, troubleshooting exit codes, FAQ answers about versions),

@@ -1,185 +1,187 @@
-# Website content contract (version 1)
+# Website content contract
 
-The contract between the application repository (`Berman510/wintelefluxana`), which owns released product
-information, and this repository, which renders, validates, hosts and publishes the website. The application
-publishes structured, website-ready text with each release; [`tools/site-sync`](../tools/site-sync/site_sync.py)
-verifies it and renders it into the existing pages. Neither repository runs the other's code.
+How product information reaches the website without anyone rewriting pages after each release.
 
-Status, 2026-12-13: **proposed**. This repository implements the consumer. No application release publishes the
-files yet, so the sync reports "contract not adopted" and the content in `content/app/site-content.json` is
-maintained here by hand, as before (see [website-content.md](website-content.md)).
+- **The application repository** (`Berman510/wintelefluxana`) owns released product information and publishes
+  it with every release.
+- **This repository** verifies it, renders it into its own pages with its own templates, and hosts and
+  publishes the site.
 
-## What the application publishes
+Neither repository runs the other's code or holds credentials for it.
 
-Two files, committed in the application repository and therefore part of every release tag:
+The producer side is the application's `docs/website-content.md` (application PR #52). The consumer side is
+[`tools/site-sync`](../tools/site-sync/site_sync.py) and [`.github/workflows/site-sync.yml`](../.github/workflows/site-sync.yml).
 
-| File | Content |
+Status, 2026-12-13: both sides are **proposed, not merged**. Releases before 1.13.0 publish nothing: the sync
+reports "no website content assets" and changes nothing. Until then, the content in
+[`content/app/content.json`](../content/app/content.json) is maintained here by hand.
+
+## What a release publishes
+
+From 1.13.0, three release assets, built by the application's release workflow:
+
+| Asset | Content |
 |---|---|
-| `website/manifest.json` | The list of website files with their sizes and SHA-256 hashes |
-| `website/site-content.json` | The content itself (schema below) |
+| `website-content-X.Y.Z.manifest.json` | Identity, source commit, content schema, the archive's hash and every file's path, hash, size and media type, screenshot provenance and review state, documentation base URL |
+| `website-content-X.Y.Z.zip` | Under `website-content/`: `content.json`, `content.schema.json`, `derived.json`, `README.md`, `LICENSE`, the docs and screenshots `content.json` names. Nothing else |
+| `website-content-X.Y.Z.zip.sha256` | `<sha256>  website-content-X.Y.Z.zip` |
 
-Optionally, the manifest also lists screenshots in `docs/images/*.png`, so changed screenshots are reported by
-hash. They are not copied into the site automatically.
+The manifest and the ZIP carry the release's build-provenance attestation.
 
-### `website/manifest.json`
-
-```json
-{
-  "schema": "wtfa-website-manifest/1",
-  "app_version": "1.13.0",
-  "content_revision": 0,
-  "files": [
-    {"path": "website/site-content.json", "sha256": "<64 lowercase hex>", "size": 6120},
-    {"path": "docs/images/install-wizard.png", "sha256": "<64 lowercase hex>", "size": 29384}
-  ]
-}
-```
-
-- `app_version` equals the release (`src/VERSION`), and `content_revision` is 0 at a release tag (see
-  [documentation-only updates](#documentation-only-updates)).
-- `files` must list `website/site-content.json`. Other entries may only be `docs/images/<lowercase name>.png`.
-  No other paths, no duplicates, at most 64 entries.
-- Limits: the content file at most 512 KiB, each image at most 5 MiB, 40 MiB in total, the manifest at most 64 KiB.
-- Unknown keys are refused, so a later schema needs a new version string. The consumer then supports both
-  versions before the producer switches.
-
-### `website/site-content.json`
+`content.json` (content schema 1) holds the application's product facts, each with a source quote that its CI
+checks against the code. This site renders two sections from it, in this shape:
 
 ```json
 {
-  "schema": "wtfa-website-content/1",
-  "app_version": "1.13.0",
+  "schema": 1,
   "roadmap": {
-    "recent": ["**Choosing what the uninstaller removes** (1.12.0): ... ([uninstall options](/get-started.html#upgrade))."],
-    "next":   ["**A local install next to an existing InfluxDB or Grafana** (planned for 1.13.0). ..."],
-    "later":  ["Better dashboards for several PCs at once."]
+    "recent": [{"text": "**Choosing what the uninstaller removes** (1.12.0): ...", "source": {"file": "docs/roadmap.md", "quote": "..."}}],
+    "next":   [{"text": "...", "source": {"file": "docs/roadmap.md", "quote": "..."}}],
+    "later":  [{"text": "...", "source": {"file": "docs/roadmap.md", "quote": "..."}}]
   },
   "compatibility": {
-    "pc":       [{"item": "AMD Ryzen CPU", "level": "ok", "label": "Tested on real hardware", "notes": "The author's gaming PC."}],
-    "software": [{"item": "Windows 10, x64", "level": "none", "label": "Expected, untested", "notes": "..."}],
-    "stack":    [{"item": "InfluxDB 2.x server", "level": "partial", "label": "Automated tests", "notes": "Tested with 2.10.1."}]
+    "pc":       [{"item": "AMD Ryzen CPU", "level": "ok", "label": "Tested on real hardware", "notes": "...", "source": {"file": "docs/operations.md", "quote": "..."}}],
+    "software": [],
+    "stack":    []
   }
 }
 ```
 
-The current website text in this format is [`content/app/site-content.json`](../content/app/site-content.json):
-the starting point for the application's copy.
-
-**Where each part appears:**
-
 | Field | Rendered as |
 |---|---|
 | `roadmap.recent` | Roadmap, "Released now": the list after "Recently released" |
-| `roadmap.next` | Roadmap, "Next up": a numbered list, in priority order; the introduction names `app_version` |
+| `roadmap.next` | Roadmap, "Next up": a numbered list in priority order; the introduction names the release |
 | `roadmap.later` | Roadmap, "Later": the list after "Agreed, not scheduled" |
 | `compatibility.pc` / `.software` / `.stack` | Hardware compatibility: the three tables' rows |
-| `app_version` | Every release version marker on the site (`data-release="version"`) |
+| the manifest's `appVersion` | Every release version marker on the site (`data-release="version"`) |
 
-**Rules for the text:**
+**Rules for those sections:**
 
-- Write for the website's readers: first-time Windows users. Describe **released behavior only**, and say
-  "planned" for planned work. The rules in [website-content.md](website-content.md#rules-for-site-content) apply.
-- Each item is one line of text. Allowed inline markup: `**bold**`, `` `code` ``, and `[text](target)`.
-  - Allowed link targets: site pages (`/get-started.html#upgrade`), anchors on the same page (`#v2`), and
-    `https://github.com/Berman510/wintelefluxana/...`.
-  - Everything else is escaped and shown as text. Raw HTML does not render.
-  - Refused: other link targets, unbalanced or stray markup characters, line breaks, control characters,
-    bidirectional overrides, empty items.
-- `level` is one of `ok` (tested), `partial` (automated tests, or recorded or synthetic data) or `none`
-  (untested or expected). `label` is the short visible status text, without links.
-- Lists: 1 to 40 items. Tables: 1 to 60 rows. Each text field is at most 2,000 characters (items 200, labels 60).
+- **Items.** A list item is a string, or an object with `text` (other fields such as `source` are allowed and
+  not rendered). Lists hold 1 to 40 items and tables 1 to 60 rows.
+- **Text.** One line, at most 2,000 characters (items 200, labels 60). Write for first-time Windows users:
+  released behaviour only, and planned work said to be planned.
+- **Inline markup.** Only `**bold**`, `` `code` `` and `[text](target)`.
+  - Allowed targets: application docs (`docs/x.md#anchor` or `README.md#anchor`), rendered against
+    `documentation.baseUrl` so they point at the documented release; `https://github.com/Berman510/wintelefluxana/...`;
+    and, for content maintained here, site paths (`/get-started.html#upgrade`) and `#anchors`.
+  - Raw HTML is escaped and shows as text.
+  - Refused: other targets, unbalanced or stray markup, line breaks, control characters, bidirectional
+    overrides, empty items.
+- **Compatibility levels.** `level` is `ok` (tested), `partial` (automated tests, or recorded or synthetic
+  data) or `none` (untested or expected). `label` is the short visible status text, without links.
+- **Additive changes.** New fields and sections keep the content schema number, so they are accepted and
+  ignored here. A renamed, removed or re-typed field means a new schema number, which this renderer refuses
+  until it supports it.
 
 ## How the website consumes it
 
 `.github/workflows/site-sync.yml` runs every 30 minutes (and by hand):
 
-1. **Find the latest stable release.**
-   - It reads the release list and takes the highest `vX.Y.Z` that is published, not a draft and not a
-     prerelease.
-   - GitHub's own "latest release" must agree; otherwise it stops.
+1. **Which release.**
+   - The highest `vX.Y.Z` release that is published, not a draft and not a prerelease. GitHub's own "latest
+     release" must agree; otherwise the run stops.
    - Unreleased `master` commits are never read.
-2. **Resolve and compare.** It resolves the tag to its exact commit. If the site is already synchronized to
-   that commit and content reference, it stops: about 5 API calls and no downloads.
-3. **Download and verify.**
-   - It downloads `website/manifest.json` at that commit. If there is none, the contract is not adopted for that
-     release, and the run reports it and stops.
-   - It validates the manifest, downloads only the listed files at the same commit, and checks each size and
-     SHA-256.
-   - It validates the content strictly. Any failure stops the run with nothing written.
-4. **Render and propose.** A second job re-validates the snapshot, then renders it with this repository's
-   templates into the marked regions (`<!-- wtfa:generated NAME -->`). Only these paths may change:
-   - `content/app-content.lock.json`
-   - `content/app/manifest.json` and `content/app/site-content.json`
-   - `site/index.html`, `site/roadmap.html` and `site/compatibility.html`
+   - The tag is resolved to its exact commit. If the lock already records that release and content release,
+     the run stops: 3 API requests and no downloads.
+2. **Download.** The three assets, from `https://github.com/Berman510/wintelefluxana/releases/download/<tag>/` only.
+   - **Missing assets:** a release without the manifest asset means the contract is not adopted for it
+     (before 1.13.0); the run reports that and stops.
+   - **Size:** each download must have the size the release lists, and every file has a size limit.
+   - **No token:** none is sent to the download host.
+3. **Verify.** Everything below must hold, or the run stops with nothing written and the last good content
+   kept:
+   - `gh attestation verify --repo Berman510/wintelefluxana --signer-workflow
+     Berman510/wintelefluxana/.github/workflows/release.yml` passes for the ZIP and for the manifest, on the exact
+     downloaded bytes.
+   - The manifest says: `schema` 1, `kind` `wintelefluxana-website-content`, a known `contentSchema`, `appVersion`
+     and `tag` of this release, `contentRevision` 0, and `sourceCommit` equal to the tag's commit.
+   - The ZIP's SHA-256 equals `archive.sha256` and the `.sha256` asset.
+   - The ZIP holds exactly the listed files under `website-content/`:
+     - nothing extra, and no `..`, absolute paths, links, executables, directories or encryption;
+     - each file's size and SHA-256 match.
 
-   It runs the site, content and secret checks, then opens or updates **one** pull request from the branch
+     It is read in memory and never extracted to disk.
+   - `content.json` has the two sections in the shape above.
+4. **Render and propose.** A second job re-validates the snapshot (manifest and `content.json`), renders it with
+   this repository's templates into the marked regions (`<!-- wtfa:generated NAME -->`), and refuses any change
+   outside these paths:
+   - `content/app-content.lock.json`;
+   - `content/app/manifest.json` and `content/app/content.json`;
+   - `site/index.html`, `site/roadmap.html` and `site/compatibility.html`.
+
+   It runs the render, version, site and content checks, then opens or updates **one** pull request from
    `content-sync/app`. A newer release replaces an older proposal in the same pull request.
 5. **Review and publish.**
-   - The owner runs CI on the branch, reviews the pull request and merges it.
-   - Publishing stays the reviewed `operation=publish` run, from the committed pages.
-   - The publish summary and the live smoke test record the application release, commit, manifest and content
-     hashes the live pages were verified against (`content/app-content.lock.json` at the live revision).
+   - The owner starts CI on the branch, reviews the pull request and merges it.
+   - Publishing stays the reviewed `operation=publish` run, from committed pages: nothing fetches a release
+     during a deployment.
+   - The publish summary shows the lock. The live smoke test prints the release, source commit and archive hash
+     the live revision was verified against.
 
-**Verified, not just available.** `content/app-content.lock.json` records the release the website content is
-verified against. That differs from the latest available release until a sync pull request is merged. The
-version markers on the site show the verified version, never only the latest.
+**Verified, not just available.** `content/app-content.lock.json` records the release, source commit, content
+release and revision, content schema, and the manifest, archive and `content.json` hashes. The version markers
+show that verified release. `check_release_version.py` reports it next to the latest available release, which
+differs until a sync pull request is merged.
 
-## Documentation-only updates
+## Documentation-only updates (proposed; needs the owner's agreement)
 
-A wording fix after a release needs no new application build:
+The application proposes a content-only release, `website-vX.Y.Z-rN`, so a wording fix needs no application
+build. Its rules:
 
-1. Commit the fix to `website/` on the application's default branch. It must describe the released version.
-2. Tag that commit `content/vX.Y.Z-rN`: `X.Y.Z` is the current latest release, and `N` is 1, 2, ... The manifest
-   says `"app_version": "X.Y.Z", "content_revision": N`.
+- It carries the same three assets with `contentRevision` N and the same `appVersion` and `tag`.
+- It is allowed only if nothing under `src/` changed since `vX.Y.Z`.
+- It is marked as a prerelease, so it never becomes "latest".
 
-The sync uses the highest revision for the latest release. The tag must point at a descendant of the release
-commit: a tag on another line of history is refused. Revisions of older releases are ignored, and the next
-release starts again at revision 0.
+The consumer already supports it:
 
-Application release workflows trigger on `v*` tags, so check that `content/*` tags start no build or release
-there.
+- It uses the highest N for the latest stable release, and ignores revisions of other releases.
+- It requires `sourceCommit` to descend from the release commit (GitHub's compare API).
+- It checks the same attestation and hashes.
+
+The application's release workflow does not trigger on tags.
 
 ## Screenshots
 
-- When the manifest lists screenshots, the pull request names each one whose hash changed, and says whether an
-  identical image already has a privacy review here (`security/reviewed-images.json`, by exact SHA-256).
-- Images are never copied into the site automatically.
-- A changed screenshot is recaptured or copied by hand, reviewed for private details and recorded by hash, as
-  before.
+- The manifest lists each screenshot's hash, provenance and review state.
+- The sync pull request names every screenshot whose hash changed since the verified snapshot, and says
+  whether an identical image already has a privacy review here (`security/reviewed-images.json`, by exact
+  SHA-256).
+- Images are never copied into the site automatically. A changed one is copied or recaptured, reviewed and
+  recorded by hash by hand.
+- No screenshot is described as owner-approved unless its review says so.
 
 ## Security boundaries
 
-- **Source and authority.** One fixed source repository, read through GitHub's REST API with the read-only
-  workflow token (only for its rate limit), at exact commit IDs. Requests to any other repository are refused.
-- **Nothing executes.** Nothing from the application is run, imported or used as a template. The renderer
-  and its templates are this repository's own code, reviewed here.
-- **Permissions.**
-  - The fetch job has `contents: read` only.
-  - The proposing job has `contents: write` and `pull-requests: write`, and pushes only `content-sync/app`. It
-    uses `--force-with-lease` against the head it read, and refuses to overwrite a head the sync did not write.
-  - Neither job has AWS credentials, `id-token`, secrets or an environment.
-  - Nothing merges or publishes.
-- **Never touched by the sync:** workflows, IAM, Terraform and Terragrunt, scripts, the privacy page, and every
-  other page and file outside the allow-list.
+- **Fixed source.** One fixed source repository and download prefix. Requests to anything else are refused.
+- **Attestation.** The release's build attestation, checked against the application's release workflow.
+- **Nothing executes.** Nothing from the application is run, imported, evaluated or used as a template.
+  `content.schema.json` is not executed either: the renderer has its own strict checks.
+- **Fetch job permissions:** `contents: read`. Its token is used only for the API rate limit and
+  `gh attestation verify`.
+- **Proposing job permissions:** `contents: write` and `pull-requests: write`. It pushes only
+  `content-sync/app`, with `--force-with-lease` against the head it read, and never over a head the sync did not
+  write.
+- **Neither job** has AWS credentials, `id-token`, secrets or an environment. Nothing merges or publishes.
+- **Never touched by the sync:** workflows, IAM, Terraform and Terragrunt, scripts, tools, the privacy page,
+  and every file outside the allow-list.
 
 ## Recovery and rollback
 
-- **Bad content proposed:** close the pull request. The sync does not propose the same content again; the next
-  release or content revision is proposed as usual.
-- **Bad content merged but not published:** revert the merge commit. Lock, snapshot and pages go back together.
-- **Bad content published:** revert, then publish the reverted commit as usual (`operation=publish`).
-- **Go back to an older release's content:** run *Website content sync* by hand with `ref` set to a release
-  tag such as `v1.12.3`. The pull request is labelled as pinned. A later scheduled run proposes the latest
-  again, so close that pull request until the application is fixed, or pause the workflow
-  (`gh workflow disable site-sync.yml`).
-- **Sync broken:** disable the workflow. The pages keep working, and content can be maintained by hand: edit
-  `content/app/site-content.json`, then run `python3 tools/site-sync/site_sync.py render`.
+- **Bad content proposed:** close the pull request. The same content is not proposed again; the next release
+  or revision is.
+- **Merged, not yet published:** revert the merge commit. Lock, snapshot and pages go back together.
+- **Published:** revert, then publish the reverted commit (`operation=publish`).
+- **Use an older release's content:** run *Website content sync* by hand with `ref` set to a release tag. The
+  pull request says it is pinned. Scheduled runs propose the latest again, so close those pull requests or
+  disable the workflow (`gh workflow disable site-sync.yml`) until the application is fixed.
+- **The sync itself breaks:** disable the workflow. The pages keep working, and the content can be maintained
+  by hand: edit `content/app/content.json`, then run `python3 tools/site-sync/site_sync.py render` (add
+  `--version X.Y.Z` when the pages are checked against another release).
 
 ## Future: content-only automatic publication (not enabled)
 
-A content-only publish could run when a sync pull request is merged and only allowed paths changed:
-`content/app/*`, the lock, and the generated regions of the three pages, checked by comparing every other byte
-of those pages. It would use the existing publisher role through the protected `production-publish`
-environment, with its required reviewer. That keeps one approval click instead of a separate publish run.
-
-Removing the approval would need the owner's explicit decision. It is not implemented.
+A content-only publish could follow the merge of a sync pull request whose changes are all in the allow-list
+and inside the generated regions. It would use the existing publisher role through the protected
+`production-publish` environment and its required reviewer, so one approval replaces a separate publish run.
+Publishing without that approval would need the owner's explicit decision. It is not implemented.

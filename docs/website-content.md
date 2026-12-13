@@ -17,7 +17,7 @@ revision is exact, reviewable static HTML.
 
 | Content | Owner | Where |
 |---|---|---|
-| Recently released, Next up, Later (roadmap) | Application | `website/site-content.json` in the application repository; rendered into `site/roadmap.html` |
+| Recently released, Next up, Later (roadmap) | Application | `website/content.json` in the application repository, published as an attested release asset; rendered into `site/roadmap.html` |
 | Compatibility tables | Application | the same file; rendered into `site/compatibility.html` |
 | The release version shown on the site | Application release, once verified | `content/app-content.lock.json`; every `data-release="version"` marker |
 | Install journey, explanations, FAQ, troubleshooting, dashboards, benchmarking, failure guide, glossary | This repository (summarizing the application docs, source map below) | `site/*.html` |
@@ -25,9 +25,9 @@ revision is exact, reviewable static HTML.
 | Privacy policy, hosting, statistics, Search Console verification, operations, design | This repository | `site/privacy.html`, `docs/`, `site/assets` |
 
 Until the application publishes the contract files, the application-owned content lives in
-`content/app/site-content.json` here and is edited by hand: change the file, run
-`python3 tools/site-sync/site_sync.py render` (it re-renders the regions and records the new hash, and the
-version if `app_version` changed), then `python3 scripts/check_release_version.py --offline`. Never edit inside
+`content/app/content.json` here and is edited by hand: change the file, run
+`python3 tools/site-sync/site_sync.py render` (add `--version X.Y.Z` once the pages are checked against
+another release; it re-renders the regions, records the new hash and sets the version markers), then `python3 scripts/check_release_version.py --offline`. Never edit inside
 `<!-- wtfa:generated ... -->` regions directly: CI compares them with the content file.
 
 ## Rules for site content
@@ -82,7 +82,7 @@ version of the file (GitHub lowercases the heading, turns spaces into hyphens an
 ## When the application publishes a release
 
 **Website content sync** (`.github/workflows/site-sync.yml`, every 30 minutes) checks the latest stable
-release. When that release publishes website content, the sync opens or updates the pull request from
+release. When that release publishes website content (from 1.13.0), the sync opens or updates the pull request from
 `content-sync/app` with the rendered regions and the new verified version (details and recovery:
 [website-content-contract.md](website-content-contract.md)). When it does not, the run says so and changes
 nothing.
@@ -110,7 +110,7 @@ Without one, update by hand:
      (`git grep -n -i planned site/`), and the requirements on `index.html` and `get-started.html`.
 3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, check it for identifying
    information, and use explicit `width`/`height` (see the existing `figure.shot` markup).
-4. Update `content/app/site-content.json` (with `app_version`) and run `python3 tools/site-sync/site_sync.py render`;
+4. Update `content/app/content.json` and run `python3 tools/site-sync/site_sync.py render --version X.Y.Z`;
    it also sets the version markers. Only bump the version once every page is checked against that release.
 5. `python3 scripts/check-site.py` and `python3 -m unittest discover -s tests`, then open a pull request.
    Publishing stays the usual reviewed `operation=publish` run.

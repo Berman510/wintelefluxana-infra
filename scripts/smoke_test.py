@@ -61,8 +61,8 @@ def content_provenance(revision: str, repo: str | Path = ".") -> str:
     except (subprocess.CalledProcessError, ValueError):
         return "Live revision records no application content lock (published before tools/site-sync)."
     return (f"Live content is verified against wintelefluxana {lock['app_version']} ({lock['origin']}; "
-            f"{lock['content_ref']} at {lock['content_commit'] or 'unresolved commit'}; "
-            f"manifest {lock['manifest_sha256'] or 'none'}; content {lock['content_sha256']}).")
+            f"{lock['content_release']} from {lock['source_commit'] or 'an unresolved commit'}; "
+            f"archive {lock['archive_sha256'] or 'none'}; content {lock['content_sha256']}).")
 
 
 def http_fetch(url: str, timeout: float = 20) -> Response:

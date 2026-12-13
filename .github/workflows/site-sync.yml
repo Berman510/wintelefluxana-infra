@@ -1,7 +1,8 @@
 name: Website content sync
 # Proposes website content from the application's latest stable release (docs/website-content-contract.md).
-# Every 30 minutes and by hand. It reads only the application's own release, manifest and listed files, verifies
-# them, renders them with this repository's tools/site-sync, and opens or updates ONE pull request from the branch
+# Every 30 minutes and by hand. It reads only the application's own release and its attested website content
+# assets, verifies the attestations, hashes and schema, renders the content with this repository's
+# tools/site-sync, and opens or updates ONE pull request from the branch
 # content-sync/app. It never merges, never publishes and holds no AWS credentials, OIDC token permission or deployment environment.
 # Pull requests opened with the workflow token do not start workflows: run CI on the branch before merging.
 on:
@@ -35,7 +36,7 @@ jobs:
       - name: Fetch the latest stable release's website content
         id: fetch
         env:
-          GH_TOKEN: ${{ github.token }} # read-only; only for the API rate limit on a public repository
+          GH_TOKEN: ${{ github.token }} # read-only: API rate limit and gh attestation verify on a public repository
           REF: ${{ inputs.ref }}
         run: |
           set -euo pipefail
@@ -73,7 +74,7 @@ jobs:
       - name: Only content files changed
         run: |
           set -euo pipefail
-          allowed='^(content/app-content\.lock\.json|content/app/manifest\.json|content/app/site-content\.json|site/(index|roadmap|compatibility)\.html)$'
+          allowed='^(content/app-content\.lock\.json|content/app/manifest\.json|content/app/content\.json|site/(index|roadmap|compatibility)\.html)$'
           bad=$(git status --porcelain=v1 --untracked-files=all | cut -c4- | grep -Ev "$allowed" || true)
           if [ -n "$bad" ]; then echo "::error::The sync changed files outside its allow-list:"; echo "$bad"; exit 1; fi
       - name: Site and content checks
@@ -97,7 +98,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B "$BRANCH"
-          git add -- content/app-content.lock.json content/app/manifest.json content/app/site-content.json \
+          git add -- content/app-content.lock.json content/app/manifest.json content/app/content.json \
             site/index.html site/roadmap.html site/compatibility.html
           git commit -q -F - <<MSG
           Website content from wintelefluxana ${TARGET}

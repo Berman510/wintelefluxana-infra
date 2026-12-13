@@ -1,6 +1,5 @@
 {
- "schema": "wtfa-website-content/1",
- "app_version": "1.12.1",
+ "schema": 1,
  "roadmap": {
   "recent": [
    "**Choosing what the uninstaller removes** (1.12.0, first on the previous Next up list): frame capture, the local database and dashboard, their history, reports, and HWiNFO when the installer installed it, each kept or removed. What is kept is recorded, so running the uninstaller again removes it and installing again takes it over ([uninstall options](/get-started.html#upgrade)).",
