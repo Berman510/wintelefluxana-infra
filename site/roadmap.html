@@ -17,12 +17,15 @@
 
 <h2 id="now">Released now</h2>
 <p>The current release is <b data-release="version">v1.12.1</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>. Recently released:</p>
+<!-- wtfa:generated roadmap.recent -->
 <ul>
 <li><b>Choosing what the uninstaller removes</b> (1.12.0, first on the previous Next up list): frame capture, the local database and dashboard, their history, reports, and HWiNFO when the installer installed it, each kept or removed. What is kept is recorded, so running the uninstaller again removes it and installing again takes it over (<a href="/get-started.html#upgrade">uninstall options</a>).</li>
 <li><b>The install on this PC first</b> (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one.</li>
 </ul>
+<!-- /wtfa:generated roadmap.recent -->
 
 <h2 id="next">Next up</h2>
+<!-- wtfa:generated roadmap.next -->
 <p>In priority order, as of the application's roadmap for 1.12.1:</p>
 <ol class="steps">
 <li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.13.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.</p></li>
@@ -31,9 +34,11 @@
 <li><p><b>Tray without the administrator prompt</b> for pausing: a proof of concept first.</p></li>
 <li><p><b>WTFA 2.0</b> without HWiNFO as a requirement (<a href="#v2">below</a>).</p></li>
 </ol>
+<!-- /wtfa:generated roadmap.next -->
 
 <h2 id="later">Later</h2>
 <p>Agreed, not scheduled:</p>
+<!-- wtfa:generated roadmap.later -->
 <ul>
 <li>Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.</li>
 <li><b>Two dashboard fixes found while taking the website screenshots:</b> the Benchmark sessions table leaves Start empty for a short session, and graph lines are drawn straight across off, asleep and paused regions instead of breaking there.</li>
@@ -42,6 +47,7 @@
 <li>Better dashboards for several PCs at once.</li>
 <li>A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.</li>
 </ul>
+<!-- /wtfa:generated roadmap.later -->
 
 <h2 id="v2">WTFA 2.0</h2>
 <p>The goal of 2.0 is monitoring with no manual steps on the PC. Today HWiNFO64 is the one requirement WTFA cannot install or license for you, and HWiNFO Free's 12-hour limit is why continuous recording needs HWiNFO Pro.</p>

@@ -26,6 +26,7 @@
 <h2 id="pc">PC hardware</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="PC hardware compatibility (table)"><table>
 <thead><tr><th>Hardware</th><th>Status</th><th>Notes</th></tr></thead>
+<!-- wtfa:generated compatibility.pc -->
 <tbody>
 <tr><td>AMD Ryzen CPU</td><td><span class="status ok">Tested on real hardware</span></td><td>The author's gaming PC.</td></tr>
 <tr><td>Intel Core CPU</td><td><span class="status partial">Recorded data</span></td><td>History of a real Core i9-12900K PC (Z690), rebuilt into a test profile. It showed that Intel reports thermal throttling per core, which the dashboard now counts. Not run live.</td></tr>
@@ -35,11 +36,13 @@
 <tr><td>Laptops, integrated graphics only</td><td><span class="status partial">Synthetic data</span></td><td>A made-up laptop profile (no graphics card, no board or memory sensors) generates every dashboard. No real laptop tested.</td></tr>
 <tr><td>Thermal Grizzly WireView Pro II</td><td><span class="status ok">Tested on real hardware</span></td><td>With HWiNFO 8.61 and a real device; its panels are added when it is detected.</td></tr>
 <tr><td>Case display on a second screen at sign-in</td><td><span class="status none">Expected, untested</span></td><td>No second screen was available; only the screen listing is tested.</td></tr>
-</tbody></table></div>
+</tbody>
+<!-- /wtfa:generated compatibility.pc --></table></div>
 
 <h2 id="software">Windows and software</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Windows and software compatibility (table)"><table>
 <thead><tr><th>Software</th><th>Status</th><th>Notes</th></tr></thead>
+<!-- wtfa:generated compatibility.software -->
 <tbody>
 <tr><td>Windows 11, x64, English</td><td><span class="status ok">Tested on real hardware</span></td><td>Local installs, upgrades and a reboot on the author's PC.</td></tr>
 <tr><td>Windows 10, x64</td><td><span class="status none">Expected, untested</span></td><td>Supported; no real-PC test is recorded. The automated install tests run on GitHub's Windows runners.</td></tr>
@@ -49,11 +52,13 @@
 <tr><td>Exact frame capture, PresentMon 2.6.1</td><td><span class="status ok">Tested on real hardware</span></td><td>A real game and a test window measured end to end on a PC with a graphics card.</td></tr>
 <tr><td>Choosing what the uninstaller keeps (1.12.0)</td><td><span class="status partial">Automated tests</span></td><td>On GitHub's Windows runners: keeping frame capture and reports, the record of what was kept, a new install taking it over, and a second uninstall removing it. Keeping the local InfluxDB and Grafana, and removing HWiNFO through WinGet, are checked only with unit tests and dry runs. Not yet run on a real PC.</td></tr>
 <tr><td>Another Telegraf already installed</td><td><span class="status none">Untested</span></td><td>The uninstaller is designed to remove only what it installed; that has not been tested next to another Telegraf service.</td></tr>
-</tbody></table></div>
+</tbody>
+<!-- /wtfa:generated compatibility.software --></table></div>
 
 <h2 id="stack">Database and dashboard</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Database and dashboard compatibility (table)"><table>
 <thead><tr><th>Software</th><th>Status</th><th>Notes</th></tr></thead>
+<!-- wtfa:generated compatibility.stack -->
 <tbody>
 <tr><td>Local install: InfluxDB 1.13.2 and Grafana 13.3.2</td><td><span class="status ok">Tested on real hardware</span></td><td>Installed by WTFA at these pinned versions.</td></tr>
 <tr><td>InfluxDB 1.x server</td><td><span class="status ok">Tested</span></td><td>The Home Assistant add-on on real hardware; 1.13.2 in automated tests.</td></tr>
@@ -61,7 +66,8 @@
 <tr><td>InfluxDB 3.x Core server</td><td><span class="status partial">Automated tests</span></td><td>Tested with 3.12.3 Core. Enterprise is supported in the documentation, but has not been tested separately.</td></tr>
 <tr><td>Grafana 10 or later</td><td><span class="status partial">Tested with 13.3.2</span></td><td>Earlier 10.x to 12.x versions are expected to work, untested.</td></tr>
 <tr><td>Telegraf 1.40.4</td><td><span class="status ok">Pinned and tested</span></td><td>Installed by WTFA at this version.</td></tr>
-</tbody></table></div>
+</tbody>
+<!-- /wtfa:generated compatibility.stack --></table></div>
 
 <h2 id="report">Report your hardware</h2>
 <p>Works on something not listed, or panels are empty or wrong? A <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=hardware_compatibility.yml">hardware compatibility report</a> with a redacted hardware profile helps most. This page will only list a result someone actually reported or measured.</p>

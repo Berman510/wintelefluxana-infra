@@ -1,0 +1,165 @@
+{
+ "schema": "wtfa-website-content/1",
+ "app_version": "1.12.1",
+ "roadmap": {
+  "recent": [
+   "**Choosing what the uninstaller removes** (1.12.0, first on the previous Next up list): frame capture, the local database and dashboard, their history, reports, and HWiNFO when the installer installed it, each kept or removed. What is kept is recorded, so running the uninstaller again removes it and installing again takes it over ([uninstall options](/get-started.html#upgrade)).",
+   "**The install on this PC first** (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one."
+  ],
+  "next": [
+   "**A local install next to an existing InfluxDB or Grafana** (planned for 1.13.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.",
+   "**Keeping the pinned downloads current:** a weekly check of Telegraf, InfluxDB, Grafana, the HWiNFO plugin and PresentMon against their latest releases.",
+   "**A visual view of the PC:** the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.",
+   "**Tray without the administrator prompt** for pausing: a proof of concept first.",
+   "**WTFA 2.0** without HWiNFO as a requirement ([below](#v2))."
+  ],
+  "later": [
+   "Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.",
+   "**Two dashboard fixes found while taking the website screenshots:** the Benchmark sessions table leaves Start empty for a short session, and graph lines are drawn straight across off, asleep and paused regions instead of breaking there.",
+   "**A documented way to reset a forgotten local Grafana `admin` password.**",
+   "**Measuring the effect of collection on frame rates** during a real game.",
+   "Better dashboards for several PCs at once.",
+   "A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews."
+  ]
+ },
+ "compatibility": {
+  "pc": [
+   {
+    "item": "AMD Ryzen CPU",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "The author's gaming PC."
+   },
+   {
+    "item": "Intel Core CPU",
+    "level": "partial",
+    "label": "Recorded data",
+    "notes": "History of a real Core i9-12900K PC (Z690), rebuilt into a test profile. It showed that Intel reports thermal throttling per core, which the dashboard now counts. Not run live."
+   },
+   {
+    "item": "NVIDIA GeForce",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "RTX 5090 (everything, including the PCIe link checks); an RTX 3080 PC for hardware discovery. NVIDIA cards get the most data, including nvidia-smi."
+   },
+   {
+    "item": "AMD Radeon, discrete",
+    "level": "partial",
+    "label": "Synthetic data",
+    "notes": "Reading names checked on the AMD integrated graphics of the test PC; no discrete Radeon tested. HWiNFO readings only."
+   },
+   {
+    "item": "Intel graphics",
+    "level": "none",
+    "label": "Expected, untested",
+    "notes": "HWiNFO readings only."
+   },
+   {
+    "item": "Laptops, integrated graphics only",
+    "level": "partial",
+    "label": "Synthetic data",
+    "notes": "A made-up laptop profile (no graphics card, no board or memory sensors) generates every dashboard. No real laptop tested."
+   },
+   {
+    "item": "Thermal Grizzly WireView Pro II",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "With HWiNFO 8.61 and a real device; its panels are added when it is detected."
+   },
+   {
+    "item": "Case display on a second screen at sign-in",
+    "level": "none",
+    "label": "Expected, untested",
+    "notes": "No second screen was available; only the screen listing is tested."
+   }
+  ],
+  "software": [
+   {
+    "item": "Windows 11, x64, English",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "Local installs, upgrades and a reboot on the author's PC."
+   },
+   {
+    "item": "Windows 10, x64",
+    "level": "none",
+    "label": "Expected, untested",
+    "notes": "Supported; no real-PC test is recorded. The automated install tests run on GitHub's Windows runners."
+   },
+   {
+    "item": "Windows in another language",
+    "level": "none",
+    "label": "Untested, known issue",
+    "notes": "Performance counters use English names, so those panels may be empty."
+   },
+   {
+    "item": "Windows PowerShell 5.1",
+    "level": "ok",
+    "label": "Tested",
+    "notes": "The installer is tested on 5.1, built into Windows. PowerShell 7 works for the scripts."
+   },
+   {
+    "item": "HWiNFO64 7.x and 8.x",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "Settings checked against HWiNFO 8.61; measurements with 8.60. Free or Pro."
+   },
+   {
+    "item": "Exact frame capture, PresentMon 2.6.1",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "A real game and a test window measured end to end on a PC with a graphics card."
+   },
+   {
+    "item": "Choosing what the uninstaller keeps (1.12.0)",
+    "level": "partial",
+    "label": "Automated tests",
+    "notes": "On GitHub's Windows runners: keeping frame capture and reports, the record of what was kept, a new install taking it over, and a second uninstall removing it. Keeping the local InfluxDB and Grafana, and removing HWiNFO through WinGet, are checked only with unit tests and dry runs. Not yet run on a real PC."
+   },
+   {
+    "item": "Another Telegraf already installed",
+    "level": "none",
+    "label": "Untested",
+    "notes": "The uninstaller is designed to remove only what it installed; that has not been tested next to another Telegraf service."
+   }
+  ],
+  "stack": [
+   {
+    "item": "Local install: InfluxDB 1.13.2 and Grafana 13.3.2",
+    "level": "ok",
+    "label": "Tested on real hardware",
+    "notes": "Installed by WTFA at these pinned versions."
+   },
+   {
+    "item": "InfluxDB 1.x server",
+    "level": "ok",
+    "label": "Tested",
+    "notes": "The Home Assistant add-on on real hardware; 1.13.2 in automated tests."
+   },
+   {
+    "item": "InfluxDB 2.x server",
+    "level": "partial",
+    "label": "Automated tests",
+    "notes": "Tested with 2.10.1."
+   },
+   {
+    "item": "InfluxDB 3.x Core server",
+    "level": "partial",
+    "label": "Automated tests",
+    "notes": "Tested with 3.12.3 Core. Enterprise is supported in the documentation, but has not been tested separately."
+   },
+   {
+    "item": "Grafana 10 or later",
+    "level": "partial",
+    "label": "Tested with 13.3.2",
+    "notes": "Earlier 10.x to 12.x versions are expected to work, untested."
+   },
+   {
+    "item": "Telegraf 1.40.4",
+    "level": "ok",
+    "label": "Pinned and tested",
+    "notes": "Installed by WTFA at this version."
+   }
+  ]
+ }
+}

@@ -235,13 +235,18 @@ Update all of these in one PR:
   workflows/deploy.yml       manual plan | publish | apply (jobs plan, apply, publish)
   workflows/codeql.yml       CodeQL code scanning (Python, JavaScript, Actions)
   workflows/security.yml     weekly credential-free security checks
-  workflows/release-version.yml  weekly reminder when the site shows an old app release
+  workflows/release-version.yml  daily reminder when the site is verified against an older app release
+  workflows/site-sync.yml    every 30 min: propose app website content as one pull request (no AWS)
+content/
+  app-content.lock.json      app release and content hashes the site is verified against
+  app/site-content.json      app-owned website content (contract: docs/website-content-contract.md)
 security/
   components.json            inventory of every pinned tool, provider and action
   vulnerability-exceptions.json  accepted advisories (expiring)
   reviewed-images.json       published images reviewed for private information, by SHA-256
 .trivyignore.yaml            justified, expiring Trivy exceptions
 root.hcl                     shared Terragrunt settings: backend bucket/region, inputs, locking (from env)
+tools/site-sync/site_sync.py  verify the app's website content and render it into marked page regions
 iam/
   trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)
   plan-policy.json.tmpl      read-only plan role
@@ -266,7 +271,7 @@ scripts/
   check_dependencies.py      pinned-component inventory and known-vulnerability check
   check_exceptions.py        scanner exceptions still needed and in date
   require_ci_passed.py       deploy only commits that passed ci.yml on master
-  check_release_version.py   site shows the latest application release
+  check_release_version.py   version markers match the verified release; compare with the latest
   check_deploy_settings.py   workflow settings check
   state_preflight.py         state bucket checks: deny scopes, foreign principals (fails closed)
   plan_guard.py              plan allowlist, admin-only updates, change-set digest

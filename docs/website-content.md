@@ -6,8 +6,29 @@ authority for every technical detail. The pages summarize it for first-time visi
 for depth. This file says which application files each page depends on, and what to check when the
 application ships a release.
 
-Kept deliberately simple: no cross-repository publishing system, no build step. The repositories change
-together rarely enough that a checklist is cheaper than automation.
+The application releases often, so the parts of the site that change with most releases come from the
+application repository through a versioned content contract ([website-content-contract.md](website-content-contract.md)):
+the application publishes website-ready text with each release, and `tools/site-sync` verifies it and renders
+it into marked regions of the pages. Everything else is still written here and checked with the checklist
+below. There is no build step for the site itself: the rendered pages are committed, so every published
+revision is exact, reviewable static HTML.
+
+## Who owns what
+
+| Content | Owner | Where |
+|---|---|---|
+| Recently released, Next up, Later (roadmap) | Application | `website/site-content.json` in the application repository; rendered into `site/roadmap.html` |
+| Compatibility tables | Application | the same file; rendered into `site/compatibility.html` |
+| The release version shown on the site | Application release, once verified | `content/app-content.lock.json`; every `data-release="version"` marker |
+| Install journey, explanations, FAQ, troubleshooting, dashboards, benchmarking, failure guide, glossary | This repository (summarizing the application docs, source map below) | `site/*.html` |
+| Screenshots | Application images, reviewed here by exact hash | `site/assets/img`, `security/reviewed-images.json` |
+| Privacy policy, hosting, statistics, Search Console verification, operations, design | This repository | `site/privacy.html`, `docs/`, `site/assets` |
+
+Until the application publishes the contract files, the application-owned content lives in
+`content/app/site-content.json` here and is edited by hand: change the file, run
+`python3 tools/site-sync/site_sync.py render` (it re-renders the regions and records the new hash, and the
+version if `app_version` changed), then `python3 scripts/check_release_version.py --offline`. Never edit inside
+`<!-- wtfa:generated ... -->` regions directly: CI compares them with the content file.
 
 ## Rules for site content
 
@@ -60,12 +81,22 @@ version of the file (GitHub lowercases the heading, turns spaces into hyphens an
 
 ## When the application publishes a release
 
-The **Site release version** workflow runs `scripts/check_release_version.py` every day (and on demand). It is
-not a required check, so a release never blocks website pull requests; it fails, and GitHub emails you, when the version shown on the
-site (elements marked `data-release="version"`) is older than the latest application release, and lists the pages to review:
-the application files changed between the two releases (GitHub's public compare API, no token), matched against the source map
-above. `python3 scripts/check_release_version.py --changes OLD NEW` prints the same list on demand. Keep the table's
-format (one page per row, paths and `*` patterns in backticks): the script reads it. To update:
+**Website content sync** (`.github/workflows/site-sync.yml`, every 30 minutes) checks the latest stable
+release. When that release publishes website content, the sync opens or updates the pull request from
+`content-sync/app` with the rendered regions and the new verified version (details and recovery:
+[website-content-contract.md](website-content-contract.md)). When it does not, the run says so and changes
+nothing.
+
+**Site release version** (`.github/workflows/release-version.yml`, daily) stays until the sync has proposed
+content from a real release. It is not a required check. It fails, and GitHub emails you, when the version the
+site is verified against (`content/app-content.lock.json`) is older than the latest release. It also lists the
+pages to review: the application files changed between the two releases (GitHub's public compare API, no token),
+matched against the source map above. `python3 scripts/check_release_version.py --changes OLD NEW` prints the
+same list on demand. Keep the table's format (one page per row, paths and `*` patterns in backticks): the
+script reads it.
+
+For a sync pull request, review the rendered regions, then apply steps 2 and 3 below to the pages outside them.
+Without one, update by hand:
 
 1. Read the release notes and diff the docs: `git -C <app checkout> diff vOLD vNEW --stat -- README.md docs src/VERSION`.
 2. For each changed application file, update the pages that depend on it (table above). Typical triggers:
@@ -79,7 +110,8 @@ format (one page per row, paths and `*` patterns in backticks): the script reads
      (`git grep -n -i planned site/`), and the requirements on `index.html` and `get-started.html`.
 3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, check it for identifying
    information, and use explicit `width`/`height` (see the existing `figure.shot` markup).
-4. `python3 scripts/check_release_version.py --write` to update the version markers.
+4. Update `content/app/site-content.json` (with `app_version`) and run `python3 tools/site-sync/site_sync.py render`;
+   it also sets the version markers. Only bump the version once every page is checked against that release.
 5. `python3 scripts/check-site.py` and `python3 -m unittest discover -s tests`, then open a pull request.
    Publishing stays the usual reviewed `operation=publish` run.
 
