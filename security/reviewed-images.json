@@ -219,27 +219,27 @@
     },
     "assets/img/wizard-case.png": {
       "sha256": "723940df10e0d79881e978557f43e10eef4b9cc036b6858772f65eb1363f0965",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Install wizard case display layout question. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+      "reviewed": "2026-12-14",
+      "reviewed_by": "owner",
+      "notes": "Install wizard case display layout question. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14; re-captured for v1.13.0 and byte-identical."
     },
     "assets/img/wizard-case.webp": {
       "sha256": "c582dd0a6f599f7be5242594c884603a5b73e25b97a63c4874128152465a218d",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Install wizard case display layout question. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed": "2026-12-14",
+      "reviewed_by": "owner",
+      "notes": "Install wizard case display layout question. Display copy (WebP q90) of the reviewed PNG. Owner approved on 2026-12-14."
     },
     "assets/img/wizard-history.png": {
       "sha256": "9205896b6c55291b3266d0669f09cd80e0c582a0e81b4be3b09fd75e483dd2cd",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+      "reviewed": "2026-12-14",
+      "reviewed_by": "owner",
+      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14; re-captured for v1.13.0 and byte-identical."
     },
     "assets/img/wizard-history.webp": {
       "sha256": "d7398e461df40c4d35b870fb6d38f3980f93648c9c5b9bae0cc797c4c0372254",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed": "2026-12-14",
+      "reviewed_by": "owner",
+      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Display copy (WebP q90) of the reviewed PNG. Owner approved on 2026-12-14."
     },
     "assets/img/wizard-local.png": {
       "sha256": "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
@@ -254,16 +254,16 @@
       "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Display copy (WebP q90) of the reviewed PNG. Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard.png (same SHA-256) on 2026-12-12."
     },
     "assets/img/wizard-options.png": {
-      "sha256": "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
-      "reviewed": "2026-12-12",
+      "sha256": "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
+      "reviewed": "2026-12-14",
       "reviewed_by": "owner",
-      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture and others). Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard-options.png (same SHA-256) on 2026-12-12."
+      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture, tray for every user and others). Console capture of the released v1.13.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns), refreshed for 1.13.0, which adds the 'Tray icon for every user' option. Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14."
     },
     "assets/img/wizard-options.webp": {
-      "sha256": "8849572bba04af805114f88168d3de188813dcb8c42fb8061c0b6b558b4c6627",
-      "reviewed": "2026-12-12",
+      "sha256": "ab2829ec57f07fbc9ee3d27e7e4d15310d87d830c85ad4bfff56f8380012c351",
+      "reviewed": "2026-12-14",
       "reviewed_by": "owner",
-      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture and others). Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/install-wizard-options.png (same SHA-256) on 2026-12-12."
+      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture, tray for every user and others). Display copy (WebP q90) of the reviewed PNG, refreshed for 1.13.0 (adds the 'Tray icon for every user' option). Owner approved on 2026-12-14."
     },
     "assets/img/wizard-ready.png": {
       "sha256": "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
@@ -279,15 +279,15 @@
     },
     "assets/img/wizard-signin.png": {
       "sha256": "6dff3fde16882b54d5b51f081dafe807d9c1d7626a7c6759c0ade9a0d94cb5f9",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Install wizard question about signing in to Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token."
+      "reviewed": "2026-12-14",
+      "reviewed_by": "owner",
+      "notes": "Install wizard question about signing in to Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14; re-captured for v1.13.0 and byte-identical."
     },
     "assets/img/wizard-signin.webp": {
       "sha256": "3650d994399928a185ec1407cc91e3bd6e7e47397c76e75acfde0d383f878a7b",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Install wizard question about signing in to Grafana. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed": "2026-12-14",
+      "reviewed_by": "owner",
+      "notes": "Install wizard question about signing in to Grafana. Display copy (WebP q90) of the reviewed PNG. Owner approved on 2026-12-14."
     },
     "assets/social-card.png": {
       "sha256": "40be6a09a5122a2b56e418a5b14d045c729b509d00b350514c09fcdbb8ae6951",
