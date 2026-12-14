@@ -20,11 +20,6 @@ Last updated: 2026-12-14.
 
 ## Now
 
-- **Privacy-preserving website statistics** (this pull request): evaluation of what CloudFront already
-  provides, a privacy page that separates hosting metrics, aggregate statistics, visitor tracking and
-  application telemetry, and a daily totals workflow that stays off until the owner approves its read-only
-  role ([website-statistics.md](website-statistics.md)).
-
 ## Next
 
 1. **Clean-install acceptance test.** Run [website-acceptance-test.md](website-acceptance-test.md) on a clean
@@ -35,9 +30,9 @@ Last updated: 2026-12-14.
    hard-coded attestation version, `http://` examples and the wizard's `http://` default, the wizard calling
    the server option "recommended", the performance guide's figures and step 3, stale roadmap entries, a way to
    reset the local Grafana password. Once released, update the pages that depend on them.
-3. **Website statistics, owner decisions:** approve or decline the read-only `wtfa-site-github-stats` role
-   (it can read every CloudWatch metric in us-east-1, not only the site's); if approved, create it and run the
-   workflow once. Start the monthly console exports either way, and decide on Search Console (HTML tag).
+3. **Website statistics, owner decisions:** collection is enabled and running. Decide whether to start the
+   monthly console exports (popular objects, top referrers, viewers) and whether to add Google Search Console
+   (HTML tag method). See [website-statistics.md](website-statistics.md).
 4. **Website content contract adoption** ([website-content-contract.md](website-content-contract.md)): the
    application attaches the attested `website-content-X.Y.Z` assets to its releases (application PR #52, from 1.13.0); the
    owner enables pull request creation for workflows, and the first sync pull request is reviewed against the
