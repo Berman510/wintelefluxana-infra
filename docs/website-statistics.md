@@ -4,14 +4,15 @@ How the project learns which documentation is useful, how people find WTFA and w
 without tracking anyone. The public statement is the site's [privacy page](../site/privacy.html); this file is
 the method behind it.
 
-Status, 2026-12-13:
+Status, 2026-12-14:
 
 - **AWS:** the role `wtfa-site-github-stats` exists. The owner approved it and its account-wide us-east-1 metric
   read on 2026-12-12; it was created with exactly the rendered trust and inline policy and tag `Project=wtfa-site`.
-- **GitHub:** the protected `site-stats` environment exists, with `SITE_STATS_DISTRIBUTION_ID`.
-- **Collection:** a first test run on 2026-12-13 read 60 days, then failed to save them (fixed: the branch push
-  now uses SHA-256 object IDs). Collection is not yet enabled in the current design: the remaining owner steps
-  are in [Owner-only steps](#owner-only-steps).
+- **GitHub:** the protected `site-stats` environment exists, with `SITE_STATS_DISTRIBUTION_ID` and
+  `SITE_STATS_ROLE_ARN`; the repository variable `SITE_STATS_ENABLED` is `true`.
+- **Collection:** enabled on 2026-12-13; the daily workflow runs and succeeds and the `site-stats` branch holds
+  the history. The 60-day backfill saved 2026-10-14 to 2026-12-12, but CloudWatch returned metrics only from
+  2026-12-10 onward, so the earlier days are `no-datapoints` and the usable history starts there.
 - No logging or DNS change has been made.
 
 Facts about AWS and Google below come from their documentation, read on 2026-12-12 (links inline). No AWS call
