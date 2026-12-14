@@ -206,8 +206,10 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 </ul>
 <p>To add or remove the tray on an existing install, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade -Tray                      # for whoever is signed in at the console
+.\install.ps1 -Upgrade -TrayAllUsers              # for every account that signs in to this PC
+.\install.ps1 -Upgrade -TrayAllUsers:$false       # back to one account
 .\install.ps1 -Upgrade -Tray:$false               # remove it</code></pre>
-<p>Limits: one account per PC, and each pause, resume, benchmark start and stop asks for administrator rights (UAC). <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">Tray guide</a>.</p>
+<p>Limits: one account per PC unless you add the tray for every user, and each pause, resume, benchmark start and stop asks for administrator rights (UAC). <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">Tray guide</a>.</p>
 
 <h2 id="scripts">Reference: PowerShell</h2>
 <p>Everything the tray does has a way without it. The collector is a Windows service, <code>wintelefluxana-telegraf</code> (LocalSystem, delayed auto-start, restart on failure), so it starts shortly after boot by itself. Use an elevated PowerShell.</p>
