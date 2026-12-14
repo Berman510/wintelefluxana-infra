@@ -1,0 +1,587 @@
+{
+    "schema":  1,
+    "kind":  "wintelefluxana-website-content",
+    "contentSchema":  1,
+    "appVersion":  "1.13.0",
+    "tag":  "v1.13.0",
+    "sourceCommit":  "801d591f9613538f8d96697250f937f4acbb7b79",
+    "contentRevision":  0,
+    "archive":  {
+                    "name":  "website-content-1.13.0.zip",
+                    "sha256":  "1299e1cd9e629b572ac48d88fe73d04b13885ec52c84c94056e6d9215e695589",
+                    "bytes":  2350918,
+                    "root":  "website-content/"
+                },
+    "files":  [
+                  {
+                      "path":  "LICENSE",
+                      "sha256":  "3f8db397f9c154b660bf3c58c8feeea46a970dff9583748b05a80744011b3b2b",
+                      "bytes":  1065,
+                      "mediaType":  "text/plain"
+                  },
+                  {
+                      "path":  "README.md",
+                      "sha256":  "129c175fe9dcb8af636abb71d330a90df5ec609b33c6593ce66373bba3a075b5",
+                      "bytes":  13690,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "content.json",
+                      "sha256":  "35968d243b4884933da320a120a557ebdec66d33f1cd2e120ee9fcd9a946539d",
+                      "bytes":  54741,
+                      "mediaType":  "application/json"
+                  },
+                  {
+                      "path":  "content.schema.json",
+                      "sha256":  "279d9cd3a0881d62d374e2f59ebe068d0a60af8b1330dce72e2c5cbb08728d1b",
+                      "bytes":  10480,
+                      "mediaType":  "application/json"
+                  },
+                  {
+                      "path":  "derived.json",
+                      "sha256":  "d7c1ca70e18b2cea6d494b027130c66ca6f241da60cc5273d917419f8c79137f",
+                      "bytes":  2850,
+                      "mediaType":  "application/json"
+                  },
+                  {
+                      "path":  "docs/acceptance-checklist.md",
+                      "sha256":  "230710bc5450207fc8e6fd9cf654f334e6b5100f6e27b9b1387fcc00a91ce30a",
+                      "bytes":  8978,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/alerting.md",
+                      "sha256":  "1bee62a7935df2cc64cc88bfc6576df997e3de12e848c56e869fa9dbc7526cd3",
+                      "bytes":  7126,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/annotations.md",
+                      "sha256":  "89b084cd4eeedb7ec8346f40c2c8647c9f8040902620ffbc1a47e88580cf002f",
+                      "bytes":  3409,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/benchmarks.md",
+                      "sha256":  "2ac418e6a6c47f27210d65874f015c161e16d1c3613ec499ac140c1f57ba5584",
+                      "bytes":  15914,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/customization.md",
+                      "sha256":  "5d9de7c605d1501e925f987cbcf61c190d3189dfb8c745b5087dc2ada91c47de",
+                      "bytes":  6090,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/dashboard.md",
+                      "sha256":  "26d9a28083c87ae327cfab0a6a4d66fd6f46567d785b54217300c1b546f1c00d",
+                      "bytes":  25755,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/features.md",
+                      "sha256":  "cc67802d1e2370174ab4090a6c88b8f78c0610705ac6fa610ca473b6ddec838a",
+                      "bytes":  43123,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/images/benchmark-regions.png",
+                      "sha256":  "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
+                      "bytes":  142305,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/benchmark-sessions.png",
+                      "sha256":  "8b82a02fc24a2efdd66d2a7f3a3332e79d3ab709c338fe6ad99dd467068b6c94",
+                      "bytes":  31932,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/case-display.png",
+                      "sha256":  "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
+                      "bytes":  52842,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/collector-health.png",
+                      "sha256":  "df1870d69f54ed62d0d80e6c9ef2e5d0a2804f679613e3b626ce0903da779a66",
+                      "bytes":  228426,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/cpu.png",
+                      "sha256":  "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
+                      "bytes":  247822,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/dashboard-overview.png",
+                      "sha256":  "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
+                      "bytes":  121586,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/gaming.png",
+                      "sha256":  "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
+                      "bytes":  147479,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/gpu.png",
+                      "sha256":  "bfad1c8b1fc602cec2dec8450a535c56b8748efce4db8cffc6d09f28613f6d3c",
+                      "bytes":  316652,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/incident-events.png",
+                      "sha256":  "502461d4c70f34a60da93720713858a1156659bdc0ea946be3961cceaae299c0",
+                      "bytes":  44781,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/incident-overview.png",
+                      "sha256":  "ae5fd37dd17814f44cca58770dbb9f9f886e7710120756c21f29eb58fc7c020a",
+                      "bytes":  122376,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/install-wizard-options.png",
+                      "sha256":  "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
+                      "bytes":  37037,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/install-wizard-summary.png",
+                      "sha256":  "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
+                      "bytes":  28073,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/install-wizard.png",
+                      "sha256":  "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
+                      "bytes":  29384,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/memory.png",
+                      "sha256":  "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
+                      "bytes":  156442,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/pc-off-region.png",
+                      "sha256":  "063154b9bc27b6bbecd7a344902af03f768b30215d6d676de0010e1e12f78428",
+                      "bytes":  80299,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/pcie-health.png",
+                      "sha256":  "7f02d1dd12add5327b92aa9a8dbc76b5673979bb143c743992586281183c374d",
+                      "bytes":  334485,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/wireview.png",
+                      "sha256":  "f3f4ab383e1ca8b5e346a50eb0730857e5540436cce64c0d6ee78d1ff474745d",
+                      "bytes":  210850,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/incidents.md",
+                      "sha256":  "3512e3f541d3dd472972d2e90c36b418dd5ab24ad3af5c43c24715ec7743e7fb",
+                      "bytes":  5881,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/installation.md",
+                      "sha256":  "502bceb6c89cc4a6da2141db628b6f11f4153a9b1ee1e961a925165885b256ce",
+                      "bytes":  54675,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/operations.md",
+                      "sha256":  "764ef349796d6a7d6c197ce87956a9e9f0e9e989b7125763a0fbede7fc8556af",
+                      "bytes":  14232,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/overhead-protocol.md",
+                      "sha256":  "5aad7b0e532f94813071f00947905630d25fa173b43e8e96d94fea6053b43887",
+                      "bytes":  6848,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/performance.md",
+                      "sha256":  "b526d791a8ff09f288c050a54c54e32b486730ed749ba3571e3d2eaae8f9c416",
+                      "bytes":  4687,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/roadmap.md",
+                      "sha256":  "9559636986fe0768e6952768f1ba18a15c625b19f37d727bb5071d2acd663ac2",
+                      "bytes":  35889,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/security.md",
+                      "sha256":  "90b0124383a9c5cf75467ffe657eafcf628fcce7b8bae838171b6b8616c98111",
+                      "bytes":  15138,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/tray.md",
+                      "sha256":  "3c2023c042b5d53f0c2e5a1dd0c75018b6b165f16df3f207dd5b11cc916b1d4f",
+                      "bytes":  21824,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/troubleshooting.md",
+                      "sha256":  "2d5cfac57205cee89c2e9d826a2f30110ff767a36b33411f529c9b4c433f4211",
+                      "bytes":  6986,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/website-content.md",
+                      "sha256":  "8eed2f9c2ee8c7d315cfb5cfa2595baa89d273f14e4fad92aa63486667a81f2b",
+                      "bytes":  18745,
+                      "mediaType":  "text/markdown"
+                  }
+              ],
+    "screenshots":  [
+                        {
+                            "path":  "docs/images/benchmark-regions.png",
+                            "sha256":  "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-bench-gaming.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/benchmark-sessions.png",
+                            "sha256":  "8b82a02fc24a2efdd66d2a7f3a3332e79d3ab709c338fe6ad99dd467068b6c94",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-bench-table.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/case-display.png",
+                            "sha256":  "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-case-display.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/collector-health.png",
+                            "sha256":  "df1870d69f54ed62d0d80e6c9ef2e5d0a2804f679613e3b626ce0903da779a66",
+                            "provenance":  {
+                                               "kind":  "test-data-dashboard",
+                                               "description":  "Grafana with data from a staged test on the author\u0027s PC (see the dashboard guide)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/collector-health.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/cpu.png",
+                            "sha256":  "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-cpu.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/dashboard-overview.png",
+                            "sha256":  "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-overview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/gaming.png",
+                            "sha256":  "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-gaming.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/gpu.png",
+                            "sha256":  "bfad1c8b1fc602cec2dec8450a535c56b8748efce4db8cffc6d09f28613f6d3c",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-fail-gpu.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/incident-events.png",
+                            "sha256":  "502461d4c70f34a60da93720713858a1156659bdc0ea946be3961cceaae299c0",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-fail-events.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/incident-overview.png",
+                            "sha256":  "ae5fd37dd17814f44cca58770dbb9f9f886e7710120756c21f29eb58fc7c020a",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-fail-overview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/install-wizard-options.png",
+                            "sha256":  "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
+                            "provenance":  {
+                                               "kind":  "terminal-capture",
+                                               "capturedWithVersion":  "1.12.1",
+                                               "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/wizard-options.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/install-wizard-summary.png",
+                            "sha256":  "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
+                            "provenance":  {
+                                               "kind":  "terminal-capture",
+                                               "capturedWithVersion":  "1.12.1",
+                                               "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/wizard-ready.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/install-wizard.png",
+                            "sha256":  "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
+                            "provenance":  {
+                                               "kind":  "terminal-capture",
+                                               "capturedWithVersion":  "1.12.1",
+                                               "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-13",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/wizard-local.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/memory.png",
+                            "sha256":  "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-memory.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/pc-off-region.png",
+                            "sha256":  "063154b9bc27b6bbecd7a344902af03f768b30215d6d676de0010e1e12f78428",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-markers-off.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/pcie-health.png",
+                            "sha256":  "7f02d1dd12add5327b92aa9a8dbc76b5673979bb143c743992586281183c374d",
+                            "provenance":  {
+                                               "kind":  "test-data-dashboard",
+                                               "description":  "A Grafana PCIe link health panel; capture details are not recorded in the application repository."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/pcie-health.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/wireview.png",
+                            "sha256":  "f3f4ab383e1ca8b5e346a50eb0730857e5540436cce64c0d6ee78d1ff474745d",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-12",
+                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-wireview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-12"
+                                                     }
+                                       }
+                        }
+                    ],
+    "documentation":  {
+                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v1.13.0/",
+                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/801d591f9613538f8d96697250f937f4acbb7b79"
+                      },
+    "compatibility":  {
+                          "contentSchema":  1,
+                          "rule":  "A consumer accepts only content schemas it knows. Additive fields keep the schema number; a renamed, removed or re-typed field increases it."
+                      }
+}

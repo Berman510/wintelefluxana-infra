@@ -1,164 +1,1343 @@
 {
- "schema": 1,
- "roadmap": {
-  "recent": [
-   "**Choosing what the uninstaller removes** (1.12.0, first on the previous Next up list): frame capture, the local database and dashboard, their history, reports, and HWiNFO when the installer installed it, each kept or removed. What is kept is recorded, so running the uninstaller again removes it and installing again takes it over ([uninstall options](/get-started.html#upgrade)).",
-   "**The install on this PC first** (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one."
+  "schema": 1,
+  "product": {
+    "name": "WTFA",
+    "packageName": "wintelefluxana",
+    "repository": "https://github.com/Berman510/wintelefluxana",
+    "license": "MIT",
+    "tagline": "Self-hosted observability for Windows gaming PCs.",
+    "summary": "Find out what happened before your game crashed, your frame rate dropped, or your PC rebooted. wintelefluxana continuously records hardware telemetry, gaming performance, Windows events and configuration changes, so you can investigate problems after they happen instead of relying on whatever a live overlay happens to show.",
+    "source": {
+      "file": "README.md",
+      "quote": "Find out what happened before your game crashed, your frame rate dropped, or your PC rebooted. wintelefluxana continuously records hardware telemetry, gaming performance, Windows events and configuration changes, so you can investigate problems after they happen instead of relying on whatever a live overlay happens to show."
+    }
+  },
+  "requirements": [
+    {
+      "id": "windows",
+      "text": "Windows 10 or 11, x64, and administrator rights for setup.",
+      "docs": "docs/installation.md#prerequisites",
+      "source": {
+        "file": "README.md",
+        "quote": "**Requirements:** Windows 10/11 x64, administrator rights for setup, and HWiNFO64 with Shared Memory Support."
+      }
+    },
+    {
+      "id": "hwinfo",
+      "text": "HWiNFO64 with Shared Memory Support. The installer can install and set it up through WinGet, asking first.",
+      "docs": "docs/installation.md#hwinfo-setup-by-the-installer",
+      "source": {
+        "file": "README.md",
+        "quote": "The installer can help install and configure HWiNFO and can install InfluxDB and Grafana locally if you do not already run them."
+      }
+    },
+    {
+      "id": "database",
+      "text": "InfluxDB and Grafana: installed on the PC by the installer, or a server you already run (InfluxDB 1.x, 2.x or 3.x; Grafana 10+).",
+      "docs": "docs/installation.md#where-to-run-influxdb-and-grafana",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "| InfluxDB | 1.x, 2.x, 3.x Core/Enterprise | Tested: 1.13.2, 2.10.1, 3.12.3 Core. |"
+      }
+    }
   ],
-  "next": [
-   "**A local install next to an existing InfluxDB or Grafana** (planned for 1.13.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.",
-   "**Keeping the pinned downloads current:** a weekly check of Telegraf, InfluxDB, Grafana, the HWiNFO plugin and PresentMon against their latest releases.",
-   "**A visual view of the PC:** the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.",
-   "**Tray without the administrator prompt** for pausing: a proof of concept first.",
-   "**WTFA 2.0** without HWiNFO as a requirement ([below](#v2))."
+  "thirdParty": [
+    {
+      "id": "hwinfo",
+      "name": "HWiNFO64",
+      "vendor": "REALiX",
+      "required": true,
+      "bundled": false,
+      "freeLimitHours": 12,
+      "licenseNote": "HWiNFO is proprietary software developed by REALiX and is not distributed as part of this project. Users are responsible for complying with the applicable HWiNFO license terms. HWiNFO Pro is required for uninterrupted shared-memory monitoring beyond the free version's 12-hour limitation.",
+      "links": [
+        "https://www.hwinfo.com/",
+        "https://www.hwinfo.com/licenses/",
+        "https://www.hwinfo.com/files/license.pdf"
+      ],
+      "source": {
+        "file": "README.md",
+        "quote": "Users are responsible for complying with the applicable HWiNFO license terms. HWiNFO Pro is required for uninterrupted shared-memory monitoring beyond the free version's 12-hour limitation."
+      }
+    }
   ],
-  "later": [
-   "Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.",
-   "**Two dashboard fixes found while taking the website screenshots:** the Benchmark sessions table leaves Start empty for a short session, and graph lines are drawn straight across off, asleep and paused regions instead of breaking there.",
-   "**A documented way to reset a forgotten local Grafana `admin` password.**",
-   "**Measuring the effect of collection on frame rates** during a real game.",
-   "Better dashboards for several PCs at once.",
-   "A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews."
+  "platforms": [
+    {
+      "id": "windows",
+      "name": "Windows 10 and 11 (x64)",
+      "status": "supported",
+      "text": "Windows PowerShell 5.1; the installer is tested on 5.1.",
+      "pinned": [
+        {
+          "dependency": "telegraf",
+          "version": "1.40.4"
+        },
+        {
+          "dependency": "influxdb",
+          "version": "1.13.2"
+        },
+        {
+          "dependency": "grafana",
+          "version": "13.3.2"
+        }
+      ],
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "| Windows | 10 and 11, x64 | Windows PowerShell 5.1 (PowerShell 7 works for the scripts; the installer is tested on 5.1)."
+      }
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "status": "planned",
+      "text": "Planned for 2.x, after the 2.0 release removes the HWiNFO64 prerequisite.",
+      "source": {
+        "file": "docs/roadmap.md",
+        "quote": "**2.0: no HWiNFO64 prerequisite**, then Linux in 2.x."
+      }
+    }
+  ],
+  "installPaths": [
+    {
+      "id": "local",
+      "wizardLabel": "Install InfluxDB + Grafana on this PC",
+      "wizardDescription": "recommended for a first install",
+      "recommended": true,
+      "audience": "A first install: everything on this PC, no server needed."
+    },
+    {
+      "id": "remote",
+      "wizardLabel": "Send to an existing InfluxDB server",
+      "wizardDescription": "if you already run InfluxDB + Grafana elsewhere",
+      "recommended": false,
+      "audience": "People who already run InfluxDB and Grafana on another machine."
+    },
+    {
+      "id": "generate",
+      "wizardLabel": "Only generate the files",
+      "wizardDescription": "Telegraf config + dashboard; installs nothing (no admin needed)",
+      "recommended": false,
+      "audience": "Advanced: write the Telegraf config and dashboard only."
+    }
+  ],
+  "commands": [
+    {
+      "id": "one-liner",
+      "purpose": "Download the latest release, check its SHA-256 and start the installer.",
+      "elevated": true,
+      "text": "irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex",
+      "source": {
+        "file": "README.md",
+        "quote": "irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex"
+      }
+    },
+    {
+      "id": "download-verify",
+      "purpose": "Download the release and its checksum, compare them, then unblock and extract.",
+      "elevated": false,
+      "text": "$url = 'https://github.com/Berman510/wintelefluxana/releases/latest/download'\n$ProgressPreference = 'SilentlyContinue'\nInvoke-WebRequest \"$url/wintelefluxana.zip\" -OutFile wintelefluxana.zip -UseBasicParsing\nInvoke-WebRequest \"$url/wintelefluxana.zip.sha256\" -OutFile wintelefluxana.zip.sha256 -UseBasicParsing\nif ((Get-FileHash .\\wintelefluxana.zip -Algorithm SHA256).Hash -ne (Get-Content .\\wintelefluxana.zip.sha256).Split(' ')[0]) { throw 'Checksum mismatch: delete the download and try again.' }\nUnblock-File .\\wintelefluxana.zip\nExpand-Archive .\\wintelefluxana.zip -DestinationPath .\nSet-Location .\\wintelefluxana",
+      "source": {
+        "file": "README.md",
+        "quote": "$url = 'https://github.com/Berman510/wintelefluxana/releases/latest/download'\n   $ProgressPreference = 'SilentlyContinue'\n   Invoke-WebRequest \"$url/wintelefluxana.zip\" -OutFile wintelefluxana.zip -UseBasicParsing\n   Invoke-WebRequest \"$url/wintelefluxana.zip.sha256\" -OutFile wintelefluxana.zip.sha256 -UseBasicParsing\n   if ((Get-FileHash .\\wintelefluxana.zip -Algorithm SHA256).Hash -ne (Get-Content .\\wintelefluxana.zip.sha256).Split(' ')[0]) { throw 'Checksum mismatch: delete the download and try again.' }\n   Unblock-File .\\wintelefluxana.zip\n   Expand-Archive .\\wintelefluxana.zip -DestinationPath .\n   Set-Location .\\wintelefluxana"
+      }
+    },
+    {
+      "id": "verify-provenance",
+      "purpose": "Check that the ZIP was built by this repository's release workflow (GitHub CLI).",
+      "elevated": false,
+      "text": "gh attestation verify .\\wintelefluxana.zip --repo Berman510/wintelefluxana",
+      "source": {
+        "file": "docs/security.md",
+        "quote": "gh attestation verify .\\wintelefluxana.zip --repo Berman510/wintelefluxana"
+      }
+    },
+    {
+      "id": "start-installer",
+      "purpose": "In the extracted folder, allow this window to run the scripts and start the installer.",
+      "elevated": true,
+      "text": "Set-ExecutionPolicy -Scope Process Bypass\n.\\install.ps1",
+      "script": "src/install.ps1",
+      "source": {
+        "file": "README.md",
+        "quote": "Set-ExecutionPolicy -Scope Process Bypass\n   .\\install.ps1"
+      }
+    },
+    {
+      "id": "upgrade",
+      "purpose": "Upgrade to the newest version with the same settings.",
+      "elevated": true,
+      "text": "& $get -Upgrade",
+      "script": "src/install.ps1",
+      "source": {
+        "file": "README.md",
+        "quote": "& $get -Upgrade                                                 # newest version, same settings"
+      }
+    },
+    {
+      "id": "uninstall-defaults",
+      "purpose": "Uninstall with the defaults (history and HWiNFO kept).",
+      "elevated": true,
+      "text": ".\\uninstall.ps1",
+      "script": "src/uninstall.ps1",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": ".\\uninstall.ps1                               # the defaults above"
+      }
+    },
+    {
+      "id": "uninstall-whatif",
+      "purpose": "Show what the uninstall would remove, changing nothing.",
+      "elevated": true,
+      "text": ".\\uninstall.ps1 -WhatIf",
+      "script": "src/uninstall.ps1",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": ".\\uninstall.ps1 -WhatIf                       # show what would be removed"
+      }
+    },
+    {
+      "id": "hwinfo-winget",
+      "purpose": "The official HWiNFO package the installer offers (its own installer window opens).",
+      "elevated": true,
+      "text": "winget install --id REALiX.HWiNFO --exact --source winget --interactive",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "winget install --id REALiX.HWiNFO --exact --source winget --interactive"
+      }
+    },
+    {
+      "id": "tray-all-users",
+      "purpose": "Give everyone who signs in to this PC the tray icon (run in the setup folder).",
+      "elevated": true,
+      "text": ".\\install.ps1 -Upgrade -TrayAllUsers",
+      "script": "src/install.ps1",
+      "source": {
+        "file": "docs/tray.md",
+        "quote": ".\\install.ps1 -Upgrade -TrayAllUsers              # for every account that signs in to this PC"
+      }
+    }
+  ],
+  "defaults": [
+    {
+      "id": "retention",
+      "setting": "Days of history kept (local install; 0 = forever)",
+      "parameter": "-RetentionDays",
+      "script": "src/install.ps1",
+      "value": "30"
+    },
+    {
+      "id": "interval",
+      "setting": "Collection interval",
+      "parameter": "-Interval",
+      "script": "src/install.ps1",
+      "value": "10s"
+    },
+    {
+      "id": "hwinfo-interval",
+      "setting": "HWiNFO polling interval",
+      "parameter": "-HwinfoInterval",
+      "script": "src/install.ps1",
+      "value": "1s"
+    },
+    {
+      "id": "case-display",
+      "setting": "Case display layout",
+      "parameter": "-CaseDisplay",
+      "script": "src/install.ps1",
+      "value": "Wide"
+    },
+    {
+      "id": "grafana-address",
+      "setting": "Local Grafana address",
+      "value": "http://localhost:3000",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "| **Grafana 13.3.2** | **http://localhost:3000** (opens the PC dashboard)"
+      }
+    },
+    {
+      "id": "tray",
+      "setting": "Tray icon",
+      "value": "on for a new install, for the signed-in user; -TrayAllUsers for everyone who signs in",
+      "source": {
+        "file": "docs/tray.md",
+        "quote": "A new install adds it unless you pass `-Tray:$false` or untick it in the wizard."
+      }
+    }
+  ],
+  "uninstallOptions": [
+    {
+      "id": "frame-capture",
+      "part": "Frame capture (PresentMon copy)",
+      "default": "removed",
+      "flag": "-KeepFrameCapture",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "| Frame capture | the PresentMon copy in `C:\\Program Files\\wintelefluxana\\presentmon` | removed | `-KeepFrameCapture` |"
+      }
+    },
+    {
+      "id": "local-stack",
+      "part": "Local InfluxDB and Grafana",
+      "default": "removed",
+      "flag": "-KeepLocalStack",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "| Local InfluxDB and Grafana | the programs, their logon tasks and firewall rule (`-Local` installs) | removed | `-KeepLocalStack`: they keep running |"
+      }
+    },
+    {
+      "id": "history",
+      "part": "Local history",
+      "default": "kept",
+      "flag": "-RemoveData",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "| kept | `-RemoveData` |"
+      }
+    },
+    {
+      "id": "reports",
+      "part": "Reports",
+      "default": "removed",
+      "flag": "-KeepReports",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "| Reports | incident reports, diagnostics exports and raw benchmark captures | removed | `-KeepReports` |"
+      }
+    },
+    {
+      "id": "hwinfo",
+      "part": "HWiNFO (only if the installer installed it)",
+      "default": "kept",
+      "flag": "-RemoveHWiNFO",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "| HWiNFO | only if the installer installed it (through WinGet) and it is still that install: the same uninstall entry, folder and version | kept | `-RemoveHWiNFO` |"
+      }
+    }
+  ],
+  "trayMenu": [
+    {
+      "id": "open-dashboard",
+      "label": "Open dashboard",
+      "what": "Opens the dashboard in the browser (also a double-click on the icon)."
+    },
+    {
+      "id": "open-case-display",
+      "label": "Open case display",
+      "what": "Opens the small-screen case display."
+    },
+    {
+      "id": "pause",
+      "label": "Pause collection...",
+      "what": "Stops collecting until you resume (asks for administrator rights)."
+    },
+    {
+      "id": "benchmark",
+      "label": "Start benchmark...",
+      "what": "Starts a benchmark session; the same item stops it."
+    },
+    {
+      "id": "export",
+      "label": "Export diagnostics",
+      "what": "Saves this PC's data for a time window as one ZIP.",
+      "items": [
+        "Last 30 minutes...",
+        "Around a crash",
+        "Custom range...",
+        "Open exports folder"
+      ]
+    },
+    {
+      "id": "updates",
+      "label": "Check for updates",
+      "what": "Checks GitHub for a newer release; never downloads or installs anything."
+    },
+    {
+      "id": "settings",
+      "label": "Settings...",
+      "what": "Opens the installer's settings (administrator)."
+    },
+    {
+      "id": "rescan",
+      "label": "Rescan hardware...",
+      "what": "Finds the hardware again and rebuilds this PC's dashboards."
+    },
+    {
+      "id": "exit",
+      "label": "Exit",
+      "what": "Closes the tray; collection continues."
+    }
+  ],
+  "exitCodes": [
+    {
+      "code": 0,
+      "meaning": "Installed and delivery verified.",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "`0` installed and delivery verified"
+      }
+    },
+    {
+      "code": 10,
+      "meaning": "Installed, but delivery not verified: check Grafana.",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "`10` installed but delivery not verified (check Grafana)"
+      }
+    },
+    {
+      "code": 4,
+      "meaning": "Install failed and was rolled back.",
+      "source": {
+        "file": "docs/installation.md",
+        "quote": "`4` install failed and was rolled back"
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "hardware",
+      "title": "Hardware-aware monitoring",
+      "status": "available",
+      "docs": "docs/features.md#hardware-discovery-and-telemetry",
+      "summary": "CPU, GPU, RAM, storage, network, power, cooling and optional WireView Pro II telemetry, with dashboards generated for the sensors your hardware exposes.",
+      "source": {
+        "file": "README.md",
+        "quote": "CPU, GPU, RAM, storage, network, power, cooling and optional WireView Pro II telemetry, with dashboards generated for the sensors your hardware exposes."
+      }
+    },
+    {
+      "id": "crashes",
+      "title": "Crash and stability investigation",
+      "status": "available",
+      "docs": "docs/incidents.md",
+      "summary": "Correlate Windows errors, hardware faults, throttling, memory pressure and PCIe link recoveries; generate incident reports that distinguish evidence from inference.",
+      "source": {
+        "file": "README.md",
+        "quote": "correlate Windows errors, hardware faults, throttling, memory pressure and PCIe link recoveries; generate incident reports that distinguish evidence from inference."
+      }
+    },
+    {
+      "id": "gaming",
+      "title": "Gaming performance and benchmarks",
+      "status": "available",
+      "docs": "docs/benchmarks.md",
+      "summary": "Per-game FPS, frame times and CPU/GPU bottleneck indicators from HWiNFO PresentMon, plus repeatable sessions, optional exact per-frame analysis and before/after comparisons.",
+      "source": {
+        "file": "README.md",
+        "quote": "per-game FPS, frame times and CPU/GPU bottleneck indicators from HWiNFO PresentMon, plus repeatable sessions, optional exact per-frame analysis and before/after comparisons."
+      }
+    },
+    {
+      "id": "changes",
+      "title": "Configuration change tracking",
+      "status": "available",
+      "docs": "docs/annotations.md",
+      "summary": "Automatic driver, BIOS, Windows and selected hardware changes, plus manual notes to help explain when a problem started or whether a fix helped.",
+      "source": {
+        "file": "README.md",
+        "quote": "automatic driver, BIOS, Windows and selected hardware changes, plus manual notes to help explain when a problem started or whether a fix helped."
+      }
+    },
+    {
+      "id": "history",
+      "title": "Reliable historical data and optional alerts",
+      "status": "available",
+      "docs": "docs/operations.md#durability-and-buffering",
+      "summary": "Visible coverage, collector health, configurable outage buffering, event recovery and Grafana alerts for hardware and collection issues.",
+      "source": {
+        "file": "README.md",
+        "quote": "visible coverage, collector health, configurable outage buffering, event recovery and Grafana alerts for hardware and collection issues."
+      }
+    },
+    {
+      "id": "tray",
+      "title": "Tray icon",
+      "status": "available",
+      "docs": "docs/tray.md",
+      "summary": "Health at a glance, pause/resume collection, start/stop benchmarks, diagnostics export; on by default, for one user or everyone who signs in.",
+      "source": {
+        "file": "docs/tray.md",
+        "quote": "A new install adds it unless you pass `-Tray:$false` or untick it in the wizard."
+      }
+    },
+    {
+      "id": "case-display",
+      "title": "Case display",
+      "status": "optional",
+      "docs": "docs/dashboard.md",
+      "summary": "Compact case-display layouts for small monitors and tablets.",
+      "source": {
+        "file": "README.md",
+        "quote": "compact case-display layouts for small monitors and tablets"
+      }
+    },
+    {
+      "id": "deployment",
+      "title": "Flexible self-hosted deployment",
+      "status": "available",
+      "docs": "docs/installation.md",
+      "summary": "Guided local setup or an existing InfluxDB 1.x, 2.x or 3.x server, with multi-PC/multi-GPU dashboards, protected credentials and verified downloads.",
+      "source": {
+        "file": "README.md",
+        "quote": "guided local setup or an existing InfluxDB 1.x, 2.x or 3.x server, with multi-PC/multi-GPU dashboards, protected credentials and verified downloads."
+      }
+    },
+    {
+      "id": "open-sensor-source",
+      "title": "Open-source sensor source (no HWiNFO64 prerequisite)",
+      "status": "planned",
+      "docs": "docs/roadmap.md#20-plan",
+      "summary": "Planned for 2.0: not available yet.",
+      "source": {
+        "file": "docs/roadmap.md",
+        "quote": "**2.0: no HWiNFO64 prerequisite**, then Linux in 2.x."
+      }
+    }
+  ],
+  "verification": [
+    {
+      "id": "local-install",
+      "claim": "Local install, upgrades and a reboot",
+      "realHardware": "tested",
+      "ci": true,
+      "docs": "docs/operations.md#what-has-been-verified-and-how",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "`-Local` install, upgrades (1.0 to 1.3) and a reboot on the real PC"
+      }
+    },
+    {
+      "id": "uninstall",
+      "claim": "Uninstaller removes only what it installed",
+      "realHardware": "not-tested",
+      "ci": true,
+      "docs": "docs/operations.md#what-has-been-verified-and-how",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "not on the real PC (it keeps its install)"
+      }
+    },
+    {
+      "id": "frame-capture",
+      "claim": "Exact benchmark FPS with frame capture",
+      "realHardware": "tested",
+      "ci": true,
+      "docs": "docs/operations.md#what-has-been-verified-and-how",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "exact capture with PresentMon 2.6.1 on a real PC"
+      }
+    },
+    {
+      "id": "case-display-logon",
+      "claim": "Case display shown full-screen at logon",
+      "realHardware": "not-tested",
+      "ci": false,
+      "docs": "docs/operations.md#what-has-been-verified-and-how",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "| Case display shown full-screen at logon | **no** second screen available: screen listing only |"
+      }
+    },
+    {
+      "id": "amd-gpu",
+      "claim": "Discrete AMD GPUs",
+      "realHardware": "not-tested",
+      "ci": true,
+      "docs": "docs/operations.md#what-has-been-verified-and-how",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "**no** discrete Radeon"
+      }
+    },
+    {
+      "id": "laptops",
+      "claim": "Laptops and integrated graphics only",
+      "realHardware": "not-tested",
+      "ci": true,
+      "docs": "docs/operations.md#what-has-been-verified-and-how",
+      "source": {
+        "file": "docs/operations.md",
+        "quote": "| Laptops / integrated graphics only | **no** |"
+      }
+    },
+    {
+      "id": "fps-impact",
+      "claim": "Effect of collection on game frame rates",
+      "realHardware": "not-tested",
+      "ci": false,
+      "docs": "docs/performance.md",
+      "source": {
+        "file": "docs/performance.md",
+        "quote": "It has not been run yet, so no FPS impact, or absence of one, is claimed here."
+      }
+    }
+  ],
+  "roadmap": {
+    "recent": [
+      {
+        "text": "**The tray for every user** (1.13.0): everyone who signs in to the PC can get the tray, with pausing, benchmarks and diagnostics exports for each; actions that need administrator rights still ask ([tray for every user](docs/tray.md#for-every-user)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**The tray for every user**: `-TrayAllUsers` (or **Tray icon for every user** in the wizard) starts the tray at each person's sign-in"
+        }
+      },
+      {
+        "text": "**Graph lines break where nothing was collected** (1.12.3): PC off or asleep, collection paused, outages, instead of a straight line across. The benchmark table says `not recorded` for a start that older versions did not save ([dashboard guide](docs/dashboard.md)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "Graph lines break where nothing was collected (PC off or asleep, collection paused, outages) instead of being drawn straight across"
+        }
+      },
+      {
+        "text": "**A safer uninstaller** (1.12.2): it removes only what it can show is WTFA's, and offers HWiNFO for removal only while the copy the installer installed is unchanged ([uninstall](docs/installation.md#uninstall)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "The uninstaller removes only what it can show is wintelefluxana's"
+        }
+      },
+      {
+        "text": "**The install on this PC first** (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "The install wizard offers **InfluxDB + Grafana on this PC** first and preselects it, as the recommended choice for a first install"
+        }
+      }
+    ],
+    "next": [
+      {
+        "text": "**A documented reset for a forgotten local Grafana `admin` password.**",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**A tested reset for a forgotten local Grafana `admin` password** (1.12.x)."
+        }
+      },
+      {
+        "text": "**More recovery checks for install and upgrade failures**, each with a test of what goes wrong.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**Privileged file and manifest recovery review** (1.12.x)."
+        }
+      },
+      {
+        "text": "**A local install next to an existing InfluxDB or Grafana** (planned for 1.14.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**A local install next to an existing InfluxDB or Grafana** (1.14.0)."
+        }
+      },
+      {
+        "text": "**Keeping the pinned downloads current:** a weekly check of the pinned components for known vulnerabilities and newer releases ([security scanning](docs/security-scanning.md)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "The weekly **Security** workflow reports known vulnerabilities, changed downloads, what is compiled into the Go programs and newer upstream releases."
+        }
+      },
+      {
+        "text": "**A visual view of the PC:** the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**A Canvas view of the PC: prototype first** (its own release, only if the prototype is worth it)."
+        }
+      },
+      {
+        "text": "**Tray without the administrator prompt** for pausing: a proof of concept first.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "It would also remove the UAC prompt for pausing."
+        }
+      },
+      {
+        "text": "**WTFA 2.0** without HWiNFO as a requirement, then Linux in 2.x ([2.0 plan](docs/roadmap.md#20-plan)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**2.0: no HWiNFO64 prerequisite**, then Linux in 2.x."
+        }
+      }
+    ],
+    "later": [
+      {
+        "text": "Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**Alert rules from the installer** (`-GrafanaAlerts` for `-Local`)"
+        }
+      },
+      {
+        "text": "Better dashboards for several PCs at once.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**Several PCs on one dashboard** (R2-10)"
+        }
+      },
+      {
+        "text": "**Measuring the effect of collection on frame rates** during a real game ([performance](docs/performance.md)).",
+        "source": {
+          "file": "docs/performance.md",
+          "quote": "It has not been run yet, so no FPS impact, or absence of one, is claimed here."
+        }
+      },
+      {
+        "text": "A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "a benchmark comparison dashboard (R2-6.8), minidump metadata (R2-7.5)"
+        }
+      }
+    ]
+  },
+  "compatibility": {
+    "pc": [
+      {
+        "item": "AMD Ryzen CPU",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "The author's gaming PC.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "\"Real PC\" means a gaming PC with an AMD Ryzen CPU and an NVIDIA RTX 5090"
+        }
+      },
+      {
+        "item": "Intel Core CPU",
+        "level": "partial",
+        "label": "Recorded data",
+        "notes": "History of a real Core i9-12900K PC (Z690), rebuilt into a test profile. It showed that Intel reports thermal throttling per core, which the dashboard now counts. Not run live.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "history of a real Core i9-12900K + RTX 4080 PC (Z690), rebuilt into a sanitized fixture: it showed that Intel reports thermal throttling per core, which the dashboard now counts"
+        }
+      },
+      {
+        "item": "NVIDIA GeForce",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "RTX 5090 (everything, including the PCIe link checks); an RTX 3080 PC for hardware discovery. NVIDIA cards get the most data, including nvidia-smi.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "NVIDIA (full, incl. nvidia-smi and PCIe classification)"
+        }
+      },
+      {
+        "item": "AMD Radeon, discrete",
+        "level": "partial",
+        "label": "Synthetic data",
+        "notes": "Reading names checked on the AMD integrated graphics of the test PC; no discrete Radeon tested. HWiNFO readings only.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "reading names from the AMD iGPU of the real PC (`Throttle Reason - *`, `GPU Memory Usage` in MB); **no** discrete Radeon"
+        }
+      },
+      {
+        "item": "Intel graphics",
+        "level": "none",
+        "label": "Expected, untested",
+        "notes": "HWiNFO readings only.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "AMD and Intel (HWiNFO readings only)"
+        }
+      },
+      {
+        "item": "Laptops, integrated graphics only",
+        "level": "partial",
+        "label": "Synthetic data",
+        "notes": "A made-up laptop profile (no graphics card, no board or memory sensors) generates every dashboard. No real laptop tested.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "synthetic laptop fixture: no GPU, no board chip, no DIMM sensors; everything still generates"
+        }
+      },
+      {
+        "item": "Thermal Grizzly WireView Pro II",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "With HWiNFO 8.61 and a real device; its panels are added when it is detected.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "**yes** (HWiNFO 8.61, a real device)"
+        }
+      },
+      {
+        "item": "Case display on a second screen at sign-in",
+        "level": "none",
+        "label": "Expected, untested",
+        "notes": "No second screen was available; only the screen listing is tested.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "**no** second screen available: screen listing only"
+        }
+      }
+    ],
+    "software": [
+      {
+        "item": "Windows 11, x64, English",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "Local installs, upgrades and a reboot on the author's PC.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "`-Local` install, upgrades (1.0 to 1.3) and a reboot on the real PC"
+        }
+      },
+      {
+        "item": "Windows 10, x64",
+        "level": "none",
+        "label": "Expected, untested",
+        "notes": "Supported; no real-PC test is recorded. The automated install tests run on GitHub's Windows runners.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "| Windows | 10 and 11, x64 |"
+        }
+      },
+      {
+        "item": "Windows in another language",
+        "level": "none",
+        "label": "Untested, known issue",
+        "notes": "Performance counters use English names, so those panels may be empty.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "`inputs.win_perf_counters` uses English counter names; on non-English Windows those panels may be empty. Not tested on a non-English Windows."
+        }
+      },
+      {
+        "item": "Windows PowerShell 5.1",
+        "level": "ok",
+        "label": "Tested",
+        "notes": "The installer is tested on 5.1, built into Windows. PowerShell 7 works for the scripts.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "Windows PowerShell 5.1 (PowerShell 7 works for the scripts; the installer is tested on 5.1)."
+        }
+      },
+      {
+        "item": "HWiNFO64 7.x and 8.x",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "Settings checked against HWiNFO 8.61. Free or Pro; Pro for continuous collection beyond 12 hours.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "Pro license for continuous collection."
+        }
+      },
+      {
+        "item": "Exact frame capture, PresentMon 2.6.1",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "A real game and a test window measured end to end on a PC with a graphics card.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "exact capture with PresentMon 2.6.1 on a real PC (2026-12-09: a game picked from a capture of every process; a test window measured end to end)"
+        }
+      },
+      {
+        "item": "Uninstaller: choosing what it keeps",
+        "level": "partial",
+        "label": "Automated tests",
+        "notes": "Tested on GitHub's Windows runners; not yet run on a real PC.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "not on the real PC (it keeps its install)"
+        }
+      },
+      {
+        "item": "Another Telegraf already installed",
+        "level": "none",
+        "label": "Untested",
+        "notes": "The uninstaller is designed to remove only what it installed; that has not been tested next to another Telegraf service.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "No test with another Telegraf service installed"
+        }
+      }
+    ],
+    "stack": [
+      {
+        "item": "Local install: InfluxDB 1.13.2 and Grafana 13.3.2",
+        "level": "ok",
+        "label": "Tested on real hardware",
+        "notes": "Installed by WTFA at these pinned versions.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "InfluxDB 1.x (Home Assistant add-on) and the local 1.13"
+        }
+      },
+      {
+        "item": "InfluxDB 1.x server",
+        "level": "ok",
+        "label": "Tested",
+        "notes": "The Home Assistant add-on on real hardware; 1.13.2 in automated tests.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "InfluxDB 1.x (Home Assistant add-on) and the local 1.13"
+        }
+      },
+      {
+        "item": "InfluxDB 2.x server",
+        "level": "partial",
+        "label": "Automated tests",
+        "notes": "Tested with 2.10.1.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "Tested: 1.13.2, 2.10.1, 3.12.3 Core."
+        }
+      },
+      {
+        "item": "InfluxDB 3.x Core server",
+        "level": "partial",
+        "label": "Automated tests",
+        "notes": "Tested with 3.12.3 Core. Enterprise is supported in the documentation, but has not been tested separately.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "| InfluxDB | 1.x, 2.x, 3.x Core/Enterprise | Tested: 1.13.2, 2.10.1, 3.12.3 Core. |"
+        }
+      },
+      {
+        "item": "Grafana 10 or later",
+        "level": "partial",
+        "label": "Tested with 13.3.2",
+        "notes": "Earlier 10.x to 12.x versions are expected to work, untested.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "| Grafana | 10+ | Tested: 13.3.2."
+        }
+      },
+      {
+        "item": "Telegraf 1.40.4",
+        "level": "ok",
+        "label": "Pinned and tested",
+        "notes": "Installed by WTFA at this version.",
+        "source": {
+          "file": "docs/operations.md",
+          "quote": "| Telegraf | 1.40.4 (pinned) |"
+        }
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "file": "docs/images/benchmark-regions.png",
+      "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
+      "alt": "Gaming row from 17:15 to 18:45 with two purple regions, a short test around 17:30 and the 10-minute session from 18:24 to 18:34, over the FPS, frame time and CPU-bound vs GPU-bound graphs",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-bench-gaming.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/benchmark-sessions.png",
+      "sha256": "8b82a02fc24a2efdd66d2a7f3a3332e79d3ab709c338fe6ad99dd467068b6c94",
+      "alt": "Benchmark sessions table: a 10-minute session named Benchmark with 136 FPS sampled average and 99.7 sampled 1% low, no frame capture, GPU max 75 degrees and 374 W average; and a 2-minute Span test",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-bench-table.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/case-display.png",
+      "sha256": "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
+      "alt": "The Wide case display at 1920x480, idle between games: CPU temperature 62 degrees, GPU temperature 40 degrees, FPS showing no game, CPU load 4%, GPU load 3%, GPU power 64 W and CPU power 51 W, each with a short sparkline",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-case-display.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/collector-health.png",
+      "sha256": "df1870d69f54ed62d0d80e6c9ef2e5d0a2804f679613e3b626ce0903da779a66",
+      "alt": "Collector health across a 3-minute InfluxDB outage: write errors, the output buffer filling and draining, no gap in the HWiNFO samples",
+      "provenance": {
+        "kind": "test-data-dashboard",
+        "description": "Grafana with data from a staged test on the author's PC (see the dashboard guide)."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/collector-health.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/cpu.png",
+      "sha256": "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
+      "alt": "CPU row over one hour of a game: temperatures up to 83 degrees, package power 60 to 99 W, EDC/PPT/TDC headroom, total CPU around 23% against the busiest thread around 44%, effective clocks against the frequency limit, no thermal throttling",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-cpu.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/dashboard-overview.png",
+      "sha256": "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
+      "alt": "Overview row during a gaming session: FPS, error counts, PCIe link, peak power, peak temperatures, time spent limited, memory gauges",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-overview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/gaming.png",
+      "sha256": "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
+      "alt": "Gaming row over one hour: RDR2 played 60 minutes, 154 FPS average and 120 FPS 1% low; FPS over time with its sampled lows; frame time mostly 6 to 8 ms with spikes up to about 17 ms; frame time against GPU busy time, CPU-bound vs GPU-bound",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-gaming.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/gpu.png",
+      "sha256": "bfad1c8b1fc602cec2dec8450a535c56b8748efce4db8cffc6d09f28613f6d3c",
+      "alt": "GPU row from 18:50 to 20:30: temperatures, power against the limit, clocks and core voltage, utilization, VRAM in use against the card's total, VRAM module temperatures, the limit-reason timeline and PCIe link health; at 19:21 and 20:10, marked by red dashed lines, two GPU driver faults",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-fail-gpu.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/incident-events.png",
+      "sha256": "502461d4c70f34a60da93720713858a1156659bdc0ea946be3961cceaae299c0",
+      "alt": "Windows Event Log table: four Error rows from source nvlddmkm, event ID 153, two at 19:21 and two at 20:10",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-fail-events.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/incident-overview.png",
+      "sha256": "ae5fd37dd17814f44cca58770dbb9f9f886e7710120756c21f29eb58fc7c020a",
+      "alt": "Overview row from 18:50 to 20:30: RDR2 at 142 FPS average, GPU driver faults 4 in red; hardware errors, app crashes and suspected PCIe recoveries 0; no throttling",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-fail-overview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/install-wizard-options.png",
+      "sha256": "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
+      "alt": "The options checklist: gaming panels, GPU power connector panels, keep unsent data on disk, the tray icon, stay paused after a restart, exact benchmark FPS",
+      "provenance": {
+        "kind": "terminal-capture",
+        "capturedWithVersion": "1.12.1",
+        "description": "The real install wizard in a console session, captured with the infrastructure repository's wizard-capture tool; not edited."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/wizard-options.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/install-wizard-summary.png",
+      "sha256": "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
+      "alt": "The summary: install InfluxDB + Grafana on this PC, keep data 30 days, Grafana not on the LAN, no Grafana sign-in needed, tray icon, Wide case display; then Install, Only show what would be done, or Cancel",
+      "provenance": {
+        "kind": "terminal-capture",
+        "capturedWithVersion": "1.12.1",
+        "description": "The real install wizard in a console session, captured with the infrastructure repository's wizard-capture tool; not edited."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/wizard-ready.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/install-wizard.png",
+      "sha256": "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
+      "alt": "The install wizard's first question, What do you want to do: install InfluxDB + Grafana on this PC (recommended for a first install, highlighted), send to an existing InfluxDB server (if you already run InfluxDB + Grafana elsewhere), or only generate the files",
+      "provenance": {
+        "kind": "terminal-capture",
+        "capturedWithVersion": "1.12.1",
+        "description": "The real install wizard in a console session, captured with the infrastructure repository's wizard-capture tool; not edited."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-13",
+          "notes": "Same bytes as the website's assets/img/wizard-local.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/memory.png",
+      "sha256": "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
+      "alt": "System memory and DRAM row: RAM about 48% used, commit charge about 67% of the limit, page file 2%, DIMM temperatures 41 to 46 degrees, DDR5 voltages, no PMIC fault flags, and the memory clock and timing tiles",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-memory.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/pc-off-region.png",
+      "sha256": "063154b9bc27b6bbecd7a344902af03f768b30215d6d676de0010e1e12f78428",
+      "alt": "GPU temperature and power from 17:40 to 19:20, with a shaded region from about 18:04 to 18:52 bounded by dashed lines, where the PC was off after an unexpected shutdown; the lines are drawn straight across the gap",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-markers-off.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/pcie-health.png",
+      "sha256": "7f02d1dd12add5327b92aa9a8dbc76b5673979bb143c743992586281183c374d",
+      "alt": "PCIe link health: the link drops speed to save power at idle and returns to full speed under load; every recovery is classified as low load or a speed change, none as suspected",
+      "provenance": {
+        "kind": "test-data-dashboard",
+        "description": "A Grafana PCIe link health panel; capture details are not recorded in the application repository."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/pcie-health.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/wireview.png",
+      "sha256": "f3f4ab383e1ca8b5e346a50eb0730857e5540436cce64c0d6ee78d1ff474745d",
+      "alt": "GPU power connector row from a Thermal Grizzly WireView Pro II: per-pin currents up to about 5.9 A, total connector power up to 417 W, pin current imbalance mostly under 1 A against the dashed 3 A line, connector temperatures 32 to 46 degrees, pin voltages around 12.0 V, no fault flags",
+      "provenance": {
+        "kind": "owner-live-dashboard",
+        "description": "The owner's live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-12",
+          "notes": "Same bytes as the website's assets/img/live-wireview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-12"
+        }
+      }
+    }
+  ],
+  "docs": [
+    {
+      "path": "README.md",
+      "title": "README"
+    },
+    {
+      "path": "LICENSE",
+      "title": "License"
+    },
+    {
+      "path": "docs/installation.md",
+      "title": "Installation"
+    },
+    {
+      "path": "docs/features.md",
+      "title": "Full feature list"
+    },
+    {
+      "path": "docs/dashboard.md",
+      "title": "Dashboard guide"
+    },
+    {
+      "path": "docs/tray.md",
+      "title": "Tray icon"
+    },
+    {
+      "path": "docs/benchmarks.md",
+      "title": "Benchmarks"
+    },
+    {
+      "path": "docs/incidents.md",
+      "title": "Incident reports"
+    },
+    {
+      "path": "docs/annotations.md",
+      "title": "Change tracking"
+    },
+    {
+      "path": "docs/alerting.md",
+      "title": "Alerting"
+    },
+    {
+      "path": "docs/customization.md",
+      "title": "Customization"
+    },
+    {
+      "path": "docs/operations.md",
+      "title": "Operations"
+    },
+    {
+      "path": "docs/security.md",
+      "title": "Security"
+    },
+    {
+      "path": "docs/performance.md",
+      "title": "Performance"
+    },
+    {
+      "path": "docs/troubleshooting.md",
+      "title": "Troubleshooting"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "title": "Roadmap"
+    },
+    {
+      "path": "docs/acceptance-checklist.md",
+      "title": "Acceptance checklist"
+    },
+    {
+      "path": "docs/overhead-protocol.md",
+      "title": "Gaming overhead protocol"
+    },
+    {
+      "path": "docs/website-content.md",
+      "title": "Website content contract"
+    }
   ]
- },
- "compatibility": {
-  "pc": [
-   {
-    "item": "AMD Ryzen CPU",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "The author's gaming PC."
-   },
-   {
-    "item": "Intel Core CPU",
-    "level": "partial",
-    "label": "Recorded data",
-    "notes": "History of a real Core i9-12900K PC (Z690), rebuilt into a test profile. It showed that Intel reports thermal throttling per core, which the dashboard now counts. Not run live."
-   },
-   {
-    "item": "NVIDIA GeForce",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "RTX 5090 (everything, including the PCIe link checks); an RTX 3080 PC for hardware discovery. NVIDIA cards get the most data, including nvidia-smi."
-   },
-   {
-    "item": "AMD Radeon, discrete",
-    "level": "partial",
-    "label": "Synthetic data",
-    "notes": "Reading names checked on the AMD integrated graphics of the test PC; no discrete Radeon tested. HWiNFO readings only."
-   },
-   {
-    "item": "Intel graphics",
-    "level": "none",
-    "label": "Expected, untested",
-    "notes": "HWiNFO readings only."
-   },
-   {
-    "item": "Laptops, integrated graphics only",
-    "level": "partial",
-    "label": "Synthetic data",
-    "notes": "A made-up laptop profile (no graphics card, no board or memory sensors) generates every dashboard. No real laptop tested."
-   },
-   {
-    "item": "Thermal Grizzly WireView Pro II",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "With HWiNFO 8.61 and a real device; its panels are added when it is detected."
-   },
-   {
-    "item": "Case display on a second screen at sign-in",
-    "level": "none",
-    "label": "Expected, untested",
-    "notes": "No second screen was available; only the screen listing is tested."
-   }
-  ],
-  "software": [
-   {
-    "item": "Windows 11, x64, English",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "Local installs, upgrades and a reboot on the author's PC."
-   },
-   {
-    "item": "Windows 10, x64",
-    "level": "none",
-    "label": "Expected, untested",
-    "notes": "Supported; no real-PC test is recorded. The automated install tests run on GitHub's Windows runners."
-   },
-   {
-    "item": "Windows in another language",
-    "level": "none",
-    "label": "Untested, known issue",
-    "notes": "Performance counters use English names, so those panels may be empty."
-   },
-   {
-    "item": "Windows PowerShell 5.1",
-    "level": "ok",
-    "label": "Tested",
-    "notes": "The installer is tested on 5.1, built into Windows. PowerShell 7 works for the scripts."
-   },
-   {
-    "item": "HWiNFO64 7.x and 8.x",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "Settings checked against HWiNFO 8.61; measurements with 8.60. Free or Pro."
-   },
-   {
-    "item": "Exact frame capture, PresentMon 2.6.1",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "A real game and a test window measured end to end on a PC with a graphics card."
-   },
-   {
-    "item": "Choosing what the uninstaller keeps (1.12.0)",
-    "level": "partial",
-    "label": "Automated tests",
-    "notes": "On GitHub's Windows runners: keeping frame capture and reports, the record of what was kept, a new install taking it over, and a second uninstall removing it. Keeping the local InfluxDB and Grafana, and removing HWiNFO through WinGet, are checked only with unit tests and dry runs. Not yet run on a real PC."
-   },
-   {
-    "item": "Another Telegraf already installed",
-    "level": "none",
-    "label": "Untested",
-    "notes": "The uninstaller is designed to remove only what it installed; that has not been tested next to another Telegraf service."
-   }
-  ],
-  "stack": [
-   {
-    "item": "Local install: InfluxDB 1.13.2 and Grafana 13.3.2",
-    "level": "ok",
-    "label": "Tested on real hardware",
-    "notes": "Installed by WTFA at these pinned versions."
-   },
-   {
-    "item": "InfluxDB 1.x server",
-    "level": "ok",
-    "label": "Tested",
-    "notes": "The Home Assistant add-on on real hardware; 1.13.2 in automated tests."
-   },
-   {
-    "item": "InfluxDB 2.x server",
-    "level": "partial",
-    "label": "Automated tests",
-    "notes": "Tested with 2.10.1."
-   },
-   {
-    "item": "InfluxDB 3.x Core server",
-    "level": "partial",
-    "label": "Automated tests",
-    "notes": "Tested with 3.12.3 Core. Enterprise is supported in the documentation, but has not been tested separately."
-   },
-   {
-    "item": "Grafana 10 or later",
-    "level": "partial",
-    "label": "Tested with 13.3.2",
-    "notes": "Earlier 10.x to 12.x versions are expected to work, untested."
-   },
-   {
-    "item": "Telegraf 1.40.4",
-    "level": "ok",
-    "label": "Pinned and tested",
-    "notes": "Installed by WTFA at this version."
-   }
-  ]
- }
 }
