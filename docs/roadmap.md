@@ -16,7 +16,7 @@ How this file is kept:
   [privacy page](../site/privacy.html)); no new AWS resources for content work; content follows
   [website-content.md](website-content.md) (released behaviour only, nothing invented).
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-14.
 
 ## Now
 
@@ -35,18 +35,16 @@ Last updated: 2026-12-12.
    hard-coded attestation version, `http://` examples and the wizard's `http://` default, the wizard calling
    the server option "recommended", the performance guide's figures and step 3, stale roadmap entries, a way to
    reset the local Grafana password. Once released, update the pages that depend on them.
-3. **Owner review of the wizard screenshots.** They are console captures of the released wizard
-   (`tools/wizard-capture/`), recorded as agent-reviewed; the owner confirms or replaces them.
-4. **Website statistics, owner decisions:** approve or decline the read-only `wtfa-site-github-stats` role
+3. **Website statistics, owner decisions:** approve or decline the read-only `wtfa-site-github-stats` role
    (it can read every CloudWatch metric in us-east-1, not only the site's); if approved, create it and run the
    workflow once. Start the monthly console exports either way, and decide on Search Console (HTML tag).
-5. **Website content contract adoption** ([website-content-contract.md](website-content-contract.md)): the
+4. **Website content contract adoption** ([website-content-contract.md](website-content-contract.md)): the
    application attaches the attested `website-content-X.Y.Z` assets to its releases (application PR #52, from 1.13.0); the
    owner enables pull request creation for workflows, and the first sync pull request is reviewed against the
    release. Then retire the daily *Site release version* reminder, and move further high-churn content into the
    contract one region at a time (uninstall options, troubleshooting exit codes, FAQ answers about versions),
    each only after its rendered output is verified equal to the current page.
-6. **Accessibility pass with assistive technology:** a screen reader run (NVDA) through Get started and the
+5. **Accessibility pass with assistive technology:** a screen reader run (NVDA) through Get started and the
    help pages, in addition to the automated axe checks.
 
 ## Later
