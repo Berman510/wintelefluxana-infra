@@ -48,7 +48,7 @@
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -57,21 +57,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -80,21 +80,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -103,21 +103,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -126,21 +126,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -149,21 +149,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -172,21 +172,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -195,21 +195,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -218,21 +218,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -241,21 +241,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -264,21 +264,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -287,21 +287,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -310,21 +310,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -333,21 +333,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -356,21 +356,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -379,21 +379,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -402,21 +402,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -425,21 +425,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -448,21 +448,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -471,21 +471,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -494,21 +494,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -517,21 +517,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -540,21 +540,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -563,21 +563,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -586,21 +586,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -609,21 +609,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -632,21 +632,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -655,21 +655,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -678,21 +678,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -701,21 +701,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -724,21 +724,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -747,21 +747,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -770,21 +770,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -793,21 +793,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -816,21 +816,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -839,21 +839,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -862,21 +862,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -885,21 +885,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -908,21 +908,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -931,21 +931,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -954,21 +954,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -977,21 +977,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1000,21 +1000,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1023,21 +1023,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1046,21 +1046,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T19:39:35Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-13T20:08:54Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1069,21 +1069,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-13T20:08:54Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-13T20:08:54Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1092,21 +1092,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1115,21 +1115,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1138,21 +1138,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1161,21 +1161,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1184,21 +1184,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1207,21 +1207,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1230,21 +1230,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1253,21 +1253,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1276,21 +1276,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    },
@@ -1299,21 +1299,21 @@
     "complete": false,
     "est_4xx": null,
     "est_5xx": null,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 0,
     "provisional": false,
     "requests_reconciled": false
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": null
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 1021070
    },
@@ -1322,21 +1322,21 @@
     "complete": true,
     "est_4xx": 25,
     "est_5xx": 0,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 36,
     "provisional": false,
     "requests_reconciled": true
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 275
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 43511684
    },
@@ -1345,21 +1345,21 @@
     "complete": true,
     "est_4xx": 678,
     "est_5xx": 0,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 60,
     "provisional": false,
     "requests_reconciled": true
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 1801
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 70235684
    },
@@ -1368,21 +1368,21 @@
     "complete": true,
     "est_4xx": 38,
     "est_5xx": 0,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 39,
     "provisional": false,
     "requests_reconciled": true
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 922
    }
   },
   {
    "bytes": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 97413326
    },
@@ -1391,16 +1391,39 @@
     "complete": true,
     "est_4xx": 192,
     "est_5xx": 0,
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "periods_missing_rates": 0,
     "periods_with_requests": 46,
     "provisional": false,
     "requests_reconciled": true
    },
    "requests": {
-    "observed_at": "2026-12-14T23:02:11Z",
+    "observed_at": "2026-12-15T05:46:54Z",
     "provisional": false,
     "value": 1483
+   }
+  },
+  {
+   "bytes": {
+    "observed_at": "2026-12-15T05:46:54Z",
+    "provisional": true,
+    "value": 37491876
+   },
+   "date": "2026-12-14",
+   "errors": {
+    "complete": true,
+    "est_4xx": 72,
+    "est_5xx": 0,
+    "observed_at": "2026-12-15T05:46:54Z",
+    "periods_missing_rates": 0,
+    "periods_with_requests": 72,
+    "provisional": true,
+    "requests_reconciled": true
+   },
+   "requests": {
+    "observed_at": "2026-12-15T05:46:54Z",
+    "provisional": true,
+    "value": 775
    }
   }
  ],
