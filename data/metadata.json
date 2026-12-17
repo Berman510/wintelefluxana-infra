@@ -122,8 +122,8 @@
   "2026-12-09"
  ],
  "first_day": "2026-10-14",
- "last_day": "2026-12-15",
- "last_observed_at": "2026-12-16T16:11:06Z",
+ "last_day": "2026-12-16",
+ "last_observed_at": "2026-12-17T11:49:30Z",
  "schema": 2,
  "source": "AWS/CloudFront CloudWatch metrics, Region=Global: Requests and BytesDownloaded (daily Sum), Requests, 4xxErrorRate and 5xxErrorRate (5-minute) for the error estimates"
 }
