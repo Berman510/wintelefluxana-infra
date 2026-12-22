@@ -6,6 +6,7 @@ Aggregate hosting statistics for https://wtfa.bermanoc.net, updated daily by the
 
 | Week | Complete | Days with requests | Requests | Bytes | Est. 4xx % | Est. 5xx % |
 |---|---|---:|---:|---:|---:|---:|
+| 2026-W52 | no | 1 | 346 | 7739237 | - | - |
 | 2026-W51 | yes | 7 | 1952 | 63121846 | 41.96 | 0.00 |
 | 2026-W50 | no | 4 | 4481 | 212181764 | - | - |
 | 2026-W49 | no | 0 | - | - | - | - |
@@ -13,7 +14,6 @@ Aggregate hosting statistics for https://wtfa.bermanoc.net, updated daily by the
 | 2026-W47 | no | 0 | - | - | - | - |
 | 2026-W46 | no | 0 | - | - | - | - |
 | 2026-W45 | no | 0 | - | - | - | - |
-| 2026-W44 | no | 0 | - | - | - | - |
 
 Partial weeks show sums over the days that have values; see `days_with_*` in `data/weekly.csv`. Files: `data/daily.csv` and `data/daily.json` (one row per UTC day), `data/weekly.csv`, `reports/weekly/`, and `data/manual/` (normalized, owner-reviewed exports of CloudFront console reports and Search Console).
 
