@@ -6,7 +6,7 @@ Aggregate hosting statistics for https://wtfa.bermanoc.net, updated daily by the
 
 | Week | Complete | Days with requests | Requests | Bytes | Est. 4xx % | Est. 5xx % |
 |---|---|---:|---:|---:|---:|---:|
-| 2026-W52 | no | 2 | 402 | 8600373 | - | - |
+| 2026-W52 | no | 3 | 456 | 9892238 | - | - |
 | 2026-W51 | yes | 7 | 1952 | 63121846 | 41.96 | 0.00 |
 | 2026-W50 | no | 4 | 4481 | 212181764 | - | - |
 | 2026-W49 | no | 0 | - | - | - | - |
