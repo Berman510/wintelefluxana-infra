@@ -104,8 +104,8 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <h2 id="grafana">Grafana</h2>
 <p>Dashboards are generated from the hardware profile the installer builds from HWiNFO's sensors. Panels for hardware the PC lacks are left out. After adding or removing hardware, <strong>Rescan hardware...</strong> in the tray, or <code>.\rescan-hardware.ps1</code>, rebuilds them.</p>
 <ul>
-<li><strong>Local install:</strong> Grafana 13.3.2 on port 3000 of the PC, with the dashboards and the <code>PC Metrics</code> datasource provisioned. Usage reporting, update checks and every data-source plugin except InfluxDB are off.</li>
-<li><strong>Your own Grafana (10 or later; tested with 13.3.2):</strong> each PC gets its own dashboard, plus an <strong>All PCs</strong> overview, in a <code>wintelefluxana</code> folder. The installer can send them with a Grafana token, or you import them by hand. Dashboards you edited are not overwritten without asking.</li>
+<li><strong>Local install:</strong> Grafana 13.3.4 on port 3000 of the PC, with the dashboards and the <code>PC Metrics</code> datasource provisioned. Usage reporting, update checks and every data-source plugin except InfluxDB are off.</li>
+<li><strong>Your own Grafana (10 or later; tested with 13.3.4):</strong> each PC gets its own dashboard, plus an <strong>All PCs</strong> overview, in a <code>wintelefluxana</code> folder. The installer can send them with a Grafana token, or you import them by hand. Dashboards you edited are not overwritten without asking.</li>
 </ul>
 <p>Alerting is optional and runs in Grafana. <code>.\scripts\New-GrafanaAlerts.ps1</code> pushes the rules through Grafana's API or writes them as a provisioning file. They cover GPU driver faults, WHEA errors, unexpected restarts, temperature limits, the 12 V rail, PCIe recoveries under load and collector problems. Notifications use Grafana's own contact points. See the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">alerting guide</a>.</p>
 <p>What the dashboards look like is on the <a href="/dashboards.html">dashboards page</a>.</p>
@@ -126,7 +126,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <div class="table-wrap" tabindex="0" role="region" aria-label="What runs where (table)"><table>
 <thead><tr><th><span class="sr-only">Aspect</span></th><th>Your own server (if you already run one)</th><th>All on this PC (-Local, recommended for a first install)</th></tr></thead>
 <tbody>
-<tr><td>On the gaming PC</td><td>HWiNFO and Telegraf (plus the tray)</td><td>HWiNFO, Telegraf, InfluxDB 1.13.2 and Grafana 13.3.2 (plus the tray)</td></tr>
+<tr><td>On the gaming PC</td><td>HWiNFO and Telegraf (plus the tray)</td><td>HWiNFO, Telegraf, InfluxDB 1.13.2 and Grafana 13.3.4 (plus the tray)</td></tr>
 <tr><td>Dashboard while the PC is off</td><td>yes, if the server stays up</td><td>no</td></tr>
 <tr><td>History after a Windows reinstall</td><td>kept</td><td>lost, unless you back up <code>C:\ProgramData\wintelefluxana</code></td></tr>
 <tr><td>Dashboard from a phone or another PC</td><td>yes</td><td>only with <code>-GrafanaLan</code></td></tr>
