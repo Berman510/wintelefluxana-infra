@@ -84,7 +84,7 @@ jobs:
           bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin" terragrunt
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: AWS credentials (read-only plan role, OIDC)
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: wtfa-plan-${{ github.run_id }}-${{ github.run_attempt }}
@@ -140,7 +140,7 @@ jobs:
           bash scripts/ci/install-tools.sh "$RUNNER_TEMP/bin" terragrunt
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: AWS credentials (infrastructure role, OIDC)
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: wtfa-deploy-${{ github.run_id }}-${{ github.run_attempt }}
@@ -191,7 +191,7 @@ jobs:
       - name: Check deployment settings
         run: python3 scripts/check_deploy_settings.py
       - name: AWS credentials (publisher role, OIDC)
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: wtfa-publish-${{ github.run_id }}-${{ github.run_attempt }}
