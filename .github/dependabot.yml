@@ -10,6 +10,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # init and analyze must be the same version, so they are updated in one pull request (security updates too).
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
+      codeql-security:
+        applies-to: security-updates
+        patterns: ["github/codeql-action*"]
   - package-ecosystem: terraform
     directory: /infra
     schedule:

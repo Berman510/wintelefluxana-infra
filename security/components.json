@@ -198,8 +198,8 @@
     },
     {
       "name": "aws-actions/configure-aws-credentials",
-      "version": "6.3.2",
-      "sha": "dc15517bef6b1d2dbba9c6871a971c61ecfbc08e",
+      "version": "6.3.3",
+      "sha": "789683517d297d8e6dae7a179e3ab5483a61a739",
       "source": "github-action",
       "pinned_in": ".github/workflows/deploy.yml",
       "integrity": "Full commit SHA",
@@ -213,8 +213,8 @@
     },
     {
       "name": "github/codeql-action",
-      "version": "4.39.6",
-      "sha": "819595899d1cfe1cc8699600736abce75d59edb3",
+      "version": "4.39.7",
+      "sha": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
       "source": "github-action",
       "pinned_in": ".github/workflows/codeql.yml",
       "integrity": "Full commit SHA",
