@@ -13,7 +13,7 @@
 <header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html" aria-current="page">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
 <main id="main">
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Get started</p><p class="kicker">INSTALL · RUN · CHECK</p><h1>Get started</h1><p class="lede">You do not need a server, or to know Grafana, InfluxDB or Telegraf. The installer can set everything up on your gaming PC. This page walks through a first install step by step, with the real installer's screens, and ends with your first recorded game session.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#paths">Choose your path</a><a href="#requirements">Before you start</a><a href="#install">1. Download and verify</a><a href="#elevated">2. Open PowerShell as administrator</a><a href="#wizard">3. Answer the wizard</a><a href="#hwinfo">4. HWiNFO setup</a><a href="#done">5. When it finishes</a><a href="#open">6. Open the dashboard</a><a href="#first-session">7. Your first session</a><a href="#one-line">One-line installer</a><a href="#where">Use my existing server</a><a href="#tray">Reference: the tray</a><a href="#scripts">Reference: PowerShell</a><a href="#parameters">Reference: installer options</a><a href="#expect">Resource use</a><a href="#first-run">If something goes wrong</a><a href="#upgrade">Upgrade and uninstall</a></aside><article class="prose">
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#paths">Choose your path</a><a href="#requirements">Before you start</a><a href="#msi">Windows installer (MSI)</a><a href="#install">1. Download and verify</a><a href="#elevated">2. Open PowerShell as administrator</a><a href="#wizard">3. Answer the wizard</a><a href="#hwinfo">4. HWiNFO setup</a><a href="#done">5. When it finishes</a><a href="#open">6. Open the dashboard</a><a href="#first-session">7. Your first session</a><a href="#one-line">One-line installer</a><a href="#where">Use my existing server</a><a href="#tray">Reference: the tray</a><a href="#scripts">Reference: PowerShell</a><a href="#parameters">Reference: installer options</a><a href="#expect">Resource use</a><a href="#first-run">If something goes wrong</a><a href="#upgrade">Upgrade and uninstall</a></aside><article class="prose">
 
 <h2 id="paths">Choose your path</h2>
 <div class="deploy">
@@ -34,12 +34,21 @@
 <li><b>HWiNFO64 is required.</b> It is proprietary software by REALiX, never bundled with WTFA. You are responsible for your HWiNFO license.</li>
 <li><b>HWiNFO Free is enough</b> for troubleshooting and benchmark sessions. It shares its sensor readings for up to <b>12 hours</b> per HWiNFO session: start HWiNFO, play or reproduce the problem, then look.</li>
 <li><b>Continuous, always-on recording</b> of HWiNFO's sensors requires <b>HWiNFO Pro</b>. Windows errors, Windows counters and NVIDIA data keep being recorded either way.</li>
-<li>An <b>open-source sensor source</b> to replace HWiNFO as the default is planned for 2.0 (<a href="/roadmap.html">roadmap</a>). It is not available yet.</li>
+<li>An <b>open-source sensor source</b> that works without HWiNFO is planned for 2.0 as an option (<a href="/roadmap.html">roadmap</a>). HWiNFO stays the default. It is not available yet.</li>
 </ul></div>
+
+<h2 id="msi">Windows installer (MSI)</h2>
+<p>The simplest way to start, since 1.14.0: a normal Windows download, without typing commands. It opens the same setup wizard as the other ways.</p>
+<ol class="steps">
+<li><p>On the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">latest release</a> page, under <b>Assets</b>, download the file that ends in <code>.msi</code> (<code>wintelefluxana-</code>, then the version).</p></li>
+<li><p>Open it. The package and the scripts in it are signed: Windows should name <b>Charles Berman</b> as the publisher. Windows may still warn about a new release that few people have downloaded yet. If the publisher is missing or different, do not continue.</p></li>
+<li><p>On the last page, leave <b>Open wintelefluxana setup now</b> ticked. You can also open <b>wintelefluxana setup</b> from the Start menu later. Then continue with <a href="#wizard">step 3, the wizard</a>.</p></li>
+</ol>
+<div class="callout warn"><b>THE PACKAGE ALONE DOES NOT COLLECT ANYTHING</b><p>The package only puts the setup files on the PC. Setup, the wizard it opens, installs or updates the collector. Until you finish it, a new PC records nothing, and a PC that already has WTFA keeps running its old version. For silent installs, see <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#with-the-windows-installer-package">both commands</a>.</p></div>
 
 <h2 id="install">1. Download and verify</h2>
 <p>The product is WTFA; its release files, scripts, folders and Windows service are named <code>wintelefluxana</code>.</p>
-<p>The steps below are the recommended, verified install: you download the release, check that it arrived intact, and only then run it. Do steps 1 and 2 together in one PowerShell window: open it <a href="#elevated">as administrator (step 2)</a> first, then paste these commands.</p>
+<p>Installing with the <a href="#msi">Windows installer</a>? Go to <a href="#wizard">step 3</a>. Steps 1 and 2 are the install by hand, with every check: you download the release, check that it arrived intact, and only then run it. Do steps 1 and 2 together in one PowerShell window: open it <a href="#elevated">as administrator (step 2)</a> first, then paste these commands.</p>
 <ol class="steps">
 <li id="manual"><p>Go to a folder for the download. PowerShell opened as administrator starts in <code>C:\Windows\system32</code>, which is the wrong place:</p>
 <pre tabindex="0"><code>New-Item -ItemType Directory -Force C:\Tools | Out-Null
@@ -269,7 +278,9 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>The Telegraf log is <code>C:\ProgramData\wintelefluxana\telegraf\logs\telegraf.log</code>. When asking for help, never attach the installed <code>telegraf.conf</code>: it contains the credential.</p>
 
 <h2 id="upgrade">Upgrade and uninstall</h2>
-<p>The tray tells you when a release is out. Upgrading keeps your settings. From an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>, or through the one-liner, which refreshes that folder first:</p>
+<p>The tray tells you when a release is out. Upgrading keeps your settings.</p>
+<p><b>With the Windows installer:</b> download and open the new <code>.msi</code>, and let it open setup. Until setup has run, the tray shows <b>Finish the update</b>. To remove WTFA, use <b>Uninstall</b> in Windows' <b>Installed apps</b>. Once a PC uses the package, the one-line installer and the ZIP refuse to run there.</p>
+<p><b>With PowerShell:</b> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>, or through the one-liner, which refreshes that folder first:</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade      # after downloading a new release, or after changing hardware
 .\install.ps1 -Repair       # service broken or files damaged: same settings, same hardware profile
 
