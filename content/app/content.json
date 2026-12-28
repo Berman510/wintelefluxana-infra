@@ -78,7 +78,7 @@
         },
         {
           "dependency": "grafana",
-          "version": "13.3.2"
+          "version": "13.3.4"
         }
       ],
       "source": {
@@ -93,7 +93,7 @@
       "text": "Planned for 2.x, after the 2.0 release removes the HWiNFO64 prerequisite.",
       "source": {
         "file": "docs/roadmap.md",
-        "quote": "**2.0: no HWiNFO64 prerequisite**, then Linux in 2.x."
+        "quote": "**2.0: no HWiNFO64 prerequisite, a compiled app**, then Linux in 2.x."
       }
     }
   ],
@@ -252,7 +252,7 @@
       "value": "http://localhost:3000",
       "source": {
         "file": "docs/installation.md",
-        "quote": "| **Grafana 13.3.2** | **http://localhost:3000** (opens the PC dashboard)"
+        "quote": "| **Grafana 13.3.4** | **http://localhost:3000** (opens the PC dashboard)"
       }
     },
     {
@@ -493,7 +493,7 @@
       "summary": "Planned for 2.0: not available yet.",
       "source": {
         "file": "docs/roadmap.md",
-        "quote": "**2.0: no HWiNFO64 prerequisite**, then Linux in 2.x."
+        "quote": "**2.0: no HWiNFO64 prerequisite, a compiled app**, then Linux in 2.x."
       }
     }
   ],
@@ -630,10 +630,10 @@
         }
       },
       {
-        "text": "**Keeping the pinned downloads current:** a weekly check of the pinned components for known vulnerabilities and newer releases ([security scanning](docs/security-scanning.md)).",
+        "text": "**Keeping the pinned downloads current:** a weekly check of the pinned components for known vulnerabilities and newer releases ([security scanning](docs/security-scanning.md)). The HWiNFO plugin will be replaced as part of 2.0 rather than kept.",
         "source": {
           "file": "docs/roadmap.md",
-          "quote": "The weekly **Security** workflow reports known vulnerabilities, changed downloads, what is compiled into the Go programs and newer upstream releases."
+          "quote": "The HWiNFO plugin decision is made (2026-12-13): the plugin is replaced as part of the 2.0 plan rather than kept"
         }
       },
       {
@@ -654,7 +654,7 @@
         "text": "**WTFA 2.0** without HWiNFO as a requirement, then Linux in 2.x ([2.0 plan](docs/roadmap.md#20-plan)).",
         "source": {
           "file": "docs/roadmap.md",
-          "quote": "**2.0: no HWiNFO64 prerequisite**, then Linux in 2.x."
+          "quote": "**2.0: no HWiNFO64 prerequisite, a compiled app**, then Linux in 2.x."
         }
       }
     ],
@@ -856,10 +856,10 @@
     ],
     "stack": [
       {
-        "item": "Local install: InfluxDB 1.13.2 and Grafana 13.3.2",
+        "item": "Local install: InfluxDB 1.13.2 and Grafana 13.3.4",
         "level": "ok",
         "label": "Tested on real hardware",
-        "notes": "Installed by WTFA at these pinned versions.",
+        "notes": "Installed by WTFA at these pinned versions. Real hardware ran Grafana 13.3.2; 13.3.4 is covered by automated tests.",
         "source": {
           "file": "docs/operations.md",
           "quote": "InfluxDB 1.x (Home Assistant add-on) and the local 1.13"
@@ -898,11 +898,11 @@
       {
         "item": "Grafana 10 or later",
         "level": "partial",
-        "label": "Tested with 13.3.2",
+        "label": "Tested with 13.3.4",
         "notes": "Earlier 10.x to 12.x versions are expected to work, untested.",
         "source": {
           "file": "docs/operations.md",
-          "quote": "| Grafana | 10+ | Tested: 13.3.2."
+          "quote": "| Grafana | 10+ | Tested: 13.3.4."
         }
       },
       {
@@ -1120,22 +1120,22 @@
     },
     {
       "file": "docs/images/install-wizard-options.png",
-      "sha256": "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
-      "alt": "The options checklist: gaming panels, GPU power connector panels, keep unsent data on disk, the tray icon, stay paused after a restart, exact benchmark FPS",
+      "sha256": "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
+      "alt": "The options checklist: gaming panels, GPU power connector panels, keep unsent data on disk, the tray icon, stay paused after a restart, exact benchmark FPS, and the tray icon for every user",
       "provenance": {
         "kind": "terminal-capture",
-        "capturedWithVersion": "1.12.1",
+        "capturedWithVersion": "1.13.0",
         "description": "The real install wizard in a console session, captured with the infrastructure repository's wizard-capture tool; not edited."
       },
       "review": {
         "agent": {
           "status": "reviewed",
-          "date": "2026-12-12",
-          "notes": "Same bytes as the website's assets/img/wizard-options.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+          "date": "2026-12-13",
+          "notes": "v1.13.0 options checklist (ends with tray icon for every user); same bytes as the website's assets/img/wizard-options.png, owner-approved in the infrastructure repository; reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found)."
         },
         "owner": {
           "status": "approved",
-          "date": "2026-12-12"
+          "date": "2026-12-13"
         }
       }
     },

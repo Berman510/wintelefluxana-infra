@@ -2,14 +2,14 @@
     "schema":  1,
     "kind":  "wintelefluxana-website-content",
     "contentSchema":  1,
-    "appVersion":  "1.13.0",
-    "tag":  "v1.13.0",
-    "sourceCommit":  "801d591f9613538f8d96697250f937f4acbb7b79",
+    "appVersion":  "1.13.1",
+    "tag":  "v1.13.1",
+    "sourceCommit":  "4990316eadcc36801b89ed92e4a994cd5e51c784",
     "contentRevision":  0,
     "archive":  {
-                    "name":  "website-content-1.13.0.zip",
-                    "sha256":  "1299e1cd9e629b572ac48d88fe73d04b13885ec52c84c94056e6d9215e695589",
-                    "bytes":  2350918,
+                    "name":  "website-content-1.13.1.zip",
+                    "sha256":  "9f4b12086fc52b146f8ead9a2133068b76a7f689ffe74532384771eb64ccb2d5",
+                    "bytes":  2356668,
                     "root":  "website-content/"
                 },
     "files":  [
@@ -27,8 +27,8 @@
                   },
                   {
                       "path":  "content.json",
-                      "sha256":  "35968d243b4884933da320a120a557ebdec66d33f1cd2e120ee9fcd9a946539d",
-                      "bytes":  54741,
+                      "sha256":  "2059328f008602198bb60a837abcd9ebfbaafd929d2e60aff6f1b1f30c98a77e",
+                      "bytes":  54994,
                       "mediaType":  "application/json"
                   },
                   {
@@ -39,7 +39,7 @@
                   },
                   {
                       "path":  "derived.json",
-                      "sha256":  "d7c1ca70e18b2cea6d494b027130c66ca6f241da60cc5273d917419f8c79137f",
+                      "sha256":  "dcdcfecda901b4ca04a37e2595d2ef291dc7a7c385608500dc5970b3f1722620",
                       "bytes":  2850,
                       "mediaType":  "application/json"
                   },
@@ -81,7 +81,7 @@
                   },
                   {
                       "path":  "docs/features.md",
-                      "sha256":  "cc67802d1e2370174ab4090a6c88b8f78c0610705ac6fa610ca473b6ddec838a",
+                      "sha256":  "553ccc2a775898a5e90a156a7d1111dfddf61a5a94bd2fd27af1a223ed95031d",
                       "bytes":  43123,
                       "mediaType":  "text/markdown"
                   },
@@ -147,8 +147,8 @@
                   },
                   {
                       "path":  "docs/images/install-wizard-options.png",
-                      "sha256":  "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
-                      "bytes":  37037,
+                      "sha256":  "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
+                      "bytes":  41800,
                       "mediaType":  "image/png"
                   },
                   {
@@ -195,13 +195,13 @@
                   },
                   {
                       "path":  "docs/installation.md",
-                      "sha256":  "502bceb6c89cc4a6da2141db628b6f11f4153a9b1ee1e961a925165885b256ce",
-                      "bytes":  54675,
+                      "sha256":  "1d7e1451bac434358b77ec86e37b1e5b6b35a54bfa87aa127771ee996cba44b4",
+                      "bytes":  54835,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/operations.md",
-                      "sha256":  "764ef349796d6a7d6c197ce87956a9e9f0e9e989b7125763a0fbede7fc8556af",
+                      "sha256":  "fb6e8a31759679dd18c192a36fefd48f452e06bd33a0b96bdaa289bc4fb19171",
                       "bytes":  14232,
                       "mediaType":  "text/markdown"
                   },
@@ -219,8 +219,8 @@
                   },
                   {
                       "path":  "docs/roadmap.md",
-                      "sha256":  "9559636986fe0768e6952768f1ba18a15c625b19f37d727bb5071d2acd663ac2",
-                      "bytes":  35889,
+                      "sha256":  "45a6ada624b6f94e81dec156fd7f0616042643a7a2358b0095568b21836eebce",
+                      "bytes":  40055,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -231,8 +231,8 @@
                   },
                   {
                       "path":  "docs/tray.md",
-                      "sha256":  "3c2023c042b5d53f0c2e5a1dd0c75018b6b165f16df3f207dd5b11cc916b1d4f",
-                      "bytes":  21824,
+                      "sha256":  "432c3fe6d29583ce7759446dd34008a11265dd5c5f4d56bc8911ddb1691c1f9d",
+                      "bytes":  21896,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -441,21 +441,21 @@
                         },
                         {
                             "path":  "docs/images/install-wizard-options.png",
-                            "sha256":  "4b40d81bb30c84f6470a6ffc7994c69229d9a261cb9ce23b5ba3066dae2b5b0c",
+                            "sha256":  "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
                             "provenance":  {
                                                "kind":  "terminal-capture",
-                                               "capturedWithVersion":  "1.12.1",
+                                               "capturedWithVersion":  "1.13.0",
                                                "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/wizard-options.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-13",
+                                                         "notes":  "v1.13.0 options checklist (ends with tray icon for every user); same bytes as the website\u0027s assets/img/wizard-options.png, owner-approved in the infrastructure repository; reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found)."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-13"
                                                      }
                                        }
                         },
@@ -577,8 +577,8 @@
                         }
                     ],
     "documentation":  {
-                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v1.13.0/",
-                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/801d591f9613538f8d96697250f937f4acbb7b79"
+                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v1.13.1/",
+                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/4990316eadcc36801b89ed92e4a994cd5e51c784"
                       },
     "compatibility":  {
                           "contentSchema":  1,
