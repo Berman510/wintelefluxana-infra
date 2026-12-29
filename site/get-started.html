@@ -294,8 +294,8 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
 &amp; $get -Local -SensorSource hwinfo                              # InfluxDB + Grafana on this PC (recommended for a first install)
 &amp; $get -Local -SensorSource lhm                                 # the same without HWiNFO: fewer sensors
-&amp; $get -Upgrade -SensorSource hwinfo                            # from 1.x to the 2.0 collector
-&amp; $get -Upgrade                                                 # newest version, same settings and source
+&amp; $get -Upgrade -SensorSource lhm                               # change to LibreHardwareMonitor
+&amp; $get -Upgrade                                                 # newest version, same settings (from 1.x: with the 2.0 collector)
 &amp; $get -Uninstall                                               # remove it again</code></pre>
 <p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#modes-parameters-and-exit-codes">All modes, parameters and exit codes</a>.</p>
 
@@ -321,9 +321,9 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <li><p>Choose <b>Upgrade the existing install</b>.</p></li>
 <li><p>Choose the <a href="#source">sensor source</a>. HWiNFO is chosen already: keep it running with <b>Shared Memory Support</b> on, as before. Its settings are not touched. LibreHardwareMonitor can give fewer sensors.</p></li>
 </ol>
-<p>On the command line, name the source. <code>-Upgrade</code> alone installs the 2.0 app, but keeps the 1.x plugin and the 1.x dashboard:</p>
+<p>On the command line, <code>-Upgrade</code> does the same with HWiNFO. To read the sensors without HWiNFO, add <code>-SensorSource lhm</code>; to stay on the 1.x plugin and dashboard, add <code>-SensorSource ''</code>.</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
-&amp; $get -Upgrade -SensorSource hwinfo    # or lhm, for LibreHardwareMonitor</code></pre>
+&amp; $get -Upgrade</code></pre>
 <h3 id="what-changes">What happens to the dashboard and the history</h3>
 <ul>
 <li><b>Nothing is deleted or converted.</b> The 1.x dashboard keeps everything up to the upgrade, and gets no new readings.</li>

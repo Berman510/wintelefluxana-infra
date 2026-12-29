@@ -74,7 +74,7 @@
 <h2 id="after-upgrade">After upgrading to 2.0</h2>
 <ul>
 <li><b>The dashboard gets no new readings.</b> That is the 1.x dashboard, kept as history. Open the one whose title ends in " 2.0" (tray &gt; <b>Open dashboard</b>). With your own Grafana it may still have to be <a href="/get-started.html#upgrade">imported</a>.</li>
-<li><b>The PC is still on the 1.x plugin.</b> On the command line the source has to be named: <code>.\install.ps1 -Upgrade -SensorSource hwinfo</code>, or <code>lhm</code>.</li>
+<li><b>The PC is still on the 1.x plugin.</b> That was chosen before and is kept. To change it: <code>.\install.ps1 -Upgrade -SensorSource hwinfo</code>, or <code>lhm</code>.</li>
 <li><b>Alerts stay quiet.</b> Rules installed with 1.x keep reading 1.x data: <a href="/dashboards.html#alerting">install them again</a>.</li>
 <li><b>Your own panels or queries are empty.</b> 2.0 stores the readings in <code>wtf_sensor</code>, not in <code>hwinfo</code>, under other names: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>.</li>
 </ul>
