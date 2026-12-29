@@ -1,6 +1,7 @@
 # Install wizard screenshots
 
-`get-started.html` shows the real install wizard of the latest release, one question per image
+These are the questions `install.ps1` asks in the console. Since 2.0 the setup window asks them first; this tool does not
+capture that window. `get-started.html` shows the console questions of a release, one question per image
 (`site/assets/img/wizard-*.png` and their WebP copies). They are not mock-ups: `capture.py` runs the
 release's own wizard code in a hidden console, answers a first local install, captures each question
 and finally chooses **Cancel**, so nothing is installed or changed on the PC.

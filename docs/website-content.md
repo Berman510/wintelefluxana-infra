@@ -37,14 +37,22 @@ another release; it re-renders the regions, records the new hash and sets the ve
   `git -C <app checkout> show vX.Y.Z:docs/installation.md`.
 - **Nothing invented.** No performance numbers, test results, counts, testimonials or comparisons that the
   application's docs do not record. Measurements keep their context, for example "on the author's PC".
-- **Planned is labelled planned.** Today that includes the open-source sensor backend (LibreHardwareMonitor).
-- **Third-party licensing stays visible.** HWiNFO64 is required and licensed separately by REALiX; HWiNFO Free
-  publishes shared memory for up to 12 hours per session; continuous monitoring needs HWiNFO Pro.
+- **Planned is labelled planned.** Today that includes Linux and, for the 2.0 collector, the classification of PCIe link
+  recoveries (only the 1.x plugin has it).
+- **Two sensor sources, one per PC.** HWiNFO is the default and recommended. LibreHardwareMonitor is the option without
+  HWiNFO: wherever a page offers it, it also says that it can give fewer sensors.
+- **1.x and 2.0 are told apart.** Overhead, memory and disk numbers were measured with 1.x and say so until the application
+  records 2.0 ones. A picture of the 1.x dashboard or of the console questions says so in its caption. Commands name the source
+  (`-SensorSource`), because without it a new install gets the 1.x plugin.
+- **Third-party licensing stays visible.** HWiNFO64 is licensed separately by REALiX and never bundled; HWiNFO Free
+  publishes shared memory for up to 12 hours per session, HWiNFO Pro without a limit. PawnIO is a separate, optional driver with its
+  own license, installed only if the user agrees.
 - **Funding links point only at the live GitHub Sponsors profile** (`https://github.com/sponsors/Berman510`); no other payment links.
 - **Commands are copied, not retyped.** Take them character for character from the application docs.
 - **Screenshots are real and unaltered.** They come from `docs/images/` in the application repository, or,
-  for the install wizard, from the released wizard code captured with [`tools/wizard-capture/`](../tools/wizard-capture/README.md)
-  (a console capture of the real prompts, never a drawn mock-up), or from the owner's own live dashboard captured
+  for the console questions of `install.ps1`, from the released wizard code captured with [`tools/wizard-capture/`](../tools/wizard-capture/README.md)
+  (a console capture of the real prompts, never a drawn mock-up), or, for the setup and settings windows,
+  from the released `wintelefluxana.exe`, or from the owner's own live dashboard captured
   in kiosk mode (so the dashboard title with the PC name is hidden) and cropped to whole rows, with the date range in the caption. The pages show a WebP copy (quality 90) and
   link to the original PNG at full resolution. Check every new screenshot for hostnames, usernames, IP
   addresses, paths, serial numbers, tokens and URLs before adding it, and record it in
@@ -64,16 +72,16 @@ another release; it re-renders the regions, records the new hash and sets the ve
 | Page | Depends on (application repository) |
 |---|---|
 | `index.html` | `README.md`, `docs/features.md`, `docs/dashboard.md` (collector-health outage test), `docs/performance.md` (overhead numbers), `docs/installation.md` (local vs server), `docs/security.md`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*`, `docs/images/*` |
-| `features.html` | `docs/features.md`, `README.md`, `docs/benchmarks.md`, `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/alerting.md`, `docs/operations.md`, `docs/tray.md`, `docs/installation.md`, `docs/security.md` |
-| `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/Install-LocalStack.ps1` |
-| `get-started.html` | `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (wizard screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
-| `dashboards.html` | `docs/dashboard.md`, `docs/screenshots.md`, `docs/customization.md`, `docs/alerting.md`, `docs/annotations.md`, `src/scripts/New-Dashboard.ps1`, `src/scripts/DashboardKit.psm1`, `src/scripts/New-CaseDisplayDashboard.ps1`, `src/scripts/Register-CaseDisplay.ps1`, `src/scripts/New-GrafanaAlerts.ps1` |
+| `features.html` | `docs/features.md`, `docs/sensor-choices.md`, `README.md`, `docs/benchmarks.md`, `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/alerting.md`, `docs/operations.md`, `docs/tray.md`, `docs/installation.md`, `docs/security.md` |
+| `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/CollectorInstall.psm1`, `src/scripts/Install-LocalStack.ps1`, `docs/data-model.md` |
+| `get-started.html` | `docs/release-notes-2.0.0.md` (upgrade from 1.x, going back), `src/app/Wtf.Wizard/*` (setup and settings windows: page order, titles and labels), `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (console questions and their screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
+| `dashboards.html` | `docs/dashboard.md`, `docs/screenshots.md`, `docs/customization.md`, `docs/alerting.md`, `docs/annotations.md`, `docs/sensor-choices.md`, `src/scripts/New-SensorDashboard.ps1`, `src/scripts/New-Dashboard.ps1`, `src/scripts/DashboardKit.psm1`, `src/scripts/New-CaseDisplayDashboard.ps1`, `src/scripts/Register-CaseDisplay.ps1`, `src/scripts/New-GrafanaAlerts.ps1` |
 | `benchmarking.html` | `docs/benchmarks.md`, `docs/performance.md`, `docs/annotations.md`, `docs/tray.md`, `src/scripts/Start-Benchmark.ps1`, `src/scripts/Stop-Benchmark.ps1`, `src/scripts/Compare-Benchmark.ps1`, `src/scripts/Benchmark.psm1`, `src/scripts/FrameCapture.psm1` |
-| `faq.html` | `README.md`, `docs/installation.md` (HWiNFO Free or Pro, local install), `docs/operations.md` (supported setups, verification, known limitations), `docs/security.md` (network, privacy), `docs/tray.md` (updates, diagnostics export), `docs/performance.md`, `docs/benchmarks.md`, `docs/roadmap.md` |
+| `faq.html` | `README.md`, `docs/release-notes-2.0.0.md`, `docs/installation.md` (HWiNFO Free or Pro, the collector and its sources, local install), `docs/operations.md` (supported setups, verification, known limitations), `docs/security.md` (network, privacy), `docs/tray.md` (updates, diagnostics export), `docs/performance.md`, `docs/benchmarks.md`, `docs/roadmap.md` |
 | `troubleshooting.html` | `docs/troubleshooting.md`, `docs/installation.md` (exit codes, local install, uninstall), `docs/tray.md`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/Install-Wizard.ps1` (URL validation message), `src/uninstall.ps1` (exit codes) |
 | `glossary.html` | `docs/dashboard.md`, `docs/incidents.md`, `docs/operations.md`, `docs/installation.md`, `docs/benchmarks.md` |
 | `compatibility.html` | `docs/operations.md` (supported setups, what has been verified), `docs/features.md` |
-| `roadmap.html` | `docs/roadmap.md` (Next up, Later, 2.0 plan, scope) |
+| `roadmap.html` | `docs/roadmap.md` (Next up, Later, scope), `docs/release-notes-2.0.0.md` |
 | `investigating-failures.html` | `docs/incidents.md`, `docs/tray.md` (exporting diagnostics), `src/scripts/Export-Diagnostics.ps1`, `docs/annotations.md`, `docs/dashboard.md`, `docs/operations.md`, `docs/alerting.md`, `docs/troubleshooting.md`, `src/scripts/Get-IncidentReport.ps1`, `src/scripts/Incident.psm1` |
 
 Links into the application docs point at `blob/master/...`. A link's `#anchor` must exist in `master`'s
@@ -103,10 +111,10 @@ Without one, update by hand:
    - a new or renamed installer parameter, script, tray menu item or default: `get-started.html`, `how-it-works.html`;
    - a new dashboard row or screenshot: `dashboards.html` and, if it is the Overview row, `index.html`;
    - benchmark or incident report changes: `benchmarking.html`, `investigating-failures.html`;
-   - a changed wizard question or default: recapture the wizard screenshots (`tools/wizard-capture/`) and update `get-started.html`;
+   - a changed setup question or default: new pictures of the setup window, or of the console questions (`tools/wizard-capture/`), and update `get-started.html`;
    - a changed limitation, tested version or verification result: `faq.html`, `compatibility.html`;
    - a changed roadmap: `roadmap.html`;
-   - a feature becoming available (for example the open-source sensor backend): every page that says it is planned
+   - a feature becoming available (for example the PCIe recovery classification in 2.0): every page that says it is planned
      (`git grep -n -i planned site/`), and the requirements on `index.html` and `get-started.html`.
 3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, check it for identifying
    information, and use explicit `width`/`height` (see the existing `figure.shot` markup).
