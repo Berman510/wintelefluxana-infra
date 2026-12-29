@@ -1,16 +1,16 @@
 {
- "app_version": "1.14.0",
- "archive_sha256": "ebb5b17dc034c7d0a276f1eb724ec66be49a57364a3d2b54b90cef32188714ec",
- "content_release": "v1.14.0",
+ "app_version": "1.15.0",
+ "archive_sha256": "66347cbd2fe64620249811da7221e8a95f75ab15307df17c4962b20deae042e6",
+ "content_release": "v1.15.0",
  "content_revision": 0,
  "content_schema": 1,
  "content_sha256": "6292fabfbd40b1c02285e140da3065c98d36fa680d3f9b1e4702b75aba8f2785",
- "manifest_sha256": "84b40fd6c42d64181fbea0497167aa0d9d0628786e558e41e11a5f519a8cba30",
+ "manifest_sha256": "dda4bc89be1e62dd8d52fe4a3f284020e317f47b996688c8fea6cf41d607355f",
  "note": "Written by tools/site-sync from the attested release assets; the website content is verified against this release.",
  "origin": "sync",
- "release_commit": "68ec845e6e07ead5e7f05f1874dcf2b728ea4e43",
- "release_tag": "v1.14.0",
+ "release_commit": "da07112ddbd89656d7bb93815d80d1e02de27e66",
+ "release_tag": "v1.15.0",
  "schema": 1,
- "source_commit": "68ec845e6e07ead5e7f05f1874dcf2b728ea4e43",
+ "source_commit": "da07112ddbd89656d7bb93815d80d1e02de27e66",
  "source_repository": "Berman510/wintelefluxana"
 }
