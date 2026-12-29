@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Troubleshooting: when WTFA is not recording or a graph is empty · WTFA</title>
-<meta name="description" content="What to check when the WTFA installer stops, HWiNFO readings are missing, the dashboard will not open or graphs are empty, in plain language.">
+<meta name="description" content="What to check when WTFA setup stops, sensor readings are missing, the dashboard will not open or graphs are empty, and after the upgrade to 2.0, in plain language.">
 <meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/troubleshooting.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Troubleshooting: when WTFA is not recording or a graph is empty · WTFA"><meta property="og:description" content="What to check when the WTFA installer stops, HWiNFO readings are missing, the dashboard will not open or graphs are empty, in plain language."><meta property="og:url" content="https://wtfa.bermanoc.net/troubleshooting.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Troubleshooting: when WTFA is not recording or a graph is empty · WTFA"><meta property="og:description" content="What to check when WTFA setup stops, sensor readings are missing, the dashboard will not open or graphs are empty, and after the upgrade to 2.0, in plain language."><meta property="og:url" content="https://wtfa.bermanoc.net/troubleshooting.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
 </head>
 <body>
@@ -13,24 +13,25 @@
 <header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
 <main id="main">
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/faq.html">Help</a> / Troubleshooting</p><p class="kicker">HELP · TROUBLESHOOTING</p><h1>Troubleshooting</h1><p class="lede">Start with the tray icon: its colour says which part stopped. Then find your symptom below. Every fix here comes from the application's own <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/troubleshooting.md">troubleshooting guide</a>, which has the full list.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#tray-colours">1. Read the tray icon</a><a href="#installer">The installer stopped</a><a href="#hwinfo">HWiNFO readings missing</a><a href="#dashboard-open">The dashboard will not open</a><a href="#empty">Empty or missing graphs</a><a href="#fps">No FPS graphs</a><a href="#asking">Asking for help</a></aside><article class="prose">
+<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#tray-colours">1. Read the tray icon</a><a href="#installer">The installer stopped</a><a href="#hwinfo">HWiNFO readings missing</a><a href="#lhm">Sensors missing without HWiNFO</a><a href="#after-upgrade">After upgrading to 2.0</a><a href="#dashboard-open">The dashboard will not open</a><a href="#empty">Empty or missing graphs</a><a href="#fps">No FPS graphs</a><a href="#asking">Asking for help</a></aside><article class="prose">
 
 <h2 id="tray-colours">1. Read the tray icon</h2>
-<p>Hover over WTFA's tray icon (next to the clock; it may be under the <b>^</b> arrow) for three lines: <b>Collector</b>, <b>HWiNFO</b> and <b>InfluxDB</b>. The icon shows the worst of them.</p>
+<p>Hover over WTFA's tray icon (next to the clock; it may be under the <b>^</b> arrow) for three lines: <b>Collector</b>, <b>HWiNFO</b> (called <b>Sensors</b> with LibreHardwareMonitor) and <b>InfluxDB</b>. The icon shows the worst of them. <b>Not measured</b> in its menu lists the kinds of readings this PC has no value for, with the reason.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Tray icon colours (table)"><table>
 <thead><tr><th>Icon</th><th>Means</th><th>What to do</th></tr></thead>
 <tbody>
 <tr><td>Green</td><td>Recording works.</td><td>Nothing.</td></tr>
-<tr><td>Blue arrow</td><td>Not known yet: just started, or not enough readings yet.</td><td>Wait a little. If it stays blue, check HWiNFO (below).</td></tr>
+<tr><td>Blue arrow</td><td>Not known yet: just started, or not enough readings yet.</td><td>Wait a little. If it stays blue, check the sensor source (below).</td></tr>
 <tr><td>Grey pause</td><td>Paused on purpose, from the tray or PowerShell.</td><td>Tray menu: <b>Resume collection...</b></td></tr>
-<tr><td>Amber, HWiNFO line</td><td>HWiNFO readings stopped: HWiNFO was closed, or HWiNFO Free reached its 12-hour limit.</td><td><a href="#hwinfo">Start HWiNFO again</a>.</td></tr>
+<tr><td>Amber, HWiNFO line</td><td>HWiNFO readings stopped: HWiNFO was closed, or HWiNFO Free reached its 12-hour limit. Or HWiNFO records a game under another program's name.</td><td><a href="#hwinfo">Start HWiNFO again</a>.</td></tr>
+<tr><td>Amber, Sensors line</td><td>LibreHardwareMonitor gave no readings, or they were not stored.</td><td>See <a href="#lhm">sensors missing without HWiNFO</a>.</td></tr>
 <tr><td>Amber, InfluxDB line</td><td>The database could not be written to; readings are buffered for a while.</td><td>Local install: <a href="#dashboard-open">see below</a>. Server install: check the server and the network.</td></tr>
 <tr><td>Red, Collector line</td><td>The collector service stopped or stopped reporting.</td><td>In an elevated PowerShell: <code>Get-Service wintelefluxana-telegraf</code>, then <code>Restart-Service wintelefluxana-telegraf</code>.</td></tr>
 </tbody></table></div>
-<p>No tray icon at all? It runs for the user who was signed in during the install, and starts at sign-in. To add it: <code>.\install.ps1 -Upgrade -Tray</code> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>.</p>
+<p>No tray icon at all? Open <b>wintelefluxana</b> in the Start menu: it starts the icon and opens the settings. If it does not start with Windows, turn on <b>Start with Windows</b> there (<b>General</b> tab), or <code>wintelefluxana</code> in Windows <b>Settings &gt; Apps &gt; Startup</b>; turned off in Windows, it stays off through upgrades. Without <b>Tray icon for every user</b>, it is for the user who was signed in during the install. If the install has no tray, add it with <code>.\install.ps1 -Upgrade -Tray</code> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>.</p>
 
 <h2 id="installer">The installer stopped</h2>
-<p>The installer says what is wrong and what it changed. A failed install or upgrade is rolled back, and existing data is never deleted. The exit code tells you how far it got:</p>
+<p>Setup says what is wrong and what it changed. In the setup window, <b>Copy the log</b> copies everything it wrote, with passwords and tokens blanked out, and after most failures <b>Try again</b> starts it once more with the same answers. A failed install or upgrade is rolled back, and existing data is never deleted. The exit code tells you how far it got:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Installer exit codes (table)"><table>
 <thead><tr><th>Exit code or message</th><th>What it means and what to do</th></tr></thead>
 <tbody>
@@ -40,24 +41,42 @@
 <tr><td><code>3</code> with <code>401</code> / <code>403</code> / <code>404</code></td><td>Server install: wrong password or token / not allowed to write there / the database, bucket or organization does not exist.</td></tr>
 <tr><td><code>4</code> / <code>5</code></td><td>The install failed and was rolled back (<code>4</code>), or the rollback was incomplete (<code>5</code>; the message names the backup folder).</td></tr>
 <tr><td><code>6</code></td><td>Another service or an older install is in the way. The message explains the choices. Nothing was changed.</td></tr>
-<tr><td><code>HWiNFO64 was not found</code></td><td>Let the installer install it (WinGet), or point it at a portable copy with <code>-HWiNFOPath</code>.</td></tr>
+<tr><td><code>7</code></td><td>A newer version is installed than the one you ran. Nothing was changed. Get the latest release, or see <a href="/get-started.html#going-back">going back</a>.</td></tr>
+<tr><td><code>Close the other setup window first</code></td><td>Another setup or settings window runs from the files to be replaced. Close it and press <b>Try again</b>. Nothing was changed.</td></tr>
+<tr><td><code>HWiNFO64 was not found</code></td><td>Let the installer install it (WinGet), choose LibreHardwareMonitor as the source (fewer sensors), or point it at a portable copy with <code>-HWiNFOPath</code>.</td></tr>
 <tr><td><code>WinGet (App Installer) is not available</code></td><td>Install HWiNFO from the <a href="https://www.hwinfo.com/download/">official download page</a> (or App Installer from the Microsoft Store), then run the installer again.</td></tr>
-<tr><td><code>This installer runs as X, but Y is signed in at the screen</code></td><td>PowerShell was opened as a different administrator account. Sign in as the account you play on, and run the installer from that account's elevated PowerShell.</td></tr>
+<tr><td><code>This installer runs as X, but Y is signed in at the screen</code></td><td>Setup was opened as a different administrator account. Sign in as the account you play on, and run the installer from that account's elevated PowerShell.</td></tr>
 <tr><td><code>not signed by REALiX</code></td><td>The HWiNFO64.exe found is not signed by its developer, so it is not started. Get HWiNFO from the official site.</td></tr>
-<tr><td><code>Enter a full URL such as https&#x3A;//influx.example.lan:8086</code></td><td>Server install: the wizard's InfluxDB URL field starts empty. Type the whole address, with <code>https://</code> (or plain <code>http</code> if your server has no https), the server's name or IP address and the port, and no user name or password in it.</td></tr>
+<tr><td><code>Enter a full URL such as https&#x3A;//influx.example.lan:8086</code></td><td>Server install, in the console: the InfluxDB URL starts empty. Type the whole address, with <code>https://</code> (or plain <code>http</code> if your server has no https), the server's name or IP address and the port, and no user name or password in it.</td></tr>
 </tbody></table></div>
-<p><b>Uninstalling</b> (<code>uninstall.ps1</code>) exits with <code>0</code> when done and <code>1</code> on an error, including a HWiNFO removal you asked for that did not happen: HWiNFO's own uninstaller was cancelled, or WinGet is not on the PC. Remove HWiNFO in <b>Settings &gt; Apps &gt; Installed apps</b> if you want it gone. Keeping the local InfluxDB and Grafana while removing their data (<code>-KeepLocalStack -RemoveData</code>) is refused before anything is changed. <a href="/get-started.html#upgrade">Uninstall options</a>.</p>
+<p><b>Uninstalling</b> (<code>uninstall.ps1</code>) exits with <code>0</code> when done and <code>1</code> on an error, including a HWiNFO or PawnIO removal you asked for that did not happen: its own uninstaller was cancelled, or WinGet is not on the PC. Remove it in <b>Settings &gt; Apps &gt; Installed apps</b> if you want it gone. <code>2</code> means not elevated or options that cannot be used, <code>3</code> cancelled in the menu; both changed nothing. Keeping the local InfluxDB and Grafana while removing their data (<code>-KeepLocalStack -RemoveData</code>) is refused before anything is changed. <a href="/get-started.html#upgrade">Uninstall options</a>.</p>
 
 <h2 id="hwinfo">HWiNFO readings missing</h2>
-<p>Check HWiNFO's state at any time, read-only, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
+<p>For a PC whose sensor source is HWiNFO. Check HWiNFO's state at any time, read-only, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
 <pre tabindex="0"><code>.\scripts\Get-HwinfoStatus.ps1</code></pre>
 <p>It answers with one state, such as <code>healthy</code>, <code>not-running</code>, <code>shm-disabled</code> or <code>shm-possibly-expired</code>, and what to do. The usual causes:</p>
 <ul>
 <li><b>HWiNFO is not running.</b> Start it. Shared memory only exists while its sensors window runs; minimized is fine.</li>
 <li><b>Readings stop after closing HWiNFO's window.</b> By default the window's <b>X</b> quits HWiNFO. Turn on HWiNFO Settings &gt; <b>Minimize Sensors instead of closing</b>; the installer offers this setting.</li>
-<li><b>Readings stop after about 12 hours.</b> Expected with HWiNFO Free: restart HWiNFO for a new session. Windows data keeps being recorded meanwhile. HWiNFO Pro has no limit.</li>
+<li><b>Readings stop after about 12 hours.</b> Expected with HWiNFO Free: restart HWiNFO for a new session. Windows data keeps being recorded meanwhile. HWiNFO Pro and <a href="/features.html#sources">LibreHardwareMonitor</a> have no limit.</li>
 <li><b>Shared Memory Support is off.</b> Turn it on in HWiNFO's settings. HWiNFO must be closed for the installer to change this setting for you.</li>
-<li><b>New sensors do not show up</b> after changing HWiNFO's settings: <code>Restart-Service wintelefluxana-telegraf</code>. After new hardware: tray &gt; <b>Rescan hardware...</b></li>
+<li><b>New sensors do not show up</b> after changing HWiNFO's settings, or after new hardware: tray &gt; <b>Rescan hardware...</b> With the 1.x plugin, first <code>Restart-Service wintelefluxana-telegraf</code>.</li>
+</ul>
+
+<h2 id="lhm">Sensors missing without HWiNFO</h2>
+<p>For a PC whose sensor source is LibreHardwareMonitor.</p>
+<ul>
+<li><b>No CPU, motherboard, fan or memory module sensors.</b> These need the optional PawnIO driver. <b>Not measured</b> in the tray menu says whether it is there. Tick it on the <b>Sensors</b> tab of the settings window, or run <code>.\install.ps1 -Upgrade -InstallPawnIO</code> from an elevated PowerShell in the setup folder.</li>
+<li><b>You installed PawnIO yourself?</b> Run tray &gt; <b>Rescan hardware...</b> for the new panels.</li>
+<li><b>Other sensors are missing.</b> LibreHardwareMonitor gives fewer than HWiNFO, and which ones depends on the hardware. HWiNFO is the option with the most: choose it on the same tab. <a href="/features.html#sources">The two sources</a>.</li>
+</ul>
+
+<h2 id="after-upgrade">After upgrading to 2.0</h2>
+<ul>
+<li><b>The dashboard gets no new readings.</b> That is the 1.x dashboard, kept as history. Open the one whose title ends in " 2.0" (tray &gt; <b>Open dashboard</b>). With your own Grafana it may still have to be <a href="/get-started.html#upgrade">imported</a>.</li>
+<li><b>The PC is still on the 1.x plugin.</b> On the command line the source has to be named: <code>.\install.ps1 -Upgrade -SensorSource hwinfo</code>, or <code>lhm</code>.</li>
+<li><b>Alerts stay quiet.</b> Rules installed with 1.x keep reading 1.x data: <a href="/dashboards.html#alerting">install them again</a>.</li>
+<li><b>Your own panels or queries are empty.</b> 2.0 stores the readings in <code>wtf_sensor</code>, not in <code>hwinfo</code>, under other names: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>.</li>
 </ul>
 
 <h2 id="dashboard-open">The dashboard will not open</h2>
@@ -71,18 +90,19 @@
 
 <h2 id="empty">Empty or missing graphs</h2>
 <ul>
-<li><b>Look at Collector &amp; pipeline health first.</b> <b>Pipeline status</b> says which source stopped: HWiNFO stale with Telegraf OK means HWiNFO closed or expired; everything stale means the PC was off or asleep, the service stopped, or the database or network was down.</li>
+<li><b>Look at Collector &amp; pipeline health first.</b> <b>Pipeline status</b> says which source stopped: the sensors stale with Telegraf OK means the sensor source gave nothing, such as HWiNFO closed or expired; everything stale means the PC was off or asleep, the service stopped, or the database or network was down.</li>
 <li><b>Check the time range</b> at the top right. Right after installing, only the minutes since the install have data.</li>
 <li><b>Server install:</b> pick the right <b>InfluxDB</b> datasource and <b>Host</b> at the top. The datasource must use <b>InfluxQL</b>, not Flux or SQL.</li>
-<li><b>A panel is missing:</b> no sensor on your PC provides that reading. Panels are generated from what your hardware reports.</li>
+<li><b>A panel is missing:</b> no sensor on your PC provides that reading, or it was turned off or hidden: look at the <b>Sensors</b> and <b>Dashboard</b> tabs of the settings window.</li>
 <li><b>"not collected"</b> in the collector panels: that PC's collector is older than the self-monitoring; run <code>.\install.ps1 -Upgrade</code>.</li>
 <li><b>Windows counter panels empty</b> on a non-English Windows: a <a href="/faq.html#language">known limitation</a>.</li>
 </ul>
 
 <h2 id="fps">No FPS graphs</h2>
 <ul>
-<li>Turn on <b>PresentMon</b> support in HWiNFO's sensor settings, then <code>Restart-Service wintelefluxana-telegraf</code>.</li>
-<li>If no game was running during the install and you did not tick <b>Gaming panels</b>, the panels were left out: run <code>.\install.ps1 -ChangeSettings</code> and tick it.</li>
+<li>With HWiNFO: turn on <b>PresentMon</b> support in its sensor settings, then tray &gt; <b>Rescan hardware...</b></li>
+<li>Everything else has data while you play? HWiNFO may record the game under another program's name; the tray says so. Restart HWiNFO.</li>
+<li>If no game was running during the install and you did not tick <b>Gaming panels</b>, the panels were left out: tick it in the settings window, <b>Sensors</b> tab.</li>
 <li>FPS is only recorded while a game draws frames. Gaps under 15 seconds are bridged; loading screens and a minimized game leave gaps.</li>
 <li>A desktop app shows up as a game? Add it to <code>PresentMon.Exclude</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">customization</a>).</li>
 </ul>

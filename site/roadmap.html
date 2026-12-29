@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap: what is planned for WTFA · WTFA</title>
-<meta name="description" content="A plain-language summary of the WTFA roadmap: using an existing database, 2.0 without HWiNFO, Linux, and what is not planned.">
+<meta name="description" content="A plain-language summary of the WTFA roadmap: what was released, what is next, what 2.0 changed and still leaves open, Linux, and what is not planned.">
 <meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/roadmap.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: using an existing database, 2.0 without HWiNFO, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: what was released, what is next, what 2.0 changed and still leaves open, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
 </head>
 <body>
@@ -53,13 +53,14 @@
 <!-- /wtfa:generated roadmap.later -->
 
 <h2 id="v2">WTFA 2.0</h2>
-<p>The goal of 2.0 is monitoring with no manual steps on the PC. Today HWiNFO64 is the one requirement WTFA cannot install or license for you, and HWiNFO Free's 12-hour limit is why continuous recording needs HWiNFO Pro.</p>
+<p>2.0 is released. HWiNFO64 is no longer required: it stays the default source for the sensors, and LibreHardwareMonitor is the option without it, which can give fewer sensors.</p>
 <ul>
-<li><b>Planned:</b> an open-source sensor source (LibreHardwareMonitor) as an option for PCs without HWiNFO. HWiNFO stays the default, because LibreHardwareMonitor on its own can show fewer sensors. Its optional driver is installed only if you agree.</li>
-<li><b>Kept:</b> Telegraf, InfluxDB and Grafana, so recording, outage handling and dashboards work as today, and 1.x history stays usable.</li>
+<li><b>New:</b> a sensor collector of the project's own, a setup window and a settings window, sensors and panels you can turn off, benchmarks that find the game by themselves, and a new dashboard. <a href="/features.html">Feature tour</a>.</li>
+<li><b>Kept:</b> Telegraf, InfluxDB and Grafana, and your 1.x history, in the 1.x dashboard. <a href="/get-started.html#upgrade">Upgrading from 1.x</a>.</li>
+<li><b>Not there yet:</b> the classification of PCIe link recoveries, which only the 1.x plugin has.</li>
 <li><b>After that:</b> Linux, in a 2.x release.</li>
 </ul>
-<p>2.0 starts with a prototype and a decision; it is not available, and there is no date. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/roadmap.md#20-plan">The 2.0 plan</a>.</p>
+<p>All changes are in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/release-notes-2.0.0.md">release notes for 2.0.0</a>.</p>
 
 <h2 id="not-planned">Not planned</h2>
 <p>WTFA records history for troubleshooting. In-game overlays, desktop widgets, per-app internet tracking and other live-only views are not planned.</p>
