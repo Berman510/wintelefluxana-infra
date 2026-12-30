@@ -328,7 +328,7 @@ class PublishTests(unittest.TestCase):
                 path.write_text(original, encoding="utf-8")
 
     def test_unreviewed_image_is_refused_before_any_aws_call(self):
-        img = self.site / "assets" / "img" / "gpu.webp"
+        img = self.site / "assets" / "img" / "gpu-row.webp"
         img.write_bytes(img.read_bytes() + b"\x00")
         runner = FakeRunner(site_bucket_responses())
         with self.assertRaises(GuardError) as ctx:
