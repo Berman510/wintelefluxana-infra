@@ -23,7 +23,7 @@
 <li>a snapshot of the PC&rsquo;s configuration (driver, BIOS, power limit, memory speed and so on, the same items as <a href="/features.html#change-tracking">change tracking</a>);</li>
 <li>its start and end times.</li>
 </ul>
-<p>Sessions are kept on the PC in <code>%LOCALAPPDATA%\wintelefluxana\benchmarks\&lt;id&gt;\session.json</code> (the scripts, folders and service keep the project&rsquo;s published name, wintelefluxana). That file is the record of truth: it is written atomically, before anything is sent to InfluxDB.</p>
+<p>Sessions are kept on the PC, each in its own folder with a <code>session.json</code>. Started from the tray or with administrator rights, that is <code>%ProgramData%\wintelefluxana\users\&lt;SID&gt;\benchmarks</code>, which only administrators can change and the account can read; started without administrator rights, it is <code>%LOCALAPPDATA%\wintelefluxana\benchmarks</code> (the scripts, folders and service keep the project&rsquo;s published name, wintelefluxana). That file is the record of truth: it is written atomically, before anything is sent to InfluxDB.</p>
 <p>Sessions are also written to InfluxDB (<code>wtf_benchmark</code>, and the span as <code>wtf_benchmark_span</code>), and each one is drawn on the dashboard as a purple region from start to end.</p>
 <div class="callout good"><b>EITHER SENSOR SOURCE WORKS</b>Benchmarks work with HWiNFO and with LibreHardwareMonitor, which can give fewer sensors. HWiNFO Free publishes its readings for up to 12 hours per HWiNFO session: a before/after comparison fits easily, so start HWiNFO before the first run (<a href="/get-started.html#hwinfo">HWiNFO setup</a>).</div>
 

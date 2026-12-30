@@ -82,7 +82,7 @@
 <p><b>Benchmark sessions</b> are named, timed or open-ended runs. Each one stores its results, a snapshot of the PC's configuration and its start and end times. The game is found by the frames it draws, also when it opens after the start, as 3DMark's tests do; you can pick another program afterwards. Start one from the tray icon, or from an elevated PowerShell in the setup folder (<code>C:\Program Files\wintelefluxana\setup</code>):</p>
 <pre tabindex="0"><code>.\scripts\Start-Benchmark.ps1 -Name 'Starfield New Atlantis walk' -Notes 'driver 596.02'
 .\scripts\Stop-Benchmark.ps1</code></pre>
-<p>Sessions are kept in <code>%LOCALAPPDATA%\wintelefluxana\benchmarks</code> and written to InfluxDB. You can:</p>
+<p>Sessions are kept on the PC (<a href="/benchmarking.html">where</a>) and written to InfluxDB. You can:</p>
 <ul>
 <li>list them and export CSV or JSON;</li>
 <li>compare a baseline with a candidate: absolute and relative changes, better/worse/within-noise, configuration differences and comparability warnings.</li>
