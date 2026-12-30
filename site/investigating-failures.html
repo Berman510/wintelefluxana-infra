@@ -26,7 +26,7 @@
 <tr><td>Game crash or hang</td><td>Application crash and hang events.</td></tr>
 <tr><td>Thermal and power</td><td>GPU core, hot spot and memory junction temperatures, CPU temperatures, throttling and limit reasons, GPU power against its limit, the lowest 12 V readings per interval.</td></tr>
 <tr><td>Memory pressure</td><td>Commit charge against the commit limit, RAM and VRAM use.</td></tr>
-<tr><td>PCIe link</td><td>Link speed and width, and classified PCIe recoveries (NVIDIA counters).</td></tr>
+<tr><td>PCIe link</td><td>Link speed and width (NVIDIA counters), and with the 1.x plugin classified PCIe recoveries.</td></tr>
 </tbody></table></div>
 <p>On the dashboard, crash-relevant events are <b>red</b> markers on every graph and configuration changes and notes are <b>blue</b>. Shaded regions show benchmark sessions (purple), time the PC was off or asleep (slate) and collection paused on purpose from the tray icon (grey). Time the PC was off, asleep or paused is shaded with its reason; other gaps have no marker, so check collector health. <a href="/dashboards.html#markers">All markers and regions</a>.</p>
 <p>Events logged while Telegraf was not running, including early boot events, are backfilled every two minutes, as long as Windows still keeps them in its logs.</p>
@@ -36,14 +36,14 @@
 <li><b>Find the time.</b> Look for the red markers on the dashboard, or open Windows' Reliability Monitor (<code>perfmon /rel</code>).</li>
 <li><b>Check collector health for that time.</b> If there was no data, the dashboard cannot tell you what happened then. See <a href="#trust">Trusting the data</a>.</li>
 <li><b>Zoom in.</b> Set the Grafana time picker to the few minutes around the problem.</li>
-<li><b>Read the Overview row.</b> Any non-zero error tile says where to look first: GPU driver faults, WHEA errors, app crashes or power loss, suspected PCIe recoveries under load.</li>
+<li><b>Read the Overview row.</b> Any non-zero error tile says where to look first: GPU driver faults, WHEA errors, app crashes or power loss, and in the 1.x dashboard suspected PCIe recoveries under load.</li>
 <li><b>Check peak temperatures and time limited or throttling.</b> Was anything hot or held back?</li>
 <li><b>Check commit charge.</b> Near 100% means Windows may have refused new memory requests. That is consistent with an out-of-memory crash, but not proof: check the game's own error message or log before changing the page file or closing background apps.</li>
 <li><b>Look at the subsystem rows at the exact moment.</b> Clocks collapsing, voltages dipping, fans stopping.</li>
 <li><b>Check the blue markers.</b> Did a driver, BIOS, Windows build or setting change just before it started?</li>
 <li><b>Generate an incident report</b> for that time, and keep it with your notes. To send the data behind it to a vendor or a forum, use <a href="#export">Export diagnostics</a> &gt; <b>Around a crash</b> in the tray.</li>
 </ol>
-<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1600" height="496" src="/assets/img/dashboard-overview.webp" alt="Grafana Overview row for a selected time range: sampled FPS and 1% low, counts of GPU driver faults, WHEA errors, app crashes and suspected PCIe recoveries, peak temperatures and power, and gauges for VRAM and commit charge" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Overview row summarises the selected range. Start here. <span class="full">Select the image for full resolution (1600 × 496 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Overview row summarises the selected range. Start here. <span class="full">Select the image for full resolution (1584 × 762 PNG).</span></figcaption></figure>
 <p>How to read the common tiles:</p>
 <ul>
 <li><b>GPU driver faults:</b> the GPU hung. With a GPU overclock or undervolt, go back to stock and test again. At stock, at the same spot in a game every time, a game or driver bug is the more likely explanation.</li>
@@ -71,9 +71,9 @@
 .\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14' -Redact -Bundle      # to share</code></pre>
 <p>The report is written as Markdown and JSON to <code>%ProgramData%\wintelefluxana\incidents\</code>, a folder only administrators can read, because a report names events, programs and serial numbers. Pass <code>-OutDir</code> to write it elsewhere. Reports from earlier versions, which were in the setup folder and readable by every user, are moved there on upgrade. It contains:</p>
 <ul>
-<li><b>Coverage per source:</b> the share of polling intervals with data, separately for Telegraf's Windows metrics and for HWiNFO, with the longest gap, and whether Windows restarted. The lower of the two is the headline figure.</li>
+<li><b>Coverage per source:</b> the share of polling intervals with data, separately for Telegraf's Windows metrics and for the sensors, with the longest gap, and whether Windows restarted. The lower of the two is the headline figure.</li>
 <li><b>Windows events:</b> GPU driver faults and timeouts, WHEA errors, unexpected restarts, planned shutdowns, application crashes and hangs.</li>
-<li><b>Measurements:</b> peak GPU core, hot spot, memory junction and CPU temperatures; peak GPU power and its limit; the lowest 12 V readings; commit charge and VRAM; thermal throttling; PCIe recoveries; WireView pin currents when present.</li>
+<li><b>Measurements:</b> peak GPU core, hot spot, memory junction and CPU temperatures; peak GPU power and its limit; the lowest 12 V readings; commit charge and VRAM; thermal throttling; PCIe recoveries (1.x data); WireView pin currents when present.</li>
 <li><b>Changes:</b> detected changes and your notes from the 7 days before.</li>
 </ul>
 <p>Values are read per GPU, and the report names the GPU each peak came from. A PC with an integrated and a dedicated GPU is not reported as "GPU 0".</p>
@@ -83,7 +83,7 @@
 <li><b>Crash-related events</b> are read separately, up to 1000, so a burst of ordinary errors cannot push them out. Other events are limited to 300 and changes to 100.</li>
 <li><b>When a row limit is reached</b>, the report says so: narrow the window.</li>
 </ul>
-<div class="callout good"><b>NO ALWAYS-ON COLLECTION NEEDED</b> With HWiNFO Free, start HWiNFO with its sensors window, reproduce the problem within the session (up to 12 hours), then run the report for that time. Without HWiNFO data the report still has the Windows events, counters and NVIDIA data, and says which sources were missing. <a href="/get-started.html#hwinfo">HWiNFO Free or Pro</a>.</div>
+<div class="callout good"><b>NO ALWAYS-ON COLLECTION NEEDED</b> With HWiNFO Free, start HWiNFO with its sensors window, reproduce the problem within the session (up to 12 hours), then run the report for that time. LibreHardwareMonitor, the other sensor source, has no time limit but can give fewer sensors. Without sensor data the report still has the Windows events, counters and NVIDIA data, and says which sources were missing. <a href="/get-started.html#hwinfo">HWiNFO Free or Pro</a>.</div>
 
 <h2 id="evidence-inference">Evidence and inference</h2>
 <p>Each finding has three parts:</p>
@@ -103,12 +103,13 @@
 <tr><td>12 V rail below the ATX limit</td><td>a 12 V reading under 11.4 V (0 V readings are ignored as sensor gaps)</td></tr>
 <tr><td>Temperature at its limit</td><td>GPU at its slowdown temperature, hot spot or memory junction at 100 C or above, CPU at 95 C or above</td></tr>
 <tr><td>Commit charge nearly exhausted</td><td>95% or more of the commit limit</td></tr>
-<tr><td>PCIe recoveries under load</td><td>recoveries the classifier marked as under load</td></tr>
+<tr><td>PCIe recoveries under load</td><td>recoveries the classifier of the 1.x plugin marked as under load; a PC on the 2.0 collector has none</td></tr>
 </tbody></table></div>
 <p>"No anomaly found in the collected data" is a real result, but not an all-clear. It means none of the monitored warning signs was detected; the cause is still unknown. It may be outside what is monitored (a game bug, a mod, the network), or it fell between samples. The report never says it while data is unknown.</p>
 
 <h2 id="pcie">PCIe recoveries</h2>
-<p>HWiNFO's PCIe Recovery Count (NVIDIA GPUs) counts link retrains since boot. It also rises when the link changes speed to save power and when the driver resets the GPU, so a raw count is not a fault indicator. A Telegraf processor classifies every increase, per GPU, from fresh readings only:</p>
+<div class="callout"><b>1.x ONLY FOR NOW</b> The classification needs the HWiNFO plugin of WTFA 1.x. The 2.0 collector does not have it yet: its dashboard shows the link's speed and traffic and the WHEA errors, but no classified recoveries. History recorded with 1.x stays readable in the 1.x dashboard.</div>
+<p>HWiNFO's PCIe Recovery Count (NVIDIA GPUs) counts link retrains since boot. It also rises when the link changes speed to save power and when the driver resets the GPU, so a raw count is not a fault indicator. With the 1.x plugin, a Telegraf processor classifies every increase, per GPU, from fresh readings only:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="PCIe recoveries (table)"><table>
 <thead><tr><th>Category</th><th>Meaning</th></tr></thead>
 <tbody>
@@ -126,7 +127,7 @@
 <li><b>Drivers and firmware:</b> GPU driver version, BIOS version and date, NVIDIA VBIOS.</li>
 <li><b>Hardware:</b> CPU, motherboard and GPU models; number of memory modules, total size and configured speed.</li>
 <li><b>Settings:</b> NVIDIA power limit, Windows build, hardware-accelerated GPU scheduling, power plan.</li>
-<li><b>Software:</b> the HWiNFO and Telegraf versions.</li>
+<li><b>Software:</b> the HWiNFO and Telegraf versions, updates from Windows Update and the Microsoft Store, and programs installed, updated or removed.</li>
 </ul>
 <p>The first run records a baseline without markers. <a href="/features.html#change-tracking">Change tracking in the feature list</a>.</p>
 <p>Anything the PC cannot detect, such as an overclock, a new cable or a reseated GPU, is worth a note. Write it when you make the change, from an elevated PowerShell in the setup folder:</p>
@@ -135,20 +136,20 @@
 .\scripts\Add-Annotation.ps1 'Installed game patch 2.3' -Time '2026-12-08 19:30'</code></pre>
 <p>Notes and detected changes appear in the <b>Configuration changes &amp; notes</b> table and in every incident report from the following 7 days. To see the current snapshot without writing anything:</p>
 <pre tabindex="0"><code>.\scripts\Watch-ConfigChanges.ps1 -Show</code></pre>
-<p>The change watcher records no serial numbers or user names. Like every reading, its markers carry the computer name. Other telemetry can contain identifiers: HWiNFO sensor names include drive serial numbers, nvidia-smi reports the GPU serial, and Windows event messages can contain user names and paths. <a href="/faq.html#identifiers">What is recorded</a>.</p>
+<p>The change watcher records no serial numbers or user names; it does record the names and versions of installed programs that change. Like every reading, its markers carry the computer name. Other telemetry can contain identifiers: sensor names can include drive serial numbers, nvidia-smi reports the GPU serial, and Windows event messages can contain user names and paths. <a href="/faq.html#identifiers">What is recorded</a>.</p>
 <p>Annotations are not in the tray menu: use the script. Incident reports run from the script, or inside a tray <a href="#export">diagnostics export</a>. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">Change tracking and annotations</a>.</p>
 
 <h2 id="trust">Trusting the data</h2>
-<p>An empty panel can mean "nothing happened" or "no data was collected". The dashboard's <b>Collector &amp; pipeline health</b> row tells them apart: pipeline status per source, last seen, telemetry coverage for the range, dropped or failed writes, Windows uptime, collector throughput, output buffer fill and HWiNFO samples per interval. <a href="/dashboards.html#collector-health">Each panel explained</a>.</p>
+<p>An empty panel can mean "nothing happened" or "no data was collected". The dashboard's <b>Collector &amp; pipeline health</b> row tells them apart: pipeline status per source, last seen, telemetry coverage for the range, dropped or failed writes, Windows uptime, collector throughput, output buffer fill and sensor values per interval. <a href="/dashboards.html#collector-health">Each panel explained</a>.</p>
 <figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Collector and pipeline health across a 3-minute InfluxDB outage: write errors appear, the output buffer fills to about 60% and drains in one burst, and the HWiNFO sample bars show no gap" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>InfluxDB stopped for 3 minutes. Telegraf buffered the readings, then wrote them in one burst. No samples are missing. <span class="full">Select the image for full resolution (1600 × 495 PNG).</span></figcaption></figure>
 <ul>
-<li><b>Telegraf fresh, HWiNFO stale:</b> HWiNFO was closed, hung, or its shared memory expired.</li>
+<li><b>Telegraf fresh, sensors stale:</b> the sensor source gave nothing. With HWiNFO: it was closed, hung, or its shared memory expired.</li>
 <li><b>Everything stale:</b> the PC was off or asleep, the service stopped, or InfluxDB or the network was down.</li>
 <li><b>Coverage below 100%:</b> counts in other panels only cover the part with data.</li>
 <li><b>Dropped writes above zero:</b> an outage outlasted the buffer.</li>
 </ul>
 <p>The output buffer is sized from your hardware profile to cover about five minutes of InfluxDB or network outage. When it is full, the oldest metrics are dropped. The optional installer switch <code>-DiskBuffer</code> keeps buffered data across a Telegraf restart or reboot. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#durability-and-buffering">Durability and buffering</a>.</p>
-<p>On the PC itself, <code>.\scripts\Get-HwinfoStatus.ps1</code> (read-only) says whether HWiNFO is missing, not running, waiting for a login, has shared memory off, possibly expired or stale, or is healthy. It never restarts HWiNFO or re-enables its shared memory.</p>
+<p>On a PC that uses HWiNFO, <code>.\scripts\Get-HwinfoStatus.ps1</code> (read-only) says whether HWiNFO is missing, not running, waiting for a login, has shared memory off, possibly expired or stale, or is healthy. It never restarts HWiNFO or re-enables its shared memory.</p>
 
 <h2 id="sharing">Sharing a report</h2>
 <p><code>-Redact</code> removes these from every output (the Markdown and JSON reports and the events CSV):</p>
@@ -176,7 +177,7 @@
 <tr><td><b>Shareable</b> (default)</td><td>a vendor, a forum or a bug report</td><td>Hardware telemetry, event sources and IDs, marker kinds. No PC, user or domain names, event messages, notes, serial numbers or GPU UUIDs.</td></tr>
 <tr><td><b>Full</b></td><td>your own analysis</td><td>Everything recorded for this PC in the window, including its name, event messages and serial numbers. Do not post it.</td></tr>
 </tbody></table></div>
-<p>The ZIP holds the incident report for the window, one CSV per measurement (time in UTC), a README, and a manifest with each measurement's status and limits and the SHA-256 of every file. Before a shareable export is saved, it is checked for this PC's own identifiers (names, accounts, addresses, serial numbers, the database server and user) and the install's credentials; if anything is found, nothing is saved. A window can be up to 24 hours. Up to 15 minutes, every HWiNFO sample is kept; longer windows keep the mean and maximum of each reading per 10 seconds (up to 1 hour), per minute (up to 6 hours) or per 5 minutes.</p>
+<p>The ZIP holds the incident report for the window, one CSV per measurement (time in UTC), a README, and a manifest with each measurement's status and limits and the SHA-256 of every file. Before a shareable export is saved, it is checked for this PC's own identifiers (names, accounts, addresses, serial numbers, the database server and user) and the install's credentials; if anything is found, nothing is saved. A window can be up to 24 hours. Up to 15 minutes, every sensor sample is kept; longer windows keep the mean and maximum of each reading per 10 seconds (up to 1 hour), per minute (up to 6 hours) or per 5 minutes.</p>
 <p>Reading InfluxDB needs the collector's credentials, so the export asks through UAC, like pausing, and collection goes on meanwhile. The same from an elevated PowerShell in the setup folder:</p>
 <pre tabindex="0"><code>.\scripts\Export-Diagnostics.ps1 -Start '2026-12-08 21:00' -End '2026-12-08 21:20'
 .\scripts\Export-Diagnostics.ps1 -Start '2026-12-08 21:00' -End '2026-12-08 21:20' -Privacy Full -OutDir C:\Temp</code></pre>
@@ -186,18 +187,19 @@
 <p>The dashboard is for looking back. Optional Grafana alert rules tell you while it happens:</p>
 <ul>
 <li><b>Failures:</b> GPU driver fault or timeout, WHEA error, unexpected restart.</li>
-<li><b>Limits:</b> GPU hot spot or memory junction and CPU at their temperature limits, 12 V rail below 11.4 V, PCIe recoveries under load.</li>
-<li><b>Collector problems:</b> dropped telemetry, a failing Telegraf input, HWiNFO data stopping.</li>
+<li><b>Limits:</b> GPU hot spot or memory junction and CPU at their temperature limits, 12 V rail below 11.4 V, and for PCs on the 1.x plugin PCIe recoveries under load.</li>
+<li><b>Collector problems:</b> dropped telemetry, a failing Telegraf input, sensor readings or the sensor collector stopping.</li>
 </ul>
-<p>They are off until you install them with <code>New-GrafanaAlerts.ps1</code>, and Grafana must be running to evaluate them. With HWiNFO Free, "HWiNFO data stopped" fires when the 12-hour session ends. An alert says what was measured, not what caused it. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">Alerting</a>.</p>
+<p>They are off until you install them with <code>New-GrafanaAlerts.ps1</code>, and Grafana must be running to evaluate them. After an upgrade from 1.x, install them again. With HWiNFO Free, "Sensor readings stopped (2.0)" fires when the 12-hour session ends. An alert says what was measured, not what caused it. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">Alerting</a>.</p>
 
 <h2 id="limits">Limits</h2>
 <ul>
 <li>No kernel-dump analysis, no automatic repair and no automatic root-cause diagnosis: findings are evidence and candidates to test.</li>
 <li>Nothing can be collected while the PC is off, and a problem can fall between samples.</li>
-<li>Sensor readings need HWiNFO64, separate software with its own license. HWiNFO Free publishes shared memory for up to 12 hours per session; continuous monitoring needs HWiNFO Pro. An open-source sensor backend is planned, not released.</li>
+<li>Sensor readings come from HWiNFO64 (separate software with its own license; HWiNFO Free publishes shared memory for up to 12 hours per session, Pro without a limit) or from LibreHardwareMonitor, which can give fewer sensors, so less evidence.</li>
+<li>2.0 reads the sensors every 10 seconds by default (1.x: every second), so shorter spikes can be missed. <code>-Interval</code> changes it.</li>
 <li>Setup needs administrator rights. Full reports need an elevated shell or explicitly supplied database credentials.</li>
-<li>Windows 10 and 11 (x64) only. PCIe recovery counters come from NVIDIA GPUs, and what is available depends on what HWiNFO exposes for your hardware.</li>
+<li>Windows 10 and 11 (x64) only. PCIe recovery counters come from NVIDIA GPUs, and what is available depends on what the sensor source gives for your hardware.</li>
 <li>Software sensor readings are diagnostic evidence, not a replacement for electrical test equipment or hardware protections.</li>
 </ul>
 

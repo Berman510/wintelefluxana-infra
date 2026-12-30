@@ -14,52 +14,28 @@
       "notes": "Grafana Collector & pipeline health row: status, counts and buffer fill. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/collector-health.png (same SHA-256) on 2026-12-12."
     },
     "assets/img/dashboard-overview.png": {
-      "sha256": "829875f4d25e0749854c35ff57fbb3a3fa5a0b6f3a1e970dc42642e9aaa04751",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Grafana Overview row: metric values, sensor labels and gauges only. No host, user, address, serial, URL or token. Original from the application's docs/images."
+      "sha256": "06e4846ed40a7f623cd47e023ed52b47f46a6dfbd364389e77ea8001df3e82e0",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/dashboard-overview.webp": {
-      "sha256": "3e953339e0fb62a68ff03ad62c32fe0aa0dbf2d804ddf5ef3411ad7f7cd63aa8",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Grafana Overview row: metric values, sensor labels and gauges only. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
+      "sha256": "2e6a42393b8d4be6c12a2dced2bcf0fd234fa486a541b95f10e00d6a00eb3191",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gaming.png": {
-      "sha256": "871f3a5db247e0d1c970700d29c7ff06c71d6da6897abbbd82df890eadf9c50b",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Grafana Gaming row: PresentMon series for 3DMark.exe / 3DMarkSteelNomad.exe (benchmark process names) and values. No host, user, address, serial, URL or token. Original from the application's docs/images."
+      "sha256": "69cee94129531a739e69904244332556a849c9da057ca2ee0636112b4e747ea7",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gaming.webp": {
-      "sha256": "c58184808f1ad80e99800b06798aba23d9226c175978830ec324b18ff547987a",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Grafana Gaming row: PresentMon series for 3DMark.exe / 3DMarkSteelNomad.exe (benchmark process names) and values. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
-    },
-    "assets/img/gpu.png": {
-      "sha256": "fa98e1269985b11db76ab21bb51b8874da26b502ee8a35ebb30f0b36a134336b",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Grafana GPU row: sensor names and values only. No host, user, address, serial, URL or token. Original from the application's docs/images."
-    },
-    "assets/img/gpu.webp": {
-      "sha256": "d359815d17cd13715a6005500f968d675dcd78db7693cd516f969806d22fef62",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Grafana GPU row: sensor names and values only. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG."
-    },
-    "assets/img/install-wizard.png": {
-      "sha256": "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
-      "reviewed": "2026-12-12",
+      "sha256": "baf27aaaa088746b3fa3a364fb217fb3418be0807a4ee6805b22e0e98d0ea260",
+      "reviewed": "2026-12-29",
       "reviewed_by": "owner",
-      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Original from the application's docs/images at v1.12.1 (identical to wizard-local.png). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/install-wizard.webp": {
-      "sha256": "2480e0e29609e639e48b306ef262f0295ca47bb77933a1980ff51a83fd03d74c",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Display copy (WebP q90) of the reviewed PNG. Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard.png (same SHA-256) on 2026-12-12."
+      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/live-bench-gaming.png": {
       "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
@@ -84,30 +60,6 @@
       "reviewed": "2026-12-12",
       "reviewed_by": "owner",
       "notes": "Owner's live dashboard, Benchmark sessions table: a 10-minute RDR2 session and a 2-minute span test; session ids are dates and names. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/benchmark-sessions.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-case-display.png": {
-      "sha256": "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's case display (Wide, 1920x480) from its public link, tiles only; the title row with the PC name cropped off. Live idle values: CPU and GPU temperature, FPS (no game), loads and power. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/case-display.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-case-display.webp": {
-      "sha256": "a606e06607e0253aae67bca5ce641889a1907962160868290f02df638858da2c",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's case display (Wide, 1920x480) from its public link, tiles only; the title row with the PC name cropped off. Live idle values: CPU and GPU temperature, FPS (no game), loads and power. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/case-display.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-cpu.png": {
-      "sha256": "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, CPU row for the same hour: temperatures, power, limit headroom, usage, effective clocks, throttling flags. Captured in kiosk mode (dashboard title with the PC name hidden) with headless Edge, cropped to the row. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/cpu.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-cpu.webp": {
-      "sha256": "5e12fcb367934cc4bc714d4c74f2f32c2fe0ce5c4cb0cfea984b75a01988699f",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, CPU row for the same hour: temperatures, power, limit headroom, usage, effective clocks, throttling flags. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/cpu.png (same SHA-256) on 2026-12-12."
     },
     "assets/img/live-fail-events.png": {
       "sha256": "502461d4c70f34a60da93720713858a1156659bdc0ea946be3961cceaae299c0",
@@ -145,18 +97,6 @@
       "reviewed_by": "owner",
       "notes": "Owner's live dashboard, Overview row, 2026-12-05 18:50-20:30: RDR2, 4 GPU driver fault events (two resets), other error tiles 0, peak temperatures, throttling 0%. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/incident-overview.png (same SHA-256) on 2026-12-12."
     },
-    "assets/img/live-gaming.png": {
-      "sha256": "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Gaming row for the same hour: RDR2 60 min, sampled FPS and lows, frame time, CPU-bound vs GPU-bound. Captured in kiosk mode (dashboard title with the PC name hidden) with headless Edge, cropped to the row. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/gaming.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-gaming.webp": {
-      "sha256": "3a5b9d8a1309a23e97836b880708f5ca5a56c3e49a343923111facad8ad5a090",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Gaming row for the same hour: RDR2 60 min, sampled FPS and lows, frame time, CPU-bound vs GPU-bound. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/gaming.png (same SHA-256) on 2026-12-12."
-    },
     "assets/img/live-markers-off.png": {
       "sha256": "063154b9bc27b6bbecd7a344902af03f768b30215d6d676de0010e1e12f78428",
       "reviewed": "2026-12-12",
@@ -168,42 +108,6 @@
       "reviewed": "2026-12-12",
       "reviewed_by": "owner",
       "notes": "Owner's live dashboard, GPU temperature and power panels 2026-12-10 17:40-19:20: an unexpected shutdown shown as a shaded off region 18:04-18:52. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/pc-off-region.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-memory.png": {
-      "sha256": "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, System memory & DRAM row 2026-12-11 20:15-21:15: memory pressure, commit charge vs limit, DIMM temperatures and voltages, PMIC flags, memory configuration. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/memory.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-memory.webp": {
-      "sha256": "b43dc2852336e5406e2f3f81ab47ecfb012f110a841568ca2237c4e49576b21d",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, System memory & DRAM row 2026-12-11 20:15-21:15: memory pressure, commit charge vs limit, DIMM temperatures and voltages, PMIC flags, memory configuration. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/memory.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-overview.png": {
-      "sha256": "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live Grafana dashboard, Overview row and variable bar, 2026-12-11 20:15-21:15 (one hour of RDR2): FPS, zero error counts, PCIe Gen 5 x16, peak power and temperatures, throttling 0%, gauges, peak pin current. Captured in kiosk mode (dashboard title with the PC name hidden) with headless Edge, cropped to the row. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/dashboard-overview.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-overview.webp": {
-      "sha256": "fdcd363a573b5cb69ffe5a6cf8b5e38419c14dc5a19e33fc13830936ec196bd6",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live Grafana dashboard, Overview row and variable bar, 2026-12-11 20:15-21:15 (one hour of RDR2): FPS, zero error counts, PCIe Gen 5 x16, peak power and temperatures, throttling 0%, gauges, peak pin current. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/dashboard-overview.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-wireview.png": {
-      "sha256": "f3f4ab383e1ca8b5e346a50eb0730857e5540436cce64c0d6ee78d1ff474745d",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, GPU power connector (WireView) row for the same hour: pin currents and power, imbalance, totals, connector temperatures, pin voltages, fault flags, fan. Captured in kiosk mode (dashboard title with the PC name hidden) with headless Edge, cropped to the row. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/wireview.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-wireview.webp": {
-      "sha256": "f934e84626d05a66ca6760ead207757d25b54261d11f97b0f48aef89badc4b06",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, GPU power connector (WireView) row for the same hour: pin currents and power, imbalance, totals, connector temperatures, pin voltages, fault flags, fan. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/wireview.png (same SHA-256) on 2026-12-12."
     },
     "assets/img/pcie-health.png": {
       "sha256": "7f02d1dd12add5327b92aa9a8dbc76b5673979bb143c743992586281183c374d",
@@ -217,83 +121,251 @@
       "reviewed_by": "owner",
       "notes": "Grafana PCIe link health panel: classification series and link speed. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/pcie-health.png (same SHA-256) on 2026-12-12."
     },
-    "assets/img/wizard-case.png": {
-      "sha256": "723940df10e0d79881e978557f43e10eef4b9cc036b6858772f65eb1363f0965",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard case display layout question. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14; re-captured for v1.13.0 and byte-identical."
-    },
-    "assets/img/wizard-case.webp": {
-      "sha256": "c582dd0a6f599f7be5242594c884603a5b73e25b97a63c4874128152465a218d",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard case display layout question. Display copy (WebP q90) of the reviewed PNG. Owner approved on 2026-12-14."
-    },
-    "assets/img/wizard-history.png": {
-      "sha256": "9205896b6c55291b3266d0669f09cd80e0c582a0e81b4be3b09fd75e483dd2cd",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14; re-captured for v1.13.0 and byte-identical."
-    },
-    "assets/img/wizard-history.webp": {
-      "sha256": "d7398e461df40c4d35b870fb6d38f3980f93648c9c5b9bae0cc797c4c0372254",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard local questions: days of history to keep and whether other devices may open Grafana. Display copy (WebP q90) of the reviewed PNG. Owner approved on 2026-12-14."
-    },
-    "assets/img/wizard-local.png": {
-      "sha256": "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Console capture of the released v1.12.1 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/wizard-local.webp": {
-      "sha256": "2480e0e29609e639e48b306ef262f0295ca47bb77933a1980ff51a83fd03d74c",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Install wizard first question (What do you want to do?) with Install InfluxDB + Grafana on this PC first and highlighted, labelled recommended for a first install; then Send to an existing InfluxDB server and Only generate the files. Display copy (WebP q90) of the reviewed PNG. Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/wizard-options.png": {
-      "sha256": "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture, tray for every user and others). Console capture of the released v1.13.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns), refreshed for 1.13.0, which adds the 'Tray icon for every user' option. Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14."
-    },
-    "assets/img/wizard-options.webp": {
-      "sha256": "ab2829ec57f07fbc9ee3d27e7e4d15310d87d830c85ad4bfff56f8380012c351",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard options checklist (gaming panels, tray icon, frame capture, tray for every user and others). Display copy (WebP q90) of the reviewed PNG, refreshed for 1.13.0 (adds the 'Tray icon for every user' option). Owner approved on 2026-12-14."
-    },
-    "assets/img/wizard-ready.png": {
-      "sha256": "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Install wizard summary and Ready step (Install, Only show what would be done, Cancel). Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/install-wizard-summary.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/wizard-ready.webp": {
-      "sha256": "a091add15237a943f5b960bf559e308e8320d5f69e951dfe45a5df155b069502",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Install wizard summary and Ready step (Install, Only show what would be done, Cancel). Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/install-wizard-summary.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/wizard-signin.png": {
-      "sha256": "6dff3fde16882b54d5b51f081dafe807d9c1d7626a7c6759c0ade9a0d94cb5f9",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard question about signing in to Grafana. Console capture of the released v1.11.0 wizard (Install-Wizard.ps1 driven in a pseudo-console with the release's defaults, then cancelled; text and colours as the wizard wrote them, rendered in Consolas at 96 columns). Wizard prompts and option text only: no host, user, path, address, serial, URL or token. Owner approved on 2026-12-14; re-captured for v1.13.0 and byte-identical."
-    },
-    "assets/img/wizard-signin.webp": {
-      "sha256": "3650d994399928a185ec1407cc91e3bd6e7e47397c76e75acfde0d383f878a7b",
-      "reviewed": "2026-12-14",
-      "reviewed_by": "owner",
-      "notes": "Install wizard question about signing in to Grafana. Display copy (WebP q90) of the reviewed PNG. Owner approved on 2026-12-14."
-    },
     "assets/social-card.png": {
-      "sha256": "40be6a09a5122a2b56e418a5b14d045c729b509d00b350514c09fcdbb8ae6951",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "agent",
-      "notes": "Social preview card: logo, tagline and the reviewed dashboard-overview screenshot. No host, user, address, serial, URL or token."
+      "sha256": "9ffc60437b1325b48f5f91c4926cb65ae14b37e248262bf9a0677371056c62d0",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "Logo, tagline and the top of the 2.0 Overview screenshot (dashboard-overview.png). No host, user, address, serial, account or token. Owner approved it on 2026-12-29."
+    },
+    "assets/img/setup-pawnio.png": {
+      "sha256": "a092fc806456382b139401d8e7863e8736ddc812a1d369445ab1c7bb5d073ea3",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-pawnio.webp": {
+      "sha256": "f63ee512d792b31706a52d5d2894b3ccdf240451dc7bb6db72c1597f79c9edcb",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/case-display.png": {
+      "sha256": "380e1ffa039e4799266474992d14b7b22d9a1cd711ba4d677385ba9aeea2d7bc",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The Wide case display during a game. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/case-display.webp": {
+      "sha256": "a1f9bd5a013892cb102a887d756d0f9646963272397430600ffaa26ba18488fe",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The Wide case display during a game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/other-sensors.png": {
+      "sha256": "3f6889b21c1bc7de6e8da83a33bc7a9ded6f6b7714018efffd2bb6ab745a2be3",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The row All other sensors, by part and unit, opened. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/other-sensors.webp": {
+      "sha256": "0347ca4042270bc27af71cf3aa7288a753386905868939be16c78e76d05f0c89",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The row All other sensors, by part and unit, opened. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/gpu-row.png": {
+      "sha256": "35d9260a8af55fa88445b03e5069dd214cc0b34fde298c99f94b625e22f7c176",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/gpu-row.webp": {
+      "sha256": "8d300e2288113e2d7fe6e1b65c97f2c12118346aef8c8fa5e19a3d8e2662d9fb",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-sensor-source.png": {
+      "sha256": "95ffdf188603d9c7e1901c30357465a04f9d935925f1ef3711a5ba8d992ad62f",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Where should the sensor readings come from. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-sensor-source.webp": {
+      "sha256": "ab4449e1203529bc3dd691a82656c25851dbf8b069abacd4084a98f8ffdb8dad",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Where should the sensor readings come from. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-case-display.png": {
+      "sha256": "fec0beffd888950cc4865da05eeab9c12bb54a533d8e09662e41b75572b9c3e2",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's case display page. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-case-display.webp": {
+      "sha256": "9919cf032d74ae9fb190c5bf994a58fa2fa756882efdd9c3b978aacb7adf23f9",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's case display page. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/tray-menu.png": {
+      "sha256": "01aad179e02192ddc8f0e538f5d3c7d3de73f33d8a19071386b78106674b3308",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The tray icon's menu. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/tray-menu.webp": {
+      "sha256": "4ba9423bacce7218d79df69c52fee0c6589c2d75b5b2de72e90719ea419aa92e",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The tray icon's menu. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-local.png": {
+      "sha256": "929d3f066b8c1a34777a31ba4a9cba685ea210ff2240282e16c1503c79dbc220",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's page InfluxDB and Grafana on this PC. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-local.webp": {
+      "sha256": "a0253de70056a9490ad906cfef29885c19d572bca0898f6d1fa6653e8cfe49d5",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's page InfluxDB and Grafana on this PC. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/settings-sensors.png": {
+      "sha256": "4265586d18883dd33d19c633f224ba3729a67c780298648845754dacec607d0f",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The settings window's Sensors tab. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/settings-sensors.webp": {
+      "sha256": "2bdc26ae267829a9a0ef1cc9c7ea9ead279f454f19a1149641c74529f9f4c456",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The settings window's Sensors tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-start.png": {
+      "sha256": "80d80f31975facedd058fcfbd32b3d2e635b7e819e0f9f59d477276e7b584aea",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-start.webp": {
+      "sha256": "9f549701f282fc5b7608d43bbb2504c6dd6c76e3ec37596f092b6b0ecd00d70e",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/cpu.png": {
+      "sha256": "00cf9119ac98a28d9b7f5a16808d315eb45ae87cd59af1a8febc55628ba8572e",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "CPU row over the same ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/cpu.webp": {
+      "sha256": "ad271fa2c34b9f3a3ec3ac571cc0e334dc62185bf9e8ccd486cf5df6eb6f8663",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "CPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/settings-dashboard.png": {
+      "sha256": "c0795b58d34f28ffd539c0b4ad5b94574d87e72083cdc08512fe6d5c9d3ff57f",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/settings-dashboard.webp": {
+      "sha256": "e0f432040cec45f805e2d28812911b96c0726e5af24d13c1ad6335fe535ff7ec",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-options.png": {
+      "sha256": "b789502414828b0680d9eacac1ea79a5b489497afe8d2510098adc74fc4e1d48",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's options. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-options.webp": {
+      "sha256": "ddc8321d67182b8401b6b50893f3bdfd2ebbd202ae5d8ff7550384eb400209c2",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's options. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-hwinfo.png": {
+      "sha256": "d4073f47ea803a7712d134d4b44d4f419d6eb27095f9b9c3db23093a14565e24",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's page HWiNFO is needed, on a PC without it. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-hwinfo.webp": {
+      "sha256": "0ab0ebfdc2f417ad424edbb26ca5fa55f7bc1e561ba7427ca7396e2b5cf40c89",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's page HWiNFO is needed, on a PC without it. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/cooling.png": {
+      "sha256": "fe1b2c3a20e13b46e121990dc4f5264e33139fdd0facda21cf0c3a382f720d04",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "Power delivery, motherboard and cooling row. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/cooling.webp": {
+      "sha256": "98508270cd69f6de038883c47183fb19b6185ceab7e91a42f7b06014c7e7a964",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "Power delivery, motherboard and cooling row. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-summary.png": {
+      "sha256": "04d994163d77d5db9a79b4a291c1fb8388846c4b8c65f7ff4cef14614924b6b7",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-summary.webp": {
+      "sha256": "8266bd25cab750e36f1b0137f0f6d8505364a5461995989e6ee4431acf90c5ea",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/wireview.png": {
+      "sha256": "e227a81f92118be52f3d12f27706552bb31e7e65861aefc4654ee1cc9df00604",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/wireview.webp": {
+      "sha256": "be3ecaf68704700c52bb6da019776747b2708140dffd2a2c95906a797fa5a703",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/memory.png": {
+      "sha256": "c694aff02a9bb61e822188b2aaf65bcfd0bdec23c18c13e71d4f817253404629",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "System memory and DRAM row. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/memory.webp": {
+      "sha256": "a189bf4b811646a2003fb8f945bfaf162c376d4fc6155b914f34fe3f15ef3f5d",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "System memory and DRAM row. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-upgrade.png": {
+      "sha256": "32567986d1b1a35afabe65e2e128e43e843edab845701b222808300c097ad706",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window on a PC with 1.15.0. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/setup-upgrade.webp": {
+      "sha256": "0176f18b08b1935ca1aed996a769503515032ef27240ae83f8d1a11b9d555e80",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The setup window on a PC with 1.15.0. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/benchmark-which-game.png": {
+      "sha256": "e6fbc6c3e50b232b2ab6baaaee0e80736227c4ddefb8169846406efb31ffe2a5",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/benchmark-which-game.webp": {
+      "sha256": "80be76d5c1e89f79c2d6ac8e3311561ae3961db2991618282ce3f8082492e3db",
+      "reviewed": "2026-12-29",
+      "reviewed_by": "owner",
+      "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     }
   }
 }

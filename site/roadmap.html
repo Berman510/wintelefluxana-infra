@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap: what is planned for WTFA · WTFA</title>
-<meta name="description" content="A plain-language summary of the WTFA roadmap: using an existing database, 2.0 without HWiNFO, Linux, and what is not planned.">
+<meta name="description" content="A plain-language summary of the WTFA roadmap: what was released, what is next, what 2.0 changed and still leaves open, Linux, and what is not planned.">
 <meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/roadmap.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: using an existing database, 2.0 without HWiNFO, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Roadmap: what is planned for WTFA · WTFA"><meta property="og:description" content="A plain-language summary of the WTFA roadmap: what was released, what is next, what 2.0 changed and still leaves open, Linux, and what is not planned."><meta property="og:url" content="https://wtfa.bermanoc.net/roadmap.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
 </head>
 <body>
@@ -16,28 +16,29 @@
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#now">Released now</a><a href="#next">Next up</a><a href="#later">Later</a><a href="#v2">WTFA 2.0</a><a href="#not-planned">Not planned</a><a href="#website">This website</a></aside><article class="prose">
 
 <h2 id="now">Released now</h2>
-<p>The current release is <b data-release="version">v1.15.0</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>. Recently released:</p>
+<p>The current release is <b data-release="version">v2.0.0</b>. What it does is described across this site; what changed is in the <a href="https://github.com/Berman510/wintelefluxana/releases">release notes</a>. Recently released:</p>
 <!-- wtfa:generated roadmap.recent -->
 <ul>
-<li><b>A signed Windows installer (MSI)</b> (1.14.0): a normal download from a verified publisher that opens the same setup wizard, with an entry in Windows' installed apps. The package brings the setup files; setup then installs or updates the collector. The one-line install stays (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/installation.md#with-the-windows-installer-package">how to install with it</a>).</li>
-<li><b>The tray for every user</b> (1.13.0): everyone who signs in to the PC can get the tray, with pausing, benchmarks and diagnostics exports for each; actions that need administrator rights still ask (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/tray.md#for-every-user">tray for every user</a>).</li>
-<li><b>Graph lines break where nothing was collected</b> (1.12.3): PC off or asleep, collection paused, outages, instead of a straight line across. The benchmark table says <code>not recorded</code> for a start that older versions did not save (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/dashboard.md">dashboard guide</a>).</li>
-<li><b>A safer uninstaller</b> (1.12.2): it removes only what it can show is WTFA's, and offers HWiNFO for removal only while the copy the installer installed is unchanged (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/installation.md#uninstall">uninstall</a>).</li>
-<li><b>The install on this PC first</b> (1.12.1): the wizard offers InfluxDB + Grafana on this PC as its first, preselected choice for a first install; an existing server is for people who already run one.</li>
+<li><b>WTFA 2.0</b> (2.0.0): HWiNFO is no longer required. LibreHardwareMonitor can supply the sensors instead, with fewer of them; HWiNFO stays the default. Setup, settings and the tray are one Windows program, sensors and panels can be turned off, benchmarks find the game by themselves, and the dashboard is new; the 1.x dashboard stays as history (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/release-notes-2.0.0.md">release notes</a>).</li>
+<li><b>A signed Windows installer (MSI)</b> (1.14.0): a normal download from a verified publisher that opens the same setup wizard, with an entry in Windows' installed apps. The package brings the setup files; setup then installs or updates the collector. The one-line install stays (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/installation.md#with-the-windows-installer-package">how to install with it</a>).</li>
+<li><b>The tray for every user</b> (1.13.0): everyone who signs in to the PC can get the tray, with pausing, benchmarks and diagnostics exports for each; actions that need administrator rights still ask (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/tray.md#for-every-user">tray for every user</a>).</li>
+<li><b>Graph lines break where nothing was collected</b> (1.12.3): PC off or asleep, collection paused, outages, instead of a straight line across. The benchmark table says <code>not recorded</code> for a start that older versions did not save (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/dashboard.md">dashboard guide</a>).</li>
+<li><b>A safer uninstaller</b> (1.12.2): it removes only what it can show is WTFA's, and offers HWiNFO for removal only while the copy the installer installed is unchanged (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/installation.md#uninstall">uninstall</a>).</li>
 </ul>
 <!-- /wtfa:generated roadmap.recent -->
 
 <h2 id="next">Next up</h2>
 <!-- wtfa:generated roadmap.next -->
-<p>In priority order, as of the application's roadmap for 1.15.0:</p>
+<p>In priority order, as of the application's roadmap for 2.0.0:</p>
 <ol class="steps">
 <li><p><b>A documented reset for a forgotten local Grafana <code>admin</code> password.</b></p></li>
 <li><p><b>More recovery checks for install and upgrade failures</b>, each with a test of what goes wrong.</p></li>
-<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 1.15.0). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.</p></li>
-<li><p><b>Keeping the pinned downloads current:</b> a weekly check of the pinned components for known vulnerabilities and newer releases (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/security-scanning.md">security scanning</a>). The HWiNFO plugin will be replaced as part of 2.0 rather than kept.</p></li>
+<li><p><b>A local install next to an existing InfluxDB or Grafana</b> (planned for 2.x). Find one already on the PC and offer to use it instead of installing another copy. The uninstaller never offers to remove it.</p></li>
+<li><p><b>Keeping the pinned downloads current:</b> a weekly check of the pinned components for known vulnerabilities and newer releases runs already (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/security-scanning.md">security scanning</a>); next, proposing the updates automatically, checked by hand.</p></li>
 <li><p><b>A visual view of the PC:</b> the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.</p></li>
 <li><p><b>Tray without the administrator prompt</b> for pausing: a proof of concept first.</p></li>
-<li><p><b>WTFA 2.0</b> without HWiNFO as a requirement, then Linux in 2.x (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/roadmap.md#20-plan">2.0 plan</a>).</p></li>
+<li><p><b>Linux in 2.x</b>, on the 2.0 collector.</p></li>
+<li><p><b>PCIe link recovery classification in 2.0:</b> the 1.x dashboard has it, the 2.0 dashboard does not yet. For PCs with HWiNFO.</p></li>
 </ol>
 <!-- /wtfa:generated roadmap.next -->
 
@@ -47,19 +48,20 @@
 <ul>
 <li>Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.</li>
 <li>Better dashboards for several PCs at once.</li>
-<li><b>Measuring the effect of collection on frame rates</b> during a real game (<a href="https://github.com/Berman510/wintelefluxana/blob/v1.15.0/docs/performance.md">performance</a>).</li>
+<li><b>Measuring the effect of collection on frame rates</b> during a real game (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.0.0/docs/performance.md">performance</a>).</li>
 <li>A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.</li>
 </ul>
 <!-- /wtfa:generated roadmap.later -->
 
 <h2 id="v2">WTFA 2.0</h2>
-<p>The goal of 2.0 is monitoring with no manual steps on the PC. Today HWiNFO64 is the one requirement WTFA cannot install or license for you, and HWiNFO Free's 12-hour limit is why continuous recording needs HWiNFO Pro.</p>
+<p>2.0 is released. HWiNFO64 is no longer required: it stays the default source for the sensors, and LibreHardwareMonitor is the option without it, which can give fewer sensors.</p>
 <ul>
-<li><b>Planned:</b> an open-source sensor source (LibreHardwareMonitor) as an option for PCs without HWiNFO. HWiNFO stays the default, because LibreHardwareMonitor on its own can show fewer sensors. Its optional driver is installed only if you agree.</li>
-<li><b>Kept:</b> Telegraf, InfluxDB and Grafana, so recording, outage handling and dashboards work as today, and 1.x history stays usable.</li>
+<li><b>New:</b> a sensor collector of the project's own, a setup window and a settings window, sensors and panels you can turn off, benchmarks that find the game by themselves, and a new dashboard. <a href="/features.html">Feature tour</a>.</li>
+<li><b>Kept:</b> Telegraf, InfluxDB and Grafana, and your 1.x history, in the 1.x dashboard. <a href="/get-started.html#upgrade">Upgrading from 1.x</a>.</li>
+<li><b>Not there yet:</b> the classification of PCIe link recoveries, which only the 1.x plugin has.</li>
 <li><b>After that:</b> Linux, in a 2.x release.</li>
 </ul>
-<p>2.0 starts with a prototype and a decision; it is not available, and there is no date. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/roadmap.md#20-plan">The 2.0 plan</a>.</p>
+<p>All changes are in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/release-notes-2.0.0.md">release notes for 2.0.0</a>.</p>
 
 <h2 id="not-planned">Not planned</h2>
 <p>WTFA records history for troubleshooting. In-game overlays, desktop widgets, per-app internet tracking and other live-only views are not planned.</p>

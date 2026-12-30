@@ -134,7 +134,7 @@ class SiteWideChecksTests(unittest.TestCase):
         self.assertRejected("exactly one <h1>")
 
     def test_images_need_alt_and_dimensions(self):
-        self.edit("index.html", '<img width="1600" height="496" src="/assets/img/dashboard-overview.webp" alt=',
+        self.edit("index.html", '<img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt=',
                   '<img src="/assets/img/dashboard-overview.webp" alt=')
         self.assertRejected("without width and height")
 
@@ -167,7 +167,7 @@ class SiteWideChecksTests(unittest.TestCase):
 
     def test_unreferenced_publishable_file_rejected(self):
         (self.site / "assets" / "img" / "stray.png").write_bytes(
-            (self.site / "assets" / "img" / "gpu.png").read_bytes())
+            (self.site / "assets" / "img" / "gpu-row.png").read_bytes())
         self.assertRejected("assets/img/stray.png: published but not referenced")
 
 

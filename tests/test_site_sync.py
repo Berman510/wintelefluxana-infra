@@ -424,9 +424,9 @@ class VerificationTests(Checkout):
 
 class ScreenshotTests(Checkout):
     def test_changed_screenshot_hashes_are_reported_not_copied(self):
-        reviewed = (ROOT / "site/assets/img/install-wizard.png").read_bytes()
-        a = build("1.13.0", content("1.13.0"), images={"docs/images/install-wizard.png": reviewed, "docs/images/gpu.png": PNG})
-        b = build("1.13.1", content("1.13.1"), images={"docs/images/install-wizard.png": reviewed, "docs/images/gpu.png": PNG + b"1"})
+        reviewed = (ROOT / "site/assets/img/setup-start.png").read_bytes()
+        a = build("1.13.0", content("1.13.0"), images={"docs/images/setup-start.png": reviewed, "docs/images/gpu.png": PNG})
+        b = build("1.13.1", content("1.13.1"), images={"docs/images/setup-start.png": reviewed, "docs/images/gpu.png": PNG + b"1"})
         fake, attest = world({"v1.13.0": {}, "v1.13.1": {}}, {"v1.13.0": a, "v1.13.1": b}), Attest(a, b)
         self.sync(fake, attest, ref="v1.13.0")
         images = sorted(p.name for p in (self.root / "site").rglob("*.png"))

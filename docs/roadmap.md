@@ -53,7 +53,7 @@ Last updated: 2026-12-14.
   hardware compatibility issue template; each entry links its report.
 - **FPS impact** on the FAQ and Get started pages once the application measures it (its roadmap, Later).
 - **Screenshots of a fresh install's first minutes** (tray first states, the HWiNFO prompts, a short Overview).
-  The first-session example on Get started is a real hour from the owner's dashboard (2026-12-11, RDR2).
+  The first-session example on Get started is ten real minutes from the owner's 2.0 dashboard (2026-12-29, Overwatch).
 
 ## Future
 
