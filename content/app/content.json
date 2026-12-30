@@ -538,6 +538,17 @@
       }
     },
     {
+      "id": "canvas",
+      "title": "Your PC as a picture",
+      "status": "optional",
+      "docs": "docs/canvas-dashboard.md",
+      "summary": "A Grafana dashboard that draws your motherboard, CPU, memory, drives, GPU and fans with live values. One status card names the most important problem. New, and made with a command after setup.",
+      "source": {
+        "file": "docs/canvas-dashboard.md",
+        "quote": "It is new and optional: setup does not make it, it replaces nothing, and it is not the default dashboard."
+      }
+    },
+    {
       "id": "case-display",
       "title": "Case display",
       "status": "optional",
@@ -697,6 +708,20 @@
   "roadmap": {
     "recent": [
       {
+        "text": "**Your PC as a picture** (2.1.0): the optional Canvas overview draws your PC's parts with live values, and a status card names the most important problem ([how to make it](docs/canvas-dashboard.md#making-one)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "the [Canvas overview](canvas-dashboard.md), an optional Grafana dashboard that draws the PC's own parts with live values and a status card that names the most important problem"
+        }
+      },
+      {
+        "text": "**A Grafana folder for each PC** (2.1.0), shorter dashboard names, and an **All PCs** dashboard that starts with a table of every PC. Links stay the same after an upgrade ([release notes](docs/release-notes-2.1.0.md)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**A Grafana folder for each PC**, in a folder `WTFA`"
+        }
+      },
+      {
         "text": "**Security and reliability hardening** (2.0.1): stricter checks of who can change what runs with administrator rights, the installed InfluxDB credential is used only for its own server, and benchmarks run with administrator rights keep their sessions in an administrators-only folder.",
         "source": {
           "file": "docs/roadmap.md",
@@ -769,10 +794,17 @@
         }
       },
       {
-        "text": "**A visual view of the PC:** the PC laid out as a picture with live values, built with Grafana's Canvas panel. A prototype first; it only ships if the prototype is worth it.",
+        "text": "**Customize the dashboard in the settings window** (planned for 2.x): move sections and panels, change panel types, hide what you do not need, add your own sections, and go back to the defaults. A preview with example data shows how it will look.",
         "source": {
           "file": "docs/roadmap.md",
-          "quote": "**A Canvas view of the PC: prototype first** (its own release, only if the prototype is worth it)."
+          "quote": "**Customize the dashboard in the settings window** (2.x)."
+        }
+      },
+      {
+        "text": "**The Canvas overview made by setup** (planned for 2.x), after trying it on more PCs, small screens and older versions of Grafana.",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**The Canvas overview on more PCs, and made by setup** (2.x)."
         }
       },
       {
@@ -1128,6 +1160,66 @@
       }
     },
     {
+      "file": "docs/images/canvas-critical.png",
+      "sha256": "efc77b6103900252f2cafa6eafe4d4202732101e033a8bfe330fb634003b9f0b",
+      "alt": "The same Canvas overview in a critical state: pin 3 of the GPU power connector carries 9.6 A and is red, the GPU has a warning at 82 degrees, and the status card names the pin",
+      "provenance": {
+        "kind": "test-data-dashboard",
+        "description": "The Canvas overview in a test Grafana with made-up readings (New-CanvasDashboard.ps1 -Preview). The page says that it shows example data."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-30",
+          "notes": "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC)."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-30"
+        }
+      }
+    },
+    {
+      "file": "docs/images/canvas-healthy.png",
+      "sha256": "50224797aa474eb09752c48a0118f07c5b00e527a244574c859f3f4a5f34559e",
+      "alt": "Canvas overview of a made-up PC, everything healthy: the motherboard with CPU, memory, drive and GPU, fans, power supply and WireView connector drawn as a picture with live values, and a status card that says Healthy, all checked parts are within their limits",
+      "provenance": {
+        "kind": "test-data-dashboard",
+        "description": "The Canvas overview in a test Grafana with made-up readings (New-CanvasDashboard.ps1 -Preview). The page says that it shows example data."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-30",
+          "notes": "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC)."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-30"
+        }
+      }
+    },
+    {
+      "file": "docs/images/canvas-warning.png",
+      "sha256": "c27e8212cb4b3d77908c2cca66ed55ac6140817a8cb4e72ad4d6cf404c1db835",
+      "alt": "The same Canvas overview with warnings: CPU at 88 degrees, GPU memory at 93 degrees, warm memory modules and a warm drive have orange frames, and the status card names the GPU memory temperature and 21 more",
+      "provenance": {
+        "kind": "test-data-dashboard",
+        "description": "The Canvas overview in a test Grafana with made-up readings (New-CanvasDashboard.ps1 -Preview). The page says that it shows example data."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-30",
+          "notes": "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC)."
+        },
+        "owner": {
+          "status": "approved",
+          "date": "2026-12-30"
+        }
+      }
+    },
+    {
       "file": "docs/images/case-display.png",
       "sha256": "380e1ffa039e4799266474992d14b7b22d9a1cd711ba4d677385ba9aeea2d7bc",
       "alt": "The Wide case display during a game: CPU temperature 60 degrees, GPU temperature 57 degrees, 330 FPS, CPU load 19%, GPU load 75%, GPU power 369 W and CPU power 84 W, each with a small graph",
@@ -1324,6 +1416,25 @@
         "owner": {
           "status": "approved",
           "date": "2026-12-12"
+        }
+      }
+    },
+    {
+      "file": "docs/images/install-tour.png",
+      "sha256": "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
+      "alt": "A tour with example data: the setup window asks where the data goes, where the sensor readings come from and which options you want, shows a summary and finishes; the tray menu shows that everything is healthy; then the optional Canvas overview of a PC, first healthy, then with warnings for hot parts, then critical because one pin of the GPU power connector carries 9.6 A",
+      "provenance": {
+        "kind": "test-data-dashboard",
+        "description": "Animated PNG made from docs/images/setup-*.png, tray-menu.png and canvas-*.png, each scaled as a whole, with a caption above it."
+      },
+      "review": {
+        "agent": {
+          "status": "reviewed",
+          "date": "2026-12-30",
+          "notes": "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC, the paths and addresses are the defaults)."
+        },
+        "owner": {
+          "status": "pending"
         }
       }
     },
@@ -1722,6 +1833,10 @@
       "title": "Installation"
     },
     {
+      "path": "docs/release-notes-2.1.0.md",
+      "title": "Release notes: 2.1.0"
+    },
+    {
       "path": "docs/release-notes-2.0.1.md",
       "title": "Release notes: 2.0.1"
     },
@@ -1736,6 +1851,10 @@
     {
       "path": "docs/dashboard.md",
       "title": "Dashboard guide"
+    },
+    {
+      "path": "docs/canvas-dashboard.md",
+      "title": "Canvas overview"
     },
     {
       "path": "docs/tray.md",
