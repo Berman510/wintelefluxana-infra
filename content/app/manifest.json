@@ -2,14 +2,14 @@
     "schema":  1,
     "kind":  "wintelefluxana-website-content",
     "contentSchema":  1,
-    "appVersion":  "1.15.0",
-    "tag":  "v1.15.0",
-    "sourceCommit":  "da07112ddbd89656d7bb93815d80d1e02de27e66",
+    "appVersion":  "2.0.0",
+    "tag":  "v2.0.0",
+    "sourceCommit":  "5ece4c803e731b4cdfb9ec90557163efd8e922da",
     "contentRevision":  0,
     "archive":  {
-                    "name":  "website-content-1.15.0.zip",
-                    "sha256":  "66347cbd2fe64620249811da7221e8a95f75ab15307df17c4962b20deae042e6",
-                    "bytes":  2360935,
+                    "name":  "website-content-2.0.0.zip",
+                    "sha256":  "f16aeec88e403ea58b83d9b20bd700c2a28c383abc29061efeaba910152e77e9",
+                    "bytes":  3606414,
                     "root":  "website-content/"
                 },
     "files":  [
@@ -21,38 +21,38 @@
                   },
                   {
                       "path":  "README.md",
-                      "sha256":  "49c331290e1d91f85226af80bbef9cfed9fbe3a0b9f5ce6a6c8b290131c12b26",
-                      "bytes":  14143,
+                      "sha256":  "bcf17240ae04ca88cbba150fffadda3e7d520260eeae41dd35150a1d1a0cc9ff",
+                      "bytes":  16161,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "content.json",
-                      "sha256":  "6292fabfbd40b1c02285e140da3065c98d36fa680d3f9b1e4702b75aba8f2785",
-                      "bytes":  55594,
+                      "sha256":  "7a9fe386bf8ce7114289de6709e064e4bfd26424e2e5a614f9d06131071e856a",
+                      "bytes":  74076,
                       "mediaType":  "application/json"
                   },
                   {
                       "path":  "content.schema.json",
-                      "sha256":  "279d9cd3a0881d62d374e2f59ebe068d0a60af8b1330dce72e2c5cbb08728d1b",
-                      "bytes":  10480,
+                      "sha256":  "dd4c6e381739e61e82f661799e1d5d9d534dc7f09571b9287ef6e4d814cea0bf",
+                      "bytes":  10494,
                       "mediaType":  "application/json"
                   },
                   {
                       "path":  "derived.json",
-                      "sha256":  "edafe24c356a7b8779151823620219aafa12a2c461fe7dea0d4951acdb3c1d29",
-                      "bytes":  2850,
+                      "sha256":  "8adbdce405237de2e67fce01dc8be1551b2ea22e1cf822cdfadb2a4025faebe1",
+                      "bytes":  2844,
                       "mediaType":  "application/json"
                   },
                   {
                       "path":  "docs/acceptance-checklist.md",
-                      "sha256":  "230710bc5450207fc8e6fd9cf654f334e6b5100f6e27b9b1387fcc00a91ce30a",
-                      "bytes":  8978,
+                      "sha256":  "c84423ae09467dbd56d2b7d11c1d5e9753a399864e218a84043835b034955e08",
+                      "bytes":  12805,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/alerting.md",
-                      "sha256":  "1bee62a7935df2cc64cc88bfc6576df997e3de12e848c56e869fa9dbc7526cd3",
-                      "bytes":  7126,
+                      "sha256":  "ab51be3c02024bb49f5127655715ad20a0ef9bae3543659a84983c7ba99d02f2",
+                      "bytes":  9118,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -63,26 +63,26 @@
                   },
                   {
                       "path":  "docs/benchmarks.md",
-                      "sha256":  "2d92860f71eeba4d463a518d50bb59fc7baf935613c3a86003a59f4adb10a52a",
-                      "bytes":  15988,
+                      "sha256":  "37470af2ed518b4a628fdc5ca6d201d9025323d91e89d50af6ef10e7afbfc7c0",
+                      "bytes":  21441,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/customization.md",
-                      "sha256":  "5d9de7c605d1501e925f987cbcf61c190d3189dfb8c745b5087dc2ada91c47de",
-                      "bytes":  6090,
+                      "sha256":  "f8a040753a3068f372ec363fd737c800ce0f18ceddf73bcf0a4bfc4a3645428d",
+                      "bytes":  6877,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/dashboard.md",
-                      "sha256":  "26d9a28083c87ae327cfab0a6a4d66fd6f46567d785b54217300c1b546f1c00d",
-                      "bytes":  25755,
+                      "sha256":  "87b205d2a05551946139db6222d63ef79622427055b7205be30e045576a601cd",
+                      "bytes":  29323,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/features.md",
-                      "sha256":  "5e9cacce2a895142ab69efa89883ac6b5e7bbc91f551d9508c5492413f0c73e0",
-                      "bytes":  43358,
+                      "sha256":  "fbc277461c87411ef660ab6fcad3caa3b73415d87a0f8b79556a7098164d1de4",
+                      "bytes":  46161,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -98,9 +98,15 @@
                       "mediaType":  "image/png"
                   },
                   {
+                      "path":  "docs/images/benchmark-which-game.png",
+                      "sha256":  "e6fbc6c3e50b232b2ab6baaaee0e80736227c4ddefb8169846406efb31ffe2a5",
+                      "bytes":  22598,
+                      "mediaType":  "image/png"
+                  },
+                  {
                       "path":  "docs/images/case-display.png",
-                      "sha256":  "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
-                      "bytes":  52842,
+                      "sha256":  "380e1ffa039e4799266474992d14b7b22d9a1cd711ba4d677385ba9aeea2d7bc",
+                      "bytes":  59614,
                       "mediaType":  "image/png"
                   },
                   {
@@ -110,21 +116,33 @@
                       "mediaType":  "image/png"
                   },
                   {
+                      "path":  "docs/images/cooling.png",
+                      "sha256":  "fe1b2c3a20e13b46e121990dc4f5264e33139fdd0facda21cf0c3a382f720d04",
+                      "bytes":  172815,
+                      "mediaType":  "image/png"
+                  },
+                  {
                       "path":  "docs/images/cpu.png",
-                      "sha256":  "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
-                      "bytes":  247822,
+                      "sha256":  "00cf9119ac98a28d9b7f5a16808d315eb45ae87cd59af1a8febc55628ba8572e",
+                      "bytes":  237704,
                       "mediaType":  "image/png"
                   },
                   {
                       "path":  "docs/images/dashboard-overview.png",
-                      "sha256":  "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
-                      "bytes":  121586,
+                      "sha256":  "06e4846ed40a7f623cd47e023ed52b47f46a6dfbd364389e77ea8001df3e82e0",
+                      "bytes":  138946,
                       "mediaType":  "image/png"
                   },
                   {
                       "path":  "docs/images/gaming.png",
-                      "sha256":  "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
-                      "bytes":  147479,
+                      "sha256":  "69cee94129531a739e69904244332556a849c9da057ca2ee0636112b4e747ea7",
+                      "bytes":  132480,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/gpu-row.png",
+                      "sha256":  "35d9260a8af55fa88445b03e5069dd214cc0b34fde298c99f94b625e22f7c176",
+                      "bytes":  226910,
                       "mediaType":  "image/png"
                   },
                   {
@@ -146,27 +164,15 @@
                       "mediaType":  "image/png"
                   },
                   {
-                      "path":  "docs/images/install-wizard-options.png",
-                      "sha256":  "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
-                      "bytes":  41800,
-                      "mediaType":  "image/png"
-                  },
-                  {
-                      "path":  "docs/images/install-wizard-summary.png",
-                      "sha256":  "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
-                      "bytes":  28073,
-                      "mediaType":  "image/png"
-                  },
-                  {
-                      "path":  "docs/images/install-wizard.png",
-                      "sha256":  "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
-                      "bytes":  29384,
-                      "mediaType":  "image/png"
-                  },
-                  {
                       "path":  "docs/images/memory.png",
-                      "sha256":  "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
-                      "bytes":  156442,
+                      "sha256":  "c694aff02a9bb61e822188b2aaf65bcfd0bdec23c18c13e71d4f817253404629",
+                      "bytes":  141652,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/other-sensors.png",
+                      "sha256":  "3f6889b21c1bc7de6e8da83a33bc7a9ded6f6b7714018efffd2bb6ab745a2be3",
+                      "bytes":  361225,
                       "mediaType":  "image/png"
                   },
                   {
@@ -182,27 +188,111 @@
                       "mediaType":  "image/png"
                   },
                   {
+                      "path":  "docs/images/settings-dashboard.png",
+                      "sha256":  "c0795b58d34f28ffd539c0b4ad5b94574d87e72083cdc08512fe6d5c9d3ff57f",
+                      "bytes":  52268,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/settings-general.png",
+                      "sha256":  "02dea1ad6176f78b9a33348af7ae92ac7481511deafde16215156220a35b7b9f",
+                      "bytes":  36566,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/settings-sensors.png",
+                      "sha256":  "4265586d18883dd33d19c633f224ba3729a67c780298648845754dacec607d0f",
+                      "bytes":  67343,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-case-display.png",
+                      "sha256":  "fec0beffd888950cc4865da05eeab9c12bb54a533d8e09662e41b75572b9c3e2",
+                      "bytes":  36687,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-finished.png",
+                      "sha256":  "4f9a09002ab3feaaf57e75c5e40da9fa9727c87a7f408d8689910a714cbafc1e",
+                      "bytes":  53196,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-hwinfo.png",
+                      "sha256":  "d4073f47ea803a7712d134d4b44d4f419d6eb27095f9b9c3db23093a14565e24",
+                      "bytes":  56976,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-local.png",
+                      "sha256":  "929d3f066b8c1a34777a31ba4a9cba685ea210ff2240282e16c1503c79dbc220",
+                      "bytes":  48666,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-options.png",
+                      "sha256":  "b789502414828b0680d9eacac1ea79a5b489497afe8d2510098adc74fc4e1d48",
+                      "bytes":  55949,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-pawnio.png",
+                      "sha256":  "a092fc806456382b139401d8e7863e8736ddc812a1d369445ab1c7bb5d073ea3",
+                      "bytes":  43201,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-sensor-source.png",
+                      "sha256":  "95ffdf188603d9c7e1901c30357465a04f9d935925f1ef3711a5ba8d992ad62f",
+                      "bytes":  30958,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-start.png",
+                      "sha256":  "80d80f31975facedd058fcfbd32b3d2e635b7e819e0f9f59d477276e7b584aea",
+                      "bytes":  38493,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-summary.png",
+                      "sha256":  "04d994163d77d5db9a79b4a291c1fb8388846c4b8c65f7ff4cef14614924b6b7",
+                      "bytes":  36959,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/setup-upgrade.png",
+                      "sha256":  "32567986d1b1a35afabe65e2e128e43e843edab845701b222808300c097ad706",
+                      "bytes":  52018,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/tray-menu.png",
+                      "sha256":  "01aad179e02192ddc8f0e538f5d3c7d3de73f33d8a19071386b78106674b3308",
+                      "bytes":  16237,
+                      "mediaType":  "image/png"
+                  },
+                  {
                       "path":  "docs/images/wireview.png",
-                      "sha256":  "f3f4ab383e1ca8b5e346a50eb0730857e5540436cce64c0d6ee78d1ff474745d",
-                      "bytes":  210850,
+                      "sha256":  "e227a81f92118be52f3d12f27706552bb31e7e65861aefc4654ee1cc9df00604",
+                      "bytes":  206190,
                       "mediaType":  "image/png"
                   },
                   {
                       "path":  "docs/incidents.md",
-                      "sha256":  "3512e3f541d3dd472972d2e90c36b418dd5ab24ad3af5c43c24715ec7743e7fb",
-                      "bytes":  5881,
+                      "sha256":  "a7d37f192f64c14cfe1140969ca8f6c0ea6d3ae7227de617ff279ca83bd30ef3",
+                      "bytes":  6316,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/installation.md",
-                      "sha256":  "8e8684d8254cfedbe14c4d285df34c22a51c871d6415e5e52d28144eed090260",
-                      "bytes":  58342,
+                      "sha256":  "04f8be8306c4304a13b37bc796b6e497d2ccc3a671ccbe7acd4154f15f0af823",
+                      "bytes":  83638,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/operations.md",
-                      "sha256":  "fb6e8a31759679dd18c192a36fefd48f452e06bd33a0b96bdaa289bc4fb19171",
-                      "bytes":  14232,
+                      "sha256":  "4c764fa299200b94a981e3768baa944567c8f2bc0ca7423ecda951a3696380f4",
+                      "bytes":  17507,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -213,38 +303,50 @@
                   },
                   {
                       "path":  "docs/performance.md",
-                      "sha256":  "b526d791a8ff09f288c050a54c54e32b486730ed749ba3571e3d2eaae8f9c416",
-                      "bytes":  4687,
+                      "sha256":  "7f485742443485c6ec02ebd1361f7e93a430a7567680574d13143d55559582ea",
+                      "bytes":  5004,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/release-notes-2.0.0.md",
+                      "sha256":  "e9fdd0706d6181716fc84ceb269470b180cceca1819122d66b167b3da91eca7e",
+                      "bytes":  10875,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/roadmap.md",
-                      "sha256":  "ec2aec529a6fff892b8483798ae2a9f5cd57921b9b4e242fea3ec47aedff1556",
-                      "bytes":  41598,
+                      "sha256":  "8ff95ac25e0a5292a33683a0924dbbe5ad578173f2e5d52139f304a6b3a4a29c",
+                      "bytes":  53384,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/security.md",
-                      "sha256":  "cb64ebb4c89465c452018248c4b7a23f9ccdd5d167c96ac8662c82b12ea112c4",
-                      "bytes":  17231,
+                      "sha256":  "71cee591d4ae7afd58d37be943b3805300db32f38bb481071b3e4342cdcf38c6",
+                      "bytes":  29818,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
+                      "path":  "docs/sensor-mapping.md",
+                      "sha256":  "75c4b3531d7c9d1c4ce2106932a6122545f41d79745b4c3dad568abe849395f5",
+                      "bytes":  47831,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/tray.md",
-                      "sha256":  "98a0e187193dbc33544575b78ac394eaa3fb328166defed201210e04283449fa",
-                      "bytes":  23477,
+                      "sha256":  "740e1ac71ea9b0f69f81e29de1b4611385327a24a1d26075fb746397a449ad6e",
+                      "bytes":  29263,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/troubleshooting.md",
-                      "sha256":  "cc51fe8f708f3c0d2da3d40ee5a27b6314b7112b2f08dcea9a5abbba5dd7d487",
-                      "bytes":  8186,
+                      "sha256":  "9d829addde1600d045ba26bb1ddf65dc7b28e9fc35aedc4dabd76b54cb3b6688",
+                      "bytes":  9840,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/website-content.md",
-                      "sha256":  "8eed2f9c2ee8c7d315cfb5cfa2595baa89d273f14e4fad92aa63486667a81f2b",
-                      "bytes":  18745,
+                      "sha256":  "f434cc1806dbf827c6c7b2b30cf80a181bc3acd22cc4174912c488fb878c4018",
+                      "bytes":  18855,
                       "mediaType":  "text/markdown"
                   }
               ],
@@ -288,21 +390,40 @@
                                        }
                         },
                         {
-                            "path":  "docs/images/case-display.png",
-                            "sha256":  "4b530092f290cf335b8edca36e74cf3d8d266994972a4cb73c400b84f2819459",
+                            "path":  "docs/images/benchmark-which-game.png",
+                            "sha256":  "e6fbc6c3e50b232b2ab6baaaee0e80736227c4ddefb8169846406efb31ffe2a5",
                             "provenance":  {
-                                               "kind":  "owner-live-dashboard",
-                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-case-display.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/case-display.png",
+                            "sha256":  "380e1ffa039e4799266474992d14b7b22d9a1cd711ba4d677385ba9aeea2d7bc",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
                                                      }
                                        }
                         },
@@ -326,59 +447,97 @@
                                        }
                         },
                         {
-                            "path":  "docs/images/cpu.png",
-                            "sha256":  "25f6f7696b84453fe9b19270cfae494a7524b8336d936f46163c8b419d960923",
+                            "path":  "docs/images/cooling.png",
+                            "sha256":  "fe1b2c3a20e13b46e121990dc4f5264e33139fdd0facda21cf0c3a382f720d04",
                             "provenance":  {
                                                "kind":  "owner-live-dashboard",
-                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-cpu.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/cpu.png",
+                            "sha256":  "00cf9119ac98a28d9b7f5a16808d315eb45ae87cd59af1a8febc55628ba8572e",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
                                                      }
                                        }
                         },
                         {
                             "path":  "docs/images/dashboard-overview.png",
-                            "sha256":  "67697af2367204c58adc0cd06d8ba06ce5597245e3ad29ae3e757f9d3973fab0",
+                            "sha256":  "06e4846ed40a7f623cd47e023ed52b47f46a6dfbd364389e77ea8001df3e82e0",
                             "provenance":  {
                                                "kind":  "owner-live-dashboard",
-                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-overview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-29"
                                                      }
                                        }
                         },
                         {
                             "path":  "docs/images/gaming.png",
-                            "sha256":  "d1cfbff2de7a5af00e5b69d0bc990cc076058f7af3f65f8320a2868ede81f364",
+                            "sha256":  "69cee94129531a739e69904244332556a849c9da057ca2ee0636112b4e747ea7",
                             "provenance":  {
                                                "kind":  "owner-live-dashboard",
-                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-gaming.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/gpu-row.png",
+                            "sha256":  "35d9260a8af55fa88445b03e5069dd214cc0b34fde298c99f94b625e22f7c176",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
                                                      }
                                        }
                         },
@@ -440,81 +599,40 @@
                                        }
                         },
                         {
-                            "path":  "docs/images/install-wizard-options.png",
-                            "sha256":  "c463d99612f9d03a932888d4c7e58b8d3c721f19009f7108fcf27e444a530dbc",
-                            "provenance":  {
-                                               "kind":  "terminal-capture",
-                                               "capturedWithVersion":  "1.13.0",
-                                               "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
-                                           },
-                            "review":  {
-                                           "agent":  {
-                                                         "status":  "reviewed",
-                                                         "date":  "2026-12-13",
-                                                         "notes":  "v1.13.0 options checklist (ends with tray icon for every user); same bytes as the website\u0027s assets/img/wizard-options.png, owner-approved in the infrastructure repository; reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found)."
-                                                     },
-                                           "owner":  {
-                                                         "status":  "approved",
-                                                         "date":  "2026-12-13"
-                                                     }
-                                       }
-                        },
-                        {
-                            "path":  "docs/images/install-wizard-summary.png",
-                            "sha256":  "846876c183e0121466e0f6e0e891239786ddf6ad5b307afb5303a079ac5ca24d",
-                            "provenance":  {
-                                               "kind":  "terminal-capture",
-                                               "capturedWithVersion":  "1.12.1",
-                                               "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
-                                           },
-                            "review":  {
-                                           "agent":  {
-                                                         "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/wizard-ready.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
-                                                     },
-                                           "owner":  {
-                                                         "status":  "approved",
-                                                         "date":  "2026-12-12"
-                                                     }
-                                       }
-                        },
-                        {
-                            "path":  "docs/images/install-wizard.png",
-                            "sha256":  "af08620f01c912d2aae1d7e74913a431eeaa10b24dda335f7620525f1545448d",
-                            "provenance":  {
-                                               "kind":  "terminal-capture",
-                                               "capturedWithVersion":  "1.12.1",
-                                               "description":  "The real install wizard in a console session, captured with the infrastructure repository\u0027s wizard-capture tool; not edited."
-                                           },
-                            "review":  {
-                                           "agent":  {
-                                                         "status":  "reviewed",
-                                                         "date":  "2026-12-13",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/wizard-local.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
-                                                     },
-                                           "owner":  {
-                                                         "status":  "approved",
-                                                         "date":  "2026-12-12"
-                                                     }
-                                       }
-                        },
-                        {
                             "path":  "docs/images/memory.png",
-                            "sha256":  "953ced51aba56c353efe765877c4702bdc4a099921373277f9a982295055aeb6",
+                            "sha256":  "c694aff02a9bb61e822188b2aaf65bcfd0bdec23c18c13e71d4f817253404629",
                             "provenance":  {
                                                "kind":  "owner-live-dashboard",
-                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-memory.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/other-sensors.png",
+                            "sha256":  "3f6889b21c1bc7de6e8da83a33bc7a9ded6f6b7714018efffd2bb6ab745a2be3",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
                                                      }
                                        }
                         },
@@ -557,28 +675,294 @@
                                        }
                         },
                         {
-                            "path":  "docs/images/wireview.png",
-                            "sha256":  "f3f4ab383e1ca8b5e346a50eb0730857e5540436cce64c0d6ee78d1ff474745d",
+                            "path":  "docs/images/settings-dashboard.png",
+                            "sha256":  "c0795b58d34f28ffd539c0b4ad5b94574d87e72083cdc08512fe6d5c9d3ff57f",
                             "provenance":  {
-                                               "kind":  "owner-live-dashboard",
-                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode (host picker and title hidden), cropped to whole rows."
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s window on a real PC."
                                            },
                             "review":  {
                                            "agent":  {
                                                          "status":  "reviewed",
-                                                         "date":  "2026-12-12",
-                                                         "notes":  "Same bytes as the website\u0027s assets/img/live-wireview.png, reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none found). Shows hardware models, game names and dates."
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
                                                      },
                                            "owner":  {
                                                          "status":  "approved",
-                                                         "date":  "2026-12-12"
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/settings-general.png",
+                            "sha256":  "02dea1ad6176f78b9a33348af7ae92ac7481511deafde16215156220a35b7b9f",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s window on a real PC."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/settings-sensors.png",
+                            "sha256":  "4265586d18883dd33d19c633f224ba3729a67c780298648845754dacec607d0f",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s window on a real PC."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-case-display.png",
+                            "sha256":  "fec0beffd888950cc4865da05eeab9c12bb54a533d8e09662e41b75572b9c3e2",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-finished.png",
+                            "sha256":  "4f9a09002ab3feaaf57e75c5e40da9fa9727c87a7f408d8689910a714cbafc1e",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-hwinfo.png",
+                            "sha256":  "d4073f47ea803a7712d134d4b44d4f419d6eb27095f9b9c3db23093a14565e24",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-local.png",
+                            "sha256":  "929d3f066b8c1a34777a31ba4a9cba685ea210ff2240282e16c1503c79dbc220",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-options.png",
+                            "sha256":  "b789502414828b0680d9eacac1ea79a5b489497afe8d2510098adc74fc4e1d48",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-pawnio.png",
+                            "sha256":  "a092fc806456382b139401d8e7863e8736ddc812a1d369445ab1c7bb5d073ea3",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-sensor-source.png",
+                            "sha256":  "95ffdf188603d9c7e1901c30357465a04f9d935925f1ef3711a5ba8d992ad62f",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-start.png",
+                            "sha256":  "80d80f31975facedd058fcfbd32b3d2e635b7e819e0f9f59d477276e7b584aea",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-summary.png",
+                            "sha256":  "04d994163d77d5db9a79b4a291c1fb8388846c4b8c65f7ff4cef14614924b6b7",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/setup-upgrade.png",
+                            "sha256":  "32567986d1b1a35afabe65e2e128e43e843edab845701b222808300c097ad706",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/tray-menu.png",
+                            "sha256":  "01aad179e02192ddc8f0e538f5d3c7d3de73f33d8a19071386b78106674b3308",
+                            "provenance":  {
+                                               "kind":  "app-window",
+                                               "description":  "The 2.0 app\u0027s own window with example data (wintelefluxana.exe --snapshot)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/wireview.png",
+                            "sha256":  "e227a81f92118be52f3d12f27706552bb31e7e65861aefc4654ee1cc9df00604",
+                            "provenance":  {
+                                               "kind":  "owner-live-dashboard",
+                                               "description":  "The owner\u0027s live Grafana dashboard in kiosk mode, cropped to whole rows (time picker and host left out)."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-29",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found). Shows hardware models, a game name and dates."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-29"
                                                      }
                                        }
                         }
                     ],
     "documentation":  {
-                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v1.15.0/",
-                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/da07112ddbd89656d7bb93815d80d1e02de27e66"
+                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.0.0/",
+                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/5ece4c803e731b4cdfb9ec90557163efd8e922da"
                       },
     "compatibility":  {
                           "contentSchema":  1,
