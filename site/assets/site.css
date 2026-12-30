@@ -53,6 +53,8 @@ pre[tabindex]:focus-visible,.table-wrap[tabindex]:focus-visible,.shot a:focus-vi
 .lead{font-size:18px;max-width:760px;margin-top:13px}
 .showcase{padding:70px 0 20px}
 .showcase .shot{margin:0}
+.tour figcaption a{display:inline;color:var(--blue)}.tour-toggle{float:right;margin:0 0 6px 16px;min-height:40px;padding:6px 14px;border:1px solid var(--border);border-radius:7px;background:#0d1826;color:var(--text);font:600 13px/1.5 var(--mono);cursor:pointer}
+.tour-toggle[hidden]{display:none}.tour-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .showcase-grid .shot figcaption{font-size:13px}
 .versus{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}

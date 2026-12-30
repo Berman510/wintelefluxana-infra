@@ -366,6 +366,48 @@
       "reviewed": "2026-12-29",
       "reviewed_by": "owner",
       "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+    },
+    "assets/img/canvas-critical.png": {
+      "sha256": "efc77b6103900252f2cafa6eafe4d4202732101e033a8bfe330fb634003b9f0b",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "owner",
+      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (critical), with the line that says it shows example data. No real host, user, address, serial, URL or token. Original from the application's docs/images. The owner approved these example pictures on 2026-12-30."
+    },
+    "assets/img/canvas-critical.webp": {
+      "sha256": "7c7b5903f8b1eef20c01f338390919fdde16671117794fdab1863e073601cf79",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "owner",
+      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (critical), with the line that says it shows example data. No real host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. The owner approved these example pictures on 2026-12-30."
+    },
+    "assets/img/canvas-healthy.png": {
+      "sha256": "50224797aa474eb09752c48a0118f07c5b00e527a244574c859f3f4a5f34559e",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "owner",
+      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (healthy), with the line that says it shows example data. No real host, user, address, serial, URL or token. Original from the application's docs/images. The owner approved these example pictures on 2026-12-30."
+    },
+    "assets/img/canvas-healthy.webp": {
+      "sha256": "69c1193279fd6c1a9f0211adb79a0d6d7099da5aa26b05e7e4f3f2a6be9b3e2b",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "owner",
+      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (healthy), with the line that says it shows example data. No real host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. The owner approved these example pictures on 2026-12-30."
+    },
+    "assets/img/canvas-warning.png": {
+      "sha256": "c27e8212cb4b3d77908c2cca66ed55ac6140817a8cb4e72ad4d6cf404c1db835",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "owner",
+      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (warning), with the line that says it shows example data. No real host, user, address, serial, URL or token. Original from the application's docs/images. The owner approved these example pictures on 2026-12-30."
+    },
+    "assets/img/canvas-warning.webp": {
+      "sha256": "88df3fdf7b9711ce830f926f8b909a53fa0aadf8d435d9faf9e3b044aab0fd34",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "owner",
+      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (warning), with the line that says it shows example data. No real host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. The owner approved these example pictures on 2026-12-30."
+    },
+    "assets/img/install-tour.png": {
+      "sha256": "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
+      "notes": "Animated PNG, 9 frames, all looked at: five setup pages, the tray menu and the three Canvas overview pictures, with captions. Example data; only default paths and http://localhost:3000. No real host, user, serial or token. Original from the application's docs/images."
     }
   }
 }
