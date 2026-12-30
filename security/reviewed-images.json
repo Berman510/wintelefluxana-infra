@@ -16,26 +16,26 @@
     "assets/img/dashboard-overview.png": {
       "sha256": "06e4846ed40a7f623cd47e023ed52b47f46a6dfbd364389e77ea8001df3e82e0",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/dashboard-overview.webp": {
       "sha256": "2e6a42393b8d4be6c12a2dced2bcf0fd234fa486a541b95f10e00d6a00eb3191",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gaming.png": {
       "sha256": "69cee94129531a739e69904244332556a849c9da057ca2ee0636112b4e747ea7",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gaming.webp": {
       "sha256": "baf27aaaa088746b3fa3a364fb217fb3418be0807a4ee6805b22e0e98d0ea260",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/live-bench-gaming.png": {
       "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
@@ -130,242 +130,242 @@
     "assets/img/setup-pawnio.png": {
       "sha256": "a092fc806456382b139401d8e7863e8736ddc812a1d369445ab1c7bb5d073ea3",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-pawnio.webp": {
       "sha256": "f63ee512d792b31706a52d5d2894b3ccdf240451dc7bb6db72c1597f79c9edcb",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/case-display.png": {
       "sha256": "380e1ffa039e4799266474992d14b7b22d9a1cd711ba4d677385ba9aeea2d7bc",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The Wide case display during a game. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The Wide case display during a game. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/case-display.webp": {
       "sha256": "a1f9bd5a013892cb102a887d756d0f9646963272397430600ffaa26ba18488fe",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The Wide case display during a game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The Wide case display during a game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/other-sensors.png": {
       "sha256": "3f6889b21c1bc7de6e8da83a33bc7a9ded6f6b7714018efffd2bb6ab745a2be3",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The row All other sensors, by part and unit, opened. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The row All other sensors, by part and unit, opened. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/other-sensors.webp": {
       "sha256": "0347ca4042270bc27af71cf3aa7288a753386905868939be16c78e76d05f0c89",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The row All other sensors, by part and unit, opened. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The row All other sensors, by part and unit, opened. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gpu-row.png": {
       "sha256": "35d9260a8af55fa88445b03e5069dd214cc0b34fde298c99f94b625e22f7c176",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gpu-row.webp": {
       "sha256": "8d300e2288113e2d7fe6e1b65c97f2c12118346aef8c8fa5e19a3d8e2662d9fb",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-sensor-source.png": {
       "sha256": "95ffdf188603d9c7e1901c30357465a04f9d935925f1ef3711a5ba8d992ad62f",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's question Where should the sensor readings come from. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Where should the sensor readings come from. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-sensor-source.webp": {
       "sha256": "ab4449e1203529bc3dd691a82656c25851dbf8b069abacd4084a98f8ffdb8dad",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's question Where should the sensor readings come from. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's question Where should the sensor readings come from. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-case-display.png": {
       "sha256": "fec0beffd888950cc4865da05eeab9c12bb54a533d8e09662e41b75572b9c3e2",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's case display page. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's case display page. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-case-display.webp": {
       "sha256": "9919cf032d74ae9fb190c5bf994a58fa2fa756882efdd9c3b978aacb7adf23f9",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's case display page. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's case display page. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/tray-menu.png": {
       "sha256": "01aad179e02192ddc8f0e538f5d3c7d3de73f33d8a19071386b78106674b3308",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The tray icon's menu. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The tray icon's menu. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/tray-menu.webp": {
       "sha256": "4ba9423bacce7218d79df69c52fee0c6589c2d75b5b2de72e90719ea419aa92e",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The tray icon's menu. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The tray icon's menu. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-local.png": {
       "sha256": "929d3f066b8c1a34777a31ba4a9cba685ea210ff2240282e16c1503c79dbc220",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's page InfluxDB and Grafana on this PC. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's page InfluxDB and Grafana on this PC. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-local.webp": {
       "sha256": "a0253de70056a9490ad906cfef29885c19d572bca0898f6d1fa6653e8cfe49d5",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's page InfluxDB and Grafana on this PC. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's page InfluxDB and Grafana on this PC. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/settings-sensors.png": {
       "sha256": "4265586d18883dd33d19c633f224ba3729a67c780298648845754dacec607d0f",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The settings window's Sensors tab. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The settings window's Sensors tab. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/settings-sensors.webp": {
       "sha256": "2bdc26ae267829a9a0ef1cc9c7ea9ead279f454f19a1149641c74529f9f4c456",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The settings window's Sensors tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The settings window's Sensors tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-start.png": {
       "sha256": "80d80f31975facedd058fcfbd32b3d2e635b7e819e0f9f59d477276e7b584aea",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-start.webp": {
       "sha256": "9f549701f282fc5b7608d43bbb2504c6dd6c76e3ec37596f092b6b0ecd00d70e",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/cpu.png": {
       "sha256": "00cf9119ac98a28d9b7f5a16808d315eb45ae87cd59af1a8febc55628ba8572e",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "CPU row over the same ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "CPU row over the same ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/cpu.webp": {
       "sha256": "ad271fa2c34b9f3a3ec3ac571cc0e334dc62185bf9e8ccd486cf5df6eb6f8663",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "CPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "CPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/settings-dashboard.png": {
       "sha256": "c0795b58d34f28ffd539c0b4ad5b94574d87e72083cdc08512fe6d5c9d3ff57f",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/settings-dashboard.webp": {
       "sha256": "e0f432040cec45f805e2d28812911b96c0726e5af24d13c1ad6335fe535ff7ec",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-options.png": {
       "sha256": "b789502414828b0680d9eacac1ea79a5b489497afe8d2510098adc74fc4e1d48",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's options. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's options. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-options.webp": {
       "sha256": "ddc8321d67182b8401b6b50893f3bdfd2ebbd202ae5d8ff7550384eb400209c2",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's options. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's options. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-hwinfo.png": {
       "sha256": "d4073f47ea803a7712d134d4b44d4f419d6eb27095f9b9c3db23093a14565e24",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's page HWiNFO is needed, on a PC without it. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's page HWiNFO is needed, on a PC without it. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-hwinfo.webp": {
       "sha256": "0ab0ebfdc2f417ad424edbb26ca5fa55f7bc1e561ba7427ca7396e2b5cf40c89",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's page HWiNFO is needed, on a PC without it. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's page HWiNFO is needed, on a PC without it. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/cooling.png": {
       "sha256": "fe1b2c3a20e13b46e121990dc4f5264e33139fdd0facda21cf0c3a382f720d04",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Power delivery, motherboard and cooling row. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "Power delivery, motherboard and cooling row. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/cooling.webp": {
       "sha256": "98508270cd69f6de038883c47183fb19b6185ceab7e91a42f7b06014c7e7a964",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Power delivery, motherboard and cooling row. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "Power delivery, motherboard and cooling row. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-summary.png": {
       "sha256": "04d994163d77d5db9a79b4a291c1fb8388846c4b8c65f7ff4cef14614924b6b7",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-summary.webp": {
       "sha256": "8266bd25cab750e36f1b0137f0f6d8505364a5461995989e6ee4431acf90c5ea",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/wireview.png": {
       "sha256": "e227a81f92118be52f3d12f27706552bb31e7e65861aefc4654ee1cc9df00604",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/wireview.webp": {
       "sha256": "be3ecaf68704700c52bb6da019776747b2708140dffd2a2c95906a797fa5a703",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/memory.png": {
       "sha256": "c694aff02a9bb61e822188b2aaf65bcfd0bdec23c18c13e71d4f817253404629",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "System memory and DRAM row. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "System memory and DRAM row. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/memory.webp": {
       "sha256": "a189bf4b811646a2003fb8f945bfaf162c376d4fc6155b914f34fe3f15ef3f5d",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "System memory and DRAM row. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "System memory and DRAM row. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-upgrade.png": {
       "sha256": "32567986d1b1a35afabe65e2e128e43e843edab845701b222808300c097ad706",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window on a PC with 1.15.0. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The setup window on a PC with 1.15.0. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-upgrade.webp": {
       "sha256": "0176f18b08b1935ca1aed996a769503515032ef27240ae83f8d1a11b9d555e80",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The setup window on a PC with 1.15.0. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The setup window on a PC with 1.15.0. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/benchmark-which-game.png": {
       "sha256": "e6fbc6c3e50b232b2ab6baaaee0e80736227c4ddefb8169846406efb31ffe2a5",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/benchmark-which-game.webp": {
       "sha256": "80be76d5c1e89f79c2d6ac8e3311561ae3961db2991618282ce3f8082492e3db",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
+      "reviewed_by": "owner",
+      "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     }
   }
 }
