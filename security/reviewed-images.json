@@ -406,8 +406,8 @@
     "assets/img/install-tour.png": {
       "sha256": "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
       "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Animated PNG, 9 frames, all looked at: five setup pages, the tray menu and the three Canvas overview pictures, with captions. Example data; only default paths and http://localhost:3000. No real host, user, serial or token. Original from the application's docs/images."
+      "reviewed_by": "owner",
+      "notes": "Animated PNG, 9 frames, all looked at: five setup pages, the tray menu and the three Canvas overview pictures, with captions. Example data; only default paths and http://localhost:3000. No real host, user, serial or token. Original from the application's docs/images. The owner approved it on 2026-12-30."
     }
   }
 }

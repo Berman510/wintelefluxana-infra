@@ -222,7 +222,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <li><b>Pause collection...</b> / <b>Resume collection...</b>: stops Telegraf (and, on a local install, the local Grafana and InfluxDB) until you resume, also across restarts by default. HWiNFO is never touched. Windows asks for administrator rights.</li>
 <li><b>Start benchmark...</b> / <b>Stop benchmark: <i>name</i> (<i>elapsed</i>)...</b>, and <b>Cancel benchmark</b> while one runs: a named session for before/after comparisons. It finds the game by itself; <b>Change the game of the last benchmark...</b> picks another program afterwards, when frame capture recorded more than one. See <a href="/benchmarking.html">Benchmarking</a>.</li>
 <li><b>Export diagnostics</b>: the last 30 minutes, the window around a recent crash, or a range you type, saved as one ZIP to send to a vendor or a forum. See <a href="/investigating-failures.html#export">Exporting diagnostics</a>.</li>
-<li><b>Check for updates</b>: turns into <b>Update available</b> when a newer release is out. It never downloads or installs anything.</li>
+<li><b>Check for updates</b>: turns into <b>Update available</b> when a newer release is out. It opens a window with the new version, a link to its release page, and <b>Update</b>, which downloads, checks and installs it with your settings. Nothing is downloaded or installed until you choose it.</li>
 <li><b>Settings...</b>: the <a href="#settings">settings window</a>.</li>
 <li><b>Rescan hardware...</b>: after adding or changing hardware, rebuilds this PC's dashboards.</li>
 <li><b>Exit</b>: closes the icon only. It starts again at your next sign-in, or from <b>wintelefluxana</b> in the Start menu.</li>
@@ -349,6 +349,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 
 <h2 id="later-upgrades">Later upgrades</h2>
 <p>The tray tells you when a release is out. Upgrading keeps your settings, your sensor source and your choice of sensors and panels.</p>
+<p><b>From the tray (2.1.1 and newer):</b> choose <b>Update available</b> in its menu, then <b>Update</b>. The step from an older version to 2.1.1 is one of the ways below.</p>
 <p><b>With the Windows installer:</b> download and open the new <code>.msi</code>, and let it open setup. Until setup has run, the tray shows <b>Finish the update</b>. Once a PC uses the package, the one-line installer and the ZIP refuse to run there.</p>
 <p><b>With the one-line command:</b> it opens setup, where you choose <b>Upgrade the existing install</b>.</p>
 <p><b>With PowerShell only:</b> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>, or through the one-liner, which refreshes that folder first:</p>
