@@ -124,8 +124,8 @@
     "assets/social-card.png": {
       "sha256": "9ffc60437b1325b48f5f91c4926cb65ae14b37e248262bf9a0677371056c62d0",
       "reviewed": "2026-12-29",
-      "reviewed_by": "agent",
-      "notes": "Logo, tagline and the top of the 2.0 Overview screenshot (dashboard-overview.png). No host, user, address, serial, account or token."
+      "reviewed_by": "owner",
+      "notes": "Logo, tagline and the top of the 2.0 Overview screenshot (dashboard-overview.png). No host, user, address, serial, account or token. Owner approved it on 2026-12-29."
     },
     "assets/img/setup-pawnio.png": {
       "sha256": "a092fc806456382b139401d8e7863e8736ddc812a1d369445ab1c7bb5d073ea3",
