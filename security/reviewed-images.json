@@ -122,10 +122,10 @@
       "notes": "Grafana PCIe link health panel: classification series and link speed. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/pcie-health.png (same SHA-256) on 2026-12-12."
     },
     "assets/social-card.png": {
-      "sha256": "40be6a09a5122a2b56e418a5b14d045c729b509d00b350514c09fcdbb8ae6951",
-      "reviewed": "2026-12-12",
+      "sha256": "9ffc60437b1325b48f5f91c4926cb65ae14b37e248262bf9a0677371056c62d0",
+      "reviewed": "2026-12-29",
       "reviewed_by": "agent",
-      "notes": "Social preview card: logo, tagline and the reviewed dashboard-overview screenshot. No host, user, address, serial, URL or token."
+      "notes": "Logo, tagline and the top of the 2.0 Overview screenshot (dashboard-overview.png). No host, user, address, serial, account or token."
     },
     "assets/img/setup-pawnio.png": {
       "sha256": "a092fc806456382b139401d8e7863e8736ddc812a1d369445ab1c7bb5d073ea3",
