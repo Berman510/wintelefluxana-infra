@@ -36,3 +36,16 @@ if (canCopy) {
     });
   }
 }
+
+// The tour on the home page moves by itself: a button stops it. With reduced motion the page shows a still picture and no button.
+const tourImage = document.getElementById('tour-image');
+const tourToggle = document.getElementById('tour-toggle');
+if (tourImage && tourToggle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const moving = tourImage.getAttribute('src');
+  tourToggle.hidden = false;
+  tourToggle.addEventListener('click', () => {
+    const pause = tourImage.getAttribute('src') === moving;
+    tourImage.src = pause ? tourImage.dataset.still : moving;
+    tourToggle.textContent = pause ? 'Play' : 'Pause';
+  });
+}
