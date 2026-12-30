@@ -2,14 +2,14 @@
     "schema":  1,
     "kind":  "wintelefluxana-website-content",
     "contentSchema":  1,
-    "appVersion":  "2.0.1",
-    "tag":  "v2.0.1",
-    "sourceCommit":  "19aaed1e913660b3647254868cf0364035cbbc0b",
+    "appVersion":  "2.1.0",
+    "tag":  "v2.1.0",
+    "sourceCommit":  "429111400bf7599d1ac7ad92c6cbd02673b61079",
     "contentRevision":  0,
     "archive":  {
-                    "name":  "website-content-2.0.1.zip",
-                    "sha256":  "0b0acc73f3fd42ac98533d3a3e7e6cd2afbc08462ad2e61acd9a13f33a5b8e63",
-                    "bytes":  3613293,
+                    "name":  "website-content-2.1.0.zip",
+                    "sha256":  "d6bc634e3a5437c689773a4bab1ffde6d1a22020854f60cf270fe731e24115ca",
+                    "bytes":  4743727,
                     "root":  "website-content/"
                 },
     "files":  [
@@ -21,14 +21,14 @@
                   },
                   {
                       "path":  "README.md",
-                      "sha256":  "b8a307876d5d098f1f28dbf0e1debabad768478f457b81159d62c021f0130778",
-                      "bytes":  16281,
+                      "sha256":  "98c24c4e88eb716ac33d8f28168a7c142919f26419d1b660fb2e3847b0c37f8e",
+                      "bytes":  17164,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "content.json",
-                      "sha256":  "7306a7865661a80db89364c41bab0d56e072af9834bd4e20f0607dacb0a97697",
-                      "bytes":  74667,
+                      "sha256":  "2cb8e0a0d8684ec11ea9c49604880f53c0e54619abd105a7cb223f624d2a2eec",
+                      "bytes":  80728,
                       "mediaType":  "application/json"
                   },
                   {
@@ -39,7 +39,7 @@
                   },
                   {
                       "path":  "derived.json",
-                      "sha256":  "bdd7587ce1fbea189dc41fcad83f002f5030b58b96df3bf1dc69b25dbed73ff1",
+                      "sha256":  "fa9a48fe5c4f91e95b2ad3528821c49b3f19cb0df42337523dc6b4356385a3ce",
                       "bytes":  2844,
                       "mediaType":  "application/json"
                   },
@@ -51,8 +51,8 @@
                   },
                   {
                       "path":  "docs/alerting.md",
-                      "sha256":  "3fbd047a3e9caf5daeb8410abdb698e49e9c22e0771b19bfa3db3eb02d13dfdc",
-                      "bytes":  9236,
+                      "sha256":  "45c291d4a60434abe2b525ff6d5828c6560261663c0147f8fc79e1cb3f81f8c8",
+                      "bytes":  9382,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -68,6 +68,12 @@
                       "mediaType":  "text/markdown"
                   },
                   {
+                      "path":  "docs/canvas-dashboard.md",
+                      "sha256":  "3fad6e2698f434235858914fb02fe0061d603421f3bed80b6d24b36ed739d125",
+                      "bytes":  14063,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
                       "path":  "docs/customization.md",
                       "sha256":  "f8a040753a3068f372ec363fd737c800ce0f18ceddf73bcf0a4bfc4a3645428d",
                       "bytes":  6877,
@@ -75,14 +81,14 @@
                   },
                   {
                       "path":  "docs/dashboard.md",
-                      "sha256":  "87b205d2a05551946139db6222d63ef79622427055b7205be30e045576a601cd",
-                      "bytes":  29323,
+                      "sha256":  "7010c0a4035ff3de4e97796c8086c7b4ae747eda5bc8918777c876fef172c194",
+                      "bytes":  29959,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/features.md",
-                      "sha256":  "ad160d2c7f6625e4869cbf65261a7424b95d8acd2ba8d9f2948318c84a031b6c",
-                      "bytes":  46302,
+                      "sha256":  "2a7d59b4011dcb2053c1cb59251e9183e84cc95bcb14d468330a96e71ba6f6e4",
+                      "bytes":  46493,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -101,6 +107,24 @@
                       "path":  "docs/images/benchmark-which-game.png",
                       "sha256":  "e6fbc6c3e50b232b2ab6baaaee0e80736227c4ddefb8169846406efb31ffe2a5",
                       "bytes":  22598,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/canvas-critical.png",
+                      "sha256":  "efc77b6103900252f2cafa6eafe4d4202732101e033a8bfe330fb634003b9f0b",
+                      "bytes":  207592,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/canvas-healthy.png",
+                      "sha256":  "50224797aa474eb09752c48a0118f07c5b00e527a244574c859f3f4a5f34559e",
+                      "bytes":  210550,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/canvas-warning.png",
+                      "sha256":  "c27e8212cb4b3d77908c2cca66ed55ac6140817a8cb4e72ad4d6cf404c1db835",
+                      "bytes":  208256,
                       "mediaType":  "image/png"
                   },
                   {
@@ -161,6 +185,12 @@
                       "path":  "docs/images/incident-overview.png",
                       "sha256":  "ae5fd37dd17814f44cca58770dbb9f9f886e7710120756c21f29eb58fc7c020a",
                       "bytes":  122376,
+                      "mediaType":  "image/png"
+                  },
+                  {
+                      "path":  "docs/images/install-tour.png",
+                      "sha256":  "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
+                      "bytes":  507970,
                       "mediaType":  "image/png"
                   },
                   {
@@ -285,14 +315,14 @@
                   },
                   {
                       "path":  "docs/installation.md",
-                      "sha256":  "7815a73aefb5ff843c1d6b63b3f34e8a0e1c312f68e8ea77d2039eae844d31da",
-                      "bytes":  86360,
+                      "sha256":  "997547e8ae716987fea43ccdba194222b83484f610666af5917febeeec7cb2e2",
+                      "bytes":  86365,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/operations.md",
-                      "sha256":  "7fcbef9a46f32e38504ecaad2a4a4cc099bba01be0b5f04da086eb78f836686e",
-                      "bytes":  17569,
+                      "sha256":  "06a8b2d57462adba5decb255a7e15ce70679c3da072149b03a022dd74ad038a4",
+                      "bytes":  17602,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -320,9 +350,15 @@
                       "mediaType":  "text/markdown"
                   },
                   {
+                      "path":  "docs/release-notes-2.1.0.md",
+                      "sha256":  "8a044bcd4aae274decd8e704ffa0aca2c35868f5d354540d5cdce5468a46a96e",
+                      "bytes":  2267,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
                       "path":  "docs/roadmap.md",
-                      "sha256":  "9170f097525a232ef3db05bc1d5646d8636232967460bedb4aae2cadc17ce1e7",
-                      "bytes":  55327,
+                      "sha256":  "3caa24d08a5a9faa2941e586b245a207d207b2340b80ec5b20c560eebb9ab8e1",
+                      "bytes":  58242,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -411,6 +447,63 @@
                                            "owner":  {
                                                          "status":  "approved",
                                                          "date":  "2026-12-29"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/canvas-critical.png",
+                            "sha256":  "efc77b6103900252f2cafa6eafe4d4202732101e033a8bfe330fb634003b9f0b",
+                            "provenance":  {
+                                               "kind":  "test-data-dashboard",
+                                               "description":  "The Canvas overview in a test Grafana with made-up readings (New-CanvasDashboard.ps1 -Preview). The page says that it shows example data."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-30",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-30"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/canvas-healthy.png",
+                            "sha256":  "50224797aa474eb09752c48a0118f07c5b00e527a244574c859f3f4a5f34559e",
+                            "provenance":  {
+                                               "kind":  "test-data-dashboard",
+                                               "description":  "The Canvas overview in a test Grafana with made-up readings (New-CanvasDashboard.ps1 -Preview). The page says that it shows example data."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-30",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-30"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/canvas-warning.png",
+                            "sha256":  "c27e8212cb4b3d77908c2cca66ed55ac6140817a8cb4e72ad4d6cf404c1db835",
+                            "provenance":  {
+                                               "kind":  "test-data-dashboard",
+                                               "description":  "The Canvas overview in a test Grafana with made-up readings (New-CanvasDashboard.ps1 -Preview). The page says that it shows example data."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-30",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-30"
                                                      }
                                        }
                         },
@@ -601,6 +694,24 @@
                                            "owner":  {
                                                          "status":  "approved",
                                                          "date":  "2026-12-12"
+                                                     }
+                                       }
+                        },
+                        {
+                            "path":  "docs/images/install-tour.png",
+                            "sha256":  "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
+                            "provenance":  {
+                                               "kind":  "test-data-dashboard",
+                                               "description":  "Animated PNG made from docs/images/setup-*.png, tray-menu.png and canvas-*.png, each scaled as a whole, with a caption above it."
+                                           },
+                            "review":  {
+                                           "agent":  {
+                                                         "status":  "reviewed",
+                                                         "date":  "2026-12-30",
+                                                         "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC, the paths and addresses are the defaults)."
+                                                     },
+                                           "owner":  {
+                                                         "status":  "pending"
                                                      }
                                        }
                         },
@@ -967,8 +1078,8 @@
                         }
                     ],
     "documentation":  {
-                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.0.1/",
-                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/19aaed1e913660b3647254868cf0364035cbbc0b"
+                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.1.0/",
+                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/429111400bf7599d1ac7ad92c6cbd02673b61079"
                       },
     "compatibility":  {
                           "contentSchema":  1,
