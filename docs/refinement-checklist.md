@@ -15,7 +15,7 @@ State file for branch `refine/website-phase-2`. The first phase is in [redesign-
 | About: why it was built | done | |
 | Undervolt comparison | done: `/guide-gpu-undervolt.html#example`, three rounds, twelve runs | `docs/evidence/steel-nomad-2026-12-31.json`, `tests/test_undervolt_example.py` |
 | Benchmark table picture on `/benchmarking.html` | replaced with the new runs | |
-| Passive overhead run | running again since 02:49 on 31 December | |
+| Passive overhead run | not measured yet: planned with the owner at the PC | `tools/overhead/README.md` |
 | Fact-check | done, findings 2 to 20 applied | tests, both browsers |
 | Persona and visual review, Lighthouse, both browsers | in progress | |
 
@@ -46,4 +46,4 @@ State file for branch `refine/website-phase-2`. The first phase is in [redesign-
 
 - Effect on frame rates: not measured. Method in `tools/overhead/README.md`; it needs the owner at the PC.
 - `fetch.py` and `prepare.py` read 1.x sensor names only; a 2.x recording needs its own reader.
-- App: the PC name is stored in two spellings when it has a lowercase letter, so benchmarks go missing on the dashboard. Fix in the app repository, branch `fix/host-name-case`.
+- App: PC names stored in two spellings hid benchmarks; fixed in 2.1.2.
