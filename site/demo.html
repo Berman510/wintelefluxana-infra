@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore a recorded gaming session | WTFA</title>
+<meta name="description" content="Two graphics driver failures, one evening of Red Dead Redemption 2. Move through the real recording second by second, in your browser.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/demo.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Explore a recorded gaming session">
+<meta property="og:description" content="Two graphics driver failures, one evening of Red Dead Redemption 2. Move through the real recording second by second, in your browser.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/demo.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="/assets/demo/demo.css">
+<script src="/assets/demo/demo.js" defer></script>
+<!-- /wtfa:shared head -->
+</head>
+<body>
+<!-- wtfa:shared header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group here" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/demo.html" aria-current="page">Explore a recording</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Product</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Explore a recording</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Explore a recorded gaming session</h1>
+<p class="lede">Two graphics driver failures. One evening of Red Dead Redemption 2. Explore what happened before, during and after each reset.</p>
+<dl class="session">
+<div><dt>Recorded</dt><dd>5 December 2026, 18:50 to 20:30</dd></div>
+<div><dt>Graphics card</dt><dd>GeForce RTX 5090, driver 621.47</dd></div>
+<div><dt>Processor</dt><dd>Ryzen 7 9850X3D</dd></div>
+<div><dt>Readings</dt><dd>One every second</dd></div>
+</dl>
+</div></div>
+
+<section class="explorer wrap" id="explorer" aria-labelledby="explore" data-recording="/assets/demo/rdr2-2026-12-05.js" data-show="fps load clock power hot" data-overview="power">
+<h2 class="sr-only" id="explore">The recording</h2>
+<p class="x-status" role="status">Loading the recording…</p>
+<button type="button" class="button secondary small x-retry" hidden>Try again</button>
+<noscript><p>The graphs need JavaScript. Without it, here is the story in words, and <a href="/assets/img/live-fail-gpu.png">a picture of the GPU graphs</a>.</p></noscript>
+<div class="x-bar">
+<div class="x-set" role="group" aria-label="Time shown"><button type="button" data-span="all" aria-label="Whole session">All</button><button type="button" data-span="900">15 min</button><button type="button" data-span="300">5 min</button><button type="button" data-span="60">60 s</button></div>
+<div class="x-set fault" role="group" aria-label="Go to a failure"><button type="button" data-failure="0">First failure</button><button type="button" data-failure="1">Second failure</button></div>
+<div class="x-set events" role="group" aria-label="Windows events"><button type="button" data-event="-1">Previous event</button><button type="button" data-event="1">Next event</button></div>
+<div class="x-playback"><button type="button" class="button secondary small x-play">Play</button>
+<label><span class="sr-only">Playback speed</span><select class="x-speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option></select></label></div>
+</div>
+<div class="x-overview" role="slider" tabindex="0" aria-label="Time in the recording" aria-valuemin="0" aria-valuemax="5999" aria-valuenow="0" aria-describedby="x-keys"><canvas aria-hidden="true"></canvas><div class="x-window"></div><div class="x-here"></div></div>
+<div class="x-body">
+<div class="x-main">
+<p class="x-now"><span class="x-time"></span><span class="x-range"></span></p>
+<div class="x-plot"><div class="x-lane"></div><div class="x-graphs"></div><canvas class="x-axis" aria-hidden="true"></canvas><div class="x-cursor"></div><div class="x-select" hidden></div></div>
+<details class="x-more"><summary>Choose the graphs</summary><div class="x-choose" role="group" aria-label="Graphs"></div></details>
+<details class="x-more"><summary>Mouse, touch and keyboard</summary><div class="x-keys" id="x-keys">
+<p>Move over the graphs to read the values. Drag across them to zoom in, double-click to see the whole session. On a touch screen, drag sideways. The strip on top is GPU power for the whole session; click it to move there.</p>
+<p>With the strip focused: <kbd>←</kbd> <kbd>→</kbd> one second, with <kbd>Shift</kbd> ten, <kbd>Page Up</kbd> <kbd>Page Down</kbd> previous and next event, <kbd>+</kbd> <kbd>−</kbd> zoom, <kbd>0</kbd> whole session, <kbd>Space</kbd> play.</p></div></details>
+</div>
+<aside class="x-guide" aria-label="Guided investigation">
+<p class="x-count">Guided investigation</p>
+<div class="x-intro"><h3>What happened here?</h3><p>Follow the evening in eight short steps, from normal play to what to test next. Or leave this and look around by yourself.</p></div>
+<ol class="x-steps">
+<li data-from="19:06:00" data-to="19:21:20" data-at="19:16:26"><h3>Normal play</h3><p>In the five minutes before the first failure the game ran at 157 FPS (median), with the GPU clock near 2,730 MHz and power around 360 W.</p><p>The hot spot reached 81.5 °C at most.</p></li>
+<li data-from="19:20:56" data-to="19:21:56" data-at="19:21:26"><h3>The first failure</h3><p>At 19:21:26 Windows logs an error from the NVIDIA display driver, event 153. A second one follows a second later.</p><p>In that second one reading of the GPU clock falls to 457 MHz while the load reads 100%. The frame rate stops changing and ends at 19:21:30.</p></li>
+<li data-from="19:21:11" data-to="19:21:56" data-at="19:21:27" data-show="load clock power vram"><h3>Clock and power, second by second</h3><p>Power goes from 353 W to 275 W to 144 W in two seconds. The clock jumps back to about 2,860 MHz, but the load drops to 3%: the card has almost nothing left to do.</p><p>At 19:21:40 the video memory in use falls from 8.7 to 2.75 GB. That fits the game closing, which the recording does not log.</p></li>
+<li data-from="19:20:00" data-to="19:37:00" data-at="19:23:01" data-show="fps load clock memclock"><h3>Recovery</h3><p>Frames return at 19:23:01, about 90 seconds later. Until 20:06 they then come only in short bursts and the GPU load stays low. The recording does not say why. The game may have been paused or in the background.</p><p>At 19:31:57 the memory clock steps from 1,775 to 1,750 MHz, and never goes higher again. Something changed; nothing recorded says what.</p></li>
+<li data-from="20:10:06" data-to="20:11:06" data-at="20:10:36"><h3>The second failure</h3><p>At 20:10:36 it happens again, four minutes after steady play had resumed.</p><p>The card was cooler this time: in those four minutes the hot spot stayed at or below 66.6 °C.</p></li>
+<li data-from="18:50:00" data-to="20:30:00" data-at="20:10:37" data-show="clock power hot vram"><h3>Side by side</h3><p>Both failures follow the same order: two driver errors, one clock reading below 500 MHz at full load, power collapsing, the last frame reading four seconds after the first error, and video memory released after 14 seconds.</p><p>Five seconds before, the hot spots were 14 °C apart. <a href="#compare">Compare the numbers</a></p></li>
+<li data-from="19:16:00" data-to="19:26:00" data-at="19:21:25" data-show="clock power temp hot memtemp"><h3>What the evidence supports</h3><p>The recorded temperatures and power readings show no evidence of thermal throttling or sustained power limiting. The card's own limit flags stayed off in every reading, and power peaked at 423 W of the 575 W limit.</p><p>That makes heat and sustained power limiting less likely. It does not name the cause.</p></li>
+<li data-from="18:50:00" data-to="20:30:00" data-at="19:31:57" data-show="fps clock memclock volt"><h3>What to test next</h3><p>Change one thing at a time and play the same part again: another driver version, then everything back to stock clocks, memory included.</p><p>The second failure came at the lower memory clock, so that step alone did not prevent it.</p></li>
+</ol>
+<div class="x-nav"><button type="button" class="button secondary small x-back" hidden>Back</button><button type="button" class="button primary small x-next">Start</button><button type="button" class="x-text x-again" hidden>Show this view again</button><button type="button" class="x-text x-leave" hidden>Leave the guide</button></div>
+<div class="x-nav"><button type="button" class="x-text x-copy" hidden>Copy link to this view</button></div>
+</aside>
+</div>
+<p class="sr-only x-live" role="status"></p>
+</section>
+
+<div class="wrap page"><div class="demo-text">
+<section aria-labelledby="compare">
+<h2 id="compare">The two failures in numbers</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="The two failures compared"><table class="compare">
+<thead><tr><th scope="col">Reading</th><th scope="col">First failure</th><th scope="col">Second failure</th></tr></thead>
+<tbody>
+<tr><th scope="row">Driver errors (nvlddmkm, event 153)</th><td><a href="/demo.html?from=19:20:56&amp;to=19:21:56&amp;at=19:21:26#explore">19:21:26</a> and 19:21:27</td><td><a href="/demo.html?from=20:10:06&amp;to=20:11:06&amp;at=20:10:36#explore">20:10:36</a> and 20:10:38</td></tr>
+<tr><th scope="row">Hot spot, five seconds before</th><td><!-- v:hot:19:21:21 -->78.1 °C</td><td><!-- v:hot:20:10:31 -->64.1 °C</td></tr>
+<tr><th scope="row">Power, five seconds before</th><td><!-- v:power:19:21:21 -->388 W</td><td><!-- v:power:20:10:31 -->338 W</td></tr>
+<tr><th scope="row">Power, three seconds after</th><td><!-- v:power:19:21:29 -->116 W</td><td><!-- v:power:20:10:39 -->118 W</td></tr>
+<tr><th scope="row">Lowest clock at 100% load</th><td><!-- v:clock:19:21:26 -->457 MHz at 19:21:26</td><td><!-- v:clock:20:10:37 -->487 MHz at 20:10:37</td></tr>
+<tr><th scope="row">Memory clock before</th><td><!-- v:memclock:19:21:25 -->1775 MHz</td><td><!-- v:memclock:20:10:35 -->1750 MHz</td></tr>
+<tr><th scope="row">Last frame rate reading</th><td>19:21:30</td><td>20:10:40</td></tr>
+<tr><th scope="row">Frames return</th><td>19:23:01</td><td>20:16:47</td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="findings">
+<h2 id="findings">What this recording can tell you</h2>
+<h3>Recorded</h3>
+<ul>
+<li>Four driver errors in two pairs, and what the sensors read in the same seconds.</li>
+<li>No thermal or power limit flag from the card and no thermal throttling flag from the CPU, in any reading.</li>
+<li>The connector stayed between 11.95 and 12.14 V, and the PCIe link at full speed until after each failure.</li>
+</ul>
+<h3>Not known</h3>
+<ul>
+<li>The cause. A driver bug, a game bug, unstable clocks and a hardware fault can look alike here.</li>
+<li>Anything shorter than a second, such as a brief power spike or voltage dip.</li>
+<li>Why the frame rate was so irregular between the failures, and what changed the memory clock.</li>
+</ul>
+</section>
+<section aria-labelledby="data">
+<h2 id="data">About the data</h2>
+<p>These are the original readings from the developer's PC, recorded with WTFA 1.x and HWiNFO. Nothing is smoothed, averaged or filled in; values are only rounded. A second without a reading is shaded. For the frame rate that mostly means the game drew nothing.</p>
+<p>Some sensors, such as the frame rate and the connector voltage, change only about every other second, and the frame rate holds its last value for a few seconds after the game stops. Windows events carry whole seconds, so an event and a reading can be a second apart. Version 2 records every 10 seconds by default. Detail like this needs a shorter interval, which the installer sets with <code>-Interval 1s</code>, and <a href="/how-it-works.html#storage">more storage</a>.</p>
+<p>Only the sensors listed above and the four events were exported. Names, addresses, serial numbers and other programs were never copied. <a href="/assets/demo/rdr2-2026-12-05.js">The data file</a> and <a href="https://github.com/Berman510/wintelefluxana-infra/tree/master/tools/telemetry-demo">the tool that makes it</a> are public. Times are the PC's local time (UTC−8).</p>
+</section>
+<section aria-labelledby="more">
+<h2 id="more">Look into your own</h2>
+<ul class="links">
+<li><a href="/guide-gaming-crash.html"><b>Investigate a gaming crash</b><span>The same evening, step by step in the dashboards.</span></a></li>
+<li><a href="/investigating-failures.html"><b>Crashes and freezes</b><span>What WTFA records about a failure on your PC.</span></a></li>
+<li><a href="/download.html"><b>Download WTFA</b><span>It can only look back at what was recorded.</span></a></li>
+</ul>
+</section>
+</div></div>
+</main>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html" aria-current="page">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "id": "rdr2-2026-12-05",
+  "game": "Red Dead Redemption 2",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "cpu": "AMD Ryzen 7 9850X3D",
+  "driver": "621.47",
+  "start": "2026-12-06T02:50:00Z",
+  "end": "2026-12-06T04:30:00Z",
+  "utc_offset_minutes": -480,
+  "step_s": 1,
+  "metrics": [
+    {"id": "fps", "sensor": "PresentMon [RDR2.exe]", "reading": "Framerate Presented (avg)", "label": "Frame rate", "unit": "FPS", "decimals": 0, "axis": [0, 360], "limits": [0, 1000], "optional": true},
+    {"id": "ft", "sensor": "PresentMon [RDR2.exe]", "reading": "Frame Time Presented (99%)", "label": "Frame time, 99th percentile", "unit": "ms", "decimals": 1, "axis": [0, 400], "limits": [0, 10000], "optional": true},
+    {"id": "load", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Core Load", "label": "GPU load", "unit": "%", "decimals": 0, "axis": [0, 100], "limits": [0, 100]},
+    {"id": "clock", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Clock", "label": "GPU clock", "unit": "MHz", "decimals": 0, "axis": [0, 3000], "limits": [0, 4000]},
+    {"id": "power", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Power", "label": "GPU power", "unit": "W", "decimals": 0, "axis": [0, 600], "limits": [0, 800]},
+    {"id": "volt", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Core Voltage", "label": "GPU core voltage", "unit": "V", "decimals": 3, "axis": [0.7, 1.1], "limits": [0, 2]},
+    {"id": "temp", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Temperature", "label": "GPU core temperature", "unit": "°C", "decimals": 1, "axis": [20, 100], "limits": [0, 120]},
+    {"id": "hot", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Hot Spot Temperature", "label": "GPU hot spot", "unit": "°C", "decimals": 1, "axis": [20, 100], "limits": [0, 130]},
+    {"id": "memtemp", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Memory Junction Temperature", "label": "GPU memory junction", "unit": "°C", "decimals": 0, "axis": [20, 100], "limits": [0, 130]},
+    {"id": "vram", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Memory Allocated", "label": "Video memory in use", "unit": "GB", "decimals": 2, "divide": 1024, "axis": [0, 12], "limits": [0, 32]},
+    {"id": "memclock", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU Memory Clock", "label": "GPU memory clock", "unit": "MHz", "decimals": 0, "axis": [0, 2000], "limits": [0, 4000]},
+    {"id": "v12", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "GPU 12VHPWR Voltage", "label": "GPU connector voltage", "unit": "V", "decimals": 2, "axis": [11.4, 12.6], "limits": [0, 15]},
+    {"id": "pcie", "sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "PCIe Link Speed", "label": "PCIe link speed", "unit": "GT/s", "decimals": 1, "axis": [0, 36], "limits": [0, 64]},
+    {"id": "cpuload", "sensor": "CPU [#0]: AMD Ryzen 7 9850X3D", "reading": "Total CPU Usage", "label": "CPU load", "unit": "%", "decimals": 0, "axis": [0, 100], "limits": [0, 100]},
+    {"id": "cputemp", "sensor": "CPU [#0]: AMD Ryzen 7 9850X3D: Enhanced", "reading": "CPU (Tctl/Tdie)", "label": "CPU temperature", "unit": "°C", "decimals": 1, "axis": [20, 100], "limits": [0, 120]},
+    {"id": "cpupower", "sensor": "CPU [#0]: AMD Ryzen 7 9850X3D: Enhanced", "reading": "CPU Package Power", "label": "CPU power", "unit": "W", "decimals": 0, "axis": [0, 160], "limits": [0, 400]}
+  ],
+  "constant": [
+    {"sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "Performance Limit - Thermal", "value": 0},
+    {"sensor": "dGPU [#0]: NVIDIA GeForce RTX 5090", "reading": "Performance Limit - Power", "value": 0},
+    {"sensor": "CPU [#0]: AMD Ryzen 7 9850X3D: Enhanced", "reading": "Thermal Throttling (HTC)", "value": 0},
+    {"sensor": "CPU [#0]: AMD Ryzen 7 9850X3D: Enhanced", "reading": "Thermal Throttling (PROCHOT CPU)", "value": 0}
+  ],
+  "events": {"sources": {"nvlddmkm": "NVIDIA display driver"}, "ids": [153], "expected": 4}
+}

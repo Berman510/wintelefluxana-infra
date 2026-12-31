@@ -36,6 +36,7 @@
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/demo.html">Explore a recording</a></li>
 <li><a href="/how-it-works.html">How it works</a></li>
 <li><a href="/comparison.html">Compare</a></li>
 </ul></details>
@@ -73,9 +74,14 @@
 <div class="hero-copy" itemscope itemtype="https://schema.org/SoftwareApplication">
 <meta itemprop="name" content="WTFA"><meta itemprop="alternateName" content="wintelefluxana"><meta itemprop="applicationCategory" content="UtilitiesApplication"><meta itemprop="operatingSystem" content="Windows 10, Windows 11 (x64)"><meta itemprop="softwareVersion" content="2.1.1" data-release="version"><meta itemprop="license" content="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE"><meta itemprop="isAccessibleForFree" content="true"><meta itemprop="url" content="https://wtfa.bermanoc.net/"><meta itemprop="downloadUrl" content="https://wtfa.bermanoc.net/download.html">
 <h1>Your PC.<br><span>On the record.</span></h1>
-<p itemprop="description">Monitor your hardware, investigate crashes and benchmark performance with a complete history of what happens inside your PC. Temperatures, frame rates and Windows errors share one timeline.</p>
+<p itemprop="description">Monitor your hardware, investigate crashes and benchmark performance. Temperatures, frame rates and Windows errors share one timeline.</p>
 <div class="actions"><a class="button primary" href="/download.html">Download for Windows</a><a class="button secondary" href="/dashboards.html">Explore dashboards</a></div>
-<p class="assurances"><span>Windows 10 &amp; 11</span> <span>Free &amp; open source</span> <span>No account required</span> <span>Your data stays on your hardware</span></p>
+<ul class="assurances">
+<li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12v8H2zM5.5 13.5h5M8 11v2.5"/></svg>Windows 10 and 11</li>
+<li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Open source</li>
+<li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3 13.5a5 5 0 0 1 7-4.1M11 11l3 3M14 11l-3 3"/></svg>No account</li>
+<li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5h11v4h-11zM2.5 9.5l2-7h7l2 7M11 11.5h.01"/></svg>Local storage</li>
+</ul>
 </div>
 <div class="viewer" id="product">
 <span id="tour"></span>
@@ -178,33 +184,24 @@
 <figure><a class="zoom screen" href="/assets/img/live-fail-gpu.png" data-caption="GPU row, 5 December 2026, 18:50 to 20:30. Unedited."><img src="/assets/img/live-fail-power.webp" width="774" height="296" alt="GPU power over the same time: about 400 W while playing, a collapse at both red lines, and well below the 575 W limit throughout." loading="lazy" decoding="async" sizes="(max-width: 860px) 94vw, 640px"><span class="sr-only">Enlarge the full GPU row</span></a></figure>
 </div>
 <ol class="timeline">
-<li><span class="when">Before</span>Clocks steady, hot spot never above 81.5 °C, no throttling, power below the card's limit.</li>
-<li class="fault"><time datetime="2026-12-05T19:21:26">19:21:26</time>Windows logs an NVIDIA driver error. Clocks, power and video memory drop in the same moment.</li>
-<li class="fault"><time datetime="2026-12-05T20:10:36">20:10:36</time>It happens again, with the same pattern.</li>
-<li><span class="when">After</span>Overheating and the power limit are not the explanation. Recent driver changes and stock clocks are the next things to test.</li>
+<li><span class="when">Before</span>Clocks steady, hot spot at 81.5 °C or below, no throttling, power below the card's limit.</li>
+<li class="fault"><time datetime="2026-12-05T19:21:26">19:21:26</time>Windows logs an NVIDIA driver error. In the same second one clock reading falls to 457 MHz, and power collapses.</li>
+<li class="fault"><time datetime="2026-12-05T20:10:36">20:10:36</time>It happens again, in the same order, on a cooler card.</li>
+<li><span class="when">After</span>The recorded temperatures and power readings show no evidence of thermal throttling or sustained power limiting. Driver changes and clock stability are the next things to investigate.</li>
 </ol>
-<div class="record-foot"><p>The recording does not name the cause, or say why power stayed lower and uneven after the first reset. It does show where not to spend the weekend looking.</p><a class="more" href="/guide-gaming-crash.html">Follow the whole investigation</a></div>
+<div class="record-foot"><p>The recording does not name the cause. It does narrow down what to test first. Move through it yourself, second by second.</p><div class="actions"><a class="button primary" href="/demo.html">Explore the recording</a><a class="button secondary" href="/guide-gaming-crash.html">Read the investigation</a></div></div>
 </div></section>
 
-<section class="band" id="architecture" aria-labelledby="architecture-title"><div class="wrap parts">
-<div><h2 id="architecture-title">It all runs on your own PC.</h2>
-<p class="lead">One setup window installs and connects the parts. You do not need to know any of the tools behind it, Grafana and InfluxDB.</p>
-<dl class="facts" id="requirements">
-<div><dt>Works on</dt><dd>Windows 10 and 11, 64-bit. NVIDIA cards get the most data. AMD and Intel graphics show what the sensor program reports; discrete Radeon cards and laptops have not been tested on real hardware yet. <a href="/compatibility.html">Tested hardware</a></dd></div>
-<div><dt>Sensors</dt><dd>From HWiNFO64, or from the included LibreHardwareMonitor. HWiNFO Free shares readings for up to 12 hours per session; HWiNFO Pro and LibreHardwareMonitor have no limit. <a href="/download.html#sensor-source">Which one?</a></dd></div>
-<div><dt>Performance</dt><dd>Version 1.x used about 0.08% of the CPU and 460 MB of memory on the developer's PC, not counting HWiNFO. The effect on frame rates has not been measured. <a href="/how-it-works.html#overhead">Measurements</a></dd></div>
-<div><dt>Privacy</dt><dd>No account and no cloud service. Your readings are never sent to us. You decide where the data lives. <a href="/privacy.html">Privacy</a></dd></div>
-<div><dt>Already have a server?</dt><dd>Use your own InfluxDB (1.x, 2.x or 3.x) and Grafana (10 or later, 11.6 for the Canvas overview) instead. <a href="/get-started.html#where">Use a server</a></dd></div>
-<div id="project"><dt>Open source</dt><dd>MIT license, with checksums and build provenance for every release. <a href="/about.html">About the project</a></dd></div>
-</dl></div>
-<div><h3 class="flow-title">How it works</h3>
-<ol class="flow">
-<li><b>Reads</b>Temperatures, clocks, voltages, power, fans and frame rates, plus the errors and driver changes Windows knows about.</li>
-<li><b>Records</b>Quietly in the background, every 10 seconds, while you play or work.</li>
-<li><b>Keeps</b>A history on your own disk: 30 days by default, or as long as you like.</li>
-<li><b>Shows</b>Dashboards in your browser, built for the parts your PC actually has.</li>
-</ol>
-<p class="lead" id="features"><a class="more" href="/how-it-works.html">How it works in detail</a></p></div>
+<section class="band" id="architecture" aria-labelledby="architecture-title"><div class="wrap">
+<div class="band-head"><h2 id="architecture-title">It all runs on your own PC.</h2>
+<p>One setup window installs and connects everything. WTFA then records in the background, and the dashboards open in your browser.</p></div>
+<dl class="benefits" id="requirements">
+<div><dt>Runs locally</dt><dd>Everything can run on your gaming PC. <a href="/how-it-works.html">How it works</a></dd></div>
+<div><dt>Your data stays yours</dt><dd>No account and no mandatory cloud service. <a href="/privacy.html">Privacy</a></dd></div>
+<div><dt>Works with your hardware</dt><dd>Reads HWiNFO64 or the included LibreHardwareMonitor. <a href="/compatibility.html">Tested hardware</a></dd></div>
+<div id="features"><dt>Bring your own infrastructure</dt><dd>Use a compatible InfluxDB and Grafana you already run. <a href="/get-started.html#where">Use a server</a></dd></div>
+</dl>
+<p class="origin" id="project">Free under the MIT license, and built by one engineer who wanted production-grade answers from a gaming PC. <a href="/about.html#why">Why WTFA exists</a></p>
 </div></section>
 
 <section class="closing" id="install" aria-labelledby="install-title"><div class="wrap">
@@ -218,7 +215,7 @@
 <footer class="footer"><div class="wrap footer-grid">
 <div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
-<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
 <div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>

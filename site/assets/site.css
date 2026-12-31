@@ -94,28 +94,29 @@ code{font-family:var(--mono);font-size:.875em}
   .group li a{min-height:46px;font-size:1rem}
   .menu-github{margin:.75rem 0 0;padding:0 .25rem}
 }
+@media(max-width:820px){.view-tabs a{padding-inline:.85rem}}
 @media(max-width:380px){.nav-download{padding-inline:.85rem}.nav{gap:.5rem}}
 
 /* ---------- home: opening and product viewer */
-.hero{position:relative;padding-top:clamp(2rem,1.4rem + 2vw,3.25rem);background:radial-gradient(60rem 34rem at 50% 24rem,#12304a 0%,#0c1a29 48%,transparent 76%)}
-.hero-copy{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:1.1rem}
-.hero h1{font-size:var(--step-5);line-height:1.02;font-weight:700;letter-spacing:-.04em}
+.hero{position:relative;padding-top:clamp(1.5rem,1.1rem + 1.2vw,2.5rem);background:radial-gradient(60rem 34rem at 50% 24rem,#12304a 0%,#0c1a29 48%,transparent 76%)}
+.hero-copy{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:.9rem}
+.hero h1{font-size:clamp(2.75rem,2.2rem + 2.1vw,4.25rem);line-height:1.02;font-weight:700;letter-spacing:-.04em}
 .hero h1 span{color:var(--accent)}
 .hero-copy p{max-width:44rem;font-size:var(--step-1);line-height:1.55}
-.hero .actions{justify-content:center;margin-top:.35rem}
-.hero-copy .assurances{font-size:.9375rem;color:var(--text-2);line-height:1.8}
-.assurances span{white-space:nowrap}
-.assurances span+span::before{content:"·";margin-inline:.35em .6em;color:var(--text-3)}
-@media(max-width:640px){.hero-copy .assurances{display:grid;grid-template-columns:auto auto;gap:.1rem 1.5rem;font-size:.875rem;text-align:left}.assurances span+span::before{content:none}}
-.viewer{margin-top:clamp(1rem,.8rem + .7vw,1.5rem)}
+.hero .actions{justify-content:center;margin-top:.25rem}
+.assurances{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.6rem;padding:0;list-style:none;font-size:.9375rem;color:var(--text-2)}
+.assurances li{display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap}
+.assurances svg{flex:none;color:var(--accent)}
+@media(max-width:640px){.assurances{display:grid;grid-template-columns:auto auto;font-size:.875rem}}
+.viewer{margin-top:.75rem}
 .view-tabs{display:flex;justify-content:safe center;gap:.15rem;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line-strong)}
 .view-tabs::-webkit-scrollbar{display:none}
-.view-tabs a{position:relative;display:flex;align-items:center;min-height:48px;padding:0 1.05rem;color:var(--text-2);font-size:.9375rem;font-weight:600;white-space:nowrap;text-decoration:none;transition:color var(--ease)}
+.view-tabs a{position:relative;display:flex;align-items:center;min-height:46px;padding:0 1.05rem;color:var(--text-2);font-size:.9375rem;font-weight:600;white-space:nowrap;text-decoration:none;transition:color var(--ease)}
 .view-tabs a:hover{color:var(--text)}
 .view-tabs a:focus-visible{outline-offset:-3px}
 .view-tabs a[aria-selected=true]{color:var(--text)}
 .view-tabs a[aria-selected=true]::after{content:"";position:absolute;inset:auto .6rem 0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
-.view{display:none;padding-top:var(--space-2)}
+.view{display:none;padding-top:.75rem}
 .view.on{display:block}
 /* Without the script the address chooses the view. With it, :target must not count: it goes stale when the script changes the address. */
 .views:not(.live) :is(.view:first-child,.view:target){display:block}
@@ -187,7 +188,13 @@ code{font-family:var(--mono);font-size:.875em}
   .timeline li::before{top:5px;left:-8px}
 }
 
-.parts{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4) clamp(1.5rem,3vw,3rem)}
+.benefits dt{font:650 var(--step-1)/1.35 var(--display);letter-spacing:-.01em}
+.benefits dd{margin-top:.4rem;color:var(--text-2);font-size:1rem}
+.benefits a{display:block;width:fit-content;margin-top:.5rem;font-weight:600}
+.origin{margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line);max-width:none}
+@media(max-width:1020px){.benefits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.benefits{grid-template-columns:minmax(0,1fr);gap:var(--space-3)}}
 .flow{list-style:none;padding:0;counter-reset:flow}
 .flow li{position:relative;padding:0 0 1.9rem 3.6rem;color:var(--text-2)}
 .flow li::before{content:"";position:absolute;left:0;top:0;width:36px;height:36px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--surface) url(/assets/flow-read.svg) center/20px no-repeat}
@@ -200,7 +207,6 @@ code{font-family:var(--mono);font-size:.875em}
 .facts{margin-top:var(--space-4);display:grid;gap:1px;background:var(--line);border-block:1px solid var(--line)}
 .facts>div{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.25rem 1.5rem;padding:.9rem 0;background:var(--bg)}
 .facts dt{font-weight:650}.facts dd{color:var(--text-2);font-size:1rem}
-@media(max-width:860px){.parts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.facts>div{grid-template-columns:1fr}}
 
 .closing{border-top:1px solid var(--line);background:linear-gradient(#0e1a28,var(--bg));padding-block:var(--space-6);text-align:center}
