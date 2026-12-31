@@ -35,6 +35,7 @@
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/demo.html">Explore a recording</a></li>
 <li><a href="/how-it-works.html">How it works</a></li>
 <li><a href="/comparison.html">Compare</a></li>
 </ul></details>
@@ -111,7 +112,7 @@
 
 <h2 id="overview" data-toc="Read the overview">Read the Overview row</h2>
 <figure class="shot"><a href="/assets/img/live-fail-overview.png"><img src="/assets/img/live-fail-summary.webp" width="1160" height="488" alt="1.x Overview row for 18:50 to 20:30 on 5 December 2026: RDR2 at 142 FPS average and 87.4 FPS 1% low, GPU driver faults 4 in red, hardware errors, app crashes and suspected PCIe recoveries 0, peak temperatures GPU core 72.7, hot spot 81.5, memory junction 82 and CPU 77 degrees, 0% of the time limited or throttling" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-summary-800.webp 800w, /assets/img/live-fail-summary.webp 1160w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>One error tile is not zero: <b>GPU driver faults, 4</b>.</figcaption></figure>
-<p>The tile says where to look next: the GPU. The rest of the row says just as much:</p>
+<p>The tile says where to look next: the GPU. The rest of the row makes some other explanations less likely:</p>
 <ul>
 <li>Hardware errors (WHEA), app crashes and suspected PCIe recoveries are all 0. Windows logged no application crash or hang in this window.</li>
 <li>Time limited or throttling is 0% for GPU power, GPU thermal, GPU maximum voltage and CPU thermal.</li>
@@ -121,14 +122,15 @@
 
 <h2 id="gpu" data-toc="The exact moment">Look at the exact moment</h2>
 <p>Open the GPU row with the same time range. Red dashed lines mark the events.</p>
-<figure class="shot"><a href="/assets/img/live-fail-gpu.png"><img src="/assets/img/live-fail-gpu.webp" width="1600" height="1216" alt="1.x GPU row for the same window: at about 19:21 and 20:10, marked by red dashed lines, GPU clock, power, load and VRAM use drop to near idle and the PCIe link speed falls, then recover; temperatures stay at or below 82 degrees and no power, thermal or voltage limit is active" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-gpu-800.webp 800w, /assets/img/live-fail-gpu-1280.webp 1280w, /assets/img/live-fail-gpu.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Clocks, power, load and VRAM use collapse at both lines, then come back.</figcaption></figure>
-<p>At both lines the GPU clock, power, load and VRAM use drop to near idle and the PCIe link slows. All of them recover. The limit timeline shows no active power, thermal, voltage or utilization limit. (Reliability Voltage is drawn in blue and is normal.)</p>
-<p>After the first reset, GPU load stayed far below its earlier level until about 20:05. The pictures do not say why. On your own PC, add what you remember as a note while you still do: menus, a restart of the game, a break.</p>
+<figure class="shot"><a href="/assets/img/live-fail-gpu.png"><img src="/assets/img/live-fail-gpu.webp" width="1600" height="1216" alt="1.x GPU row for the same window: at about 19:21 and 20:10, marked by red dashed lines, GPU clock, power, load and VRAM use drop to near idle and the PCIe link speed falls, then recover; temperatures stay at or below 82 degrees and no power, thermal or voltage limit is active" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-gpu-800.webp 800w, /assets/img/live-fail-gpu-1280.webp 1280w, /assets/img/live-fail-gpu.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Clocks, power and load collapse at both lines, VRAM use follows seconds later, then all come back.</figcaption></figure>
+<p>At both lines one clock reading falls below 500 MHz while the load reads 100%, and power collapses within two seconds. The video memory is released about 14 seconds later, which fits the game closing, and then the PCIe link slows to its idle speed. The limit timeline shows no active power, thermal, voltage or utilization limit. (Reliability Voltage is drawn in blue and is normal.)</p>
+<p><a class="more" href="/demo.html?from=19:20:56&amp;to=19:21:56&amp;at=19:21:26#explore">Step through these seconds yourself</a></p>
+<p>After the first reset, frames came back at 19:23:01 and ran until 19:26:35. From then until about 20:06 the GPU load stayed mostly low, and frame rates were recorded only in short bursts. The recording does not say why. On your own PC, add what you remember as a note while you still do: menus, a restart of the game, a break.</p>
 
 <h2 id="events">Read the events</h2>
 <p>The <b>Windows Event Log</b> row lists what Windows wrote, with exact times.</p>
 <figure class="shot"><a href="/assets/img/live-fail-events.png"><img src="/assets/img/live-fail-events.webp" width="1600" height="240" alt="Windows Event Log table: four Error rows from source nvlddmkm, event ID 153, at 19:21:26, 19:21:27, 20:10:36 and 20:10:38, each with the text Error occurred on GPUID: 100" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-events-800.webp 800w, /assets/img/live-fail-events-1280.webp 1280w, /assets/img/live-fail-events.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Four errors in two pairs.</figcaption></figure>
-<p>They are <code>nvlddmkm</code> event 153, the NVIDIA driver recovering from a GPU error, at 19:21:26 and 19:21:27, then at 20:10:36 and 20:10:38.</p>
+<p>They are <code>nvlddmkm</code> event 153, an error from the NVIDIA display driver, which WTFA counts as a driver timeout or reset, at 19:21:26 and 19:21:27, then at 20:10:36 and 20:10:38.</p>
 
 <h2 id="report" data-toc="Incident report">Make an incident report</h2>
 <p>A report gathers the same facts into one file you can keep or share. Run it in an elevated PowerShell in the setup folder, with your own time. This is the documented form:</p>
@@ -140,20 +142,21 @@
 <p>These are possibilities to test, not findings. Change one thing, then play again.</p>
 <ol class="steps">
 <li><b>Recent changes.</b> Check the blue markers for a driver, BIOS, Windows update or new program just before the problem.</li>
-<li><b>Overclock or undervolt.</b> If you have one, go back to stock and test again.</li>
+<li><b>Clock stability.</b> If you overclock or undervolt, go back to stock, memory included, and test again. Here the memory clock read 1,775 MHz before the first reset and 1,750 MHz before the second, so that step alone did not prevent it.</li>
 <li><b>Same spot every time.</b> At stock, a fault at the same place in a game points more toward the game or driver.</li>
-<li><b>Power.</b> Look at the 12 V rails in the power and cooling row. The pictures here do not show them, so nothing is concluded either way.</li>
+<li><b>Power.</b> Look at the 12 V rails in the power and cooling row. Here the GPU connector read 11.95 to 12.14 V all evening. A dip shorter than a second would not show.</li>
 </ol>
 <p>Record each change as a note so it shows on the graphs next time. For example, from an elevated PowerShell:</p>
 <pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
 
 <h2 id="result" data-toc="What it can tell you">What this can and cannot tell you</h2>
-<p><b>It can tell you</b> when the resets happened, how many there were, what the sensors read around them, and that the card showed no heat or power limiting in this window.</p>
+<p><b>It can tell you</b> when the resets happened, how many there were, what the sensors read around them, and that the recorded temperatures and power show no evidence of thermal throttling or sustained power limiting.</p>
 <p><b>It cannot tell you</b> why the driver reset. It also cannot show anything shorter than the gap between readings, or anything that no sensor or Windows event records. A game bug, a driver bug, unstable settings and a hardware fault can look alike here. For this example the cause was never established.</p>
 
 <h2 id="next">Next</h2>
 <ul class="links">
-<li><a href="/investigating-failures.html"><b>Crashes and freezes</b><span>Everything WTFA records about a failure.</span></a></li>
+<li><a href="/demo.html"><b>Explore this recording</b><span>The same evening as interactive graphs, with a guided tour.</span></a></li>
+<li><a href="/investigating-failures.html"><b>Crashes and freezes</b><span>What WTFA records about a failure.</span></a></li>
 <li><a href="/hardware-health.html#alerts"><b>Alerts</b><span>Get told when a driver fault happens, instead of finding out later.</span></a></li>
 <li><a href="/guide-gpu-undervolt.html"><b>Benchmark a GPU undervolt</b><span>Check a tuning change before you trust it.</span></a></li>
 </ul>
@@ -169,7 +172,7 @@
 <footer class="footer"><div class="wrap footer-grid">
 <div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
-<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
 <div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>

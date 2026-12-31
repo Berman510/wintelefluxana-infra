@@ -246,6 +246,8 @@ security/
   reviewed-images.json       published images reviewed for private information, by SHA-256
 .trivyignore.yaml            justified, expiring Trivy exceptions
 root.hcl                     shared Terragrunt settings: backend bucket/region, inputs, locking (from env)
+tools/telemetry-demo/         make the public dataset behind /demo.html from a private recording (its README has the rules)
+tools/overhead/               measure what WTFA's processes use, and how to test the effect on games
 tools/site-sync/site_sync.py  verify the app's website content and render it into marked page regions
 iam/
   trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)

@@ -1,6 +1,54 @@
 {
   "_about": "Published images checked for user names, host names, IP addresses, serial numbers, tokens, URLs and other private information (text scanners cannot read pixels). A new or changed image fails scripts/content_scan.py until it is recorded here with its SHA-256. reviewed_by says who looked: \"agent\" (an automated coding agent inspected the image) or \"owner\" (the repository owner looked at it and approves it). An agent review is a record, not an approval: the checks print every image the owner has not confirmed. The field is set in a commit like any other change; git history and pull request review show who changed it. See docs/security-scanning.md.",
   "images": {
+    "assets/img/bench-undervolt-first.webp": {
+      "sha256": "e517118d92c9c220a2fdb69f7e6dcfdfb57abc5bfe96be454e373dc8c005f846",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "GPU power in the first round of four benchmark runs. From the author's PC, unedited. Crop of bench-undervolt-power.png. No host, user, address, serial, URL or token."
+    },
+    "assets/img/bench-undervolt-graph-1280.webp": {
+      "sha256": "32c6dd83ff183ff4f4284ecc7195c5cc1a5194cc50da84978b2c6cb45b379c84",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "GPU power in eight benchmark runs, without the legend. From the author's PC, unedited. Crop of bench-undervolt-power.png. No host, user, address, serial, URL or token. 1280 pixels wide."
+    },
+    "assets/img/bench-undervolt-graph-800.webp": {
+      "sha256": "bdb23a2e4914593292c04e2a41bbe10986163e0a835235541d4251a665012d92",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "GPU power in eight benchmark runs, without the legend. From the author's PC, unedited. Crop of bench-undervolt-power.png. No host, user, address, serial, URL or token. 800 pixels wide."
+    },
+    "assets/img/bench-undervolt-graph.webp": {
+      "sha256": "c6d04b0d765d75ab716c7ac17b572862e534358e8cde8215790bbbf058012a0b",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "GPU power in eight benchmark runs, without the legend. From the author's PC, unedited. Crop of bench-undervolt-power.png. No host, user, address, serial, URL or token."
+    },
+    "assets/img/bench-undervolt-power.png": {
+      "sha256": "03f6b3e29e0fcfd92823e32ca8621cf10dd98b6e4b15ab75b35a8e173d6fb093",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Owner's live 2.1.1 dashboard, GPU power panel with the same eight sessions as purple regions. Captured with headless Edge, one panel, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/bench-undervolt-results-800.webp": {
+      "sha256": "df2ad0e1c89a03987713cc4edeba2d0d98a3d198b88e7ce21441dd90aaee0a85",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Results of eight benchmark runs. From the author's PC, unedited. Crop of bench-undervolt-table.png. No host, user, address, serial, URL or token. 800 pixels wide."
+    },
+    "assets/img/bench-undervolt-results.webp": {
+      "sha256": "1ed541687d2c93219356feeb677514bb54e8abe893d9f7d2e0460ee3c5aa37db",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Results of eight benchmark runs. From the author's PC, unedited. Crop of bench-undervolt-table.png. No host, user, address, serial, URL or token."
+    },
+    "assets/img/bench-undervolt-table.png": {
+      "sha256": "3e958f48a7f486233cfa19a319473f013a81d1ea50cbabd4f737ac476e9e1e3d",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Owner's live 2.1.1 dashboard, Benchmark sessions table: eight Steel Nomad runs of 2026-12-31, 02:06 to 02:27. Captured with headless Edge, one panel, cropped below the eighth row, no pixel changed. No host, user, address, serial, URL or token."
+    },
     "assets/img/benchmark-which-game.png": {
       "sha256": "e6fbc6c3e50b232b2ab6baaaee0e80736227c4ddefb8169846406efb31ffe2a5",
       "reviewed": "2026-12-29",
@@ -360,30 +408,6 @@
       "reviewed": "2026-12-31",
       "reviewed_by": "owner",
       "notes": "Gaming row with the 1.x dashboard's panels and recorded data: the 10-minute RDR2 benchmark session of 2026-12-09, 18:24 to 18:34, as a purple region. Unedited. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
-    },
-    "assets/img/live-bench-table-1280.webp": {
-      "sha256": "232efa71ed116a7241eb8fc6b9778a19773ef159a494a72211a7e06dc2dacf95",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed live-bench-table.png. 1280 pixels wide."
-    },
-    "assets/img/live-bench-table-800.webp": {
-      "sha256": "7e27e66e496a9fa9188201c7b5b1a74e435a9a1548cc2d773eaafbeb31e86089",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed live-bench-table.png. 800 pixels wide."
-    },
-    "assets/img/live-bench-table.png": {
-      "sha256": "8b82a02fc24a2efdd66d2a7f3a3332e79d3ab709c338fe6ad99dd467068b6c94",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Benchmark sessions table: a 10-minute RDR2 session and a 2-minute span test; session ids are dates and names. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/benchmark-sessions.png (same SHA-256) on 2026-12-12."
-    },
-    "assets/img/live-bench-table.webp": {
-      "sha256": "eaedd0e15732995328975e19574f6f9013437da878683170e6cdc777f5b8752e",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Benchmark sessions table: a 10-minute RDR2 session and a 2-minute span test; session ids are dates and names. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/benchmark-sessions.png (same SHA-256) on 2026-12-12."
     },
     "assets/img/live-fail-clocks.webp": {
       "sha256": "57af269e18967211bffb1ddaf45f0926c9e805a011386b4b532685f8fe9ded3d",

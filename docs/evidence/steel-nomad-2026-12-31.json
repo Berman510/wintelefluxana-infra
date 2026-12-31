@@ -1,0 +1,305 @@
+{
+ "what": "3DMark Steel Nomad on the developer's PC (GeForce RTX 5090, 575 W limit, Ryzen 7 9850X3D), 31 December 2026, recorded with WTFA 2.1.1: frame capture on, sensors every 10 seconds",
+ "rule": "Frames: every PresentMon frame after the last loading frame over 200 ms, which leaves the 60-second scene. FPS = frames / time. 1% low = 1000 / 99th percentile frame time. Sensors: readings from 5 seconds after the scene starts to its end; power and clock are means, the hot spot is the highest reading, voltage the lowest and highest. +150 MHz at 950 mV is left out because its three runs peaked at 0.935, 0.995 and 0.975 V, so they are not repeats of one setting. The 900 mV runs went up to 20 mV above their cap and are kept.",
+ "room": "about 23 °C (73 °F), one reading noted by hand",
+ "not_known": [
+  "stability in games",
+  "why the voltage cap did not hold in two of the +150 MHz runs"
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "start": "02:01",
+   "setting": "Stock",
+   "score": null,
+   "frames": 33087,
+   "scene_s": 229.9,
+   "fps": 143.9,
+   "fps_1pct_low": 128.1,
+   "longest_frame_ms": 11.1,
+   "sensor_readings": 22,
+   "power_w": 574.6,
+   "voltage_v": [
+    0.96,
+    1
+   ],
+   "effective_clock_mhz": 2628,
+   "hot_spot_max_c": 83.7,
+   "left_out": "longer run, not the benchmark",
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 1,
+   "start": "02:06",
+   "setting": "Stock",
+   "score": 14397,
+   "frames": 8648,
+   "scene_s": 60.0,
+   "fps": 144.17,
+   "fps_1pct_low": 128.4,
+   "longest_frame_ms": 8.4,
+   "sensor_readings": 6,
+   "power_w": 573.2,
+   "voltage_v": [
+    0.985,
+    1
+   ],
+   "effective_clock_mhz": 2668,
+   "hot_spot_max_c": 78.4,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 1,
+   "start": "02:09",
+   "setting": "+100 MHz, 900 mV",
+   "score": 13352,
+   "frames": 8020,
+   "scene_s": 60.0,
+   "fps": 133.71,
+   "fps_1pct_low": 120.0,
+   "longest_frame_ms": 9.5,
+   "sensor_readings": 6,
+   "power_w": 441.1,
+   "voltage_v": [
+    0.89,
+    0.9
+   ],
+   "effective_clock_mhz": 2348,
+   "hot_spot_max_c": 68.2,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 1,
+   "start": "02:11",
+   "setting": "+150 MHz, 950 mV",
+   "score": 14496,
+   "frames": 8708,
+   "scene_s": 60.0,
+   "fps": 145.17,
+   "fps_1pct_low": 128.3,
+   "longest_frame_ms": 9.9,
+   "sensor_readings": 5,
+   "power_w": 524.8,
+   "voltage_v": [
+    0.925,
+    0.935
+   ],
+   "effective_clock_mhz": 2618,
+   "hot_spot_max_c": 73.3,
+   "left_out": "setting not repeated",
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 1,
+   "start": "02:15",
+   "setting": "+225 MHz, 950 mV",
+   "score": 14657,
+   "frames": 8805,
+   "scene_s": 60.0,
+   "fps": 146.79,
+   "fps_1pct_low": 129.8,
+   "longest_frame_ms": 10.3,
+   "sensor_readings": 5,
+   "power_w": 527.1,
+   "voltage_v": [
+    0.925,
+    0.935
+   ],
+   "effective_clock_mhz": 2680,
+   "hot_spot_max_c": 74.2,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 2,
+   "start": "02:17",
+   "setting": "+225 MHz, 950 mV",
+   "score": 14641,
+   "frames": 8797,
+   "scene_s": 60.0,
+   "fps": 146.64,
+   "fps_1pct_low": 130.2,
+   "longest_frame_ms": 10.2,
+   "sensor_readings": 5,
+   "power_w": 531.6,
+   "voltage_v": [
+    0.925,
+    0.935
+   ],
+   "effective_clock_mhz": 2683,
+   "hot_spot_max_c": 74.0,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 2,
+   "start": "02:20",
+   "setting": "+150 MHz, 950 mV",
+   "score": 14707,
+   "frames": 8834,
+   "scene_s": 60.0,
+   "fps": 147.26,
+   "fps_1pct_low": 130.2,
+   "longest_frame_ms": 9.8,
+   "sensor_readings": 5,
+   "power_w": 575.9,
+   "voltage_v": [
+    0.975,
+    0.995
+   ],
+   "effective_clock_mhz": 2793,
+   "hot_spot_max_c": 76.4,
+   "left_out": "setting not repeated",
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 2,
+   "start": "02:23",
+   "setting": "+100 MHz, 900 mV",
+   "score": 13701,
+   "frames": 8233,
+   "scene_s": 60.0,
+   "fps": 137.23,
+   "fps_1pct_low": 122.8,
+   "longest_frame_ms": 8.8,
+   "sensor_readings": 6,
+   "power_w": 459.2,
+   "voltage_v": [
+    0.89,
+    0.92
+   ],
+   "effective_clock_mhz": 2425,
+   "hot_spot_max_c": 69.5,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 2,
+   "start": "02:25",
+   "setting": "Stock",
+   "score": 14440,
+   "frames": 8673,
+   "scene_s": 60.0,
+   "fps": 144.57,
+   "fps_1pct_low": 127.6,
+   "longest_frame_ms": 10.1,
+   "sensor_readings": 5,
+   "power_w": 575.1,
+   "voltage_v": [
+    0.98,
+    1
+   ],
+   "effective_clock_mhz": 2661,
+   "hot_spot_max_c": 76.6,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 3,
+   "start": "02:28",
+   "setting": "+100 MHz, 900 mV",
+   "score": 13597,
+   "frames": 8170,
+   "scene_s": 60.0,
+   "fps": 136.19,
+   "fps_1pct_low": 121.6,
+   "longest_frame_ms": 11.9,
+   "sensor_readings": 5,
+   "power_w": 452.2,
+   "voltage_v": [
+    0.89,
+    0.91
+   ],
+   "effective_clock_mhz": 2405,
+   "hot_spot_max_c": 67.6,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 3,
+   "start": "02:31",
+   "setting": "+225 MHz, 950 mV",
+   "score": 14707,
+   "frames": 8836,
+   "scene_s": 60.0,
+   "fps": 147.3,
+   "fps_1pct_low": 130.2,
+   "longest_frame_ms": 8.9,
+   "sensor_readings": 6,
+   "power_w": 531.1,
+   "voltage_v": [
+    0.925,
+    0.935
+   ],
+   "effective_clock_mhz": 2682,
+   "hot_spot_max_c": 74.3,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 3,
+   "start": "02:34",
+   "setting": "Stock",
+   "score": null,
+   "frames": 28036,
+   "scene_s": 195.2,
+   "fps": 143.62,
+   "fps_1pct_low": 127.6,
+   "longest_frame_ms": 13.8,
+   "sensor_readings": 19,
+   "power_w": 574.7,
+   "voltage_v": [
+    0.975,
+    1
+   ],
+   "effective_clock_mhz": 2645,
+   "hot_spot_max_c": 78.6,
+   "left_out": "longer run, not the benchmark",
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 3,
+   "start": "02:38",
+   "setting": "Stock",
+   "score": 14431,
+   "frames": 8669,
+   "scene_s": 60.0,
+   "fps": 144.51,
+   "fps_1pct_low": 128.0,
+   "longest_frame_ms": 9.6,
+   "sensor_readings": 6,
+   "power_w": 573.3,
+   "voltage_v": [
+    0.985,
+    1
+   ],
+   "effective_clock_mhz": 2668,
+   "hot_spot_max_c": 75.5,
+   "left_out": null,
+   "memory_clock_mhz": 1750
+  },
+  {
+   "round": 3,
+   "start": "02:41",
+   "setting": "+150 MHz, 950 mV",
+   "score": 14495,
+   "frames": 8709,
+   "scene_s": 60.0,
+   "fps": 145.17,
+   "fps_1pct_low": 129.4,
+   "longest_frame_ms": 9.9,
+   "sensor_readings": 5,
+   "power_w": 548.4,
+   "voltage_v": [
+    0.93,
+    0.975
+   ],
+   "effective_clock_mhz": 2659,
+   "hot_spot_max_c": 72.1,
+   "left_out": "setting not repeated",
+   "memory_clock_mhz": 1750
+  }
+ ]
+}

@@ -33,6 +33,8 @@ PAGES: dict[str, tuple[str, str, str, str]] = {
                       "What WTFA records on a Windows PC: sensors, game performance, Windows errors and configuration changes, and the tools that use them."),
     "dashboards.html": ("Dashboards", "Product", "Dashboards: the Canvas overview and every row | WTFA",
                         "The Canvas overview, the full dashboard row by row and the case display: what each one shows and how to read it."),
+    "demo.html": ("Explore a recording", "Product", "Explore a recorded gaming session | WTFA",
+                  "Two graphics driver failures, one evening of Red Dead Redemption 2. Move through the real recording second by second, in your browser."),
     "how-it-works.html": ("How it works", "Product", "How it works: architecture, buffering and overhead | WTFA",
                           "How WTFA reads sensors, records them in the background, survives an outage and what it costs in CPU, memory and disk."),
     "comparison.html": ("Compare", "Product", "WTFA compared with other PC monitoring tools | WTFA",
@@ -74,7 +76,7 @@ PAGES: dict[str, tuple[str, str, str, str]] = {
 }
 
 NAV = [
-    ("Product", ["features.html", "dashboards.html", "how-it-works.html", "comparison.html"]),
+    ("Product", ["features.html", "dashboards.html", "demo.html", "how-it-works.html", "comparison.html"]),
     ("Use cases", ["investigating-failures.html", "benchmarking.html", "hardware-health.html",
                    ("Gaming performance", "/features.html#game-performance"), "guides.html"]),
     ("Documentation", ["get-started.html", "configuration.html", "troubleshooting.html", "compatibility.html",
@@ -83,6 +85,8 @@ NAV = [
                  ("Contributing", REPO + "/blob/master/.github/CONTRIBUTING.md"),
                  ("Security policy", REPO + "/blob/master/.github/SECURITY.md"), "privacy.html"]),
 ]
+# Files only one page needs, so no other page loads them.
+EXTRA_HEAD = {"demo.html": ['<link rel="stylesheet" href="/assets/demo/demo.css">', '<script src="/assets/demo/demo.js" defer></script>']}
 # Previous/next links follow this reading order.
 SEQUENCES = [
     ["download.html", "get-started.html", "configuration.html", "troubleshooting.html"],
@@ -146,6 +150,7 @@ def head(page: str, _text: str) -> str:
         '<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>',
         '<script src="/assets/site.js" defer></script>',
     ]
+    lines += EXTRA_HEAD.get(page, [])
     return "\n".join(lines) + "\n"
 
 
