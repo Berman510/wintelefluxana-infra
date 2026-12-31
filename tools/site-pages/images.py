@@ -39,6 +39,9 @@ CROPS = {
     "live-fail-tiles": ("live-fail-overview", (38, 184, 1006, 330), f"Overview tiles with four GPU driver faults. {AUTHOR}"),
     "live-fail-summary": ("live-fail-overview", (38, 184, 1198, 672), f"Overview row with four GPU driver faults, without the last column. {AUTHOR}"),
     "live-fail-eventlist": ("live-fail-events", (32, 6, 752, 236), f"Windows event list with four nvlddmkm errors, first five columns. {AUTHOR}"),
+    "bench-undervolt-results": ("bench-undervolt-table", (824, 40, 1848, 401), f"Results of eight benchmark runs. {AUTHOR}"),
+    "bench-undervolt-first": ("bench-undervolt-power", (0, 0, 830, 318), f"GPU power in the first round of four benchmark runs. {AUTHOR}"),
+    "bench-undervolt-graph": ("bench-undervolt-power", (0, 0, 1568, 318), f"GPU power in eight benchmark runs, without the legend. {AUTHOR}"),
     "live-bench-fps": ("live-bench-gaming", (38, 282, 802, 610), f"Frame rate with a benchmark session as a purple region. {AUTHOR}"),
 }
 

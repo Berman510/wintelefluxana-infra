@@ -230,6 +230,7 @@
       drawEvents(c, 0, n, 0, w, h);
     };
 
+    let timer = 0;
     // The two failures, as buttons above the graphs
     const marks = failures.map((f) => {
       const b = document.createElement('button');
@@ -241,26 +242,29 @@
       return [b, f[0].at];
     });
 
-    let address = 0, drawn = '';
+    // A mouse over the graphs only looks: hover is shown, and s.at (the link, the keyboard, playback) stays where it was
+    let address = 0, drawn = '', hover = null, spoken = 0;
     const cursor = () => {
+      const at = hover === null ? s.at : hover;
       const width = plot.clientWidth - gutter;
-      const inside = s.at >= s.from && s.at < s.to;
+      const inside = at >= s.from && at < s.to;
       const line = $('.x-cursor');
       line.hidden = !inside;
-      line.style.transform = `translateX(${gutter + (s.at + 0.5 - s.from) / (s.to - s.from) * width}px)`;
-      $('.x-time').textContent = clockText(data, s.at);
+      line.style.transform = `translateX(${gutter + (at + 0.5 - s.from) / (s.to - s.from) * width}px)`;
+      $('.x-time').textContent = clockText(data, at);
       shown().forEach((m) => {
         const value = $('b', rows.get(m.id));
-        value.textContent = reading(m, s.at);
-        value.classList.toggle('none', m.values[s.at] === null);
+        value.textContent = reading(m, at);
+        value.classList.toggle('none', m.values[at] === null);
       });
       $('.x-here').style.left = `${s.at / n * 100}%`;
       slider.setAttribute('aria-valuenow', s.at);
-      slider.setAttribute('aria-valuetext', describe());
+      if (!timer || performance.now() - spoken > 2000) { spoken = performance.now(); slider.setAttribute('aria-valuetext', describe()); }
       clearTimeout(address);
       address = setTimeout(() => history.replaceState(null, '', location.pathname + formatState(data, s, standard) + location.hash), 400);
     };
     const render = () => {
+      hover = null;
       const key = [s.from, s.to, s.show.join(), plot.clientWidth, window.devicePixelRatio].join('|');
       if (key !== drawn) {
         drawn = key;
@@ -301,9 +305,14 @@
     };
 
     // Playback, only when asked for
-    let timer = 0;
     const playButton = $('.x-play');
-    const stop = () => { clearInterval(timer); timer = 0; playButton.textContent = 'Play'; };
+    const stop = () => {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = 0;
+      playButton.textContent = 'Play';
+      cursor();
+    };
     const play = () => {
       if (timer) { stop(); return; }
       if (s.at >= n - 1) s.at = s.from;
@@ -342,9 +351,10 @@
     plot.addEventListener('pointermove', (e) => {
       if (timer || (e.pointerType === 'pen' && !e.pressure)) return;
       if (drag !== null) paint(e);
-      s.at = Math.floor(position(e));
+      if (e.pointerType === 'mouse') hover = Math.floor(position(e)); else s.at = Math.floor(position(e));
       cursor();
     });
+    plot.addEventListener('pointerleave', () => { if (hover !== null) { hover = null; cursor(); } });
     plot.addEventListener('pointerup', (e) => {
       if (drag === null) return;
       const from = Math.min(drag, position(e)), to = Math.max(drag, position(e)), chosen = !select.hidden;
@@ -419,7 +429,7 @@
       view([parseClock(data, from), parseClock(data, to)]);
       render();
     };
-    const leave = () => { tell(0); s.show = standard; view([0, n]); next.focus(); };
+    const leave = () => { stop(); tell(0); s.show = standard; view([0, n]); next.focus(); };
     next.addEventListener('click', () => {
       if (s.step === steps.length) { leave(); return; }
       tell(s.step + 1, true);

@@ -159,10 +159,10 @@
 <article class="use">
 <div class="use-copy"><h3>Was that undervolt worth it?</h3>
 <p>Run a benchmark before the change and another after it. Compare frame rate, frame times, temperatures and power instead of relying on feel. Each run keeps your driver, BIOS version and power limit with the result.</p>
-<a class="more" href="/guide-gpu-undervolt.html">Benchmark an undervolt</a></div>
+<a class="more" href="/guide-gpu-undervolt.html#example">See the comparison</a></div>
 <figure class="use-art">
-<div class="screen"><img src="/assets/img/live-bench-fps.webp" width="764" height="328" alt="Frame rate during a 10-minute Red Dead Redemption 2 benchmark: 136 FPS on average, 100 FPS sampled 1% low, the whole run marked as a purple region." loading="lazy" decoding="async" sizes="(max-width: 860px) 94vw, 640px"></div>
-<figcaption>A 10-minute run in Red Dead Redemption 2, marked in purple.</figcaption></figure>
+<div class="screen"><img src="/assets/img/bench-undervolt-first.webp" width="830" height="318" alt="GPU power during four benchmark runs, each marked as a purple region: stock reaches the dashed 575 W limit, 900 mV levels off near 440 W, and two 950 mV runs near 530 W." loading="lazy" decoding="async" sizes="(max-width: 860px) 94vw, 640px"></div>
+<figcaption>GPU power in four 3DMark runs: stock, 900 mV and two at 950 mV. Over three rounds, +225 MHz at 950 mV was 1.7% faster than stock with 44 W less.</figcaption></figure>
 </article>
 
 <article class="use">
@@ -185,8 +185,8 @@
 </div>
 <ol class="timeline">
 <li><span class="when">Before</span>Clocks steady, hot spot at 81.5 °C or below, no throttling, power below the card's limit.</li>
-<li class="fault"><time datetime="2026-12-05T19:21:26">19:21:26</time>Windows logs an NVIDIA driver error. In the same second one clock reading falls to 457 MHz, and power collapses.</li>
-<li class="fault"><time datetime="2026-12-05T20:10:36">20:10:36</time>It happens again, in the same order, on a cooler card.</li>
+<li class="fault"><time datetime="2026-12-05T19:21:26">19:21:26</time>Windows logs an NVIDIA driver error. In the same second one clock reading falls to 457 MHz, and power collapses within two seconds.</li>
+<li class="fault"><time datetime="2026-12-05T20:10:36">20:10:36</time>It happens again, in the same pattern, on a cooler card.</li>
 <li><span class="when">After</span>The recorded temperatures and power readings show no evidence of thermal throttling or sustained power limiting. Driver changes and clock stability are the next things to investigate.</li>
 </ol>
 <div class="record-foot"><p>The recording does not name the cause. It does narrow down what to test first. Move through it yourself, second by second.</p><div class="actions"><a class="button primary" href="/demo.html">Explore the recording</a><a class="button secondary" href="/guide-gaming-crash.html">Read the investigation</a></div></div>
@@ -194,7 +194,7 @@
 
 <section class="band" id="architecture" aria-labelledby="architecture-title"><div class="wrap">
 <div class="band-head"><h2 id="architecture-title">It all runs on your own PC.</h2>
-<p>One setup window installs and connects everything. WTFA then records in the background, and the dashboards open in your browser.</p></div>
+<p>One setup window installs and connects the parts, and helps you set up HWiNFO64 if you choose it. WTFA then records in the background, and the dashboards open in your browser.</p></div>
 <dl class="benefits" id="requirements">
 <div><dt>Runs locally</dt><dd>Everything can run on your gaming PC. <a href="/how-it-works.html">How it works</a></dd></div>
 <div><dt>Your data stays yours</dt><dd>No account and no mandatory cloud service. <a href="/privacy.html">Privacy</a></dd></div>

@@ -13,9 +13,9 @@ python tools/telemetry-demo/prepare.py tools/telemetry-demo/rdr2-2026-12-05.json
 python tools/telemetry-demo/prepare.py tools/telemetry-demo/rdr2-2026-12-05.json --raw PRIVATE --check
 ```
 
-Both refuse a private folder inside the repository. A WTFA diagnostics export (tray, **Export diagnostics**) has the
-same long format; point `--raw` at its `metrics` folder, and use `--measurement wtf_sensor` for 2.x.
-That route is written for but has not been tried with a real 2.x export.
+Both refuse a private folder inside the repository. `fetch.py` stops when the window holds data of more than one PC; choose
+one with `--host`. It reads the sensor names of WTFA 1.x (`sensorName`, `readingName`). A 2.x recording names them differently
+and would need its own reader.
 
 ## Rules
 
@@ -29,7 +29,7 @@ That route is written for but has not been tried with a real 2.x export.
 
 ## Another session
 
-Copy the config, change the window, names and events, and extend `WORDS` in `prepare.py` by hand for new names. Then
+Copy the config, change the window, names and events, and extend `WORDS`, `METRICS` and `ID_WORDS` in `prepare.py` by hand for new names. Then
 write the page's text from the data: `tests/test_demo.py` compares every marked number on the page with the file.
 
 ## Why no chart library

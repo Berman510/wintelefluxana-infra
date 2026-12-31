@@ -4,7 +4,7 @@
   prepare.py CONFIG.json --raw PRIVATE_FOLDER          # writes site/assets/demo/ID.js
   prepare.py CONFIG.json --raw PRIVATE_FOLDER --check  # exit 1 when the committed file differs
 
-Input: CSV files as fetch.py or a WTFA diagnostics export writes them (long format: time, sensorName, readingName, value).
+Input: CSV files as fetch.py writes them (long format: time, sensorName, readingName, value).
 Only what the config names is ever copied, by exact sensor and reading name: this is an allowlist, not a filter for
 names. Free text from the source never reaches the output. The finished dataset is then checked by validate(), which
 accepts only the known keys, types, words and value ranges; anything else stops the run and nothing is written.
@@ -27,6 +27,8 @@ PREFIX = "window.wtfaRecording("
 TOP_KEYS = {"schema", "id", "game", "gpu", "cpu", "driver", "start", "seconds", "offset", "step", "metrics", "events", "constant"}
 METRIC_KEYS = {"id", "label", "unit", "decimals", "axis", "values"}
 EVENT_KEYS = {"at", "source", "id", "level", "text"}
+METRICS = {"fps", "ft", "load", "clock", "power", "volt", "temp", "hot", "memtemp", "vram", "memclock", "v12", "pcie", "cpuload", "cputemp", "cpupower"}
+ID_WORDS = {"rdr2", "test"}  # a recording id is one of these and numbers
 LEVELS = {"Error", "Warning", "Critical"}
 # Words that may appear in the output's strings. Anything else (a PC name, an account, a program) is refused.
 WORDS = set("""red dead redemption 2 nvidia geforce rtx 5090 amd ryzen 7 9850x3d frame rate fps time 99th percentile ms gpu load clock mhz
@@ -147,7 +149,7 @@ def validate(data: dict) -> None:
 
     number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
     need(set(data) == TOP_KEYS, "unexpected or missing keys")
-    need(data["schema"] == 1 and re.fullmatch(r"[a-z0-9]+(-[0-9]+)*", data["id"]) is not None, "id")
+    need(data["schema"] == 1 and re.fullmatch(r"[a-z0-9]+(-[0-9]+)*", data["id"]) is not None and data["id"].split("-")[0] in ID_WORDS, "id")
     for k in ("game", "gpu", "cpu"):
         words(data[k], k)
     need(re.fullmatch(r"\d{3}\.\d{2}", data["driver"]) is not None, "driver version")
@@ -160,7 +162,7 @@ def validate(data: dict) -> None:
     need(len(set(ids)) == len(ids), "a metric twice")
     for m in data["metrics"]:
         need(set(m) == METRIC_KEYS, "keys of a metric")
-        need(re.fullmatch(r"[a-z0-9]{2,10}", m["id"]) is not None, "metric id")
+        need(m["id"] in METRICS, "metric id")
         words(m["label"], "label")
         words(m["unit"], "unit")
         need(m["decimals"] in (0, 1, 2, 3), "decimals")

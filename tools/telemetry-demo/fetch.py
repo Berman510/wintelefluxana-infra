@@ -6,7 +6,7 @@ the output folder must be outside this repository. The token file is JSON with "
 
   fetch.py CONFIG.json --token-file FILE --datasource UID --out PRIVATE_FOLDER
 
-A WTFA diagnostics export (tray, Export diagnostics) has the same columns, so prepare.py reads its metrics folder as well.
+The data must come from one PC. If the window holds more, it stops; name yours with --host.
 """
 from __future__ import annotations
 
@@ -60,12 +60,21 @@ def quote(text: str) -> str:
     return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
+def one_pc(names: list[str], cols: list[list], hosts: set[str]) -> None:
+    """Two PCs in one recording would be mixed second by second. The names are not printed."""
+    if "host" in names:
+        hosts |= {h for h in cols[names.index("host")] if h}
+    if len(hosts) > 1:
+        raise SystemExit("The window holds data of more than one PC. Name yours with --host.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config", type=Path)
     ap.add_argument("--token-file", type=Path, required=True)
     ap.add_argument("--datasource", required=True)
     ap.add_argument("--measurement", default="hwinfo")
+    ap.add_argument("--host", help="the host tag of the PC, exactly as stored")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     out = a.out.resolve()
@@ -90,7 +99,8 @@ def main() -> None:
             return [], []
         return [f["name"] for f in frames[0]["schema"]["fields"]], frames[0]["data"]["values"]
 
-    window = f"time >= '{cfg['start']}' AND time <= '{cfg['end']}'"
+    window = f"time >= '{cfg['start']}' AND time <= '{cfg['end']}'" + (f' AND "host" = {quote(a.host)}' if a.host else "")
+    hosts: set[str] = set()
     stamp = lambda ms: datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     rows = 0
     with (out / f"{a.measurement}.csv").open("w", encoding="utf-8", newline="") as f:
@@ -101,12 +111,14 @@ def main() -> None:
             if not names:
                 print("no data:", m["reading"])
                 continue
+            one_pc(names, cols, hosts)
             used = [cols[names.index(n)] for n in FIELDS if n in names]
             for i, t in enumerate(cols[0]):
                 value = next((c[i] for c in used if c[i] is not None), None)
                 w.writerow([stamp(t), m["sensor"], m["reading"], value])
                 rows += 1
     names, cols = select(f'SELECT * FROM "win_eventlog" WHERE {window}')  # tags alone return nothing; only three columns are kept
+    one_pc(names, cols, hosts)
     with (out / "win_eventlog.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["time", "EventID", "LevelText", "Source"])

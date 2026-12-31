@@ -71,6 +71,15 @@ class FetchToken(unittest.TestCase):
         self.assertEqual(seen, ["/api"])
 
 
+    def test_two_pcs_in_the_window_stop_the_run_without_naming_them(self):
+        hosts = set()
+        fetch.one_pc(["Time", "host"], [[1, 2], ["PC-A", "PC-A"]], hosts)
+        fetch.one_pc(["Time"], [[1]], hosts)
+        with self.assertRaises(SystemExit) as caught:
+            fetch.one_pc(["Time", "host"], [[3], ["PC-B"]], hosts)
+        self.assertNotIn("PC-", str(caught.exception))
+
+
 class Prepare(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -133,6 +142,7 @@ class Prepare(unittest.TestCase):
         changes = {
             "extra key": lambda d: d.update(host="PC"), "extra metric key": lambda d: d["metrics"][0].update(sensor="x"),
             "name in a label": lambda d: d["metrics"][0].update(label="GAMERIG clock"), "name in the game": lambda d: d.update(game="C:\\Users\\someone"),
+            "name in the id": lambda d: d.update(id="someone-1"), "unknown metric": lambda d: d["metrics"][0].update(id="someone"),
             "event source": lambda d: d["events"][0].update(source="Private service"), "event text": lambda d: d["events"][0].update(text="Device 000000c5"),
             "text as a value": lambda d: d["metrics"][0]["values"].__setitem__(3, "x"), "too short": lambda d: d["metrics"][0]["values"].pop(),
             "event outside": lambda d: d["events"][0].update(at=500), "beyond the axis": lambda d: d["metrics"][0].update(axis=[0, 2000]),
@@ -181,6 +191,9 @@ class CommittedRecording(unittest.TestCase):
             self.assertGreater(v["vram"][at(released) - 1] - v["vram"][at(released)], 3)
         for a, b in (("18:50:00", "19:21:44"), ("20:00:00", "20:10:56")):
             self.assertEqual(set(window("pcie", a, b)), {32})
+        missing = lambda a, b: sum(x is None for x in v["fps"][at(a):at(b)]) / (at(b) - at(a))
+        self.assertLess(missing("19:23:01", "19:26:35"), 0.1)
+        self.assertGreater(missing("19:26:36", "20:06:00"), 0.5)
         self.assertEqual((v["memclock"][at("19:31:56")], v["memclock"][at("19:31:57")]), (1775, 1750))
         self.assertEqual(max(window("memclock", "19:31:57", "20:29:59")), 1750)
 

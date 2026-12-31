@@ -92,6 +92,7 @@
 <li><a href="#compare">Compare the runs</a></li>
 <li><a href="#read">What to read</a></li>
 <li><a href="#clock-stretching">Clock stretching</a></li>
+<li><a href="#example">A real comparison</a></li>
 <li><a href="#stability">Check stability afterwards</a></li>
 <li><a href="#result">What it can tell you</a></li>
 <li><a href="#next">Next</a></li>
@@ -99,7 +100,7 @@
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
-<p>This is a method. WTFA has no published before and after results, and your card will not behave like anyone else's.</p>
+<p>This is a method, with <a href="#example">one real comparison</a>. Your card will not behave like anyone else's.</p>
 
 <h2 id="set-up" data-toc="Set up once">Set up once</h2>
 <ul>
@@ -154,6 +155,49 @@
 <h2 id="clock-stretching" data-toc="Clock stretching">Watch for clock stretching</h2>
 <p>A card that lacks voltage can keep reporting its clock while doing less work each second. This is called clock stretching. To check, open the GPU row on the full dashboard and compare <b>Core clock</b> with <b>Effective clock</b> during the runs, where your sensor source reports an effective clock.</p>
 <p>Look only at full load: the effective clock also falls when the GPU is idle. If the gap under load grows after the undervolt, while FPS does not improve, the reported clock is not the whole story. The clock in a benchmark result is the reported one, so it will not show this.</p>
+
+<h2 id="example" data-toc="A real comparison">A real comparison: three rounds on an RTX 5090</h2>
+<p>3DMark Steel Nomad on the developer's PC, 31 December 2026. Each setting ran once per round, in a different order each time. The card's power limit is 575 W, and the memory clock read the same in every run.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Average of three runs per setting"><table class="compare" id="steel-nomad">
+<thead><tr><th scope="col">Average of three runs</th><th scope="col">Score</th><th scope="col">FPS</th><th scope="col">1% low</th><th scope="col">GPU power</th><th scope="col">Core voltage</th><th scope="col">Hot spot, highest</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stock</th><td>14,423</td><td>144.4</td><td>128.0</td><td>574 W</td><td>0.980 to 1.000 V</td><td>78.4 °C</td></tr>
+<tr><th scope="row">+225 MHz, 950 mV</th><td>14,668</td><td>146.9</td><td>130.1</td><td>530 W</td><td>0.925 to 0.935 V</td><td>74.3 °C</td></tr>
+<tr><th scope="row">+100 MHz, 900 mV</th><td>13,550</td><td>135.7</td><td>121.5</td><td>451 W</td><td>0.890 to 0.920 V</td><td>69.5 °C</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>+225 MHz, 950 mV</b> was faster than stock in every round, by 1.7% on average, with about 44 W less. Repeated runs of stock and of this setting stayed within 0.5% of each other, so the gain is small but larger than the noise.</li>
+<li><b>+100 MHz, 900 mV</b> saved about 123 W and cost about 6% of the frame rate. Its hottest reading was 9 °C lower. Its runs varied more, by 2.6%, and the voltage went up to 0.920 V, so this cap did not hold exactly either.</li>
+</ul>
+<figure class="shot"><a href="/assets/img/bench-undervolt-power.png"><img src="/assets/img/bench-undervolt-graph.webp" width="1568" height="318" alt="GPU power graph, 02:05 to 02:28, with eight benchmark sessions as purple regions. Two stock runs and one other run reach the dashed 575 W limit; the 950 mV runs level off near 530 W and the 900 mV runs near 450 W." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/bench-undervolt-graph-800.webp 800w, /assets/img/bench-undervolt-graph-1280.webp 1280w, /assets/img/bench-undervolt-graph.webp 1568w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Rounds 1 and 2: stock, 900, 950, 950, then 950, 950, 900 mV and stock. The sixth run reaches the 575 W limit, although it was meant to be capped at 950 mV.</figcaption></figure>
+<h3 id="cap-check">The undervolt that was not there</h3>
+<p>A fourth setting, +150 MHz at 950 mV, is not in the table. In round 2 it scored as high as the best run of the night. But the recorded voltage reached 0.995 V and the power sat at the limit: the cap was not holding. In round 3 the voltage reached 0.975&nbsp;V. Only one of its three runs was what its name says.</p>
+<p>So check the <b>core voltage</b> under load in every run, before you trust its score.</p>
+<details><summary>All twelve runs</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="All twelve runs"><table class="compare">
+<thead><tr><th scope="col">Setting</th><th scope="col">Round</th><th scope="col">Score</th><th scope="col">FPS</th><th scope="col">GPU power</th><th scope="col">Core voltage</th><th scope="col">Counted</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stock</th><td>1</td><td>14,397</td><td>144.2</td><td>573 W</td><td>0.985 to 1.000 V</td><td>yes</td></tr>
+<tr><th scope="row">+100 MHz, 900 mV</th><td>1</td><td>13,352</td><td>133.7</td><td>441 W</td><td>0.890 to 0.900 V</td><td>yes</td></tr>
+<tr><th scope="row">+150 MHz, 950 mV</th><td>1</td><td>14,496</td><td>145.2</td><td>525 W</td><td>0.925 to 0.935 V</td><td>yes</td></tr>
+<tr><th scope="row">+225 MHz, 950 mV</th><td>1</td><td>14,657</td><td>146.8</td><td>527 W</td><td>0.925 to 0.935 V</td><td>yes</td></tr>
+<tr><th scope="row">+225 MHz, 950 mV</th><td>2</td><td>14,641</td><td>146.6</td><td>532 W</td><td>0.925 to 0.935 V</td><td>yes</td></tr>
+<tr><th scope="row">+150 MHz, 950 mV</th><td>2</td><td>14,707</td><td>147.3</td><td>576 W</td><td>0.975 to 0.995 V</td><td>no: voltage above the cap</td></tr>
+<tr><th scope="row">+100 MHz, 900 mV</th><td>2</td><td>13,701</td><td>137.2</td><td>459 W</td><td>0.890 to 0.920 V</td><td>yes</td></tr>
+<tr><th scope="row">Stock</th><td>2</td><td>14,440</td><td>144.6</td><td>575 W</td><td>0.980 to 1.000 V</td><td>yes</td></tr>
+<tr><th scope="row">+100 MHz, 900 mV</th><td>3</td><td>13,597</td><td>136.2</td><td>452 W</td><td>0.890 to 0.910 V</td><td>yes</td></tr>
+<tr><th scope="row">+225 MHz, 950 mV</th><td>3</td><td>14,707</td><td>147.3</td><td>531 W</td><td>0.925 to 0.935 V</td><td>yes</td></tr>
+<tr><th scope="row">Stock</th><td>3</td><td>14,431</td><td>144.5</td><td>573 W</td><td>0.985 to 1.000 V</td><td>yes</td></tr>
+<tr><th scope="row">+150 MHz, 950 mV</th><td>3</td><td>14,495</td><td>145.2</td><td>548 W</td><td>0.930 to 0.975 V</td><td>no: voltage above the cap</td></tr>
+</tbody></table></div></details>
+<h3 id="example-limits">How far it goes</h3>
+<ul>
+<li><b>One card, one test, one night.</b> The room temperature was not recorded.</li>
+<li><b>Not a stability test.</b> A short benchmark cannot show that a setting survives weeks of games.</li>
+<li><b>Only the 60-second scene counts here,</b> without the loading before it. The results of a session include loading, so their 1% low and stutters look much worse.</li>
+<li><b>Few sensor readings:</b> power and voltage come from five or six per run, one every 10 seconds. Frame rates come from every frame.</li>
+</ul>
+<p><a href="https://github.com/Berman510/wintelefluxana-infra/blob/master/docs/evidence/steel-nomad-2026-12-31.json">Every run and the rule behind the numbers</a> are public.</p>
 
 <h2 id="stability">Check stability afterwards</h2>
 <p>Finishing a benchmark does not prove an undervolt is stable. Play your usual games for some days, then look at the <b>GPU driver faults</b> and <b>Hardware errors</b> tiles for that range, or the red markers on the graphs. If there is one, go back to stock and test again, then follow <a href="/guide-gaming-crash.html">Investigate a gaming crash</a>. Optional <a href="/hardware-health.html#alerts">alerts</a> can tell you as it happens.</p>

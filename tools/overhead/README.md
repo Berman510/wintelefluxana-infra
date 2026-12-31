@@ -12,8 +12,8 @@ It writes a CSV with every sample, a JSON summary and a short Markdown report. T
 - **CPU:** 100% is the whole PC, all logical processors.
 - **Memory:** private working set is the fair number to add up. Plain working sets count shared pages more than once.
 - **I/O:** everything a process reads and writes, network and pipes included, so it is an upper bound for the disk.
-- **Groups:** `wtfa` (Telegraf, sensor collector, tray, PresentMon), `stack` (InfluxDB, Grafana) and `sensors` (HWiNFO, separate software that
-  many people run anyway). A group is added up per sample and then summarized.
+- **Groups:** `wtfa` (Telegraf, sensor collector, tray), `stack` (InfluxDB, Grafana), `sensors` (HWiNFO, separate software that
+  many people run anyway) and `capture` (PresentMon, whoever started it). A group is added up per sample and then summarized.
 - **Restarts and several copies** are handled: a process is its id plus its start time.
 - **Not counted:** programs that start and end between two samples, such as `nvidia-smi`, which Telegraf runs. The database's
   growth needs `-StoragePath` and read access to its folder.

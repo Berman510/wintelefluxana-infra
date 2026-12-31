@@ -13,11 +13,11 @@ State file for branch `refine/website-phase-2`. The first phase is in [redesign-
 | `/demo.html` | done | tests, Edge and Firefox interaction runs |
 | Overhead tool and test method | done | `tools/overhead/` |
 | About: why it was built | done | |
-| Undervolt case study | waiting for new Steel Nomad runs (stock and three undervolts, frame capture on) | see below |
-| Benchmark table picture on `/benchmarking.html` | replace with the new runs | it shows "no capture" in every exact column |
-| Passive overhead run | stopped early for the benchmarks; run it again | |
-| Fact-check and persona reviews | stopped for the benchmarks; start again | |
-| Independent reviews, Lighthouse, both browsers | in progress | |
+| Undervolt comparison | done: `/guide-gpu-undervolt.html#example`, three rounds, twelve runs | `docs/evidence/steel-nomad-2026-12-31.json`, `tests/test_undervolt_example.py` |
+| Benchmark table picture on `/benchmarking.html` | replaced with the new runs | |
+| Passive overhead run | running again since 02:49 on 31 December | |
+| Fact-check | done, findings 2 to 20 applied | tests, both browsers |
+| Persona and visual review, Lighthouse, both browsers | in progress | |
 
 ## Data found
 
@@ -35,13 +35,15 @@ State file for branch `refine/website-phase-2`. The first phase is in [redesign-
   the explanation" became a statement about what the readings show.
 - **New finding:** the memory clock ran at 1,775 MHz until 19:31:57 and at 1,750 MHz afterwards. The second failure came after that step. The cause of the step is unknown.
 
-## Missing for an undervolt case study
+## The undervolt comparison
 
-The claimed result (+250 MHz, flat at 950 mV, Steel Nomad 14,671) is in no file or recording found. Needed: at least three stock and three tuned
-runs of the same test, interleaved, with **frame capture on**; the 3DMark result files; the curve and offset written in the run notes; room temperature;
-the same driver; and some days of normal play without driver faults afterwards.
+- Counted: stock, +225 MHz at 950 mV and +100 MHz at 900 mV, three runs each.
+- Left out: +150 MHz at 950 mV, because the voltage went above the cap in two of its three runs, and two stress tests started by mistake.
+- The seven runs from 01:06 to 01:46 were the trial; they are not used.
+- Not shown: stability. It needs weeks of normal play without driver faults.
 
 ## Follow-ups
 
 - Effect on frame rates: not measured. Method in `tools/overhead/README.md`; it needs the owner at the PC.
-- `prepare.py` with a real 2.x diagnostics export: not tried.
+- `fetch.py` and `prepare.py` read 1.x sensor names only; a 2.x recording needs its own reader.
+- App: the PC name is stored in two spellings when it has a lowercase letter, so benchmarks go missing on the dashboard. Fix in the app repository, branch `fix/host-name-case`.
