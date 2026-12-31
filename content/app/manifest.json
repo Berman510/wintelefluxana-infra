@@ -2,14 +2,14 @@
     "schema":  1,
     "kind":  "wintelefluxana-website-content",
     "contentSchema":  1,
-    "appVersion":  "2.1.0",
-    "tag":  "v2.1.0",
-    "sourceCommit":  "429111400bf7599d1ac7ad92c6cbd02673b61079",
+    "appVersion":  "2.1.1",
+    "tag":  "v2.1.1",
+    "sourceCommit":  "946f292843728c97b5d3638b35b3e8f53d656b75",
     "contentRevision":  0,
     "archive":  {
-                    "name":  "website-content-2.1.0.zip",
-                    "sha256":  "d6bc634e3a5437c689773a4bab1ffde6d1a22020854f60cf270fe731e24115ca",
-                    "bytes":  4743727,
+                    "name":  "website-content-2.1.1.zip",
+                    "sha256":  "262f13397e54bb72df5c7ac324042d78f6ae239329cc700ad7d087903ea78ea3",
+                    "bytes":  4747058,
                     "root":  "website-content/"
                 },
     "files":  [
@@ -21,14 +21,14 @@
                   },
                   {
                       "path":  "README.md",
-                      "sha256":  "98c24c4e88eb716ac33d8f28168a7c142919f26419d1b660fb2e3847b0c37f8e",
-                      "bytes":  17164,
+                      "sha256":  "6809ea00728d6c7a1945fa1a77ef1ef30c399026a015c93ce3b34f3b1314c398",
+                      "bytes":  17261,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "content.json",
-                      "sha256":  "2cb8e0a0d8684ec11ea9c49604880f53c0e54619abd105a7cb223f624d2a2eec",
-                      "bytes":  80728,
+                      "sha256":  "08c79026df8321ed2f676c79ead66c1765ce75e27a974bf2268696fac81dfbda",
+                      "bytes":  81742,
                       "mediaType":  "application/json"
                   },
                   {
@@ -39,7 +39,7 @@
                   },
                   {
                       "path":  "derived.json",
-                      "sha256":  "fa9a48fe5c4f91e95b2ad3528821c49b3f19cb0df42337523dc6b4356385a3ce",
+                      "sha256":  "212b44635dd8f38f4ba34792d8cd02accfdf8ba8b13508e9972986360debaa2e",
                       "bytes":  2844,
                       "mediaType":  "application/json"
                   },
@@ -69,8 +69,8 @@
                   },
                   {
                       "path":  "docs/canvas-dashboard.md",
-                      "sha256":  "3fad6e2698f434235858914fb02fe0061d603421f3bed80b6d24b36ed739d125",
-                      "bytes":  14063,
+                      "sha256":  "be94d46a49a82acf57a772b5ca15d72c5371518e0971c4e354354678d2b578e0",
+                      "bytes":  15153,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -87,8 +87,8 @@
                   },
                   {
                       "path":  "docs/features.md",
-                      "sha256":  "2a7d59b4011dcb2053c1cb59251e9183e84cc95bcb14d468330a96e71ba6f6e4",
-                      "bytes":  46493,
+                      "sha256":  "e3ac10f221db2b621add40425b8bc9ed23cd078b9ca385c9a10a679f561c6962",
+                      "bytes":  46717,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -315,14 +315,14 @@
                   },
                   {
                       "path":  "docs/installation.md",
-                      "sha256":  "997547e8ae716987fea43ccdba194222b83484f610666af5917febeeec7cb2e2",
-                      "bytes":  86365,
+                      "sha256":  "d00606a7937848dda82e785a9e5b1ed3c065a8562072ba551a35433c3168a70a",
+                      "bytes":  86903,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/operations.md",
-                      "sha256":  "06a8b2d57462adba5decb255a7e15ce70679c3da072149b03a022dd74ad038a4",
-                      "bytes":  17602,
+                      "sha256":  "affe186abdac2f9d52cb4c3a11477b41e9526fb4b8a225121715ada18176cff8",
+                      "bytes":  17635,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -356,15 +356,21 @@
                       "mediaType":  "text/markdown"
                   },
                   {
+                      "path":  "docs/release-notes-2.1.1.md",
+                      "sha256":  "1c29191f963dd8dd65a2676b7632ecbebbca31063ed068aabc4329ce76d4dff3",
+                      "bytes":  1924,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
                       "path":  "docs/roadmap.md",
-                      "sha256":  "3caa24d08a5a9faa2941e586b245a207d207b2340b80ec5b20c560eebb9ab8e1",
-                      "bytes":  58242,
+                      "sha256":  "04d453de5fe0897c14c9c482432892d12512479374a047f1b70d6a029216dfe0",
+                      "bytes":  58416,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "docs/security.md",
-                      "sha256":  "6138352f008f32943b3b967354b9f26c9bb960dd2b24cbd292c237c66bc01620",
-                      "bytes":  35878,
+                      "sha256":  "73908c0937746365ab81fcd6952c795f2b0cbe1aca6b61cde12d85b3f389fa13",
+                      "bytes":  38701,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -375,8 +381,8 @@
                   },
                   {
                       "path":  "docs/tray.md",
-                      "sha256":  "3e8f139af1a3ffc9778439edf9aa9a48078c53482018bd2f3735f68dfe4f1a32",
-                      "bytes":  29500,
+                      "sha256":  "1c31dac7d152c42853f30d2b81993e3539755849875e92e4b09c296f443171d8",
+                      "bytes":  31224,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -711,7 +717,8 @@
                                                          "notes":  "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC, the paths and addresses are the defaults)."
                                                      },
                                            "owner":  {
-                                                         "status":  "pending"
+                                                         "status":  "approved",
+                                                         "date":  "2026-12-30"
                                                      }
                                        }
                         },
@@ -1078,8 +1085,8 @@
                         }
                     ],
     "documentation":  {
-                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.1.0/",
-                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/429111400bf7599d1ac7ad92c6cbd02673b61079"
+                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.1.1/",
+                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/946f292843728c97b5d3638b35b3e8f53d656b75"
                       },
     "compatibility":  {
                           "contentSchema":  1,

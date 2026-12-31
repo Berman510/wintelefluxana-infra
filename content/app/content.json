@@ -426,7 +426,7 @@
     {
       "id": "updates",
       "label": "Check for updates",
-      "what": "Checks GitHub for a newer release; never downloads or installs anything."
+      "what": "Says whether there is a newer release, and installs it when you choose Update (administrator)."
     },
     {
       "id": "settings",
@@ -540,12 +540,12 @@
     {
       "id": "canvas",
       "title": "Your PC as a picture",
-      "status": "optional",
+      "status": "available",
       "docs": "docs/canvas-dashboard.md",
-      "summary": "A Grafana dashboard that draws your motherboard, CPU, memory, drives, GPU and fans with live values. One status card names the most important problem. New, and made with a command after setup.",
+      "summary": "A Grafana dashboard that draws your motherboard, CPU, memory, drives, GPU and fans with live values. One status card names the most important problem. It opens first, and the full dashboard is one click away. Needs Grafana 11.6 or newer.",
       "source": {
         "file": "docs/canvas-dashboard.md",
-        "quote": "It is new and optional: setup does not make it, it replaces nothing, and it is not the default dashboard."
+        "quote": "Setup makes it for every PC with the 2.0 collector, and it is the dashboard that [opens first](#opening-first)."
       }
     },
     {
@@ -708,7 +708,21 @@
   "roadmap": {
     "recent": [
       {
-        "text": "**Your PC as a picture** (2.1.0): the optional Canvas overview draws your PC's parts with live values, and a status card names the most important problem ([how to make it](docs/canvas-dashboard.md#making-one)).",
+        "text": "**Update from the tray** (2.1.1): **Check for updates** shows the new version, and **Update** downloads, checks and installs it ([release notes](docs/release-notes-2.1.1.md)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**Check for updates opens a window**: it says that the latest release is installed, or shows the new version with a link to its release page, and **Update** downloads, checks and installs it."
+        }
+      },
+      {
+        "text": "**The Canvas overview opens first** (2.1.1): setup makes it, and the full dashboard is one click away ([more about it](docs/canvas-dashboard.md#opening-first)).",
+        "source": {
+          "file": "docs/roadmap.md",
+          "quote": "**The Canvas overview is made by setup and opens first** (Grafana 11.6 or newer; the full dashboard can open first instead)."
+        }
+      },
+      {
+        "text": "**Your PC as a picture** (2.1.0): the Canvas overview draws your PC's parts with live values, and a status card names the most important problem ([more about it](docs/canvas-dashboard.md)).",
         "source": {
           "file": "docs/roadmap.md",
           "quote": "the [Canvas overview](canvas-dashboard.md), an optional Grafana dashboard that draws the PC's own parts with live values and a status card that names the most important problem"
@@ -801,10 +815,10 @@
         }
       },
       {
-        "text": "**The Canvas overview made by setup** (planned for 2.x), after trying it on more PCs, small screens and older versions of Grafana.",
+        "text": "**The Canvas overview on more PCs** (planned for 2.x), small screens and kiosk displays.",
         "source": {
           "file": "docs/roadmap.md",
-          "quote": "**The Canvas overview on more PCs, and made by setup** (2.x)."
+          "quote": "**The Canvas overview on more PCs** (2.x)."
         }
       },
       {
@@ -1422,7 +1436,7 @@
     {
       "file": "docs/images/install-tour.png",
       "sha256": "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
-      "alt": "A tour with example data: the setup window asks where the data goes, where the sensor readings come from and which options you want, shows a summary and finishes; the tray menu shows that everything is healthy; then the optional Canvas overview of a PC, first healthy, then with warnings for hot parts, then critical because one pin of the GPU power connector carries 9.6 A",
+      "alt": "A tour with example data: the setup window asks where the data goes, where the sensor readings come from and which options you want, shows a summary and finishes; the tray menu shows that everything is healthy; then the Canvas overview of a PC, first healthy, then with warnings for hot parts, then critical because one pin of the GPU power connector carries 9.6 A",
       "provenance": {
         "kind": "test-data-dashboard",
         "description": "Animated PNG made from docs/images/setup-*.png, tray-menu.png and canvas-*.png, each scaled as a whole, with a caption above it."
@@ -1434,7 +1448,8 @@
           "notes": "Reviewed for host names, user names, paths, addresses, serial numbers, URLs and tokens (none private found; the PC name is EXAMPLE-PC, the paths and addresses are the defaults)."
         },
         "owner": {
-          "status": "pending"
+          "status": "approved",
+          "date": "2026-12-30"
         }
       }
     },
@@ -1831,6 +1846,10 @@
     {
       "path": "docs/installation.md",
       "title": "Installation"
+    },
+    {
+      "path": "docs/release-notes-2.1.1.md",
+      "title": "Release notes: 2.1.1"
     },
     {
       "path": "docs/release-notes-2.1.0.md",
