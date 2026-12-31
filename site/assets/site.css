@@ -223,7 +223,9 @@ code{font-family:var(--mono);font-size:.875em}
 .doc{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:clamp(2rem,5vw,5rem);padding-block:var(--space-5) var(--space-6);justify-content:space-between}
 .doc>.prose{grid-column:1;grid-row:1}
 .toc{grid-column:2;grid-row:1;align-self:start;position:sticky;top:calc(var(--header) + 24px);max-height:calc(100dvh - var(--header) - 48px);overflow-y:auto;font-size:var(--step--1)}
-.toc summary{font-weight:650;list-style:none;pointer-events:none;padding-bottom:.5rem}
+.toc summary{font-weight:650;list-style:none;padding-bottom:.5rem}
+/* Closed in the page, so nothing moves on phones. On wide screens the list always shows; the script opens it for older browsers. */
+@media(min-width:1021px){.toc details::details-content{content-visibility:visible;display:block;height:auto}.toc details[open] summary{pointer-events:none}}
 .toc summary::-webkit-details-marker{display:none}
 .toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
 .toc a{display:block;padding:.3rem 0 .3rem 1rem;color:var(--text-2);line-height:1.4;text-decoration:none;border-left:2px solid transparent;margin-left:-1px}
@@ -232,7 +234,7 @@ code{font-family:var(--mono);font-size:.875em}
   .doc{grid-template-columns:minmax(0,1fr);gap:var(--space-4);padding-top:var(--space-4)}
   .doc>.prose{grid-row:2}
   .toc{grid-column:1;position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raised)}
-  .toc summary{pointer-events:auto;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 1rem}
+  .toc summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 1rem}
   .toc summary::after{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
   .toc details[open] summary::after{transform:rotate(225deg)}
   .toc ul{margin:0 1rem 1rem}.toc a{padding-block:.55rem}

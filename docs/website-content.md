@@ -13,6 +13,12 @@ it into marked regions of the pages. Everything else is still written here and c
 below. There is no build step for the site itself: the rendered pages are committed, so every published
 revision is exact, reviewable static HTML.
 
+The parts every page shares (head, header, breadcrumbs, contents list, previous and next, footer) and `sitemap.xml` are written by
+[`tools/site-pages/pages.py`](../tools/site-pages/pages.py) into `<!-- wtfa:shared ... -->` regions. To add a page, list it there with its title
+and description, create the file, and run the script; `--check` runs in the tests. Text outside the regions is edited by hand.
+`tools/site-pages/images.py` makes the crops and smaller copies of the pictures, and `tools/site-pages/preview.py` serves the site
+locally with the production headers.
+
 ## Who owns what
 
 | Content | Owner | Where |
@@ -43,7 +49,7 @@ another release; it re-renders the regions, records the new hash and sets the ve
   HWiNFO: wherever a page offers it, it also says that it can give fewer sensors.
 - **1.x and 2.0 are told apart.** Overhead, memory and disk numbers were measured with 1.x and say so until the application
   records 2.0 ones. A picture of the 1.x dashboard or of the console questions says so in its caption. Commands name the source
-  (`-SensorSource`), because without it a new install gets the 1.x plugin.
+  (`-SensorSource`), so the reader sees which program supplies the readings.
 - **Third-party licensing stays visible.** HWiNFO64 is licensed separately by REALiX and never bundled; HWiNFO Free
   publishes shared memory for up to 12 hours per session, HWiNFO Pro without a limit. PawnIO is a separate, optional driver with its
   own license, installed only if the user agrees.
@@ -75,6 +81,16 @@ another release; it re-renders the regions, records the new hash and sets the ve
 | `features.html` | `docs/features.md`, `docs/sensor-choices.md`, `README.md`, `docs/benchmarks.md`, `docs/incidents.md`, `docs/annotations.md`, `docs/dashboard.md`, `docs/alerting.md`, `docs/operations.md`, `docs/tray.md`, `docs/installation.md`, `docs/security.md` |
 | `how-it-works.html` | `README.md`, `docs/operations.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/performance.md`, `docs/alerting.md`, `docs/benchmarks.md`, `src/dependencies.json`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/setup-influxdb.ps1`, `src/scripts/New-TelegrafConfig.ps1`, `src/scripts/EventLog.psm1`, `src/scripts/Watch-ConfigChanges.ps1`, `src/scripts/pcie_health.star`, `src/scripts/CollectorInstall.psm1`, `src/scripts/Install-LocalStack.ps1`, `docs/data-model.md` |
 | `get-started.html` | `docs/release-notes-2.0.0.md` (upgrade from 1.x, going back), `src/app/Wtf.Wizard/*` (setup and settings windows: page order, titles and labels), `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (console questions and their screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
+| `configuration.html` | `docs/tray.md`, `docs/installation.md`, `docs/sensor-choices.md`, `docs/security.md`, `docs/operations.md`, `docs/performance.md`, `docs/canvas-dashboard.md`, `src/app/Wtf.Wizard/*`, `src/install.ps1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Start-Tray.ps1` |
+| `download.html` | `README.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/release-notes-*.md`, `src/get.ps1` |
+| `hardware-health.html` | `docs/alerting.md`, `docs/dashboard.md`, `docs/canvas-dashboard.md`, `src/scripts/New-GrafanaAlerts.ps1` |
+| `guides.html` | `docs/benchmarks.md`, `docs/incidents.md` |
+| `guide-gaming-crash.html` | `docs/incidents.md`, `docs/dashboard.md`, `docs/tray.md`, `src/scripts/Get-IncidentReport.ps1` |
+| `guide-gpu-undervolt.html` | `docs/benchmarks.md`, `docs/annotations.md`, `src/scripts/Compare-Benchmark.ps1`, `src/scripts/Benchmark.psm1` |
+| `guide-bottleneck.html` | `docs/dashboard.md`, `src/scripts/New-SensorDashboard.ps1` |
+| `guide-cooling.html` | `docs/dashboard.md`, `docs/benchmarks.md`, `docs/annotations.md` |
+| `comparison.html` | `docs/features.md`, `docs/performance.md` (and the other tools' own pages, linked in the text: check them once a year) |
+| `about.html` | `README.md`, `LICENSE`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*` |
 | `dashboards.html` | `docs/dashboard.md`, `docs/canvas-dashboard.md`, `src/scripts/New-CanvasDashboard.ps1`, `docs/screenshots.md`, `docs/customization.md`, `docs/alerting.md`, `docs/annotations.md`, `docs/sensor-choices.md`, `src/scripts/New-SensorDashboard.ps1`, `src/scripts/New-Dashboard.ps1`, `src/scripts/DashboardKit.psm1`, `src/scripts/New-CaseDisplayDashboard.ps1`, `src/scripts/Register-CaseDisplay.ps1`, `src/scripts/New-GrafanaAlerts.ps1` |
 | `benchmarking.html` | `docs/benchmarks.md`, `docs/performance.md`, `docs/annotations.md`, `docs/tray.md`, `src/scripts/Start-Benchmark.ps1`, `src/scripts/Stop-Benchmark.ps1`, `src/scripts/Compare-Benchmark.ps1`, `src/scripts/Benchmark.psm1`, `src/scripts/FrameCapture.psm1` |
 | `faq.html` | `README.md`, `docs/release-notes-2.0.0.md`, `docs/installation.md` (HWiNFO Free or Pro, the collector and its sources, local install), `docs/operations.md` (supported setups, verification, known limitations), `docs/security.md` (network, privacy), `docs/tray.md` (updates, diagnostics export), `docs/performance.md`, `docs/benchmarks.md`, `docs/roadmap.md` |
@@ -86,6 +102,13 @@ another release; it re-renders the regions, records the new hash and sets the ve
 
 Links into the application docs point at `blob/master/...`. A link's `#anchor` must exist in `master`'s
 version of the file (GitHub lowercases the heading, turns spaces into hyphens and drops other punctuation).
+
+## The installer link
+
+The Windows installer's file name contains its version, so `download.html` links to one exact release. The content sync updates the
+link, but visitors get it only when the site is published again; until then "Newest release on GitHub" next to the button leads to the new one.
+Publish soon after every release, at once after a security fix. When the application attaches `wintelefluxana.msi` and
+`wintelefluxana.msi.sha256` to its releases, link to `releases/latest/download/` instead and this step goes away.
 
 ## When the application publishes a release
 
@@ -108,7 +131,7 @@ Without one, update by hand:
 
 1. Read the release notes and diff the docs: `git -C <app checkout> diff vOLD vNEW --stat -- README.md docs src/VERSION`.
 2. For each changed application file, update the pages that depend on it (table above). Typical triggers:
-   - a new or renamed installer parameter, script, tray menu item or default: `get-started.html`, `how-it-works.html`;
+   - a new or renamed installer parameter, script, tray menu item or default: `get-started.html`, `configuration.html`, `how-it-works.html`;
    - a new dashboard row or screenshot: `dashboards.html` and, if it is the Overview row, `index.html`;
    - benchmark or incident report changes: `benchmarking.html`, `investigating-failures.html`;
    - a changed setup question or default: new pictures of the setup window, or of the console questions (`tools/wizard-capture/`), and update `get-started.html`;
@@ -116,7 +139,7 @@ Without one, update by hand:
    - a changed roadmap: `roadmap.html`;
    - a feature becoming available (for example the PCIe recovery classification in 2.0): every page that says it is planned
      (`git grep -n -i planned site/`), and the requirements on `index.html` and `get-started.html`.
-3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, check it for identifying
+3. New screenshots: copy the PNG from `docs/images/`, create the WebP copy, run `tools/site-pages/images.py` and `pages.py`, check it for identifying
    information, and use explicit `width`/`height` (see the existing `figure.shot` markup).
 4. Update `content/app/content.json` and run `python3 tools/site-sync/site_sync.py render --version X.Y.Z`;
    it also sets the version markers. Only bump the version once every page is checked against that release.
@@ -125,6 +148,6 @@ Without one, update by hand:
 
 ## Social card
 
-`site/assets/social-card.png` (1200 × 630) shows the logo, the tagline and the real Overview screenshot. It was
-rendered from a local HTML composition with a headless browser; regenerate it the same way if the branding or
-the Overview screenshot changes. Every page's `og:image` points at it.
+`site/assets/social-card.png` (1200 × 630) shows the logo, the tagline and the Canvas overview with example data. It is
+a screenshot of `tools/site-pages/social-card.html` at 1200 × 630; take it again if the branding or the Canvas
+overview changes, and update its entry in `security/reviewed-images.json`. Every page's `og:image` points at it.

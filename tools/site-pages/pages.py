@@ -193,7 +193,7 @@ def toc(page: str, text: str) -> str:
         items.append(f'<li><a href="#{m.group(1)}">{label}</a></li>')
     if len(items) < 2:
         raise PageError(f"{page}: a contents region needs at least two h2 headings with an id")
-    return ('<nav class="toc" aria-label="On this page">\n<details open><summary>On this page</summary>\n<ul>\n'
+    return ('<nav class="toc" aria-label="On this page">\n<details><summary>On this page</summary>\n<ul>\n'
             + "\n".join(items) + "\n</ul></details>\n</nav>\n")
 
 

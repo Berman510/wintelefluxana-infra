@@ -173,6 +173,14 @@ class SiteWideChecksTests(unittest.TestCase):
         (self.site / "assets/img/gaming-800.webp").unlink()
         self.assertRejected("missing local asset /assets/img/gaming-800.webp")
 
+    def test_image_dimensions_must_match_the_file(self):
+        self.edit("index.html", 'dashboard-overview.webp" width="1584"', 'dashboard-overview.webp" width="1600"')
+        self.assertRejected("dashboard-overview.webp is 1584x762 pixels, but the page says 1600x762")
+
+    def test_image_size_agrees_with_every_published_format(self):
+        sizes = {p.name: check_site.image_size(p) for p in sorted((ROOT / "site/assets").rglob("*")) if p.suffix in (".png", ".webp")}
+        self.assertTrue(all(sizes.values()), sizes)
+
     def test_external_srcset_rejected(self):
         self.edit("index.html", 'srcset="/assets/img/gaming-800.webp', 'srcset="https://example.com/a.webp')
         self.assertRejected("external subresource https://example.com/a.webp")

@@ -38,6 +38,7 @@ class Page(HTMLParser):
         self.meta: dict[str, str] = {}
         self.headings: list[int] = []
         self.imgs: list[dict] = []
+        self.sized: list[tuple[str, str, str]] = []
         self.a11y: list[str] = []
         self.region_labels: set[str] = set()
         self.release: list[str] = []
@@ -65,6 +66,8 @@ class Page(HTMLParser):
             self.headings.append(int(tag[1]))
         if tag == "img":
             self.imgs.append(a)
+        if tag in ("img", "source") and a.get("width") and a.get("height"):
+            self.sized.append((a.get("src") or (a.get("srcset") or " ").split()[0], a["width"], a["height"]))
         if tag == "pre" and a.get("tabindex") != "0":
             self.a11y.append("<pre> without tabindex=\"0\" (scrollable code must be keyboard-focusable)")
         if tag == "div" and "table-wrap" in (a.get("class") or "").split():
@@ -124,6 +127,23 @@ class Page(HTMLParser):
     _release_next = False
 
 
+def image_size(path: Path) -> tuple[int, int] | None:
+    """Pixel size of a PNG or WebP file, from its header; None for other formats."""
+    data = path.read_bytes()[:40]
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        kind = data[12:16]
+        if kind == b"VP8 ":
+            return int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+        if kind == b"VP8L":
+            bits = int.from_bytes(data[21:25], "little")
+            return (bits & 0x3FFF) + 1, (bits >> 14 & 0x3FFF) + 1
+        if kind == b"VP8X":
+            return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1
+    return None
+
+
 def check_html(path: Path, root: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     p = Page()
@@ -162,6 +182,11 @@ def check_html(path: Path, root: Path) -> list[str]:
             errors.append(f"{path.name}: <img src={img.get('src')}> without alt text")
         if not (img.get("width") and img.get("height")):
             errors.append(f"{path.name}: <img src={img.get('src')}> without width and height (layout shift)")
+    for link, width, height in p.sized:
+        file = root / unquote(urlsplit(link).path).lstrip("/")
+        size = image_size(file) if link.startswith("/") and file.is_file() else None
+        if size and (width, height) != tuple(map(str, size)):
+            errors.append(f"{path.name}: {link} is {size[0]}x{size[1]} pixels, but the page says {width}x{height}")
     errors += [f"{path.name}: {e}" for e in sorted(set(p.a11y))]
     PAGES[path.name] = p
     return errors
