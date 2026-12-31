@@ -1,22 +1,110 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboards · WTFA</title>
-<meta name="description" content="The provisioned WTFA Grafana dashboards: rows, markers, collector health, case display and kiosk mode, keeping your edits, customization and alerting.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/dashboards.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Dashboards · WTFA"><meta property="og:description" content="The provisioned WTFA Grafana dashboards: rows, markers, collector health, case display and kiosk mode, keeping your edits, customization and alerting."><meta property="og:url" content="https://wtfa.bermanoc.net/dashboards.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboards: the Canvas overview and every row | WTFA</title>
+<meta name="description" content="The Canvas overview, the full dashboard row by row and the case display: what each one shows and how to read it.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/dashboards.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Dashboards: the Canvas overview and every row">
+<meta property="og:description" content="The Canvas overview, the full dashboard row by row and the case display: what each one shows and how to read it.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/dashboards.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html" aria-current="page">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group here" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html" aria-current="page">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Dashboards</p><p class="kicker">WHAT IT LOOKS LIKE</p><h1>Grafana dashboards built from your hardware.</h1><p class="lede">WTFA generates its Grafana dashboards from the sensors your PC actually exposes. Every panel has a reading behind it, and time the PC was off, asleep or paused is shaded with its reason.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#overview">The main dashboard</a><a href="#canvas">Your PC as a picture</a><a href="#generated">Built from your sensors</a><a href="#choose">Choosing panels</a><a href="#from-1x">1.x and 2.0 dashboards</a><a href="#controls">Time range and variables</a><a href="#markers">Markers on the timeline</a><a href="#rows">Row by row</a><a href="#collector-health">Collector health</a><a href="#gaming-gpu">Gaming and GPU</a><a href="#pcie">PCIe link health</a><a href="#multiple-pcs">Several PCs</a><a href="#case-display">Case display and kiosk</a><a href="#your-edits">Keeping your edits</a><a href="#customize">Customizing</a><a href="#alerting">Alerting</a></aside><article class="prose">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Product</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Dashboards</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Grafana dashboards built from your hardware.</h1><p class="lede">WTFA generates its Grafana dashboards from the sensors your PC actually exposes. Every panel has a reading behind it, and time the PC was off, asleep or paused is shaded with its reason.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details open><summary>On this page</summary>
+<ul>
+<li><a href="#overview">The main dashboard</a></li>
+<li><a href="#canvas">Your PC as a picture</a></li>
+<li><a href="#generated">Built from your sensors</a></li>
+<li><a href="#choose">Choosing panels</a></li>
+<li><a href="#from-1x">1.x and 2.0 dashboards</a></li>
+<li><a href="#controls">Time range and variables</a></li>
+<li><a href="#markers">Markers on the timeline</a></li>
+<li><a href="#rows">Row by row</a></li>
+<li><a href="#collector-health">Collector health</a></li>
+<li><a href="#gaming-gpu">Gaming and GPU</a></li>
+<li><a href="#pcie">PCIe link health</a></li>
+<li><a href="#multiple-pcs">Several PCs</a></li>
+<li><a href="#case-display">Case display and kiosk</a></li>
+<li><a href="#your-edits">Keeping your edits</a></li>
+<li><a href="#customize">Customizing</a></li>
+<li><a href="#alerting">Alerting</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
 <h2 id="overview">The main dashboard</h2>
 <p>The main dashboard is called <b>PC Health &amp; Performance</b>. It is for everyday monitoring and for working out, afterwards, <a href="/investigating-failures.html#walkthrough">what happened</a>. Every panel has an <b>(i)</b> tooltip that says how to read it and what "bad" looks like.</p>
-<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Overview row over ten minutes with a game: no driver faults, hardware errors or crashes, and no time spent limited or throttling. <span class="full">Select the image for full resolution (1584 × 762 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/dashboard-overview-800.webp 800w, /assets/img/dashboard-overview-1280.webp 1280w, /assets/img/dashboard-overview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Overview row over ten minutes with a game: no driver faults, hardware errors or crashes, and no time spent limited or throttling.</figcaption></figure>
 <p>The <b>Overview</b> row answers the first question: did anything go wrong in this range? It shows:</p>
 <ul>
 <li>game FPS and 1% low (sampled) for the game played longest in the range;</li>
@@ -28,24 +116,24 @@
 <p>The pictures on this page show the dashboard of WTFA 1.x. The 2.0 dashboard has the same rows and look, with the <a href="#from-1x">differences listed below</a>.</p>
 <p>The first row, <b>Legend &amp; help</b>, is collapsed. Click it to open a short explanation of the markers and how to use the dashboard, with links to the guides.</p>
 
-<h2 id="canvas">Your PC as a picture: the Canvas overview</h2>
+<h2 id="canvas" data-toc="Your PC as a picture">Your PC as a picture: the Canvas overview</h2>
 <p>This Grafana dashboard opens first, and the main dashboard is one click away. It draws the parts your PC has: motherboard, CPU, memory, drives, GPU, fans, power supply and, if you have one, the WireView connector. Each part shows live values and its state. Select a part to open its rows in the main dashboard, with the same time range.</p>
-<figure class="shot"><a href="/assets/img/canvas-healthy.png"><img width="1920" height="1056" src="/assets/img/canvas-healthy.webp" alt="Canvas overview of a made-up PC, everything healthy: the motherboard with CPU, memory, drive and GPU, fans, power supply and WireView connector drawn as a picture with live values, and a status card that says Healthy, all checked parts are within their limits" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Everything within its limits. The three pictures show a made-up PC with example data. <span class="full">Select the image for full resolution (1920 × 1056 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/canvas-healthy.png"><img width="1920" height="1056" src="/assets/img/canvas-healthy.webp" alt="Canvas overview of a made-up PC, everything healthy: the motherboard with CPU, memory, drive and GPU, fans, power supply and WireView connector drawn as a picture with live values, and a status card that says Healthy, all checked parts are within their limits" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/canvas-healthy-800.webp 800w, /assets/img/canvas-healthy-1280.webp 1280w, /assets/img/canvas-healthy.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Everything within its limits. The three pictures show a made-up PC with example data.</figcaption></figure>
 <p>The <b>System status</b> card answers one question first: is the PC all right? If not, it names the most important problem, with the sensor and its value, and says how many more there are.</p>
-<figure class="shot"><a href="/assets/img/canvas-warning.png"><img width="1920" height="1056" src="/assets/img/canvas-warning.webp" alt="The same Canvas overview with warnings: CPU at 88 degrees, GPU memory at 93 degrees, warm memory modules and a warm drive have orange frames, and the status card names the GPU memory temperature and 21 more" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Warnings: the hot parts have orange frames. <span class="full">Select the image for full resolution (1920 × 1056 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/canvas-critical.png"><img width="1920" height="1056" src="/assets/img/canvas-critical.webp" alt="The same Canvas overview in a critical state: pin 3 of the GPU power connector carries 9.6 A and is red, the GPU has a warning at 82 degrees, and the status card names the pin" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Critical: one pin of the GPU power connector carries 9.6 A. <span class="full">Select the image for full resolution (1920 × 1056 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/canvas-warning.png"><img width="1920" height="1056" src="/assets/img/canvas-warning.webp" alt="The same Canvas overview with warnings: CPU at 88 degrees, GPU memory at 93 degrees, warm memory modules and a warm drive have orange frames, and the status card names the GPU memory temperature and 21 more" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/canvas-warning-800.webp 800w, /assets/img/canvas-warning-1280.webp 1280w, /assets/img/canvas-warning.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Warnings: the hot parts have orange frames.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/canvas-critical.png"><img width="1920" height="1056" src="/assets/img/canvas-critical.webp" alt="The same Canvas overview in a critical state: pin 3 of the GPU power connector carries 9.6 A and is red, the GPU has a warning at 82 degrees, and the status card names the pin" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/canvas-critical-800.webp 800w, /assets/img/canvas-critical-1280.webp 1280w, /assets/img/canvas-critical.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Critical: one pin of the GPU power connector carries 9.6 A.</figcaption></figure>
 <p>A sensor that stops answering is not counted as healthy: the part says <b>Incomplete</b> or <b>No data</b>, and the status <b>Partly unknown</b>.</p>
 <p>Setup makes it on every install and upgrade, and <b>Rescan hardware...</b> in the tray redraws it after a change of hardware. It opens from the tray, and as the home page of a Grafana that setup installed. With your own Grafana, setup leaves the home page alone: choose the overview there, in Grafana's preferences (<b>Home Dashboard</b>).</p>
 <p><b>To open the main dashboard first instead:</b> the tray's <b>Settings...</b>, tab <b>Dashboard</b>. The overview needs Grafana 11.6 or newer; with an older one, the main dashboard opens first. It was tried with one real PC and 36 made-up ones. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/canvas-dashboard.md">What everything on it means</a>.</p>
 
-<h2 id="generated">Built from the sensors your PC exposes</h2>
+<h2 id="generated" data-toc="Built from your sensors">Built from the sensors your PC exposes</h2>
 <p>The sensor readings come from one source per PC: HWiNFO64, the default, or LibreHardwareMonitor on a PC without HWiNFO, which can give fewer sensors and so fewer panels (<a href="/features.html#sources">the two sources</a>). The installer lets the collector scan the sensors and records them in a hardware profile (<code>output\hardware-profile.json</code>). The dashboard generator keeps a panel only if the profile has the readings it needs. A PC without a WireView gets no WireView row, and a row whose panels all lack readings disappears.</p>
 <p>After a hardware change, such as a new GPU, a WireView or a fan controller, use <b>Rescan hardware...</b> in the tray icon's menu, or run <code>.\rescan-hardware.ps1</code> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>. The sensors are scanned again, the devices that came or went are listed, and this PC's dashboards are rebuilt. No flag is needed for any device.</p>
 <p>One change needs <code>.\install.ps1 -Upgrade</code> instead: an NVIDIA GPU arriving or leaving. The rescan says so when it happens.</p>
 
-<h2 id="choose">Choosing what it shows</h2>
+<h2 id="choose" data-toc="Choosing panels">Choosing what it shows</h2>
 <p>The <b>Dashboard</b> tab of the settings window (tray menu, <b>Settings...</b>) lists the panels by row and the sensors by device, with a box for each:</p>
-<figure class="shot"><a href="/assets/img/settings-dashboard.png"><img width="962" height="1007" src="/assets/img/settings-dashboard.webp" alt="The settings window&#39;s Dashboard tab: the dashboard&#39;s rows and panels with a checkbox each; 98 of 98 are shown" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Dashboard tab: every row and panel of this PC's dashboard. <span class="full">Select the image for full resolution (962 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/settings-dashboard.png"><img width="962" height="1007" src="/assets/img/settings-dashboard.webp" alt="The settings window&#39;s Dashboard tab: the dashboard&#39;s rows and panels with a checkbox each; 98 of 98 are shown" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/settings-dashboard-800.webp 800w, /assets/img/settings-dashboard.webp 962w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Dashboard tab: every row and panel of this PC's dashboard.</figcaption></figure>
 <ul>
 <li><b>A hidden panel</b> is gone, and so is a row without panels. Its sensors stay in the other panels they are in.</li>
 <li><b>A hidden sensor</b> is in no panel, legend or list.</li>
@@ -53,7 +141,7 @@
 </ul>
 <p>This needs the 2.0 collector. When the installer does not send dashboards to your Grafana, import the changed <code>dashboard.json</code> yourself. The case display ignores what is hidden here. From scripts: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#choosing-sensors-and-panels">choosing sensors and panels</a>.</p>
 
-<h2 id="from-1x">The 1.x and the 2.0 dashboard</h2>
+<h2 id="from-1x" data-toc="1.x and 2.0 dashboards">The 1.x and the 2.0 dashboard</h2>
 <p>A PC with the 2.0 collector gets a dashboard of its own, <b>PC Health &amp; Performance</b>. After an <a href="/get-started.html#upgrade">upgrade from 1.x</a> the old dashboard stays next to it. It keeps everything up to the upgrade and gets no new readings; the 2.0 dashboard starts at the upgrade. Graphs do not join the two. The <b>1.x history</b> menu at the top of the 2.0 dashboard opens the old one.</p>
 <p>What differs in 2.0:</p>
 <ul>
@@ -86,7 +174,7 @@
 .\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
 <p>Details: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">change tracking and annotations</a>.</p>
 <p>A real example, an unexpected shutdown on the author's PC on 10 December 2026:</p>
-<figure class="shot"><a href="/assets/img/live-markers-off.png"><img width="1600" height="324" src="/assets/img/live-markers-off.webp" alt="GPU temperature and power panels from 17:40 to 19:20 with a shaded region from about 18:04 to 18:52, bounded by dashed lines, where the PC was off after an unexpected shutdown." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The shaded band is the time the PC was off after an unexpected shutdown, from the last reading to the restart. In this picture, from WTFA 1.12.1, the lines are drawn straight across the gap; since 1.12.3 they break where nothing was collected. <span class="full">Select the image for full resolution (1600 × 324 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/live-markers-off.png"><img width="1600" height="324" src="/assets/img/live-markers-off.webp" alt="GPU temperature and power panels from 17:40 to 19:20 with a shaded region from about 18:04 to 18:52, bounded by dashed lines, where the PC was off after an unexpected shutdown." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-markers-off-800.webp 800w, /assets/img/live-markers-off-1280.webp 1280w, /assets/img/live-markers-off.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The shaded band is the time the PC was off after an unexpected shutdown, from the last reading to the restart. In this picture, from WTFA 1.12.1, the lines are drawn straight across the gap; since 1.12.3 they break where nothing was collected.</figcaption></figure>
 
 <h2 id="rows">Row by row</h2>
 <p>Below the Overview, each row covers one part of the PC. Rows for hardware your PC does not have are left out.</p>
@@ -107,15 +195,15 @@
 
 <h3 id="real-session">From a real gaming session</h3>
 <p>Ten minutes with Overwatch on the author's PC (01:03 to 01:13, 29 December 2026), in the 2.0 dashboard, unedited. The steps in the graphs are the change between the game's menus and playing, not faults: nothing throttled and no fault flag was set. The purple region is a benchmark.</p>
-<figure class="shot"><a href="/assets/img/cpu.png"><img width="1584" height="952" src="/assets/img/cpu.webp" alt="CPU row over the same ten minutes: package temperature up to 64 degrees, power up to 92 W, headroom to the PPT, TDC and EDC limits, total usage against the busiest thread, effective clocks, no throttling" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>CPU: temperatures, power, headroom to the limits, total versus busiest thread, clocks and throttling. <span class="full">Select the image for full resolution (1584 × 952 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/wireview.png"><img width="1584" height="914" src="/assets/img/wireview.webp" alt="GPU power connector row from a Thermal Grizzly WireView Pro II: per-pin currents up to 5.4 A, connector power up to 374 W, pin current imbalance up to 1.02 A, connector temperatures up to 36 degrees, pin voltages around 12.1 V, no fault flags" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>GPU power connector (WireView Pro II): per-pin current and power, imbalance, temperatures, voltages and fault flags. <span class="full">Select the image for full resolution (1584 × 914 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/memory.png"><img width="1584" height="800" src="/assets/img/memory.webp" alt="System memory and DRAM row: RAM up to 80% used while the game runs, commit charge up to 56% of the limit, DIMM temperatures around 36 degrees, DIMM voltages, no PMIC fault flags, and the memory clock and timing tiles" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>System memory &amp; DRAM: commit charge stayed far below the limit, so memory was not under pressure. <span class="full">Select the image for full resolution (1584 × 800 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/cooling.png"><img width="1584" height="952" src="/assets/img/cooling.webp" alt="Power delivery, motherboard and cooling row: 12 V, 5 V and 3.3 V rails, CPU and memory-controller voltages, motherboard temperatures, fan and pump speeds in rpm and fan duty" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Power delivery, motherboard &amp; cooling: voltage rails, board temperatures, fans and pumps. <span class="full">Select the image for full resolution (1584 × 952 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/other-sensors.png"><img width="1584" height="960" src="/assets/img/other-sensors.webp" alt="The row All other sensors, by part and unit, opened: graphs for CPU temperatures, power, voltages, currents, clocks, and load and levels" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>All other sensors: every reading without a panel of its own, by part and unit (the first graphs of the row). <span class="full">Select the image for full resolution (1584 × 960 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/cpu.png"><img width="1584" height="952" src="/assets/img/cpu.webp" alt="CPU row over the same ten minutes: package temperature up to 64 degrees, power up to 92 W, headroom to the PPT, TDC and EDC limits, total usage against the busiest thread, effective clocks, no throttling" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/cpu-800.webp 800w, /assets/img/cpu-1280.webp 1280w, /assets/img/cpu.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>CPU: temperatures, power, headroom to the limits, total versus busiest thread, clocks and throttling.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/wireview.png"><img width="1584" height="914" src="/assets/img/wireview.webp" alt="GPU power connector row from a Thermal Grizzly WireView Pro II: per-pin currents up to 5.4 A, connector power up to 374 W, pin current imbalance up to 1.02 A, connector temperatures up to 36 degrees, pin voltages around 12.1 V, no fault flags" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/wireview-800.webp 800w, /assets/img/wireview-1280.webp 1280w, /assets/img/wireview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>GPU power connector (WireView Pro II): per-pin current and power, imbalance, temperatures, voltages and fault flags.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/memory.png"><img width="1584" height="800" src="/assets/img/memory.webp" alt="System memory and DRAM row: RAM up to 80% used while the game runs, commit charge up to 56% of the limit, DIMM temperatures around 36 degrees, DIMM voltages, no PMIC fault flags, and the memory clock and timing tiles" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/memory-800.webp 800w, /assets/img/memory-1280.webp 1280w, /assets/img/memory.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>System memory &amp; DRAM: commit charge stayed far below the limit, so memory was not under pressure.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/cooling.png"><img width="1584" height="952" src="/assets/img/cooling.webp" alt="Power delivery, motherboard and cooling row: 12 V, 5 V and 3.3 V rails, CPU and memory-controller voltages, motherboard temperatures, fan and pump speeds in rpm and fan duty" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/cooling-800.webp 800w, /assets/img/cooling-1280.webp 1280w, /assets/img/cooling.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Power delivery, motherboard &amp; cooling: voltage rails, board temperatures, fans and pumps.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/other-sensors.png"><img width="1584" height="960" src="/assets/img/other-sensors.webp" alt="The row All other sensors, by part and unit, opened: graphs for CPU temperatures, power, voltages, currents, clocks, and load and levels" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/other-sensors-800.webp 800w, /assets/img/other-sensors-1280.webp 1280w, /assets/img/other-sensors.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>All other sensors: every reading without a panel of its own, by part and unit (the first graphs of the row).</figcaption></figure>
 
-<h2 id="collector-health">Collector health: can you trust what you see?</h2>
+<h2 id="collector-health" data-toc="Collector health">Collector health: can you trust what you see?</h2>
 <p>An empty panel can mean "nothing happened" or "no data was collected". The <b>Collector &amp; pipeline health</b> row tells them apart. How long an outage the buffer covers is on <a href="/how-it-works.html#buffering">How it works</a>.</p>
-<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" loading="lazy" decoding="async" alt="Collector and pipeline health row across a 3-minute InfluxDB outage: write errors appear, the output buffer fill rises to about 60 percent and drains in one burst, Written per second spikes once, and the HWiNFO sample bars show no gap"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>InfluxDB stopped for 3 minutes: the failed attempts show as write errors and the buffer fills to about 60%. Once InfluxDB was back, Telegraf wrote the buffer in one burst; the HWiNFO samples have no gap. <span class="full">Select the image for full resolution (1600 × 495 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" loading="lazy" decoding="async" alt="Collector and pipeline health row across a 3-minute InfluxDB outage: write errors appear, the output buffer fill rises to about 60 percent and drains in one burst, Written per second spikes once, and the HWiNFO sample bars show no gap" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/collector-health-800.webp 800w, /assets/img/collector-health-1280.webp 1280w, /assets/img/collector-health.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>InfluxDB stopped for 3 minutes: the failed attempts show as write errors and the buffer fills to about 60%. Once InfluxDB was back, Telegraf wrote the buffer in one burst; the HWiNFO samples have no gap.</figcaption></figure>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Collector health: can you trust what you see? (table)"><table><thead><tr><th>Panel</th><th>Healthy</th><th>What else it can say</th></tr></thead><tbody>
 <tr><td><b>Pipeline status (last 3 min)</b></td><td>OK for each source</td><td><b>NO RECENT DATA</b>: Telegraf fresh and the sensors stale means the sensor source gave no values, such as HWiNFO closed or its shared memory expired; everything stale means Telegraf, the PC or the network is down.</td></tr>
 <tr><td><b>Telemetry coverage (range)</b></td><td>~100%</td><td>Below 100% means gaps: PC off or asleep, collector stopped, or an outage longer than the buffer.</td></tr>
@@ -125,12 +213,12 @@
 <div class="callout warn"><b>HWINFO FREE</b> HWiNFO Free's shared memory support ends after up to 12 hours. The sensors then go stale while Telegraf and the Windows counters stay fresh. That is expected, not a fault. HWiNFO Pro and LibreHardwareMonitor have no such limit: see <a href="/get-started.html#hwinfo">HWiNFO setup</a>.</div>
 
 <h2 id="gaming-gpu">Gaming and GPU</h2>
-<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Gaming row: the games in the range, FPS, frame time and CPU vs GPU bound per game. <span class="full">Select the image for full resolution (1584 × 914 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gaming-800.webp 800w, /assets/img/gaming-1280.webp 1280w, /assets/img/gaming.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Gaming row: the games in the range, FPS, frame time and CPU vs GPU bound per game.</figcaption></figure>
 <p>Game data comes from HWiNFO's PresentMon support, or with LibreHardwareMonitor from Intel's PresentMon, which the collector runs. Each value covers a recent window of its own, and the dashboard averages those samples. So "1% low (sampled)" is an approximation, not the true 1% low of the range. Exact values need every frame: use a <a href="/benchmarking.html#sampled-or-exact">benchmark session</a> with a PresentMon capture.</p>
-<figure class="shot"><a href="/assets/img/gpu-row.png"><img width="1584" height="1218" src="/assets/img/gpu-row.webp" alt="GPU row over the same ten minutes: temperatures up to 70 degrees at the memory junction, power up to 381 W against the 575 W limit, clocks and core voltage, utilization, VRAM in use against the card&#39;s total, VRAM module temperatures and the limit reasons" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The GPU row: temperatures, power against the limit, clocks and voltage, utilization, VRAM in use, VRAM module temperatures and limit reasons. <span class="full">Select the image for full resolution (1584 × 1218 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/gpu-row.png"><img width="1584" height="1218" src="/assets/img/gpu-row.webp" alt="GPU row over the same ten minutes: temperatures up to 70 degrees at the memory junction, power up to 381 W against the 575 W limit, clocks and core voltage, utilization, VRAM in use against the card&#39;s total, VRAM module temperatures and the limit reasons" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gpu-row-800.webp 800w, /assets/img/gpu-row-1280.webp 1280w, /assets/img/gpu-row.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The GPU row: temperatures, power against the limit, clocks and voltage, utilization, VRAM in use, VRAM module temperatures and limit reasons.</figcaption></figure>
 
 <h2 id="pcie">PCIe link health</h2>
-<figure class="shot"><a href="/assets/img/pcie-health.png"><img width="1400" height="1030" src="/assets/img/pcie-health.webp" loading="lazy" decoding="async" alt="PCIe link health panel: link speed dropping at idle and returning to full speed under load, with each recovery classified as low load or link speed change and none as suspected"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The link drops speed to save power at idle and returns to full speed under load. Every recovery here is classified as low load or a speed change; none as suspected. <span class="full">Select the image for full resolution (1400 × 1030 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/pcie-health.png"><img width="1400" height="1030" src="/assets/img/pcie-health.webp" loading="lazy" decoding="async" alt="PCIe link health panel: link speed dropping at idle and returning to full speed under load, with each recovery classified as low load or link speed change and none as suspected" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/pcie-health-800.webp 800w, /assets/img/pcie-health.webp 1400w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The link drops speed to save power at idle and returns to full speed under load. Every recovery here is classified as low load or a speed change; none as suspected.</figcaption></figure>
 <p>The 2.0 dashboard shows the link's speed and traffic and the best link per GPU. The picture above, and the classification below, are from the 1.x dashboard: the 2.0 collector does not classify recoveries yet (<a href="/roadmap.html">roadmap</a>).</p>
 <p>HWiNFO's PCIe Recovery Count (NVIDIA GPUs) also rises on power-saving speed changes and driver resets, so a raw count is not a fault indicator. The 1.x plugin classifies every increase, per GPU:</p>
 <ul>
@@ -149,7 +237,7 @@
 <li>On a PC with several GPUs, pick one in the <b>GPU</b> dropdown.</li>
 </ul>
 
-<h2 id="case-display">Case display and kiosk mode</h2>
+<h2 id="case-display" data-toc="Case display and kiosk">Case display and kiosk mode</h2>
 <p>A second, small dashboard, <b>Gaming PC - case display</b>, is made for a screen inside the PC case, a bar monitor, a wall tablet or a kiosk. Large live tiles with a short sparkline show CPU and GPU temperature, game FPS (<code>no game</code> when none runs), CPU and GPU load, and GPU and CPU power. It shows the last 5 minutes and refreshes every 5 seconds. Tiles the PC has no readings for are left out.</p>
 <p>The installer generates it next to the full dashboard. <code>-CaseDisplay</code> picks the arrangement, and <code>-Upgrade</code> keeps it:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Case display and kiosk mode (table)"><table><thead><tr><th><code>-CaseDisplay</code></th><th>Arrangement</th><th>For</th></tr></thead><tbody>
@@ -159,7 +247,7 @@
 <tr><td><code>None</code></td><td>not generated</td><td><span class="sr-only">Not applicable</span></td></tr>
 </tbody></table></div>
 <p>Signed in to Grafana, open <code>&lt;Grafana&gt;/d/wintelefluxana-case?kiosk&amp;autofitpanels</code> on a local install, or <code>&lt;Grafana&gt;/d/wintelefluxana-case2-&lt;name&gt;?kiosk&amp;autofitpanels</code> for a 2.0 PC on your own Grafana. <code>kiosk</code> hides Grafana's menus and <code>autofitpanels</code> stretches the tiles to the screen. Add <code>&amp;var-host=&lt;PC&gt;</code> when several PCs report to the same Grafana.</p>
-<figure class="shot"><a href="/assets/img/case-display.png"><img width="1920" height="316" src="/assets/img/case-display.webp" alt="The Wide case display during a game: CPU temperature 60 degrees, GPU temperature 57 degrees, 330 FPS, CPU load 19%, GPU load 75%, GPU power 369 W and CPU power 84 W, each with a small graph" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Wide case display on the author's PC during a game, 1920 pixels wide, without Grafana's time picker. <span class="full">Select the image for full resolution (1920 × 316 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/case-display.png"><img width="1920" height="316" src="/assets/img/case-display.webp" alt="The Wide case display during a game: CPU temperature 60 degrees, GPU temperature 57 degrees, 330 FPS, CPU load 19%, GPU load 75%, GPU power 369 W and CPU power 84 W, each with a small graph" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/case-display-800.webp 800w, /assets/img/case-display-1280.webp 1280w, /assets/img/case-display.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Wide case display on the author's PC during a game, 1920 pixels wide, without Grafana's time picker.</figcaption></figure>
 
 <h3 id="kiosk-link">A screen nobody signs in on</h3>
 <p>The installer saves a copy of the case display for this PC and shares it as a Grafana <b>public dashboard</b>: a secret link that opens it without an account. Nothing else in Grafana becomes visible. This works for a local install, using the install's own Grafana token, and for your own Grafana server, using the token or account you give the installer. On your server, sharing a public link needs an organization <b>Admin</b> account; with an Editor the dashboards are sent, but no link is made, and the installer says so. </p>
@@ -177,7 +265,7 @@
 <div class="callout warn"><b>TREAT THE LINK LIKE A PASSWORD</b> Anyone with the link who can reach your Grafana sees this PC's case display tiles. To take it back, revoke it in Grafana under <b>Dashboards &gt; Shared dashboards</b> (or <b>Public dashboards</b>). The next install or upgrade shares it again unless you pass <code>-NoKioskLink</code>.</div>
 <p>If public dashboards are turned off on your Grafana, or it is older than 10, the installer says so. You can turn them on and run the installer again, or use anonymous viewing, which makes every dashboard of the organization readable without signing in. Details: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/dashboard.md#kiosk-mode-setup">kiosk mode setup</a>.</p>
 
-<h2 id="your-edits">Keeping your own dashboard edits</h2>
+<h2 id="your-edits" data-toc="Keeping your edits">Keeping your own dashboard edits</h2>
 <p>A dashboard you edited in Grafana is not overwritten without asking. WTFA compares the dashboard in Grafana with the version it last sent. Saving another time range or a selected PC does not count; changing panels does. For an edited dashboard, <code>-DashboardUpdate</code> (on the installer and <code>import-dashboard.ps1</code>) decides:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Keeping your own dashboard edits (table)"><table><thead><tr><th><code>-DashboardUpdate</code></th><th>What happens</th></tr></thead><tbody>
 <tr><td><code>Ask</code> (default at a console)</td><td>You choose one of the three below.</td></tr>
@@ -227,13 +315,24 @@
 </ol>
 <p>Re-running the script replaces the whole group, so set options on the script rather than in the UI. Full options and the exact temperature rule: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">alerting guide</a>.</p>
 
-<nav class="pager" aria-label="More pages"><a href="/get-started.html">← Get started</a><a href="/benchmarking.html">Benchmarking →</a></nav>
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/features.html"><span>Previous</span>Features</a>
+<a class="next" href="/how-it-works.html"><span>Next</span>How it works</a>
+</nav>
+<!-- /wtfa:shared pager -->
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html" aria-current="page">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

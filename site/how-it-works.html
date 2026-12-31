@@ -1,19 +1,103 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How it works · WTFA</title>
-<meta name="description" content="How WTFA collects Windows PC telemetry with its own sensor collector and Telegraf, stores it in InfluxDB and shows it in Grafana: data flow, buffering, cost, security.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/how-it-works.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="How it works · WTFA"><meta property="og:description" content="How WTFA collects Windows PC telemetry with its own sensor collector and Telegraf, stores it in InfluxDB and shows it in Grafana: data flow, buffering, cost, security."><meta property="og:url" content="https://wtfa.bermanoc.net/how-it-works.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works: architecture, buffering and overhead | WTFA</title>
+<meta name="description" content="How WTFA reads sensors, records them in the background, survives an outage and what it costs in CPU, memory and disk.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/how-it-works.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="How it works: architecture, buffering and overhead">
+<meta property="og:description" content="How WTFA reads sensors, records them in the background, survives an outage and what it costs in CPU, memory and disk.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/how-it-works.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html" aria-current="page">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group here" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html" aria-current="page">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / How it works</p><p class="kicker">ARCHITECTURE</p><h1>How it works</h1><p class="lede">One Windows service collects, one database keeps the history, Grafana shows it. This page follows the data from the sensor to the dashboard, and says what runs where and with which rights.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#pipeline">The pipeline</a><a href="#sources">Where the data comes from</a><a href="#collector">The collector</a><a href="#buffering">Buffering and gaps</a><a href="#storage">InfluxDB</a><a href="#grafana">Grafana</a><a href="#tray">The tray icon</a><a href="#setups">What runs where</a><a href="#installer">What the installer changes</a><a href="#overhead">Overhead</a><a href="#security">Security model</a><a href="#lifecycle">Upgrades and removal</a></aside><article class="prose">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Product</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">How it works</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>How it works</h1><p class="lede">One Windows service collects, one database keeps the history, Grafana shows it. This page follows the data from the sensor to the dashboard, and says what runs where and with which rights.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details open><summary>On this page</summary>
+<ul>
+<li><a href="#pipeline">The pipeline</a></li>
+<li><a href="#sources">Where the data comes from</a></li>
+<li><a href="#collector">The collector</a></li>
+<li><a href="#buffering">Buffering and gaps</a></li>
+<li><a href="#storage">InfluxDB</a></li>
+<li><a href="#grafana">Grafana</a></li>
+<li><a href="#tray">The tray icon</a></li>
+<li><a href="#setups">What runs where</a></li>
+<li><a href="#installer">What the installer changes</a></li>
+<li><a href="#overhead">Overhead</a></li>
+<li><a href="#security">Security model</a></li>
+<li><a href="#lifecycle">Upgrades and removal</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
 <h2 id="pipeline">The pipeline</h2>
 <p>WTFA is built from standard parts:</p>
 <ul>
@@ -84,7 +168,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <li><strong>Windows events while Telegraf is not running</strong>, such as an unexpected-shutdown event at boot: sent later with their original timestamps, unless they rotated out of the Windows log first.</li>
 </ul>
 <p>Drops, write errors and buffer fill show up on the dashboard's <a href="/dashboards.html#collector-health">Collector &amp; pipeline health row</a>.</p>
-<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Grafana collector and pipeline health row during a 3-minute InfluxDB outage: write errors appear, the output buffer fills and drains, and the HWiNFO samples show no gap." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Collector &amp; pipeline health row across a staged 3-minute InfluxDB outage (1.x dashboard). The buffer filled and drained; no samples were lost. <span class="full">Select the image for full resolution (1600 × 495 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Grafana collector and pipeline health row during a 3-minute InfluxDB outage: write errors appear, the output buffer fills and drains, and the HWiNFO samples show no gap." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/collector-health-800.webp 800w, /assets/img/collector-health-1280.webp 1280w, /assets/img/collector-health.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Collector &amp; pipeline health row across a staged 3-minute InfluxDB outage (1.x dashboard). The buffer filled and drained; no samples were lost.</figcaption></figure>
 <p>For a worked example of reading this evidence, see the <a href="/#evidence">case study on the home page</a>.</p>
 
 <h2 id="storage">InfluxDB</h2>
@@ -195,13 +279,24 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 .\uninstall.ps1 -KeepFiles                    # remove services and tasks only
 .\uninstall.ps1 -WhatIf                       # show what would be removed</code></pre>
 <p><code>-KeepFrameCapture</code> keeps the PresentMon copy. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code> (administrators only): running the uninstaller again offers to remove it, and the next install takes it over. HWiNFO is offered only when WTFA's installer installed it through WinGet and it is still that install; it is kept by default, and its settings and license are never touched. Anything that was on the PC before the install is never listed. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="/get-started.html#upgrade">The full list</a>.</p>
-<nav class="pager" aria-label="More pages"><a href="/features.html">← Features</a><a href="/get-started.html">Get started →</a></nav>
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/dashboards.html"><span>Previous</span>Dashboards</a>
+<a class="next" href="/comparison.html"><span>Next</span>Compare</a>
+</nav>
+<!-- /wtfa:shared pager -->
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html" aria-current="page">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

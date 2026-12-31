@@ -1,19 +1,100 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Benchmarking · WTFA</title>
-<meta name="description" content="Run named before/after benchmark sessions with WTFA: sampled or exact FPS, frame times, thermals, power and configuration, compared side by side.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/benchmarking.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Benchmarking · WTFA"><meta property="og:description" content="Run named before/after benchmark sessions with WTFA: sampled or exact FPS, frame times, thermals, power and configuration, compared side by side."><meta property="og:url" content="https://wtfa.bermanoc.net/benchmarking.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark before and after a change | WTFA</title>
+<meta name="description" content="Compare FPS, frame times, temperatures and power before and after an undervolt, driver or cooling change, with the configuration recorded.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/benchmarking.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Benchmark before and after a change">
+<meta property="og:description" content="Compare FPS, frame times, temperatures and power before and after an undervolt, driver or cooling change, with the configuration recorded.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/benchmarking.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html" aria-current="page">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html" aria-current="page">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Benchmarking</p><p class="kicker">BEFORE / AFTER</p><h1>Benchmarking</h1><p class="lede">Turn &ldquo;did the new driver help?&rdquo; into a comparison of two recorded sessions instead of a guess. Each run keeps its FPS, its telemetry and the PC&rsquo;s configuration at the time.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#what-a-session-is">What a session is</a><a href="#running-one">Running one</a><a href="#sampled-or-exact">Sampled or exact FPS</a><a href="#frame-capture">Frame capture</a><a href="#what-is-recorded">What is recorded</a><a href="#comparing">Comparing runs</a><a href="#in-grafana">Reading results in Grafana</a><a href="#method">Repeatable runs</a><a href="#limits">Limits and overhead</a></aside><article class="prose">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Use cases</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Benchmarks and undervolts</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Benchmarking</h1><p class="lede">Turn &ldquo;did the new driver help?&rdquo; into a comparison of two recorded sessions instead of a guess. Each run keeps its FPS, its telemetry and the PC&rsquo;s configuration at the time.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details open><summary>On this page</summary>
+<ul>
+<li><a href="#what-a-session-is">What a session is</a></li>
+<li><a href="#running-one">Running one</a></li>
+<li><a href="#sampled-or-exact">Sampled or exact FPS</a></li>
+<li><a href="#frame-capture">Frame capture</a></li>
+<li><a href="#what-is-recorded">What is recorded</a></li>
+<li><a href="#comparing">Comparing runs</a></li>
+<li><a href="#in-grafana">Reading results in Grafana</a></li>
+<li><a href="#method">Repeatable runs</a></li>
+<li><a href="#limits">Limits and overhead</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
 
 <h2 id="what-a-session-is">What a session is</h2>
 <p>A benchmark session is a named, timed run with its results stored. Run the same thing before and after a change: a game&rsquo;s built-in benchmark, or a fixed route. Then compare the two sessions.</p>
@@ -66,7 +147,7 @@
 <li><strong>A name is a preference.</strong> If you name a launcher and the test it opened did the drawing, the test is measured, and the notes say so.</li>
 <li><strong>Wrong one?</strong> When more than one program drew for a while, the tray asks which one was the game, with the likely one chosen already. <strong>Change the game of the last benchmark...</strong> in its menu asks again later.</li>
 </ul>
-<figure class="shot"><a href="/assets/img/benchmark-which-game.png"><img width="820" height="423" src="/assets/img/benchmark-which-game.webp" alt="The question after a benchmark, Which one was the game: the programs that drew frames, each with its number of frames, how long it drew and its average FPS" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The question after a benchmark in which more than one program drew. <span class="full">Select the image for full resolution (820 × 423 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/benchmark-which-game.png"><img width="820" height="423" src="/assets/img/benchmark-which-game.webp" alt="The question after a benchmark, Which one was the game: the programs that drew frames, each with its number of frames, how long it drew and its average FPS" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The question after a benchmark in which more than one program drew.</figcaption></figure>
 <p>The same from an elevated PowerShell. It works as long as the capture is kept (the newest 10):</p>
 <pre tabindex="0"><code>.\scripts\Stop-Benchmark.ps1 -Id latest -App 3DMarkTimeSpy      # measure this program instead</code></pre>
 <p>Without frame capture, the game is the application with the most FPS samples, and it cannot be changed afterwards. More: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/benchmarks.md#which-program-is-measured">how the program is chosen</a>.</p>
@@ -134,7 +215,7 @@
 </ul>
 <p><code>coverage_pct</code> is the share of collection intervals in the window that hold at least one sample, and <code>largest_gap_s</code> the longest stretch without data. Below 90%, the session is flagged, because its averages may be misleading. A telemetry query that fails is listed in <code>telemetry_failed</code>: a missing value then means &ldquo;unknown&rdquo;, not &ldquo;no such sensor&rdquo;.</p>
 
-<h2 id="comparing">Comparing before and after</h2>
+<h2 id="comparing" data-toc="Comparing runs">Comparing before and after</h2>
 <ol class="steps">
 <li>Run the benchmark and note what you are about to change.</li>
 <li>Make the change: driver, BIOS, undervolt, power limit, fan curve.</li>
@@ -166,12 +247,12 @@
 <h2 id="in-grafana">Reading results in Grafana</h2>
 <p>Each session appears on every graph as a purple region from start to end (<a href="/dashboards.html#markers">markers</a>), so its temperatures, clocks and power are right there on the same timeline.</p>
 <p>The <strong>Benchmark sessions</strong> table lists completed runs, newest first: start, end, duration, name, session id, sampled FPS average and 1% low, GPU maximum temperature, GPU average power, CPU maximum temperature and coverage. With frame capture set up, it adds the exact columns <strong>FPS avg (exact)</strong>, <strong>1% low (exact)</strong>, <strong>Frame time p99 ms</strong> and <strong>Stutters</strong>; a run without a capture shows &ldquo;no capture&rdquo; there.</p>
-<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Gaming row, with a 30-second benchmark as a purple region. <span class="full">Select the image for full resolution (1584 × 914 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gaming-800.webp 800w, /assets/img/gaming-1280.webp 1280w, /assets/img/gaming.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Gaming row, with a 30-second benchmark as a purple region.</figcaption></figure>
 <p>The Gaming row covers everything you play, not only benchmark runs, and its FPS values are always sampled. Use it to spot a drop in daily play, then confirm it with a benchmark session. See <a href="/dashboards.html#gaming-gpu">Gaming and GPU</a> for the other panels.</p>
 
 <p>Real sessions on the author's PC (9 December 2026, WTFA 1.x): a 10-minute RDR2 run and a 2-minute test.</p>
-<figure class="shot"><a href="/assets/img/live-bench-table.png"><img width="1600" height="212" src="/assets/img/live-bench-table.webp" alt="Benchmark sessions table: a session named Benchmark from 18:24:02 to 18:34:03, 10 minutes, 136 FPS sampled average and 99.7 sampled 1% low, no frame capture, GPU max 75 degrees and 374 W average; and a 2-minute Span test." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Benchmark sessions table. Without frame capture the exact columns read <b>no capture</b>. <span class="full">Select the image for full resolution (1600 × 212 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/live-bench-gaming.png"><img width="1600" height="920" src="/assets/img/live-bench-gaming.webp" alt="Gaming row from 17:15 to 18:45 with two purple shaded benchmark regions, around 17:29 and from 18:24 to 18:34, over the FPS, frame time and CPU-bound versus GPU-bound graphs." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The same sessions as purple regions on the Gaming row. <span class="full">Select the image for full resolution (1600 × 920 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/live-bench-table.png"><img width="1600" height="212" src="/assets/img/live-bench-table.webp" alt="Benchmark sessions table: a session named Benchmark from 18:24:02 to 18:34:03, 10 minutes, 136 FPS sampled average and 99.7 sampled 1% low, no frame capture, GPU max 75 degrees and 374 W average; and a 2-minute Span test." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-bench-table-800.webp 800w, /assets/img/live-bench-table-1280.webp 1280w, /assets/img/live-bench-table.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Benchmark sessions table. Without frame capture the exact columns read <b>no capture</b>.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/live-bench-gaming.png"><img width="1600" height="920" src="/assets/img/live-bench-gaming.webp" alt="Gaming row from 17:15 to 18:45 with two purple shaded benchmark regions, around 17:29 and from 18:24 to 18:34, over the FPS, frame time and CPU-bound versus GPU-bound graphs." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-bench-gaming-800.webp 800w, /assets/img/live-bench-gaming-1280.webp 1280w, /assets/img/live-bench-gaming.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The same sessions as purple regions on the Gaming row.</figcaption></figure>
 
 <h2 id="method">Repeatable runs</h2>
 <ul>
@@ -200,13 +281,24 @@
 <p>These are numbers from that hardware, not guarantees. More in <a href="/how-it-works.html#overhead">How it works</a>.</p>
 <div class="actions"><a class="button primary" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/benchmarks.md">Full benchmark guide <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/performance.md">Overhead measurements <span aria-hidden="true">↗</span></a></div>
 
-<nav class="pager" aria-label="More pages"><a href="/dashboards.html">← Dashboards</a><a href="/investigating-failures.html">Investigating failures →</a></nav>
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/investigating-failures.html"><span>Previous</span>Crashes and freezes</a>
+<a class="next" href="/hardware-health.html"><span>Next</span>Hardware health</a>
+</nav>
+<!-- /wtfa:shared pager -->
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html" aria-current="page">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

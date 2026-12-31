@@ -1,19 +1,112 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get started · WTFA</title>
-<meta name="description" content="Install WTFA on your Windows PC step by step, no server needed: download, the setup questions, HWiNFO or not, the tray, your first session, and upgrading from 1.x.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/get-started.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Get started · WTFA"><meta property="og:description" content="Install WTFA on your Windows PC step by step, no server needed: download, the setup questions, HWiNFO or not, the tray, your first session, and upgrading from 1.x."><meta property="og:url" content="https://wtfa.bermanoc.net/get-started.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started: install WTFA step by step | WTFA</title>
+<meta name="description" content="Install WTFA on your gaming PC step by step, with a picture of every setup page, or connect it to a server you already run.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/get-started.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Getting started: install WTFA step by step">
+<meta property="og:description" content="Install WTFA on your gaming PC step by step, with a picture of every setup page, or connect it to a server you already run.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/get-started.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html" aria-current="page">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html" aria-current="page">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Get started</p><p class="kicker">INSTALL · RUN · CHECK</p><h1>Get started</h1><p class="lede">You do not need a server, or to know Grafana, InfluxDB or Telegraf. The installer can set everything up on your gaming PC. This page walks through a first install step by step and ends with your first recorded game session. On WTFA 1.x already? Go to <a href="#upgrade">Upgrade from 1.x</a>.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#paths">Choose your path</a><a href="#requirements">Before you start</a><a href="#msi">Windows installer (MSI)</a><a href="#install">1. Download and verify</a><a href="#elevated">2. Start setup</a><a href="#wizard">3. Answer the questions</a><a href="#hwinfo">4. HWiNFO setup</a><a href="#done">5. When it finishes</a><a href="#open">6. Open the dashboard</a><a href="#first-session">7. Your first session</a><a href="#one-line">One-line installer</a><a href="#where">Use my existing server</a><a href="#tray">Reference: the tray</a><a href="#settings">Reference: settings</a><a href="#scripts">Reference: PowerShell</a><a href="#parameters">Reference: installer options</a><a href="#expect">Resource use</a><a href="#first-run">If something goes wrong</a><a href="#upgrade">Upgrade from 1.x</a><a href="#later-upgrades">Later upgrades</a><a href="#uninstall">Uninstall</a></aside><article class="prose">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Documentation</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Getting started</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Get started</h1><p class="lede">You do not need a server, or to know Grafana, InfluxDB or Telegraf. The installer can set everything up on your gaming PC. This page walks through a first install step by step and ends with your first recorded game session. On WTFA 1.x already? Go to <a href="#upgrade">Upgrade from 1.x</a>.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details open><summary>On this page</summary>
+<ul>
+<li><a href="#paths">Choose your path</a></li>
+<li><a href="#requirements">Before you start</a></li>
+<li><a href="#msi">Windows installer (MSI)</a></li>
+<li><a href="#install">1. Download and verify</a></li>
+<li><a href="#elevated">2. Start setup</a></li>
+<li><a href="#wizard">3. Answer the questions</a></li>
+<li><a href="#hwinfo">4. HWiNFO setup</a></li>
+<li><a href="#done">5. When it finishes</a></li>
+<li><a href="#open">6. Open the dashboard</a></li>
+<li><a href="#first-session">7. Your first session</a></li>
+<li><a href="#one-line">One-line installer</a></li>
+<li><a href="#where">Use my existing server</a></li>
+<li><a href="#tray">Reference: the tray</a></li>
+<li><a href="#settings">Reference: settings</a></li>
+<li><a href="#scripts">Reference: PowerShell</a></li>
+<li><a href="#parameters">Reference: installer options</a></li>
+<li><a href="#expect">Resource use</a></li>
+<li><a href="#first-run">If something goes wrong</a></li>
+<li><a href="#upgrade">Upgrade from 1.x</a></li>
+<li><a href="#later-upgrades">Later upgrades</a></li>
+<li><a href="#uninstall">Uninstall</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
 
 <h2 id="paths">Choose your path</h2>
 <div class="deploy">
@@ -68,7 +161,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>A file changed after the build, or built anywhere else, fails this check. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Details</a>.</p></li>
 </ol>
 
-<h2 id="elevated">2. Open PowerShell as administrator, start setup</h2>
+<h2 id="elevated" data-toc="2. Start setup">2. Open PowerShell as administrator, start setup</h2>
 <ol class="steps">
 <li><p>Select <b>Start</b>, type <b>PowerShell</b>, and select <b>Run as administrator</b>. Windows asks whether to allow it to make changes: select <b>Yes</b>. The window title starts with <b>Administrator:</b>. (If you already did step 1 in this window, carry on.)</p></li>
 <li><p>In the <code>wintelefluxana</code> folder from step 1, open the setup window:</p>
@@ -84,11 +177,11 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>The pictures show the setup window of WTFA 2.0 with example data, drawn by the program itself. <code>install.ps1</code> asks the same questions in a console. <a href="/how-it-works.html#installer">What the installer changes</a>.</p>
 
 <h3 id="choose">What do you want to do?</h3>
-<figure class="shot"><a href="/assets/img/setup-start.png"><img width="1144" height="1007" src="/assets/img/setup-start.webp" alt="The setup window&#39;s first question, What do you want to do: install InfluxDB + Grafana on this PC (recommended for a first install, chosen), send to an existing InfluxDB server, or only generate the files" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption><b>Install InfluxDB + Grafana on this PC</b> is chosen already. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-start.png"><img width="1144" height="1007" src="/assets/img/setup-start.webp" alt="The setup window&#39;s first question, What do you want to do: install InfluxDB + Grafana on this PC (recommended for a first install, chosen), send to an existing InfluxDB server, or only generate the files" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-start-800.webp 800w, /assets/img/setup-start.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption><b>Install InfluxDB + Grafana on this PC</b> is chosen already.</figcaption></figure>
 <p>Choose <b>Install InfluxDB + Grafana on this PC</b>, which setup preselects and labels "recommended for a first install". <b>Send to an existing InfluxDB server</b> is for people who already run InfluxDB and Grafana elsewhere (<a href="#where">server setup</a>). On a PC that has WTFA already, the page also offers to change its settings, to <a href="#upgrade">upgrade</a> or to repair it.</p>
 
 <h3 id="history">History and network</h3>
-<figure class="shot"><a href="/assets/img/setup-local.png"><img width="1144" height="1007" src="/assets/img/setup-local.webp" alt="The setup window&#39;s page InfluxDB and Grafana on this PC: days of history to keep (30), let phones and other PCs open Grafana, and opening dashboards without signing in or with a password" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>One page for the history, the network and signing in: 30 days, and only this PC, are suggested. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-local.png"><img width="1144" height="1007" src="/assets/img/setup-local.webp" alt="The setup window&#39;s page InfluxDB and Grafana on this PC: days of history to keep (30), let phones and other PCs open Grafana, and opening dashboards without signing in or with a password" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-local-800.webp 800w, /assets/img/setup-local.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>One page for the history, the network and signing in: 30 days, and only this PC, are suggested.</figcaption></figure>
 <ul>
 <li><b>Days of history to keep:</b> older readings are deleted automatically. 30 is a good start; <code>0</code> keeps everything (watch the disk).</li>
 <li><b>Let phones and other PCs on your network open Grafana:</b> unticked, the dashboard opens only on this PC. Ticked, setup adds a Windows Firewall rule for Private networks, so a phone or laptop at home can open it.</li>
@@ -102,17 +195,17 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 </ul>
 
 <h3 id="source">Where should the sensor readings come from?</h3>
-<figure class="shot"><a href="/assets/img/setup-sensor-source.png"><img width="1144" height="1007" src="/assets/img/setup-sensor-source.webp" alt="The setup window&#39;s question Where should the sensor readings come from: HWiNFO (recommended, the most sensors, chosen) or LibreHardwareMonitor (works without HWiNFO, but can show fewer sensors)" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>HWiNFO is chosen already. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-sensor-source.png"><img width="1144" height="1007" src="/assets/img/setup-sensor-source.webp" alt="The setup window&#39;s question Where should the sensor readings come from: HWiNFO (recommended, the most sensors, chosen) or LibreHardwareMonitor (works without HWiNFO, but can show fewer sensors)" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-sensor-source-800.webp 800w, /assets/img/setup-sensor-source.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>HWiNFO is chosen already.</figcaption></figure>
 <ul>
 <li><b>HWiNFO</b> (chosen already, recommended): the most sensors. HWiNFO must be installed and running. When it is missing, closed or not sharing its readings, a page about it follows (<a href="#hwinfo">step 4</a>).</li>
 <li><b>LibreHardwareMonitor:</b> works without HWiNFO and has no time limit, but can give fewer sensors. The page says what is often missing, and the end of the install lists the important sensors it did not find.</li>
 </ul>
 <p id="pawnio">With LibreHardwareMonitor, setup may also ask <b>Install the PawnIO driver?</b> It is a separate kernel driver by namazso with its own license, and optional. Without it, the CPU, motherboard, fan and memory module sensors are missing. With <b>Yes</b>, its own installer opens, sometimes behind the setup window. After a <b>No</b> setup does not ask again; the settings window has a box for it.</p>
 
-<figure class="shot"><a href="/assets/img/setup-pawnio.png"><img width="1144" height="1007" src="/assets/img/setup-pawnio.webp" alt="The setup window&#39;s question Install the PawnIO driver, asked with LibreHardwareMonitor: yes, install it with WinGet, or go on without it, with fewer sensors" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Asked only with LibreHardwareMonitor, when PawnIO is not installed. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-pawnio.png"><img width="1144" height="1007" src="/assets/img/setup-pawnio.webp" alt="The setup window&#39;s question Install the PawnIO driver, asked with LibreHardwareMonitor: yes, install it with WinGet, or go on without it, with fewer sensors" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-pawnio-800.webp 800w, /assets/img/setup-pawnio.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Asked only with LibreHardwareMonitor, when PawnIO is not installed.</figcaption></figure>
 
 <h3 id="options">Options</h3>
-<figure class="shot"><a href="/assets/img/setup-options.png"><img width="1144" height="1007" src="/assets/img/setup-options.webp" alt="The setup window&#39;s options: gaming panels, GPU power connector panels, keep unsent data on disk, tray icon, tray icon for every user, stay paused after a restart, and exact benchmark FPS" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The options. Scroll down for the rest of the list. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-options.png"><img width="1144" height="1007" src="/assets/img/setup-options.webp" alt="The setup window&#39;s options: gaming panels, GPU power connector panels, keep unsent data on disk, tray icon, tray icon for every user, stay paused after a restart, and exact benchmark FPS" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-options-800.webp 800w, /assets/img/setup-options.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The options. Scroll down for the rest of the list.</figcaption></figure>
 <ul>
 <li><b>Gaming panels (FPS, frame times):</b> tick it if you want frame-rate graphs. Without it, they are only added if a game was running during the install. With HWiNFO, FPS also needs its PresentMon support turned on (<a href="#hwinfo">step 4</a>).</li>
 <li><b>GPU power connector panels:</b> only for a Thermal Grizzly WireView Pro II; added by itself when one is detected.</li>
@@ -124,14 +217,14 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 </ul>
 
 <h3 id="case">Case display dashboard</h3>
-<figure class="shot"><a href="/assets/img/setup-case-display.png"><img width="1144" height="1007" src="/assets/img/setup-case-display.webp" alt="The setup window&#39;s case display page: Wide (chosen), Tall, Small or None" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>An extra, simplified dashboard for a small screen. <b>None</b> is fine if you do not have one. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-case-display.png"><img width="1144" height="1007" src="/assets/img/setup-case-display.webp" alt="The setup window&#39;s case display page: Wide (chosen), Tall, Small or None" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-case-display-800.webp 800w, /assets/img/setup-case-display.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>An extra, simplified dashboard for a small screen. <b>None</b> is fine if you do not have one.</figcaption></figure>
 
 <h3 id="ready">Summary</h3>
-<figure class="shot"><a href="/assets/img/setup-summary.png"><img width="1144" height="1007" src="/assets/img/setup-summary.webp" alt="The setup window&#39;s summary before a local install, with the choices made, a button that only shows what would be done, and Install" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The summary. Check it, then press <b>Install</b>. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-summary.png"><img width="1144" height="1007" src="/assets/img/setup-summary.webp" alt="The setup window&#39;s summary before a local install, with the choices made, a button that only shows what would be done, and Install" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-summary-800.webp 800w, /assets/img/setup-summary.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The summary. Check it, then press <b>Install</b>.</figcaption></figure>
 <p><b>Only show what would be done</b> lists every planned action and changes nothing (it is not there while HWiNFO still has to be installed or started). <b>Cancel</b> leaves the PC as it was. While setup works, the window shows the current step and the log. The full list of questions, including the server ones, is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#the-questions">installation guide</a>.</p>
 
 <h2 id="hwinfo">4. HWiNFO setup</h2>
-<figure class="shot"><a href="/assets/img/setup-hwinfo.png"><img width="1144" height="1007" src="/assets/img/setup-hwinfo.webp" alt="The setup window&#39;s page HWiNFO is needed, on a PC without it: install it with WinGet, use a portable copy, or install it yourself; and the HWiNFO settings that setup changes" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The page setup shows when HWiNFO is not on the PC. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-hwinfo.png"><img width="1144" height="1007" src="/assets/img/setup-hwinfo.webp" alt="The setup window&#39;s page HWiNFO is needed, on a PC without it: install it with WinGet, use a portable copy, or install it yourself; and the HWiNFO settings that setup changes" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-hwinfo-800.webp 800w, /assets/img/setup-hwinfo.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The page setup shows when HWiNFO is not on the PC.</figcaption></figure>
 <p>Only when HWiNFO is the source; with LibreHardwareMonitor, skip this step. Setup looks for HWiNFO and checks that it is sharing fresh readings. If HWiNFO is missing, closed or not set up, the page <b>HWiNFO is needed</b> offers to fix that, and changes nothing you did not choose. (In the console, the same questions come after the summary.)</p>
 <ol class="steps">
 <li><p><b>Install.</b> If HWiNFO is not installed, it offers the official WinGet package:</p>
@@ -164,7 +257,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <li>zero dropped or failed writes, and the output buffer near 0%;</li>
 <li>steady bars of sensor values.</li>
 </ul>
-<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Grafana's Collector and pipeline health row during a 3-minute InfluxDB outage: write errors appear, the output buffer fills to about 60 percent and drains in one burst, and the HWiNFO sample bars show no gap." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Collector &amp; pipeline health row, here across a staged 3-minute database outage on the author's PC (1.x dashboard): buffered, then written. On a healthy install, write errors stay at zero. <span class="full">Select the image for full resolution (1600 × 495 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Grafana's Collector and pipeline health row during a 3-minute InfluxDB outage: write errors appear, the output buffer fills to about 60 percent and drains in one burst, and the HWiNFO sample bars show no gap." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/collector-health-800.webp 800w, /assets/img/collector-health-1280.webp 1280w, /assets/img/collector-health.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Collector &amp; pipeline health row, here across a staged 3-minute database outage on the author's PC (1.x dashboard): buffered, then written. On a healthy install, write errors stay at zero.</figcaption></figure>
 <p><b>Some things take time.</b> Sensors and Windows counters are sent every 10 seconds; changes to drivers and Windows are checked every 10 minutes. The slate "off or asleep" regions appear after the first restart or sleep following the install. FPS graphs need a game drawing frames and, with HWiNFO, its PresentMon support turned on.</p>
 
 <h2 id="first-session">7. Your first session</h2>
@@ -176,17 +269,17 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <li><p>Point at the <b>(i)</b> next to a panel's title: every panel explains how to read it. The collapsed <b>Legend &amp; help</b> row at the top explains the markers.</p></li>
 </ol>
 <p>What a healthy session looks like: ten minutes with Overwatch on the author's PC, 29 December 2026, 01:03 to 01:13, in the 2.0 dashboard, unedited.</p>
-<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Overview row: zeros in the error tiles and 0% throttling are what you hope to see. <span class="full">Select the image for full resolution (1584 × 762 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Gaming row: FPS and frame time per game. The purple region is a 30-second benchmark. The game ran at 60 FPS in its menus and at up to 330 FPS while playing. <span class="full">Select the image for full resolution (1584 × 914 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/dashboard-overview-800.webp 800w, /assets/img/dashboard-overview-1280.webp 1280w, /assets/img/dashboard-overview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Overview row: zeros in the error tiles and 0% throttling are what you hope to see.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gaming-800.webp 800w, /assets/img/gaming-1280.webp 1280w, /assets/img/gaming.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Gaming row: FPS and frame time per game. The purple region is a 30-second benchmark. The game ran at 60 FPS in its menus and at up to 330 FPS while playing.</figcaption></figure>
 <p>Next: <a href="/dashboards.html">tour the dashboard</a>, learn how to <a href="/investigating-failures.html">investigate a crash</a>, or <a href="/benchmarking.html">compare a change</a>. If something looks wrong, see <a href="/troubleshooting.html">Troubleshooting</a> and the <a href="/faq.html">FAQ</a>.</p>
 
-<h2 id="one-line">The one-line installer</h2>
+<h2 id="one-line" data-toc="One-line installer">The one-line installer</h2>
 <p>Quicker than steps 1 and 2, with one check fewer. In PowerShell opened <a href="#elevated">as administrator</a>:</p>
 <pre tabindex="0"><code>irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex</code></pre>
 <p>This downloads the latest release, checks its SHA-256, extracts it to <code>C:\Program Files\wintelefluxana\setup</code> and opens the same setup window. The setup folder stays afterwards, for upgrades, the scripts and the uninstaller. With options after it, it runs without questions in the console: <a href="#parameters">installer options</a>.</p>
 <div class="callout warn"><b>CAVEAT</b><p>This runs downloaded PowerShell as administrator. It checks the release ZIP's hash, but <code>irm ... | iex</code> does not verify the build attestation: both files come from the same GitHub release. To check first, download <code>get.ps1</code> and the ZIP, verify both, or use the <a href="#install">verified steps</a>. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#the-one-line-installer-irm-getps1--iex">What it checks</a>.</p></div>
 
-<h2 id="where">Use my existing server (advanced)</h2>
+<h2 id="where" data-toc="Use my existing server">Use my existing server (advanced)</h2>
 <p>For people who already run InfluxDB and Grafana. Telegraf, the collector, always runs on the gaming PC; only the database and dashboard move. <a href="/how-it-works.html#setups">What runs where</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="This PC or your own server (table)"><table>
 <thead><tr><th><span class="sr-only">Aspect</span></th><th>Install on my PC (<code>-Local</code>)</th><th>Your own server</th></tr></thead>
@@ -235,7 +328,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 .\install.ps1 -Upgrade -Tray:$false               # remove it</code></pre>
 <p>Limits: one account per PC unless you add the tray for every user, and each pause, resume, benchmark start and stop asks for administrator rights (UAC). <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">Tray guide</a>.</p>
 
-<h2 id="settings">Reference: the settings window</h2>
+<h2 id="settings" data-toc="Reference: settings">Reference: the settings window</h2>
 <p>Open <b>wintelefluxana</b> in the Start menu, or <b>Settings...</b> in the tray menu. Windows asks for administrator rights once.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Tabs of the settings window (table)"><table>
 <thead><tr><th>Tab</th><th>What you can change</th></tr></thead>
@@ -320,7 +413,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 
 <h2 id="upgrade">Upgrade from 1.x</h2>
 <p>2.0 reads the sensors with a collector of its own and has a new dashboard. The upgrade keeps your settings and your history.</p>
-<figure class="shot"><a href="/assets/img/setup-upgrade.png"><img width="1144" height="1007" src="/assets/img/setup-upgrade.webp" alt="The setup window on a PC with 1.15.0: change the settings, upgrade (chosen), repair, or another kind of install" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Setup on a PC that has WTFA already. <span class="full">Select the image for full resolution (1144 × 1007 PNG).</span></figcaption></figure>
+<figure class="shot"><a href="/assets/img/setup-upgrade.png"><img width="1144" height="1007" src="/assets/img/setup-upgrade.webp" alt="The setup window on a PC with 1.15.0: change the settings, upgrade (chosen), repair, or another kind of install" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-upgrade-800.webp 800w, /assets/img/setup-upgrade.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Setup on a PC that has WTFA already.</figcaption></figure>
 <ol class="steps">
 <li><p>Open setup: with the <a href="#one-line">one-line command</a>, or install the <a href="#msi">Windows installer package</a> and leave <b>Open wintelefluxana setup now</b> ticked.</p></li>
 <li><p>Choose <b>Upgrade the existing install</b>.</p></li>
@@ -380,13 +473,24 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>The local InfluxDB and Grafana cannot be kept without their data: <code>-KeepLocalStack -RemoveData</code> is refused before anything is changed. Benchmark results stay in the sessions when the raw captures go. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code>: running <code>.\uninstall.ps1</code> again offers to remove it, and installing again takes it over (a local install upgrades a kept InfluxDB and Grafana in place, with their data).</p>
 <div class="callout good"><b>WHAT STAYS</b><p>Anything that was on the PC before the install (HWiNFO, PresentMon, an InfluxDB or Grafana) is never listed or removed. HWiNFO is kept by default even when the installer installed it, because other programs often use it too; with <code>-RemoveHWiNFO</code> (or checked in the list) HWiNFO's own uninstaller opens through WinGet, after everything else. Its settings and license are never touched. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#uninstall">Uninstall details</a>.</p></div>
 
-<nav class="pager" aria-label="More pages"><a href="/how-it-works.html">← How it works</a><a href="/dashboards.html">Dashboards →</a></nav>
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/download.html"><span>Previous</span>Download</a>
+<a class="next" href="/configuration.html"><span>Next</span>Configuration</a>
+</nav>
+<!-- /wtfa:shared pager -->
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html" aria-current="page">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>
