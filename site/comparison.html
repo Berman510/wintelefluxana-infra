@@ -76,22 +76,115 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Compare</span><meta itemprop="position" content="2"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>Compare</h1><p class="lede">STUB</p></div></div>
+<h1>WTFA and other PC tools</h1>
+<p class="lede">These tools solve different problems, and they are often used together. WTFA keeps a history you can look back at, and it gets its sensor readings from HWiNFO64 or LibreHardwareMonitor.</p></div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
 <details open><summary>On this page</summary>
 <ul>
-<li><a href="#a">STUB</a></li>
-<li><a href="#b">STUB</a></li>
+<li><a href="#jobs">Which tool for which job</a></li>
+<li><a href="#hwinfo">HWiNFO64</a></li>
+<li><a href="#afterburner">MSI Afterburner and RTSS</a></li>
+<li><a href="#capframex">CapFrameX</a></li>
+<li><a href="#occt">OCCT</a></li>
+<li><a href="#librehardwaremonitor">LibreHardwareMonitor</a></li>
+<li><a href="#own-stack">Your own Telegraf stack</a></li>
+<li><a href="#not-for">When not to use WTFA</a></li>
 </ul></details>
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
-<h2 id="a">STUB</h2>
-<p>STUB</p>
-<h2 id="b">STUB</h2>
-<p>STUB</p>
+<p>This page is about which tool to open for which job. What it says about other tools comes from the official pages it links to, as of December 2026. Their features and licenses can change.</p>
+
+<h2 id="jobs" data-toc="Which tool for which job">Which tool for which job</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Which tool for which job (table)"><table>
+<thead><tr><th scope="col">What you want to do</th><th scope="col">What to use</th></tr></thead><tbody>
+<tr><th scope="row">See readings now</th><td><a href="#hwinfo">HWiNFO64</a>, for detailed sensor lists and graphs. The <a href="#librehardwaremonitor">LibreHardwareMonitor</a> app if you want open source.</td></tr>
+<tr><th scope="row">Show numbers on top of a game</th><td><a href="#afterburner">RTSS</a>, fed by MSI Afterburner or HWiNFO64. <a href="#capframex">CapFrameX</a> has an overlay too.</td></tr>
+<tr><th scope="row">Overclock or undervolt a graphics card</th><td><a href="#afterburner">MSI Afterburner</a>.</td></tr>
+<tr><th scope="row">Stress test for stability</th><td><a href="#occt">OCCT</a>.</td></tr>
+<tr><th scope="row">Capture and analyze frame times in detail</th><td><a href="#capframex">CapFrameX</a>.</td></tr>
+<tr><th scope="row">Look back at last night</th><td>WTFA, or <a href="#own-stack">your own stack</a>, if it was recording at the time. A sensor log also has the numbers if you started one.</td></tr>
+<tr><th scope="row">See Windows errors on the same timeline as temperatures</th><td>WTFA. Your own stack can do it once you have set that up.</td></tr>
+<tr><th scope="row">Watch several PCs in one place</th><td>WTFA sending to your own server, or your own stack.</td></tr>
+<tr><th scope="row">Run nothing extra in the background</th><td>HWiNFO64 or the LibreHardwareMonitor app. Open it, read it, close it. No database to look after.</td></tr>
+</tbody></table></div>
+
+<h2 id="hwinfo" data-toc="HWiNFO64">HWiNFO64</h2>
+<dl class="terms">
+<dt>Best at</dt>
+<dd>Detailed hardware information and <a href="https://www.hwinfo.com/about-software/">live monitoring</a> of processors, graphics cards, mainboards and drives, with graphs, tray icons, alerts and reports. It can <a href="https://www.hwinfo.com/forum/threads/hwinfo64-logging-question.8411/">log sensors to a CSV file</a>, and its <a href="https://www.hwinfo.com/add-ons/">add-ons</a> include a log viewer and in-game values through RTSS.</dd>
+<dt>What WTFA adds</dt>
+<dd>It reads HWiNFO's Shared Memory and stores the readings in a database, next to Windows events and configuration changes, with dashboards made for your hardware. HWiNFO stays the thing that reads the sensors, so it has to be running.</dd>
+<dt>Use it on its own</dt>
+<dd>To check readings now, to identify hardware, or to log one test session to a file.</dd>
+</dl>
+<p>HWiNFO is proprietary. It is free for personal, non-commercial use, and the free version turns Shared Memory off after 12 hours (<a href="https://www.hwinfo.com/licenses/">HWiNFO licenses</a>). That limit matters if you want WTFA to record around the clock. See <a href="/download.html#sensor-source">choosing a sensor source</a>.</p>
+
+<h2 id="afterburner" data-toc="MSI Afterburner and RTSS">MSI Afterburner and RivaTuner Statistics Server</h2>
+<dl class="terms">
+<dt>Best at</dt>
+<dd><a href="https://us.msi.com/Landing/afterburner">MSI Afterburner</a> is a graphics card overclocking tool with custom fan profiles, benchmarking and video recording. MSI offers it free, for cards of any brand, and publishes an <a href="https://www.msi.com/blog/msi-afterburner-overclocking-undervolting-guide">overclocking and undervolting guide</a>. Its <a href="https://www.msi.com/blog/msi-afterburner-on-screen-display">on-screen display</a> uses <a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/">RivaTuner Statistics Server</a> (RTSS), which also measures frame rate and frame times and can limit the frame rate.</dd>
+<dt>What WTFA adds</dt>
+<dd>A record of what the card did: temperatures, clocks, power and GPU driver faults, still there after a crash or reboot. <a href="/benchmarking.html">Benchmark sessions</a> compare a run before a change with a run after it. WTFA does not detect an undervolt or a fan curve, so add a note when you change one.</dd>
+<dt>Use it on its own</dt>
+<dd>To tune the card and watch the numbers while you play.</dd>
+</dl>
+
+<h2 id="capframex" data-toc="CapFrameX">CapFrameX</h2>
+<dl class="terms">
+<dt>Best at</dt>
+<dd><a href="https://github.com/CXWorld/CapFrameX">CapFrameX</a> captures, analyzes and compares game performance on Windows. It is built on Intel's PresentMon, shows percentiles, stutter and distributions for a capture, records sensors alongside, compares captures in charts, and has configurable overlays. It is <a href="https://github.com/CXWorld/CapFrameX/blob/master/LICENSE">MIT licensed</a>.</dd>
+<dt>What WTFA adds</dt>
+<dd>The time between captures. It samples game FPS as you play, next to hardware readings and Windows events. Its own benchmark sessions can <a href="/benchmarking.html#frame-capture">record every frame</a> with PresentMon (off until you turn it on) and compare two runs, including what changed in the PC's configuration.</dd>
+<dt>Use it on its own</dt>
+<dd>When frame times are the whole question, for example comparing game settings or drivers in detail.</dd>
+</dl>
+<p>Do not mix numbers from the two without checking how each one defines its lows. <a href="/benchmarking.html#fps-definitions">WTFA's definitions</a> may differ from other tools'.</p>
+
+<h2 id="occt" data-toc="OCCT">OCCT</h2>
+<dl class="terms">
+<dt>Best at</dt>
+<dd><a href="https://www.ocbase.com/personal-features">OCCT</a> is a stability test, benchmark and monitoring tool, with tests for the processor, memory, graphics card, video memory, storage and power. It runs on Windows and Linux. The personal edition is <a href="https://www.ocbase.com/download">free for personal use</a> and limits a test to one hour; business use needs a paid license.</dd>
+<dt>What WTFA adds</dt>
+<dd>A record around the test that is not tied to the testing program: what temperatures and power did, and what Windows logged if the PC crashed or rebooted. Add a note to mark when the run started.</dd>
+<dt>Use it on its own</dt>
+<dd>To find out whether an overclock, undervolt or new part is stable. WTFA does not put load on anything.</dd>
+</dl>
+
+<h2 id="librehardwaremonitor" data-toc="LibreHardwareMonitor">LibreHardwareMonitor</h2>
+<dl class="terms">
+<dt>Best at</dt>
+<dd><a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a> is free software that monitors temperatures, fan speeds, voltages, load and clock speeds. It is both a desktop app and a library that other programs use, under the MPL 2.0 license. Some sensors need administrator rights.</dd>
+<dt>What WTFA adds</dt>
+<dd>WTFA's collector includes the library, so you do not run the app. WTFA stores the history and draws the dashboards. It reads fewer sensors this way than with HWiNFO, but has no time limit. CPU, motherboard, fan and memory module sensors also need the optional PawnIO driver, which setup offers.</dd>
+<dt>Use it on its own</dt>
+<dd>For live readings in an open-source app, without a database.</dd>
+</dl>
+
+<h2 id="own-stack" data-toc="Your own Telegraf stack">Your own Telegraf, InfluxDB and Grafana</h2>
+<dl class="terms">
+<dt>Best at</dt>
+<dd>Recording whatever you choose. <a href="https://docs.influxdata.com/telegraf/v1/">Telegraf</a> collects data through plugins, including Windows <a href="https://docs.influxdata.com/telegraf/v1/input-plugins/win_perf_counters/">performance counters</a>, the <a href="https://docs.influxdata.com/telegraf/v1/input-plugins/win_eventlog/">event log</a> and <a href="https://github.com/influxdata/telegraf/tree/master/plugins/inputs/nvidia_smi">NVIDIA cards</a>. <a href="https://github.com/influxdata/influxdb">InfluxDB</a> stores time series, and <a href="https://github.com/grafana/grafana">Grafana</a> graphs them and raises alerts. HWiNFO readings can come in through a community plugin, <a href="https://github.com/zachstence/hwinfo-telegraf-plugin">hwinfo-telegraf-plugin</a>.</dd>
+<dt>What WTFA adds</dt>
+<dd>WTFA is this stack, already put together for a gaming PC: a signed installer, a sensor collector, dashboards and the <a href="/dashboards.html#canvas">Canvas overview</a> made for your hardware, recovery of missed Windows events, change tracking, benchmarks, incident reports and a tray icon.</dd>
+<dt>Build your own</dt>
+<dd>When you want to decide the data model and every panel yourself, or monitor things WTFA does not collect. If you already run InfluxDB and Grafana, WTFA can <a href="/get-started.html#where">send to them</a>.</dd>
+</dl>
+<p>Telegraf is <a href="https://github.com/influxdata/telegraf">MIT licensed</a>, InfluxDB's source is offered under MIT or Apache 2.0, and Grafana is AGPL-3.0.</p>
+
+<h2 id="not-for" data-toc="When not to use WTFA">When WTFA is the wrong choice</h2>
+<ul>
+<li><b>You want numbers on top of your game.</b> WTFA has <a href="/faq.html#overlay">no in-game overlay</a>.</li>
+<li><b>You want to overclock or control fans.</b> WTFA does not set clocks, voltages or fan speeds.</li>
+<li><b>You want a stress test.</b> It has none.</li>
+<li><b>The PC is not running Windows 10 or 11, 64-bit.</b> Linux is on the <a href="/roadmap.html">roadmap</a> and not in any release.</li>
+<li><b>Memory is tight.</b> A local install uses several hundred MB: about 460 MB for Telegraf, InfluxDB and Grafana in the developer's measurement, and more at peaks, with HWiNFO on top if it is the source. These figures are <a href="/how-it-works.html#overhead">measured with 1.x</a>. The effect on frame rates has not been measured.</li>
+<li><b>You need to catch very short spikes.</b> WTFA reads sensors every 10 seconds by default, so it can miss something shorter.</li>
+<li><b>You cannot get administrator rights.</b> <a href="/download.html#requirements">Setup needs them</a>.</li>
+</ul>
+<p>WTFA is an independent project and is not affiliated with any of the tools or companies named here.</p>
 <!-- wtfa:shared pager -->
 <nav class="pager" aria-label="Previous and next page">
 <a class="prev" href="/how-it-works.html"><span>Previous</span>How it works</a>

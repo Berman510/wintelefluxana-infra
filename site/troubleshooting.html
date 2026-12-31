@@ -76,123 +76,141 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Troubleshooting</span><meta itemprop="position" content="2"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>Troubleshooting</h1><p class="lede">Start with the tray icon: its colour says which part stopped. Then find your symptom below. Every fix here comes from the application's own <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/troubleshooting.md">troubleshooting guide</a>, which has the full list.</p></div></div>
+<h1>Troubleshooting</h1>
+<p class="lede">Start with the tray icon: its colour says which part stopped. Then find what you see below. The application's <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/troubleshooting.md">troubleshooting guide</a> has the full list.</p>
+</div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
 <details open><summary>On this page</summary>
 <ul>
-<li><a href="#tray-colours">1. Read the tray icon</a></li>
+<li><a href="#tray-colours">Read the tray icon</a></li>
 <li><a href="#installer">The installer stopped</a></li>
 <li><a href="#hwinfo">HWiNFO readings missing</a></li>
 <li><a href="#lhm">Sensors missing without HWiNFO</a></li>
-<li><a href="#after-upgrade">After upgrading to 2.0</a></li>
 <li><a href="#dashboard-open">The dashboard will not open</a></li>
+<li><a href="#canvas-status">Canvas overview status</a></li>
 <li><a href="#empty">Empty or missing graphs</a></li>
 <li><a href="#fps">No FPS graphs</a></li>
+<li><a href="#after-upgrade">After upgrading to 2.0</a></li>
 <li><a href="#asking">Asking for help</a></li>
 </ul></details>
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
 
-<h2 id="tray-colours">1. Read the tray icon</h2>
-<p>Hover over WTFA's tray icon (next to the clock; it may be under the <b>^</b> arrow) for three lines: <b>Collector</b>, <b>HWiNFO</b> (called <b>Sensors</b> with LibreHardwareMonitor) and <b>InfluxDB</b>. The icon shows the worst of them. <b>Not measured</b> in its menu lists the kinds of readings this PC has no value for, with the reason.</p>
+<h2 id="tray-colours">Read the tray icon</h2>
+<p>Hover over the icon next to the clock (it may be under the <b>^</b> arrow) for three lines: <b>Collector</b>, <b>HWiNFO</b> (<b>Sensors</b> with LibreHardwareMonitor) and <b>InfluxDB</b>. The icon shows the worst of them.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Tray icon colours (table)"><table>
-<thead><tr><th>Icon</th><th>Means</th><th>What to do</th></tr></thead>
+<thead><tr><th scope="col">Icon</th><th scope="col">Means</th><th scope="col">What to do</th></tr></thead>
 <tbody>
-<tr><td>Green</td><td>Recording works.</td><td>Nothing.</td></tr>
-<tr><td>Blue arrow</td><td>Not known yet: just started, or not enough readings yet.</td><td>Wait a little. If it stays blue, check the sensor source (below).</td></tr>
-<tr><td>Grey pause</td><td>Paused on purpose, from the tray or PowerShell.</td><td>Tray menu: <b>Resume collection...</b></td></tr>
-<tr><td>Amber, HWiNFO line</td><td>HWiNFO readings stopped: HWiNFO was closed, or HWiNFO Free reached its 12-hour limit. Or HWiNFO records a game under another program's name.</td><td><a href="#hwinfo">Start HWiNFO again</a>.</td></tr>
-<tr><td>Amber, Sensors line</td><td>LibreHardwareMonitor gave no readings, or they were not stored.</td><td>See <a href="#lhm">sensors missing without HWiNFO</a>.</td></tr>
-<tr><td>Amber, InfluxDB line</td><td>The database could not be written to; readings are buffered for a while.</td><td>Local install: <a href="#dashboard-open">see below</a>. Server install: check the server and the network.</td></tr>
-<tr><td>Red, Collector line</td><td>The collector service stopped or stopped reporting.</td><td>In an elevated PowerShell: <code>Get-Service wintelefluxana-telegraf</code>, then <code>Restart-Service wintelefluxana-telegraf</code>.</td></tr>
+<tr><th scope="row">Green</th><td>Recording works.</td><td>Nothing.</td></tr>
+<tr><th scope="row">Blue arrow</th><td>Not known yet: just started, or not enough readings.</td><td>Wait a little. If it stays blue, check the sensor source.</td></tr>
+<tr><th scope="row">Grey pause</th><td>Paused on purpose.</td><td>Tray menu: <b>Resume collection...</b></td></tr>
+<tr><th scope="row">Amber, HWiNFO line</th><td>HWiNFO was closed, HWiNFO Free reached 12 hours, or it records a game under another program's name.</td><td><a href="#hwinfo">Start HWiNFO again</a>.</td></tr>
+<tr><th scope="row">Amber, Sensors line</th><td>LibreHardwareMonitor gave no readings, or they were not stored.</td><td><a href="#lhm">Sensors missing without HWiNFO</a></td></tr>
+<tr><th scope="row">Amber, InfluxDB line</th><td>The database could not be written to; readings are buffered for a while.</td><td>Local install: <a href="#dashboard-open">the dashboard will not open</a>. Server: check the server and network.</td></tr>
+<tr><th scope="row">Red, Collector line</th><td>The collector service stopped or stopped reporting.</td><td>Elevated PowerShell: <code>Get-Service wintelefluxana-telegraf</code>, then <code>Restart-Service wintelefluxana-telegraf</code></td></tr>
 </tbody></table></div>
-<p>No tray icon at all? Open <b>wintelefluxana</b> in the Start menu: it starts the icon and opens the settings. If it does not start with Windows, turn on <b>Start with Windows</b> there (<b>General</b> tab), or <code>wintelefluxana</code> in Windows <b>Settings &gt; Apps &gt; Startup</b>; turned off in Windows, it stays off through upgrades. Without <b>Tray icon for every user</b>, it is for the user who was signed in during the install. If the install has no tray, add it with <code>.\install.ps1 -Upgrade -Tray</code> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>.</p>
+<p><b>No tray icon?</b> Open <b>wintelefluxana</b> in the Start menu: it starts the icon and opens the settings. To start it with Windows, turn on <b>Start with Windows</b> (<b>General</b> tab). Without <b>Tray icon for every user</b>, it is only for the user who was signed in during the install. If the install has no tray, run <code>.\install.ps1 -Upgrade -Tray</code> in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>.</p>
 
 <h2 id="installer">The installer stopped</h2>
-<p>Setup says what is wrong and what it changed. In the setup window, <b>Copy the log</b> copies everything it wrote, with passwords and tokens blanked out, and after most failures <b>Try again</b> starts it once more with the same answers. A failed install or upgrade is rolled back, and existing data is never deleted. The exit code tells you how far it got:</p>
+<p>Setup says what is wrong and what it changed. A failed install or upgrade is rolled back, and existing data is never deleted. <b>Copy the log</b> copies everything it wrote, with passwords and tokens blanked out, and after most failures <b>Try again</b> repeats it with the same answers.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Installer exit codes (table)"><table>
-<thead><tr><th>Exit code or message</th><th>What it means and what to do</th></tr></thead>
+<thead><tr><th scope="col">Exit code or message</th><th scope="col">What it means and what to do</th></tr></thead>
 <tbody>
-<tr><td><code>0</code></td><td>Installed, and the first data arrived. All good.</td></tr>
-<tr><td><code>10</code></td><td>Installed, but it could not confirm the data arrived (on a server install, usually because the account it writes with cannot read). Open the dashboard and check the <b>Pipeline status</b> panel.</td></tr>
-<tr><td><code>2</code> and <code>no interactive console: pass -X</code></td><td>It was run from a script or remote session, where it cannot ask questions. Pass that option, or run it in a normal PowerShell window.</td></tr>
-<tr><td><code>3</code> with <code>401</code> / <code>403</code> / <code>404</code></td><td>Server install: wrong password or token / not allowed to write there / the database, bucket or organization does not exist.</td></tr>
-<tr><td><code>4</code> / <code>5</code></td><td>The install failed and was rolled back (<code>4</code>), or the rollback was incomplete (<code>5</code>; the message names the backup folder).</td></tr>
-<tr><td><code>6</code></td><td>Another service or an older install is in the way. The message explains the choices. Nothing was changed.</td></tr>
-<tr><td><code>7</code></td><td>A newer version is installed than the one you ran. Nothing was changed. Get the latest release, or see <a href="/get-started.html#going-back">going back</a>.</td></tr>
-<tr><td><code>Close the other setup window first</code></td><td>Another setup or settings window runs from the files to be replaced. Close it and press <b>Try again</b>. Nothing was changed.</td></tr>
-<tr><td><code>HWiNFO64 was not found</code></td><td>Let the installer install it (WinGet), choose LibreHardwareMonitor as the source (fewer sensors), or point it at a portable copy with <code>-HWiNFOPath</code>.</td></tr>
-<tr><td><code>WinGet (App Installer) is not available</code></td><td>Install HWiNFO from the <a href="https://www.hwinfo.com/download/">official download page</a> (or App Installer from the Microsoft Store), then run the installer again.</td></tr>
-<tr><td><code>This installer runs as X, but Y is signed in at the screen</code></td><td>Setup was opened as a different administrator account. Sign in as the account you play on, and run the installer from that account's elevated PowerShell.</td></tr>
-<tr><td><code>not signed by REALiX</code></td><td>The HWiNFO64.exe found is not signed by its developer, so it is not started. Get HWiNFO from the official site.</td></tr>
-<tr><td><code>Enter a full URL such as https&#x3A;//influx.example.lan:8086</code></td><td>Server install, in the console: the InfluxDB URL starts empty. Type the whole address, with <code>https://</code> (or plain <code>http</code> if your server has no https), the server's name or IP address and the port, and no user name or password in it.</td></tr>
+<tr><th scope="row"><code>0</code></th><td>Installed, and the first data arrived.</td></tr>
+<tr><th scope="row"><code>10</code></th><td>Installed, but it could not confirm the data arrived (on a server, usually because the writing account cannot read). Check the <b>Pipeline status</b> panel.</td></tr>
+<tr><th scope="row"><code>2</code>, <code>no interactive console: pass -X</code></th><td>Run from a script or remote session, where it cannot ask. Pass that option, or use a normal PowerShell window.</td></tr>
+<tr><th scope="row"><code>3</code> with <code>401</code>, <code>403</code> or <code>404</code></th><td>Wrong password or token; not allowed to write there; or the database, bucket or organization does not exist.</td></tr>
+<tr><th scope="row"><code>4</code> or <code>5</code></th><td>The install failed and was rolled back (<code>4</code>), or the rollback was incomplete (<code>5</code>; the message names the backup folder).</td></tr>
+<tr><th scope="row"><code>6</code></th><td>Another service or an older install is in the way. The message explains the choices. Nothing was changed.</td></tr>
+<tr><th scope="row"><code>7</code></th><td>A newer version is installed than the one you ran. Nothing was changed. Get the latest release, or see <a href="/get-started.html#going-back">going back</a>.</td></tr>
+<tr><th scope="row"><code>Close the other setup window first</code></th><td>Another setup or settings window runs from the files to be replaced. Close it and press <b>Try again</b>. Nothing was changed.</td></tr>
+<tr><th scope="row"><code>HWiNFO64 was not found</code></th><td>Let the installer install it (WinGet), choose LibreHardwareMonitor (fewer sensors), or point to a portable copy with <code>-HWiNFOPath</code>.</td></tr>
+<tr><th scope="row"><code>WinGet (App Installer) is not available</code></th><td>Install HWiNFO from the <a href="https://www.hwinfo.com/download/">official download page</a> (or App Installer from the Microsoft Store), then run the installer again.</td></tr>
+<tr><th scope="row"><code>This installer runs as X, but Y is signed in at the screen</code></th><td>You elevated with a different administrator account. Sign in as the account you play on, and run the installer from its elevated PowerShell.</td></tr>
+<tr><th scope="row"><code>not signed by REALiX</code></th><td>The <code>HWiNFO64.exe</code> found is not signed by its developer, so it is not started. Get HWiNFO from the official site.</td></tr>
+<tr><th scope="row"><code>Enter a full URL such as https&#x3A;//influx.example.lan:8086</code></th><td>Server install: type the whole address, with <code>https://</code> (or <code>http</code> if your server has no https), the server's name or IP address and the port, without a user name or password.</td></tr>
 </tbody></table></div>
-<p><b>Uninstalling</b> (<code>uninstall.ps1</code>) exits with <code>0</code> when done and <code>1</code> on an error, including a HWiNFO or PawnIO removal you asked for that did not happen: its own uninstaller was cancelled, or WinGet is not on the PC. Remove it in <b>Settings &gt; Apps &gt; Installed apps</b> if you want it gone. <code>2</code> means not elevated or options that cannot be used, <code>3</code> cancelled in the menu; both changed nothing. Keeping the local InfluxDB and Grafana while removing their data (<code>-KeepLocalStack -RemoveData</code>) is refused before anything is changed. <a href="/get-started.html#upgrade">Uninstall options</a>.</p>
+<p><b>Uninstalling</b> exits with <code>0</code> when done, <code>1</code> on an error (including a HWiNFO or PawnIO removal you asked for that did not happen: remove it in <b>Settings &gt; Apps &gt; Installed apps</b>), <code>2</code> when not elevated or the options cannot be used, and <code>3</code> when cancelled in the menu. With <code>2</code> and <code>3</code> nothing changed. <a href="/get-started.html#uninstall">Uninstall options</a></p>
 
 <h2 id="hwinfo">HWiNFO readings missing</h2>
-<p>For a PC whose sensor source is HWiNFO. Check HWiNFO's state at any time, read-only, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
+<p>Ask HWiNFO's state, read-only, in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
 <pre tabindex="0"><code>.\scripts\Get-HwinfoStatus.ps1</code></pre>
-<p>It answers with one state, such as <code>healthy</code>, <code>not-running</code>, <code>shm-disabled</code> or <code>shm-possibly-expired</code>, and what to do. The usual causes:</p>
-<ul>
-<li><b>HWiNFO is not running.</b> Start it. Shared memory only exists while its sensors window runs; minimized is fine.</li>
-<li><b>Readings stop after closing HWiNFO's window.</b> By default the window's <b>X</b> quits HWiNFO. Turn on HWiNFO Settings &gt; <b>Minimize Sensors instead of closing</b>; the installer offers this setting.</li>
-<li><b>Readings stop after about 12 hours.</b> Expected with HWiNFO Free: restart HWiNFO for a new session. Windows data keeps being recorded meanwhile. HWiNFO Pro and <a href="/features.html#sources">LibreHardwareMonitor</a> have no limit.</li>
-<li><b>Shared Memory Support is off.</b> Turn it on in HWiNFO's settings. HWiNFO must be closed for the installer to change this setting for you.</li>
-<li><b>New sensors do not show up</b> after changing HWiNFO's settings, or after new hardware: tray &gt; <b>Rescan hardware...</b> With the 1.x plugin, first <code>Restart-Service wintelefluxana-telegraf</code>.</li>
-</ul>
+<p>It answers with one state, such as <code>healthy</code>, <code>not-running</code>, <code>shm-disabled</code> or <code>shm-possibly-expired</code>, and what to do.</p>
+<dl class="terms">
+<dt>HWiNFO is not running</dt><dd>Start it. Shared memory only exists while its sensors window runs; minimized is fine.</dd>
+<dt>Readings stop when you close HWiNFO's window</dt><dd>By default the window's <b>X</b> quits HWiNFO. Turn on HWiNFO Settings &gt; <b>Minimize Sensors instead of closing</b>; the installer offers this setting.</dd>
+<dt>Readings stop after about 12 hours</dt><dd>Expected with HWiNFO Free: restart HWiNFO for a new session. Windows data keeps being recorded. HWiNFO Pro and LibreHardwareMonitor have no limit.</dd>
+<dt>Shared Memory Support is off</dt><dd>Turn it on in HWiNFO's settings. HWiNFO must be closed for the installer to change it for you.</dd>
+<dt>New sensors do not show up</dt><dd>After changing HWiNFO's settings or the hardware, use tray &gt; <b>Rescan hardware...</b> With the 1.x plugin, first <code>Restart-Service wintelefluxana-telegraf</code>.</dd>
+</dl>
 
 <h2 id="lhm">Sensors missing without HWiNFO</h2>
-<p>For a PC whose sensor source is LibreHardwareMonitor.</p>
-<ul>
-<li><b>No CPU, motherboard, fan or memory module sensors.</b> These need the optional PawnIO driver. <b>Not measured</b> in the tray menu says whether it is there. Tick it on the <b>Sensors</b> tab of the settings window, or run <code>.\install.ps1 -Upgrade -InstallPawnIO</code> from an elevated PowerShell in the setup folder.</li>
-<li><b>You installed PawnIO yourself?</b> Run tray &gt; <b>Rescan hardware...</b> for the new panels.</li>
-<li><b>Other sensors are missing.</b> LibreHardwareMonitor gives fewer than HWiNFO, and which ones depends on the hardware. HWiNFO is the option with the most: choose it on the same tab. <a href="/features.html#sources">The two sources</a>.</li>
-</ul>
-
-<h2 id="after-upgrade">After upgrading to 2.0</h2>
-<ul>
-<li><b>The dashboard gets no new readings.</b> That is the 1.x dashboard, kept as history. Open the 2.0 one with <b>Open dashboard</b> in the tray icon's menu. With your own Grafana it may still have to be <a href="/get-started.html#upgrade">imported</a>.</li>
-<li><b>The PC is still on the 1.x plugin.</b> That was chosen before and is kept. To change it: <code>.\install.ps1 -Upgrade -SensorSource hwinfo</code>, or <code>lhm</code>.</li>
-<li><b>Alerts stay quiet.</b> Rules installed with 1.x keep reading 1.x data: <a href="/dashboards.html#alerting">install them again</a>.</li>
-<li><b>Your own panels or queries are empty.</b> 2.0 stores the readings in <code>wtf_sensor</code>, not in <code>hwinfo</code>, under other names: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>.</li>
-</ul>
+<p>For a PC that reads its sensors with LibreHardwareMonitor.</p>
+<dl class="terms">
+<dt>No CPU, motherboard, fan or memory module sensors</dt><dd>These need the optional PawnIO driver; <b>Not measured</b> in the tray menu says whether it is there. Tick it on the <b>Sensors</b> tab of the settings window, or run <code>.\install.ps1 -Upgrade -InstallPawnIO</code> in an elevated PowerShell in the setup folder.</dd>
+<dt>You installed PawnIO yourself</dt><dd>Run tray &gt; <b>Rescan hardware...</b> for the new panels.</dd>
+<dt>Other sensors are missing</dt><dd>LibreHardwareMonitor reads fewer than HWiNFO, and which ones depends on the hardware. Choose HWiNFO on the same tab for the most (<a href="/download.html#sensor-source">compared</a>).</dd>
+</dl>
 
 <h2 id="dashboard-open">The dashboard will not open</h2>
-<ul>
-<li><b>Local install:</b> the address is <code>http&#x3A;//localhost:3000</code>, on this PC. Phones and other PCs can only open it if you allowed that in the installer.</li>
-<li><b>Paused?</b> On a local install, pausing also stops the local database and dashboard. Tray menu: <b>Resume collection...</b></li>
-<li><b>Just restarted?</b> The local database and dashboard start at boot, the collector shortly after. Give them a moment.</li>
-<li><b>Still nothing:</b> <code>.\install.ps1 -Repair</code> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code> reinstalls with the recorded settings.</li>
-<li><b>Asked to sign in?</b> The user name is <code>admin</code>. If you chose to open dashboards without signing in, the generated password is in <code>C:\ProgramData\wintelefluxana\grafana\admin-password.txt</code> (open it as administrator). A password you chose yourself is not stored anywhere, and the application does not document a way to reset it yet: <a href="https://github.com/Berman510/wintelefluxana/issues">ask on GitHub</a>.</li>
-</ul>
+<dl class="terms">
+<dt>A local install</dt><dd>The address is <code>http&#x3A;//localhost:3000</code>, on this PC. Phones and other PCs can only open it if you allowed that in the installer.</dd>
+<dt>Collection is paused</dt><dd>On a local install a pause also stops the database and dashboards. Tray menu: <b>Resume collection...</b></dd>
+<dt>The PC just restarted</dt><dd>The local database and dashboards start at boot, the collector shortly after. Give them a moment.</dd>
+<dt>Still nothing</dt><dd>Run <code>.\install.ps1 -Repair</code> in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>: it reinstalls with the recorded settings.</dd>
+<dt>Grafana asks you to sign in</dt><dd>The user name is <code>admin</code>. If you chose to open dashboards without signing in, the generated password is in <code>C:\ProgramData\wintelefluxana\grafana\admin-password.txt</code> (open it as administrator). A password you chose yourself is not stored anywhere, and the application does not document a way to reset it yet: <a href="https://github.com/Berman510/wintelefluxana/issues">ask on GitHub</a>.</dd>
+<dt>Your own Grafana, and Open dashboard is greyed out</dt><dd>No address was given for the tray. Add it on the <b>Grafana</b> tab of the settings window.</dd>
+<dt>The full dashboard opens instead of the Canvas overview</dt><dd>The overview needs Grafana 11.6 or newer and the 2.0 collector. See <a href="/configuration.html#first-dashboard">which dashboard opens first</a>.</dd>
+</dl>
+
+<h2 id="canvas-status" data-toc="Canvas overview status">The Canvas overview shows no current values</h2>
+<p>A dash means there was no value; it never means zero.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Canvas overview states (table)"><table>
+<thead><tr><th scope="col">You see</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stale</th><td>Nothing recent in the database. Is the PC on, and collection not paused in the tray?</td></tr>
+<tr><th scope="row">No readings</th><td>The collector runs, but its sensor source gives nothing: <a href="#hwinfo">check HWiNFO</a>.</td></tr>
+<tr><th scope="row">Partly unknown</th><td>A sensor that worked at the last scan gives no value: the dash shows which. After a hardware change, run <b>Rescan hardware...</b></td></tr>
+<tr><th scope="row">No answer</th><td>The database or data source does not answer. In Grafana: <b>Connections &gt; Data sources &gt; Save &amp; test</b>.</td></tr>
+<tr><th scope="row">Range ends later, or No data at this time</th><td>Choose a time range that ends now, or one in which the PC recorded.</td></tr>
+<tr><th scope="row">A part you removed is still drawn</th><td>Run <b>Rescan hardware...</b>: it is drawn for the hardware of the last scan.</td></tr>
+</tbody></table></div>
 
 <h2 id="empty">Empty or missing graphs</h2>
-<ul>
-<li><b>Look at Collector &amp; pipeline health first.</b> <b>Pipeline status</b> says which source stopped: the sensors stale with Telegraf OK means the sensor source gave nothing, such as HWiNFO closed or expired; everything stale means the PC was off or asleep, the service stopped, or the database or network was down.</li>
-<li><b>Check the time range</b> at the top right. Right after installing, only the minutes since the install have data.</li>
-<li><b>Server install:</b> pick the right <b>InfluxDB</b> datasource and <b>Host</b> at the top. The datasource must use <b>InfluxQL</b>, not Flux or SQL.</li>
-<li><b>A panel is missing:</b> no sensor on your PC provides that reading, or it was turned off or hidden: look at the <b>Sensors</b> and <b>Dashboard</b> tabs of the settings window.</li>
-<li><b>"not collected"</b> in the collector panels: that PC's collector is older than the self-monitoring; run <code>.\install.ps1 -Upgrade</code>.</li>
-<li><b>Windows counter panels empty</b> on a non-English Windows: a <a href="/faq.html#language">known limitation</a>.</li>
-</ul>
+<dl class="terms">
+<dt>Which part stopped?</dt><dd>Look at <b>Collector &amp; pipeline health</b> first. Sensors stale with Telegraf OK means the sensor source gave nothing, such as HWiNFO closed or expired. Everything stale means the PC was off or asleep, the service stopped, or the database or network was down.</dd>
+<dt>A new install looks empty</dt><dd>Check the time range at the top right. Only the minutes since the install have data.</dd>
+<dt>A server install shows nothing</dt><dd>Pick the right <b>InfluxDB</b> data source and <b>Host</b> at the top. The data source must use <b>InfluxQL</b>, not Flux or SQL.</dd>
+<dt>A panel is missing</dt><dd>No sensor on your PC provides that reading, or it was turned off or hidden: <b>Sensors</b> and <b>Dashboard</b> tabs of the settings window.</dd>
+<dt>Collector panels say “not collected”</dt><dd>That PC's collector is older than the self-monitoring: run <code>.\install.ps1 -Upgrade</code>.</dd>
+<dt>Windows counter panels are empty on a non-English Windows</dt><dd>A <a href="/faq.html#language">known limitation</a>.</dd>
+</dl>
 
 <h2 id="fps">No FPS graphs</h2>
-<ul>
-<li>With HWiNFO: turn on <b>PresentMon</b> support in its sensor settings, then tray &gt; <b>Rescan hardware...</b></li>
-<li>Everything else has data while you play? HWiNFO may record the game under another program's name; the tray says so. Restart HWiNFO.</li>
-<li>If no game was running during the install and you did not tick <b>Gaming panels</b>, the panels were left out: tick it in the settings window, <b>Sensors</b> tab.</li>
-<li>FPS is only recorded while a game draws frames. Gaps under 15 seconds are bridged; loading screens and a minimized game leave gaps.</li>
-<li>A desktop app shows up as a game? Add it to <code>PresentMon.Exclude</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">customization</a>).</li>
-</ul>
+<dl class="terms">
+<dt>HWiNFO is your source</dt><dd>Turn on <b>PresentMon</b> support in its sensor settings, then tray &gt; <b>Rescan hardware...</b></dd>
+<dt>Everything else has data while you play</dt><dd>HWiNFO may record the game under another program's name; the tray says so. Restart HWiNFO.</dd>
+<dt>No game was running during the install</dt><dd>If you did not tick <b>Gaming panels</b>, they were left out. Tick it on the <b>Sensors</b> tab of the settings window.</dd>
+<dt>Gaps in the lines</dt><dd>FPS is only recorded while a game draws frames. Gaps under 15 seconds are bridged; loading screens and a minimized game leave gaps.</dd>
+<dt>A desktop app shows up as a game</dt><dd>Add it to <code>PresentMon.Exclude</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">customization</a>).</dd>
+</dl>
+
+<h2 id="after-upgrade">After upgrading to 2.0</h2>
+<dl class="terms">
+<dt>The dashboard gets no new readings</dt><dd>That is the 1.x dashboard, kept as history. Use <b>Open dashboard</b> in the tray menu for the 2.0 one. With your own Grafana it may still have to be <a href="/get-started.html#what-changes">imported</a>.</dd>
+<dt>The PC is still on the 1.x plugin</dt><dd>That was chosen before and is kept. To change it: <code>.\install.ps1 -Upgrade -SensorSource hwinfo</code>, or <code>lhm</code>.</dd>
+<dt>Alerts stay quiet</dt><dd>Rules installed with 1.x keep reading 1.x data: <a href="/dashboards.html#alerting">install them again</a>.</dd>
+<dt>Your own panels or queries are empty</dt><dd>2.0 stores the readings in <code>wtf_sensor</code>, not in <code>hwinfo</code>, under other names (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>).</dd>
+</dl>
 
 <h2 id="asking">Asking for help</h2>
 <ul>
-<li>Use the tray's <b>Export diagnostics</b> for a ZIP of the time around the problem; choose the shareable version for a forum. <a href="/investigating-failures.html#export">What it contains</a>.</li>
-<li>For hardware problems, attach a redacted hardware profile: <code>.\scripts\Get-HardwareProfile.ps1 -Redact</code> from the setup folder.</li>
-<li>The collector's log is <code>C:\ProgramData\wintelefluxana\telegraf\logs\telegraf.log</code>. Copy the relevant part.</li>
+<li>Use the tray's <b>Export diagnostics</b> for a ZIP of the time around the problem; keep the shareable kind for a forum. <a href="/investigating-failures.html#export">What it contains</a></li>
+<li>For hardware problems, attach a redacted hardware profile: <code>.\scripts\Get-HardwareProfile.ps1 -Redact</code> in the setup folder.</li>
+<li>Copy the relevant part of the collector's log, <code>C:\ProgramData\wintelefluxana\telegraf\logs\telegraf.log</code>.</li>
 <li><b>Never attach the installed <code>telegraf.conf</code>:</b> it contains the database password.</li>
 <li>Open an <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=bug_report.yml">issue on GitHub</a> with what happened, what you expected and the version.</li>
 </ul>

@@ -13,24 +13,6 @@
       "reviewed_by": "owner",
       "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
-    "assets/img/canvas-critical-1280.webp": {
-      "sha256": "3463859cc39040cf54c27f6898f9038d33d3beb9d6c664007f44b3d56739de65",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed canvas-critical.png. 1280 pixels wide."
-    },
-    "assets/img/canvas-critical-800.webp": {
-      "sha256": "465c2da944102e3e2510f376ddef4c5b71f2ce657b63cc3d8f7de1e553060593",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed canvas-critical.png. 800 pixels wide."
-    },
-    "assets/img/canvas-critical-board-800.webp": {
-      "sha256": "47ad344fdcd1fc58dd96cfa6e618c31aceb78bd4b3991b37707ebd8d97b40451",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token. 800 pixels wide."
-    },
     "assets/img/canvas-critical-board.webp": {
       "sha256": "603271018ce8636df8783c2277f43b905f83a2f8d4e6062f2c1381902753cb8c",
       "reviewed": "2026-12-30",
@@ -79,30 +61,6 @@
       "reviewed_by": "owner",
       "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (critical), with the line that says it shows example data. No real host, user, address, serial, URL or token. Original from the application's docs/images. The owner approved these example pictures on 2026-12-30."
     },
-    "assets/img/canvas-critical.webp": {
-      "sha256": "7c7b5903f8b1eef20c01f338390919fdde16671117794fdab1863e073601cf79",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (critical), with the line that says it shows example data. No real host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. The owner approved these example pictures on 2026-12-30."
-    },
-    "assets/img/canvas-healthy-1280.webp": {
-      "sha256": "fb7a166b8ef4054155d51992aafcd6103e62bcf0e5213cd370a4302a7a259f60",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed canvas-healthy.png. 1280 pixels wide."
-    },
-    "assets/img/canvas-healthy-800.webp": {
-      "sha256": "2799c64f4d98bb1507e87e7b1f947296012223180274460e81f7b1457821805a",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed canvas-healthy.png. 800 pixels wide."
-    },
-    "assets/img/canvas-healthy-board-800.webp": {
-      "sha256": "e15875286bbdb942aff639c9f05b6a5d64be517fca82742cdf521b8ba53437e9",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-healthy.png. No host, user, address, serial, URL or token. 800 pixels wide."
-    },
     "assets/img/canvas-healthy-board.webp": {
       "sha256": "ebd0845ea19700b9bd9165ed705391b89925db0e94a9f70200dadce14064c015",
       "reviewed": "2026-12-30",
@@ -139,30 +97,6 @@
       "reviewed_by": "owner",
       "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (healthy), with the line that says it shows example data. No real host, user, address, serial, URL or token. Original from the application's docs/images. The owner approved these example pictures on 2026-12-30."
     },
-    "assets/img/canvas-healthy.webp": {
-      "sha256": "69c1193279fd6c1a9f0211adb79a0d6d7099da5aa26b05e7e4f3f2a6be9b3e2b",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (healthy), with the line that says it shows example data. No real host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. The owner approved these example pictures on 2026-12-30."
-    },
-    "assets/img/canvas-warning-1280.webp": {
-      "sha256": "4476425c1f273e3c212802acb67b15c04317d9f9074eb3a7901d6380257978dc",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed canvas-warning.png. 1280 pixels wide."
-    },
-    "assets/img/canvas-warning-800.webp": {
-      "sha256": "58383f3884006dd47c56fffbbc0b676f8f1a04bc8d5d46148db6162432f347c0",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed canvas-warning.png. 800 pixels wide."
-    },
-    "assets/img/canvas-warning-board-800.webp": {
-      "sha256": "7b1b5d4d47c2fb27fb13e0557c935b3a9344c81c888e5b18ef3da4f84d579ebe",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token. 800 pixels wide."
-    },
     "assets/img/canvas-warning-board.webp": {
       "sha256": "3eeadea0774552cd09aa8931e08fe97c5f7df5de9894ca6d8e7aeb17af88ab61",
       "reviewed": "2026-12-30",
@@ -198,12 +132,6 @@
       "reviewed": "2026-12-30",
       "reviewed_by": "owner",
       "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (warning), with the line that says it shows example data. No real host, user, address, serial, URL or token. Original from the application's docs/images. The owner approved these example pictures on 2026-12-30."
-    },
-    "assets/img/canvas-warning.webp": {
-      "sha256": "88df3fdf7b9711ce830f926f8b909a53fa0aadf8d435d9faf9e3b044aab0fd34",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "The Canvas overview of a made-up PC named EXAMPLE-PC (warning), with the line that says it shows example data. No real host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. The owner approved these example pictures on 2026-12-30."
     },
     "assets/img/case-display-1280.webp": {
       "sha256": "314f2f072d9cfa84ab8b407cf54bf4ccdec5bd2e87a2c21d93c174a847dbd999",
@@ -338,34 +266,34 @@
       "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/gaming-1280.webp": {
-      "sha256": "20838b18d460de2be6467bee2ca557fd44e4ac3b23862beb9950ce6799846b61",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
+      "sha256": "64f3a91a053766a27d9371e90c6bf94a7cfcd8aad50ac050877937e06ea39bd3",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
       "notes": "Smaller copy of the reviewed gaming.png. 1280 pixels wide."
     },
     "assets/img/gaming-800.webp": {
-      "sha256": "95eefc25ffabd746b8ccb49b8c8de1a2b630c2f7ca0c309a99aab928887bed12",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
+      "sha256": "4b28db53e590f2ec57e70a3af987bf28661e2af3a82da50b980d6d751c07c234",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
       "notes": "Smaller copy of the reviewed gaming.png. 800 pixels wide."
     },
     "assets/img/gaming-fps.webp": {
-      "sha256": "0a8da9c5aee7fd6017286fa281430092ed60566adc7c8121468c964adea35c9e",
+      "sha256": "36179a26e750a0cca24b07046c01a8fcb8ebf04f454864f157fa6a7e729cca58",
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
-      "notes": "Gaming row, frame rate of Overwatch. From the author's PC, unedited. Crop of gaming.png. No host, user, address, serial, URL or token."
+      "notes": "Gaming row, frame rate of Stalker 2. From the author's PC, unedited. Crop of gaming.png. No host, user, address, serial, URL or token."
     },
     "assets/img/gaming.png": {
-      "sha256": "69cee94129531a739e69904244332556a849c9da057ca2ee0636112b4e747ea7",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+      "sha256": "a28d5828e6df9d6cb362f7698baf494e37c4fca1eca6ee57c76d4fdceab513a6",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the 2.x full dashboard, Stalker 2 on the developer's PC, 2026-12-30 21:05 to 22:05. Unedited. No host, user, private address, serial, account or token."
     },
     "assets/img/gaming.webp": {
-      "sha256": "baf27aaaa088746b3fa3a364fb217fb3418be0807a4ee6805b22e0e98d0ea260",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "Gaming row over ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+      "sha256": "7655b77d0ab409b17dbeb58b99470bf3501337272850e6887a3fcdbba732768b",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the 2.x full dashboard, Stalker 2 on the developer's PC, 2026-12-30 21:05 to 22:05. Unedited. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/gpu-row-1280.webp": {
       "sha256": "071a804a875a39637b388b98e971abb70198d3bf1fee2ef60f0ce87f08806869",
@@ -397,41 +325,35 @@
       "reviewed_by": "owner",
       "notes": "GPU row over the same ten minutes. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
-    "assets/img/install-tour.png": {
-      "sha256": "e401c744023cce6bc0c36c353ae8922e0f27649454684234cc1efc1aa97b4e3b",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "owner",
-      "notes": "Animated PNG, 9 frames, all looked at: five setup pages, the tray menu and the three Canvas overview pictures, with captions. Example data; only default paths and http://localhost:3000. No real host, user, serial or token. Original from the application's docs/images. The owner approved it on 2026-12-30."
-    },
     "assets/img/live-bench-fps.webp": {
-      "sha256": "8f11e89a01e7d16644e847c55a352cd6e756d29a231203f9b8297f7199bc587f",
+      "sha256": "f5c6c77a3b72f4d41303e5b463f1b8f35bbfb9ea2130fcbee1ebf6c3966a67b8",
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
       "notes": "Frame rate with a benchmark session as a purple region. From the author's PC, unedited. Crop of live-bench-gaming.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-bench-gaming-1280.webp": {
-      "sha256": "3fd1b822090a15b6d577cf325977ae37a8c8c049de661a79625644a3de0d36c8",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
+      "sha256": "53c547da7fa249474303dd8ee7b254b70d33ca1896e552fe1a3a9b4bd41f7978",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
       "notes": "Smaller copy of the reviewed live-bench-gaming.png. 1280 pixels wide."
     },
     "assets/img/live-bench-gaming-800.webp": {
-      "sha256": "7e5a80a693659a5880b92a4ec6694ea2d6f6ad9c22768aa0a1dbd27b788e13b5",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
+      "sha256": "cde801eed1cf871471d6932f10a04a0671f270ea72d133e7acfe85a1b085f2f8",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
       "notes": "Smaller copy of the reviewed live-bench-gaming.png. 800 pixels wide."
     },
     "assets/img/live-bench-gaming.png": {
-      "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Gaming row 2026-12-09 17:15-18:45 with two purple benchmark session regions. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/benchmark-regions.png (same SHA-256) on 2026-12-12."
+      "sha256": "c19843ad0aeac20bf52a1271859134b11ef51237ea34781843316a55b00f2ce3",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
+      "notes": "Gaming row with the 1.x dashboard's panels and recorded data: the 10-minute RDR2 benchmark session of 2026-12-09, 18:24 to 18:34, as a purple region. Unedited. No host, user, private address, serial, account or token."
     },
     "assets/img/live-bench-gaming.webp": {
-      "sha256": "fdd7025a47b5cee22cfc03b927a5c4af3bfe6614160edf04d7f4290dd2297dd7",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Gaming row 2026-12-09 17:15-18:45 with two purple benchmark session regions. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/benchmark-regions.png (same SHA-256) on 2026-12-12."
+      "sha256": "86967313e3654e452dcfc9e8326aae551b142d9d0bb1123499ea1a90e18c7732",
+      "reviewed": "2026-12-30",
+      "reviewed_by": "agent",
+      "notes": "Gaming row with the 1.x dashboard's panels and recorded data: the 10-minute RDR2 benchmark session of 2026-12-09, 18:24 to 18:34, as a purple region. Unedited. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/live-bench-table-1280.webp": {
       "sha256": "232efa71ed116a7241eb8fc6b9778a19773ef159a494a72211a7e06dc2dacf95",
@@ -462,12 +384,6 @@
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
       "notes": "GPU clocks and core voltage around two driver resets. From the author's PC, unedited. Crop of live-fail-gpu.png. No host, user, address, serial, URL or token."
-    },
-    "assets/img/live-fail-eventlist-800.webp": {
-      "sha256": "c0c33388e2e82abafadb25dc466106228670980897a78772f597f71c93b9d0da",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Windows event list with four nvlddmkm errors. From the author's PC, unedited. Crop of live-fail-events.png. No host, user, address, serial, URL or token. 800 pixels wide."
     },
     "assets/img/live-fail-eventlist.webp": {
       "sha256": "003b2ca247520c55231d35f3f93cbf1bf388a3c7656987556490ce6aebd4e3a6",
@@ -656,22 +572,22 @@
       "notes": "Grafana PCIe link health panel: classification series and link speed. No host, user, address, serial, URL or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/pcie-health.png (same SHA-256) on 2026-12-12."
     },
     "assets/img/settings-dashboard-800.webp": {
-      "sha256": "7b278c30a92f60e1f0ee59f649bc068ebe052072f8e9e22e3094f987f7f5dd36",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
+      "sha256": "44750a3ed57ca3ff82967ea6b489bcca4bd443cbfa112fcaecd6498107933087",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
       "notes": "Smaller copy of the reviewed settings-dashboard.png. 800 pixels wide."
     },
     "assets/img/settings-dashboard.png": {
-      "sha256": "c0795b58d34f28ffd539c0b4ad5b94574d87e72083cdc08512fe6d5c9d3ff57f",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+      "sha256": "ca679b73f822f08e2dd737314daf76fe2fa10a208e5b824c6efc030c5d0831cf",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Settings window, Dashboard tab, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token."
     },
     "assets/img/settings-dashboard.webp": {
-      "sha256": "e0f432040cec45f805e2d28812911b96c0726e5af24d13c1ad6335fe535ff7ec",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "The settings window's Dashboard tab. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+      "sha256": "ad86cd151d71ef69e48545d7f4e21aefa35a4894333bfb3bab4d0da586397e0a",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Settings window, Dashboard tab, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/settings-sensors-800.webp": {
       "sha256": "f03befb75cf856169908f1ff53a4f2a35bcda03b2abd87c67f36af236350af27",
@@ -818,22 +734,22 @@
       "notes": "The setup window's first question, What do you want to do. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/img/setup-summary-800.webp": {
-      "sha256": "eb01c028d935425f16cc6a45e1786335569d6d2e52c47b6f8f71b711ab429752",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
+      "sha256": "135d44de327d80d148e1f137dcef7bc09322a1ab4b040dfa9964287115f4661e",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
       "notes": "Smaller copy of the reviewed setup-summary.png. 800 pixels wide."
     },
     "assets/img/setup-summary.png": {
-      "sha256": "04d994163d77d5db9a79b4a291c1fb8388846c4b8c65f7ff4cef14614924b6b7",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Original from the application's docs/images. Owner approved the 2.0 pictures on 2026-12-29."
+      "sha256": "b6d6f1e44cdc17b80c7eb5a38d35268d79a136a1dfcd07eafed6be3d462cf97e",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Setup window, summary page, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token."
     },
     "assets/img/setup-summary.webp": {
-      "sha256": "8266bd25cab750e36f1b0137f0f6d8505364a5461995989e6ee4431acf90c5ea",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "The setup window's summary before a local install, with the choices made, a button that only shows what would be done, and Install. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
+      "sha256": "d7fca2b36725f832a53f90162ec915f42116ec7af21fc7c09bdcb1813df375be",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Setup window, summary page, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/setup-upgrade-800.webp": {
       "sha256": "6af57578099f0208a5d8623459d45a63f288918c8a0262c9cd03954c0abcf62c",
@@ -890,10 +806,10 @@
       "notes": "GPU power connector row from a Thermal Grizzly WireView Pro II. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
     "assets/social-card.png": {
-      "sha256": "9ffc60437b1325b48f5f91c4926cb65ae14b37e248262bf9a0677371056c62d0",
-      "reviewed": "2026-12-29",
-      "reviewed_by": "owner",
-      "notes": "Logo, tagline and the top of the 2.0 Overview screenshot (dashboard-overview.png). No host, user, address, serial, account or token. Owner approved it on 2026-12-29."
+      "sha256": "b3063fd293ec64c5fecec6986f9d5a53cf34d79e0fc840907f6fd3b4eb041f73",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Logo, tagline and the Canvas overview with example data (EXAMPLE-PC), from tools/site-pages/social-card.html. No host, user, address, serial, account or token."
     }
   }
 }

@@ -197,26 +197,16 @@
  ],
  "index.html": [
   "architecture",
-  "architecture-title",
   "different",
-  "different-title",
   "evidence",
-  "evidence-title",
   "features",
-  "features-title",
   "help",
-  "help-title",
   "install",
-  "install-title",
   "product",
-  "product-title",
   "project",
-  "project-title",
   "requirements",
   "tour",
-  "tour-title",
-  "workflows",
-  "workflows-title"
+  "workflows"
  ],
  "investigating-failures.html": [
   "alerts",

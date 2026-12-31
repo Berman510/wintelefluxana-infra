@@ -64,7 +64,7 @@ REGIONS = {
     "roadmap.html": ("roadmap.recent", "roadmap.next", "roadmap.later"),
     "compatibility.html": ("compatibility.pc", "compatibility.software", "compatibility.stack"),
 }
-PAGES = ("index.html", "roadmap.html", "compatibility.html")  # pages the sync may change (index: version markers)
+PAGES = ("index.html", "download.html", "roadmap.html", "compatibility.html")  # pages the sync may change (index, download: version)
 WRITABLE = {LOCK.as_posix(), (STORE / "manifest.json").as_posix(), (STORE / "content.json").as_posix()} | {
     f"site/{p}" for p in PAGES}
 LOCK_KEYS = {"schema", "source_repository", "app_version", "release_tag", "release_commit", "content_release",
@@ -449,8 +449,7 @@ def fill(page: str, text: str, regions: dict[str, str]) -> str:
 def set_version(text: str, version: str) -> str:
     sys.path.insert(0, str(ROOT / "scripts"))
     import check_release_version as crv  # trusted: this repository's own script
-    text = crv.TEXT_MARKER.sub(lambda m: m.group(1) + version + m.group(3), text)
-    return crv.META_MARKER.sub(lambda m: m.group(1) + version + m.group(3), text)
+    return crv.set_markers(text, version)
 
 
 def render_site(root: Path, content: dict) -> dict[str, str]:

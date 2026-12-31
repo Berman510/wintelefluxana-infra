@@ -76,22 +76,77 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Compare CPU cooling</span><meta itemprop="position" content="3"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>Compare CPU cooling</h1><p class="lede">STUB</p></div></div>
+<h1>How to compare CPU cooling setups</h1>
+<p class="lede">Compare two fan curves, coolers or pastes with the same load for the same length. You learn whether the new setup runs cooler at the same power, or quieter at the same temperature, or neither.</p>
+</div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
 <details open><summary>On this page</summary>
 <ul>
-<li><a href="#a">STUB</a></li>
-<li><a href="#b">STUB</a></li>
+<li><a href="#plan">Decide what you are comparing</a></li>
+<li><a href="#load">Same load</a></li>
+<li><a href="#mark">Mark the change</a></li>
+<li><a href="#record">Record each run</a></li>
+<li><a href="#read">Read the graphs</a></li>
+<li><a href="#compare">Compare the sessions</a></li>
+<li><a href="#result">What it can tell you</a></li>
+<li><a href="#next">Next</a></li>
 </ul></details>
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
-<h2 id="a">STUB</h2>
-<p>STUB</p>
-<h2 id="b">STUB</h2>
-<p>STUB</p>
+<h2 id="plan">Decide what you are comparing</h2>
+<p>Change one thing: the fan curve, the cooler, or the paste. If you change two, you cannot say which made the difference. Decide first what "better" means to you: lower temperature, lower fan speed, or more power held at the same temperature.</p>
+
+<h2 id="load" data-toc="Same load">Use the same load for the same length</h2>
+<p>WTFA does not include a stress test. Use a load you can repeat exactly, such as a built-in game benchmark, a render or a stress tool you already trust, and run it long enough for the temperature to stop climbing. A short burst mostly measures how warm everything already was.</p>
+<p>Start each run from a similar state: the same wait at idle, the same programs open, the case as closed as usual. Note the room temperature yourself. Unless one of your sensors measures it, WTFA does not know it, and a warmer room moves every result.</p>
+
+<h2 id="mark">Mark the change</h2>
+<p>WTFA cannot see a fan curve, a new cooler or fresh paste. Add a note when you make the change, from an elevated PowerShell in the setup folder. It appears as a blue marker on the graphs. This is the documented form; replace the text with what you did:</p>
+<pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
+
+<h2 id="record">Record each run</h2>
+<ol class="steps">
+<li><b>Start a session.</b> Choose <b>Start benchmark...</b> in the tray. Use the same <b>Name</b> for old and new, and put the cooling setup and room temperature in <b>Notes</b>.</li>
+<li><b>Run the load</b> for the same length each time.</li>
+<li><b>Stop it</b> with <b>Stop benchmark</b>, or let a set <b>Length</b> end it.</li>
+<li><b>Repeat</b> two or three times before and after.</li>
+</ol>
+<p>A session stores average and maximum CPU temperature and average CPU power, along with GPU values. If your load draws no frames, such as a CPU stress test, leave frame capture out of that run: add <code>-NoCapture</code> when you start it from an elevated PowerShell in the setup folder, so the figures cover the whole session.</p>
+<pre tabindex="0"><code># Open-ended: start, play, then stop
+.\scripts\Start-Benchmark.ps1 -Name 'Starfield New Atlantis walk' -Notes 'driver 596.02'
+.\scripts\Stop-Benchmark.ps1</code></pre>
+
+<h2 id="read" data-toc="Read the graphs">Read temperature next to power and fan speed</h2>
+<p>A lower temperature alone proves nothing: the processor may simply have drawn less power. Read three things together, in the full dashboard's <b>CPU</b> row and <b>Power delivery, motherboard &amp; cooling</b> row.</p>
+<figure class="shot"><a href="/assets/img/cpu.png"><img src="/assets/img/cpu-temps.webp" width="764" height="294" alt="CPU temperatures over ten minutes: the CPU package ranges from 48.6 to 64.1 degrees with a mean of 56.9 degrees" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>CPU temperatures, with minimum, mean and maximum per reading. A purple region marks a benchmark session.</figcaption></figure>
+<ul>
+<li><b>Temperature:</b> compare the mean and maximum for the same window.</li>
+<li><b>Package power:</b> in the CPU row. Equal power means the temperatures compare directly. Much different power means they do not.</li>
+<li><b>Fan and pump speed:</b> in the cooling row. A cooler result with faster fans is a noisier result, not automatically a better one.</li>
+<li><b>Throttling and limits:</b> the CPU throttling timeline and limit panels show whether heat or a power limit held the processor back.</li>
+</ul>
+<figure class="shot"><a href="/assets/img/cooling.png"><img src="/assets/img/cooling.webp" width="1584" height="952" alt="Power delivery, motherboard and cooling row: voltage rails, motherboard temperatures, fan and pump speeds in rpm including an AIO pump at about 1,750 to 2,100 rpm, and GPU fan duty" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/cooling-800.webp 800w, /assets/img/cooling-1280.webp 1280w, /assets/img/cooling.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Fan and pump speeds sit next to board temperatures. Fan names are the motherboard's headers, so they do not say where a fan is mounted.</figcaption></figure>
+<p>The CPU boosts as far as temperature and power limits let it, so a better cooler can show up as more power and higher clocks instead of a lower temperature.</p>
+
+<h2 id="compare">Compare the sessions</h2>
+<pre tabindex="0"><code>.\scripts\Get-Benchmark.ps1                       # all sessions
+.\scripts\Compare-Benchmark.ps1 -Baseline 20261201-2030 -Candidate latest</code></pre>
+<p>Use the ids from the list; the one above is a format example. The comparison shows CPU temperature and power with their change, and calls anything under 2% "same (within noise)". Two degrees at 70 °C is about 3%, which a change in the room alone can produce. So compare old against old first to see how much your runs vary.</p>
+
+<h2 id="result" data-toc="What it can tell you">What this can and cannot tell you</h2>
+<p><b>It can tell you</b> how temperature, power and fan speed differed for your load on your PC.</p>
+<p><b>It cannot tell you</b> noise level, the room temperature, or whether a difference of a few degrees came from your change or from the room, the paste settling or background programs. Sensors measure where the board maker put them, readings arrive every 10 seconds by default, and nothing here proves a cooler is mounted well.</p>
+
+<h2 id="next">Next</h2>
+<ul class="links">
+<li><a href="/hardware-health.html#trends"><b>Hardware health trends</b><span>Watch temperatures and fans over weeks.</span></a></li>
+<li><a href="/benchmarking.html#comparing"><b>Compare runs</b><span>Every warning and value the comparison gives.</span></a></li>
+<li><a href="/guide-bottleneck.html"><b>Find a CPU or GPU bottleneck</b><span>Check what holds a game back.</span></a></li>
+</ul>
+
 <!-- wtfa:shared pager -->
 <nav class="pager" aria-label="Previous and next page">
 <a class="prev" href="/guide-bottleneck.html"><span>Previous</span>Find a CPU or GPU bottleneck</a>

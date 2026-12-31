@@ -98,6 +98,9 @@ class Page(HTMLParser):
         for key in ("href", "src"):
             if key in a:
                 self.links.append((tag, key, a[key] or "", (a.get("rel") or "").lower()))
+        for candidate in (a.get("srcset") or "").split(","):
+            if candidate.strip():
+                self.links.append((tag, "srcset", candidate.split()[0], ""))
 
     def handle_endtag(self, tag):
         if tag == "script":
@@ -165,6 +168,7 @@ def check_html(path: Path, root: Path) -> list[str]:
 
 
 PAGES: dict[str, "Page"] = {}
+RELEASE_FILE = re.compile(r"/releases/download/v(\d+\.\d+\.\d+)/")
 SEMVER = re.compile(r"^v?\d+\.\d+\.\d+$")
 
 
@@ -219,6 +223,8 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
     if f"Sitemap: https://{HOSTNAME}/sitemap.xml" not in robots:
         errors.append("robots.txt must point to the sitemap")
     versions = {v.lstrip("v") for p in PAGES.values() for v in p.release}
+    # A link to a release file with its version in the name must be of the release the site shows
+    versions |= {v for p in PAGES.values() for _, _, link, _ in p.links for v in RELEASE_FILE.findall(link)}
     if len(versions) > 1:
         errors.append(f"Release version markers disagree: {sorted(versions)}")
     for v in versions:
@@ -234,6 +240,9 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
         image = p.meta.get("og:image", "")
         if image.startswith(f"https://{HOSTNAME}/"):
             referenced.add(image.split(HOSTNAME + "/", 1)[1])
+    for e in entries:
+        if e["key"].endswith(".css"):
+            referenced |= {unquote(urlsplit(link).path).lstrip("/") for link in css_links(Path(e["path"]))}
     for name, p in PAGES.items():
         for _, _, link, _ in p.links:
             u = urlsplit(link)
@@ -245,6 +254,24 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
     for e in entries:
         if e["key"] not in referenced:
             errors.append(f"{e['key']}: published but not referenced by any page")
+    return errors
+
+
+CSS_URL = re.compile(r"""url\(\s*['"]?([^'")\s]+)['"]?\s*\)""")
+
+
+def css_links(path: Path) -> list[str]:
+    return CSS_URL.findall(re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S))
+
+
+def check_css(path: Path, root: Path) -> list[str]:
+    """url() in a stylesheet: only root-relative files of this site (the CSP blocks everything else)."""
+    errors = []
+    for link in css_links(path):
+        if not link.startswith("/") or link.startswith("//"):
+            errors.append(f"{path.name}: url({link}) must be a root-relative file of this site")
+        elif not (root / unquote(urlsplit(link).path).lstrip("/")).is_file():
+            errors.append(f"{path.name}: missing local asset {link}")
     return errors
 
 
@@ -276,6 +303,8 @@ def check(root: Path) -> list[str]:
         path = Path(e["path"])
         if path.suffix == ".html":
             errors += check_html(path, root)
+        elif path.suffix == ".css":
+            errors += check_css(path, root)
         elif path.suffix == ".svg":
             errors += check_svg(path)
         elif path.suffix == ".xml":

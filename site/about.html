@@ -76,22 +76,62 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">About</span><meta itemprop="position" content="2"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>About</h1><p class="lede">STUB</p></div></div>
+<h1>About WTFA</h1>
+<p class="lede">An independent, open-source project that keeps a history of what your Windows PC does, on hardware you control.</p></div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
 <details open><summary>On this page</summary>
 <ul>
-<li><a href="#a">STUB</a></li>
-<li><a href="#b">STUB</a></li>
+<li><a href="#project">What the project is</a></li>
+<li><a href="#name">The name</a></li>
+<li><a href="#license">License and third-party software</a></li>
+<li><a href="#verify">What you can check</a></li>
+<li><a href="#report">Report a problem</a></li>
+<li><a href="#contribute">Contribute or sponsor</a></li>
 </ul></details>
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
-<h2 id="a">STUB</h2>
-<p>STUB</p>
-<h2 id="b">STUB</h2>
-<p>STUB</p>
+<h2 id="project">What the project is</h2>
+<p>WTFA records a PC's temperatures, clocks, power, frame rates, Windows errors and configuration changes, so you can look back after something goes wrong. One developer builds it in the open. It is not a company or a hosted service, and it is not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. There is no account and it sends the project no usage data; see <a href="/privacy.html">Privacy</a>. What comes next is on the <a href="/roadmap.html">roadmap</a>.</p>
+
+<h2 id="name">The name</h2>
+<p>WTFA stands for Windows Telemetry &amp; Failure Analysis. Releases, scripts, folders and the Windows service use the name <code>wintelefluxana</code>, which comes from <b>Win</b>dows + <b>Tele</b>graf + In<b>flux</b>DB + Graf<b>ana</b>, the parts it is built on.</p>
+
+<h2 id="license" data-toc="License and third-party software">License and third-party software</h2>
+<p>WTFA's own code and documentation are free under the <a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a>. It builds on other people's work, and each keeps its own license:</p>
+<ul>
+<li><b>Telegraf</b>, InfluxData (MIT); <b>InfluxDB</b> (MIT / Apache-2.0); <b>Grafana</b> (AGPL-3.0)</li>
+<li><b>LibreHardwareMonitor</b> (MPL-2.0), its library unmodified in the collector</li>
+<li><b>PresentMon</b>, Intel (MIT), for game FPS with LibreHardwareMonitor and optional frame capture</li>
+<li><b>hwinfo-telegraf-plugin</b>, zachstence (MIT), for installs that stay on 1.x</li>
+<li><b>HWiNFO</b>, REALiX: proprietary and separately licensed, never bundled</li>
+<li><b>PawnIO</b>, namazso: optional driver, separately licensed, not included</li>
+</ul>
+
+<h2 id="verify">What you can check</h2>
+<p>You do not have to take the project's word for anything.</p>
+<ul>
+<li><a href="https://github.com/Berman510/wintelefluxana">Source code and tests</a>, built and tested in public on GitHub.</li>
+<li><a href="/download.html#verify">SHA-256 checksums, a signed installer and build provenance</a> for releases.</li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a> and <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md">security model</a>: what runs with which rights.</li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#known-limitations">Known limitations</a> and <a href="/compatibility.html">what has been tested</a>, written down.</li>
+</ul>
+
+<h2 id="report" data-toc="Report a problem">Report a problem or your hardware</h2>
+<p>Every PC is different, and reports from other hardware are as valuable as code.</p>
+<ul class="links">
+<li><a href="https://github.com/Berman510/wintelefluxana/issues/new?template=hardware_compatibility.yml"><b>Hardware compatibility</b><span>Panels empty or wrong for your CPU, GPU or board? Attach a redacted hardware profile.</span></a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/issues/new?template=bug_report.yml"><b>Report a bug</b><span>What happened, what you expected, and the version.</span></a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/issues/new?template=feature_request.yml"><b>Request a feature</b><span>Describe the problem you want solved.</span></a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/security/advisories/new"><b>Report a vulnerability</b><span>Privately, never as a public issue.</span></a></li>
+</ul>
+<div class="callout danger"><b>Share safely</b>Profiles and incident reports can contain names, paths and serial numbers. Use <code>-Redact</code>, or a <b>Shareable</b> diagnostics export, then read the file before attaching it. Never attach <code>telegraf.conf</code>, passwords or tokens.</div>
+
+<h2 id="contribute">Contribute or sponsor</h2>
+<p>Code, documentation and testing on other hardware are welcome: start with the <a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">contributing guide</a>.</p>
+<p>WTFA is free and stays free. If it saves you time, you can support its development through <a href="https://github.com/sponsors/Berman510">GitHub Sponsors</a>.</p>
 </article></div>
 </main>
 <!-- wtfa:shared footer -->

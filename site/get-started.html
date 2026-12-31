@@ -76,7 +76,10 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Getting started</span><meta itemprop="position" content="2"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>Get started</h1><p class="lede">You do not need a server, or to know Grafana, InfluxDB or Telegraf. The installer can set everything up on your gaming PC. This page walks through a first install step by step and ends with your first recorded game session. On WTFA 1.x already? Go to <a href="#upgrade">Upgrade from 1.x</a>.</p></div></div>
+<h1>Getting started</h1>
+<p class="lede">Install WTFA and open your first dashboard. The Windows installer needs no commands. A PowerShell line and a ZIP are there if you prefer them.</p>
+<div class="actions"><a class="button primary" href="/download.html">Download WTFA</a><a class="button secondary" href="#where">Use my existing server</a></div>
+</div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
@@ -84,64 +87,69 @@
 <ul>
 <li><a href="#paths">Choose your path</a></li>
 <li><a href="#requirements">Before you start</a></li>
-<li><a href="#msi">Windows installer (MSI)</a></li>
-<li><a href="#install">1. Download and verify</a></li>
+<li><a href="#msi">1. Get the files</a></li>
 <li><a href="#elevated">2. Start setup</a></li>
-<li><a href="#wizard">3. Answer the questions</a></li>
+<li><a href="#wizard">3. Setup pages</a></li>
 <li><a href="#hwinfo">4. HWiNFO setup</a></li>
 <li><a href="#done">5. When it finishes</a></li>
 <li><a href="#open">6. Open the dashboard</a></li>
 <li><a href="#first-session">7. Your first session</a></li>
-<li><a href="#one-line">One-line installer</a></li>
 <li><a href="#where">Use my existing server</a></li>
-<li><a href="#tray">Reference: the tray</a></li>
-<li><a href="#settings">Reference: settings</a></li>
-<li><a href="#scripts">Reference: PowerShell</a></li>
-<li><a href="#parameters">Reference: installer options</a></li>
-<li><a href="#expect">Resource use</a></li>
-<li><a href="#first-run">If something goes wrong</a></li>
 <li><a href="#upgrade">Upgrade from 1.x</a></li>
 <li><a href="#later-upgrades">Later upgrades</a></li>
 <li><a href="#uninstall">Uninstall</a></li>
+<li><a href="#first-run">If something goes wrong</a></li>
+<li><a href="#reference">Reference</a></li>
 </ul></details>
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
 
 <h2 id="paths">Choose your path</h2>
-<div class="deploy">
-<div><h3>Install on my PC <span class="badge">Recommended for a first install</span></h3><p>The installer puts everything on this PC: the collector, a database for the history and a browser dashboard. No server and no accounts to create. The history is on this PC, so you see it while the PC is on.</p><p><a class="text-link" href="#install">Start the walkthrough <span aria-hidden="true">→</span></a></p></div>
-<div><h3>Use my existing server <span class="badge muted">Advanced / homelab</span></h3><p>You already run InfluxDB and Grafana, for example on a NAS, a home server or the Home Assistant add-on. The PC sends its readings there, so the history stays reachable while the PC is off.</p><p><a class="text-link" href="#where">Server setup <span aria-hidden="true">→</span></a></p></div>
-</div>
+<ul class="links">
+<li><a href="#requirements"><b>Install on my PC</b><span>Recommended for a first install. Recording, history and dashboards all on this PC, with no server and no account to create.</span></a></li>
+<li><a href="#where"><b>Use my existing server</b><span>You already run InfluxDB and Grafana, for example on a NAS or in Home Assistant. The history stays reachable while the PC is off.</span></a></li>
+</ul>
 <p>Not sure? Install on your PC. You can <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#moving-a-local-install-to-your-server">move to a server later</a>.</p>
-<div class="callout"><b>WHAT GETS INSTALLED, IN PLAIN WORDS</b><p><b>HWiNFO64</b>, or <b>LibreHardwareMonitor</b> if you do not want HWiNFO, reads the hardware sensors. <b>Telegraf</b> is the <em>collector</em>: a background service that gathers those readings, Windows errors and changes every few seconds. <b>InfluxDB</b> is the <em>history database</em> that stores them. <b>Grafana</b> is the <em>dashboard</em> you open in your browser to look back at them. On a local install the installer downloads and configures all of these (LibreHardwareMonitor is included) except HWiNFO, which it can install for you if you agree. <a href="/glossary.html">More terms explained</a>.</p></div>
+<p>A local install puts these on the PC:</p>
+<ul>
+<li><b>HWiNFO64</b> or <b>LibreHardwareMonitor</b> reads the hardware sensors.</li>
+<li><b>Telegraf</b> is the <em>collector</em>: a background service that gathers those readings, Windows errors and changes.</li>
+<li><b>InfluxDB</b> is the <em>history database</em> that stores them.</li>
+<li><b>Grafana</b> shows the <em>dashboards</em> you open in your browser.</li>
+</ul>
+<p>Setup downloads and configures all of them. LibreHardwareMonitor is included. HWiNFO is the exception: it is separate software, which setup can install for you if you agree. <a href="/glossary.html">More terms explained</a></p>
 
 <h2 id="requirements">Before you start</h2>
 <ul>
 <li><b>Windows 10 or 11, 64-bit,</b> and an account with administrator rights (Windows asks you to confirm).</li>
-<li><b>A source for the sensors.</b> HWiNFO64, the default, gives the most sensors: separate software with its own license (below); setup offers to install it. Or LibreHardwareMonitor, which is included and needs no HWiNFO, but can give fewer sensors. <a href="/features.html#sources">Compare them</a>.</li>
-<li><b>An internet connection</b> during the install: it downloads Telegraf, InfluxDB and Grafana at pinned versions and checks each download before using it.</li>
-<li><b>Disk space</b> for the history (30 days are kept by default), plus the programs. WTFA 1.x used roughly 0.5 to 4 GB per month; 2.0 stores about a tenth of the sensor data, and its disk use has not been measured yet.</li>
+<li><b>A sensor source.</b> HWiNFO64, the default, reads the most sensors. LibreHardwareMonitor is included and needs no HWiNFO, but can read fewer. <a href="/download.html#sensor-source">Compare them</a></li>
+<li><b>An internet connection</b> during the install. Setup downloads Telegraf, InfluxDB and Grafana at pinned versions and checks each download before using it.</li>
+<li><b>Disk space</b> for the programs and the history, 30 days by default. WTFA 1.x used roughly 0.5 to 4 GB per month. 2.0 stores about a tenth of the sensor data, and its disk use has not been measured yet.</li>
 </ul>
-<div class="callout warn"><b>HWINFO: LICENSE AND THE 12-HOUR LIMIT</b><ul>
-<li><b>Only if you use HWiNFO64.</b> It is proprietary software by REALiX, never bundled with WTFA. You are responsible for your HWiNFO license.</li>
-<li><b>HWiNFO Free is enough</b> for troubleshooting and benchmark sessions. It shares its sensor readings for up to <b>12 hours</b> per HWiNFO session: start HWiNFO, play or reproduce the problem, then look.</li>
-<li><b>Continuous, always-on recording</b> with HWiNFO requires <b>HWiNFO Pro</b>. Windows errors, Windows counters and NVIDIA data keep being recorded either way.</li>
-<li><b>LibreHardwareMonitor</b> has no time limit, but can give fewer sensors. You can change the source later.</li>
-</ul></div>
+<div class="callout warn"><b>HWiNFO: license and the 12-hour limit</b>
+<p>HWiNFO64 is proprietary software by REALiX and is never bundled with WTFA. You are responsible for your HWiNFO license.</p>
+<p><b>HWiNFO Free is enough</b> for troubleshooting and benchmark sessions. It shares its readings for up to <b>12 hours</b> per HWiNFO session: start HWiNFO, play or <a href="/investigating-failures.html#walkthrough">reproduce the problem</a>, then look.</p>
+<p><b>Recording around the clock</b> with HWiNFO needs <b>HWiNFO Pro</b>. Windows errors, Windows counters and NVIDIA data keep being recorded either way. LibreHardwareMonitor has no time limit.</p></div>
 
-<h2 id="msi">Windows installer (MSI)</h2>
-<p>The simplest way to start, since 1.14.0: a normal Windows download, without typing commands. It opens the same setup window as the other ways.</p>
+<h2 id="msi" data-toc="1. Get the files">Get the Windows installer</h2>
 <ol class="steps">
-<li><p>On the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">latest release</a> page, under <b>Assets</b>, download the file that ends in <code>.msi</code> (<code>wintelefluxana-</code>, then the version).</p></li>
-<li><p>Open it. The package and the programs and scripts in it are signed: Windows should name <b>Charles Berman</b> as the publisher. Windows may still warn about a new release that few people have downloaded yet. If the publisher is missing or different, do not continue.</p></li>
-<li><p>On the last page, leave <b>Open wintelefluxana setup now</b> ticked. You can also open <b>wintelefluxana setup</b> from the Start menu later. Then continue with <a href="#wizard">step 3, the questions</a>.</p></li>
+<li><b>Download the <code>.msi</code> file</b> from the <a href="/download.html">download page</a>. The product is WTFA; its release files, scripts, folders and Windows service are named <code>wintelefluxana</code>.</li>
+<li><b>Open it.</b> The package and the programs and scripts in it are signed: Windows should name <b>Charles Berman</b> as the publisher. It may still warn about a new release that few people have downloaded. If the publisher is missing or different, do not continue.</li>
+<li><b>Leave “Open wintelefluxana setup now” ticked</b> on the last page. You can also open <b>wintelefluxana setup</b> from the Start menu later. Then continue with <a href="#wizard">the setup pages</a>.</li>
 </ol>
-<div class="callout warn"><b>THE PACKAGE ALONE DOES NOT COLLECT ANYTHING</b><p>The package only puts the setup files on the PC. Setup, the window it opens, installs or updates the collector. Until you finish it, a new PC records nothing, and a PC that already has WTFA keeps running its old version. For silent installs, see <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#with-the-windows-installer-package">both commands</a>.</p></div>
+<div class="callout warn"><b>The package alone records nothing</b>
+<p>It only puts the setup files on the PC. Until you finish setup, a new PC records nothing, and a PC that already has WTFA keeps running its old version. For silent installs, see <a href="/configuration.html#unattended">unattended installs</a>.</p></div>
 
-<h2 id="install">1. Download and verify</h2>
-<p>The product is WTFA; its release files, scripts, folders and Windows service are named <code>wintelefluxana</code>.</p>
-<p>Installing with the <a href="#msi">Windows installer</a>? Go to <a href="#wizard">step 3</a>. Steps 1 and 2 are the install by hand, with every check: you download the release, check that it arrived intact, and only then run it. Do steps 1 and 2 together in one PowerShell window: open it <a href="#elevated">as administrator (step 2)</a> first, then paste these commands.</p>
+<h3 id="one-line">Or: PowerShell, one line</h3>
+<p>In PowerShell <a href="#elevated">opened as administrator</a>:</p>
+<pre tabindex="0"><code>irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex</code></pre>
+<p>It downloads the latest release, checks its SHA-256, extracts it to <code>C:\Program Files\wintelefluxana\setup</code> and opens the same setup window. That folder stays, for upgrades, the scripts and the uninstaller. With <a href="/configuration.html#parameters">installer options</a> after it, the installer runs in the console instead.</p>
+<div class="callout warn"><b>This runs a downloaded script as administrator</b>
+<p>The script checks the release ZIP's hash, but <code>irm ... | iex</code> does not verify the build attestation: both files come from the same GitHub release. To check first, download <code>get.ps1</code> and the ZIP and verify both, or use the ZIP steps below. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#the-one-line-installer-irm-getps1--iex">What the script checks</a></p></div>
+
+<h3 id="install">Or: the ZIP, checked by hand</h3>
+<p>You can read every script before you run it. Do these steps in one PowerShell window <a href="#elevated">opened as administrator</a>.</p>
 <ol class="steps">
 <li id="manual"><p>Go to a folder for the download. PowerShell opened as administrator starts in <code>C:\Windows\system32</code>, which is the wrong place:</p>
 <pre tabindex="0"><code>New-Item -ItemType Directory -Force C:\Tools | Out-Null
@@ -155,295 +163,175 @@ if ((Get-FileHash .\wintelefluxana.zip -Algorithm SHA256).Hash -ne (Get-Content 
 Unblock-File .\wintelefluxana.zip
 Expand-Archive .\wintelefluxana.zip -DestinationPath .
 Set-Location .\wintelefluxana</code></pre></li>
-<li><p>Optional: check where the release came from. Each release's ZIPs and <code>get.ps1</code> carry a signed build provenance attestation. With the <a href="https://cli.github.com/">GitHub CLI</a>, run it in the download folder (<code>Set-Location ..</code> goes back there after the step above); download <code>get.ps1</code> from the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">release page</a>:</p>
+<li><p>Optional: check where the release came from. Each release's ZIPs and <code>get.ps1</code> carry a signed build provenance attestation. With the <a href="https://cli.github.com/">GitHub CLI</a>, run this in the download folder (<code>Set-Location ..</code> goes back there), with <code>get.ps1</code> downloaded from the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">release page</a>:</p>
 <pre tabindex="0"><code>gh attestation verify .\wintelefluxana.zip --repo Berman510/wintelefluxana   # or the versioned ZIP you downloaded
 gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
-<p>A file changed after the build, or built anywhere else, fails this check. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Details</a>.</p></li>
+<p>A file changed after the build, or built anywhere else, fails this check. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Details</a></p></li>
 </ol>
 
-<h2 id="elevated" data-toc="2. Start setup">2. Open PowerShell as administrator, start setup</h2>
-<ol class="steps">
-<li><p>Select <b>Start</b>, type <b>PowerShell</b>, and select <b>Run as administrator</b>. Windows asks whether to allow it to make changes: select <b>Yes</b>. The window title starts with <b>Administrator:</b>. (If you already did step 1 in this window, carry on.)</p></li>
-<li><p>In the <code>wintelefluxana</code> folder from step 1, open the setup window:</p>
+<h2 id="elevated" data-toc="2. Start setup">Start setup</h2>
+<p><b>From the Windows installer or the one-line script,</b> the setup window opens by itself. Go on to <a href="#wizard">the setup pages</a>.</p>
+<p><b>From the ZIP,</b> open the window from the <code>wintelefluxana</code> folder you extracted, in PowerShell as administrator:</p>
 <pre tabindex="0"><code>.\app\wintelefluxana.exe setup</code></pre>
 <p>Prefer to answer in the console? The same questions are there. The execution policy change applies to this PowerShell window only, and ends when you close it:</p>
 <pre tabindex="0"><code>Set-ExecutionPolicy -Scope Process Bypass
-.\install.ps1</code></pre></li>
-</ol>
+.\install.ps1</code></pre>
+<p>To open PowerShell as administrator: select <b>Start</b>, type <b>PowerShell</b>, select <b>Run as administrator</b> and then <b>Yes</b>. The window title starts with <b>Administrator:</b>.</p>
 
-<h2 id="wizard">3. Answer the questions</h2>
-<p>The setup window asks a few questions, one page at a time, with the usual answer chosen already. <b>Next</b> checks what you entered, such as a server address, and says on the same page what is wrong. If setup does not run as administrator yet, Windows asks after the first page. <b>Nothing is changed before you press Install on the last page</b>, which can also only show what would be done.</p>
-<p>It works with the keyboard alone: <b>Tab</b> and the arrow keys move, <b>Space</b> ticks, <b>Enter</b> is <b>Next</b>, <b>Esc</b> is <b>Cancel</b>.</p>
-<p>The pictures show the setup window of WTFA 2.0 with example data, drawn by the program itself. <code>install.ps1</code> asks the same questions in a console. <a href="/how-it-works.html#installer">What the installer changes</a>.</p>
+<h2 id="wizard" data-toc="3. Setup pages">Answer the setup questions</h2>
+<p>The setup window asks one page at a time, with the usual answer chosen already. <b>Next</b> checks what you entered and says on the same page what is wrong. If setup does not run as administrator yet, Windows asks after the first page. <b>Nothing is changed before you press Install on the last page.</b></p>
+<p>The keyboard is enough: <b>Tab</b> and the arrow keys move, <b>Space</b> ticks, <b>Enter</b> is <b>Next</b>, <b>Esc</b> is <b>Cancel</b>. The pictures show the setup window of WTFA 2.0 with example data.</p>
 
 <h3 id="choose">What do you want to do?</h3>
-<figure class="shot"><a href="/assets/img/setup-start.png"><img width="1144" height="1007" src="/assets/img/setup-start.webp" alt="The setup window&#39;s first question, What do you want to do: install InfluxDB + Grafana on this PC (recommended for a first install, chosen), send to an existing InfluxDB server, or only generate the files" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-start-800.webp 800w, /assets/img/setup-start.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption><b>Install InfluxDB + Grafana on this PC</b> is chosen already.</figcaption></figure>
-<p>Choose <b>Install InfluxDB + Grafana on this PC</b>, which setup preselects and labels "recommended for a first install". <b>Send to an existing InfluxDB server</b> is for people who already run InfluxDB and Grafana elsewhere (<a href="#where">server setup</a>). On a PC that has WTFA already, the page also offers to change its settings, to <a href="#upgrade">upgrade</a> or to repair it.</p>
+<p>Keep <b>Install InfluxDB + Grafana on this PC</b>, labeled “recommended for a first install”. <b>Send to an existing InfluxDB server</b> is for <a href="#where">your own server</a>. On a PC that has WTFA already, the page also offers to change its settings, <a href="#upgrade">upgrade</a> or repair it.</p>
+<figure class="shot narrow"><a href="/assets/img/setup-start.png"><img src="/assets/img/setup-start.webp" width="1144" height="1007" alt="The setup window's first question, What do you want to do: install InfluxDB + Grafana on this PC (recommended for a first install, chosen), send to an existing InfluxDB server, or only generate the files" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-start-800.webp 800w, /assets/img/setup-start.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Installing on this PC is chosen already.</figcaption></figure>
 
 <h3 id="history">History and network</h3>
-<figure class="shot"><a href="/assets/img/setup-local.png"><img width="1144" height="1007" src="/assets/img/setup-local.webp" alt="The setup window&#39;s page InfluxDB and Grafana on this PC: days of history to keep (30), let phones and other PCs open Grafana, and opening dashboards without signing in or with a password" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-local-800.webp 800w, /assets/img/setup-local.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>One page for the history, the network and signing in: 30 days, and only this PC, are suggested.</figcaption></figure>
 <ul>
-<li><b>Days of history to keep:</b> older readings are deleted automatically. 30 is a good start; <code>0</code> keeps everything (watch the disk).</li>
-<li><b>Let phones and other PCs on your network open Grafana:</b> unticked, the dashboard opens only on this PC. Ticked, setup adds a Windows Firewall rule for Private networks, so a phone or laptop at home can open it.</li>
+<li><b>Days of history to keep:</b> older readings are deleted automatically. 30 is a good start; <code>0</code> keeps everything, so watch the disk.</li>
+<li><b>Let phones and other PCs on your network open Grafana:</b> unticked, the dashboards open only on this PC. Ticked, setup adds a Windows Firewall rule for Private networks.</li>
 </ul>
+<figure class="shot narrow"><a href="/assets/img/setup-local.png"><img src="/assets/img/setup-local.webp" width="1144" height="1007" alt="The setup window's page InfluxDB and Grafana on this PC: days of history to keep (30), let phones and other PCs open Grafana, and opening dashboards without signing in or with a password" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-local-800.webp 800w, /assets/img/setup-local.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>History, network and signing in are on one page: 30 days, and only this PC, are suggested.</figcaption></figure>
 
 <h3 id="signin">Signing in to Grafana</h3>
-<p>On the same page. The default for a new install is <b>Open dashboards without signing in</b>.</p>
+<p>On the same page. A new install suggests opening the dashboards without signing in.</p>
 <ul>
-<li><b>Open dashboards without signing in</b> (the default): the dashboard opens straight away, read-only. An <code>admin</code> account still exists for changing Grafana's settings; its random password is saved to <code>C:\ProgramData\wintelefluxana\grafana\admin-password.txt</code>, readable by administrators only. Read-only still means a viewer can query all collected data, not only see the panels, so think twice before combining this with network access.</li>
-<li><b>Require signing in:</b> the user name is <code>admin</code>, and you choose the password on the same page (at least 8 characters; the console asks for it later). It is not stored or shown afterwards, so remember it.</li>
+<li><b>Open dashboards without signing in</b> (the default): the dashboard opens straight away, read-only. An <code>admin</code> account still exists for changing Grafana's settings; its random password is saved to <code>C:\ProgramData\wintelefluxana\grafana\admin-password.txt</code>, readable by administrators only.</li>
+<li><b>Require signing in:</b> the user name is <code>admin</code>, and you choose the password here (at least 8 characters; the console asks for it later). It is not stored or shown afterwards, so remember it.</li>
 </ul>
+<div class="callout danger"><b>Read-only is not private</b>
+<p>A viewer who is not signed in can query all the collected data, not only see the panels. Think twice before you combine this with network access; setup asks you to confirm it.</p></div>
 
 <h3 id="source">Where should the sensor readings come from?</h3>
-<figure class="shot"><a href="/assets/img/setup-sensor-source.png"><img width="1144" height="1007" src="/assets/img/setup-sensor-source.webp" alt="The setup window&#39;s question Where should the sensor readings come from: HWiNFO (recommended, the most sensors, chosen) or LibreHardwareMonitor (works without HWiNFO, but can show fewer sensors)" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-sensor-source-800.webp 800w, /assets/img/setup-sensor-source.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>HWiNFO is chosen already.</figcaption></figure>
 <ul>
-<li><b>HWiNFO</b> (chosen already, recommended): the most sensors. HWiNFO must be installed and running. When it is missing, closed or not sharing its readings, a page about it follows (<a href="#hwinfo">step 4</a>).</li>
-<li><b>LibreHardwareMonitor:</b> works without HWiNFO and has no time limit, but can give fewer sensors. The page says what is often missing, and the end of the install lists the important sensors it did not find.</li>
+<li><b>HWiNFO</b> (chosen already): the most sensors. It must be installed and running. If it is missing, closed or not sharing its readings, a <a href="#hwinfo">page about HWiNFO</a> follows.</li>
+<li><b>LibreHardwareMonitor:</b> works without HWiNFO and has no time limit, but can read fewer sensors. The page says what is often missing, and the end of the install lists the important sensors it did not find.</li>
 </ul>
-<p id="pawnio">With LibreHardwareMonitor, setup may also ask <b>Install the PawnIO driver?</b> It is a separate kernel driver by namazso with its own license, and optional. Without it, the CPU, motherboard, fan and memory module sensors are missing. With <b>Yes</b>, its own installer opens, sometimes behind the setup window. After a <b>No</b> setup does not ask again; the settings window has a box for it.</p>
-
-<figure class="shot"><a href="/assets/img/setup-pawnio.png"><img width="1144" height="1007" src="/assets/img/setup-pawnio.webp" alt="The setup window&#39;s question Install the PawnIO driver, asked with LibreHardwareMonitor: yes, install it with WinGet, or go on without it, with fewer sensors" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-pawnio-800.webp 800w, /assets/img/setup-pawnio.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Asked only with LibreHardwareMonitor, when PawnIO is not installed.</figcaption></figure>
+<figure class="shot narrow"><a href="/assets/img/setup-sensor-source.png"><img src="/assets/img/setup-sensor-source.webp" width="1144" height="1007" alt="The setup window's question Where should the sensor readings come from: HWiNFO (recommended, the most sensors, chosen) or LibreHardwareMonitor (works without HWiNFO, but can show fewer sensors)" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-sensor-source-800.webp 800w, /assets/img/setup-sensor-source.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>HWiNFO is chosen already.</figcaption></figure>
+<p id="pawnio">With LibreHardwareMonitor, setup may also ask <b>Install the PawnIO driver?</b> It is an optional, separate kernel driver by namazso with its own license. Without it, the CPU, motherboard, fan and memory module sensors are missing. With <b>Yes</b>, its own installer opens, sometimes behind the setup window. After a <b>No</b>, setup does not ask again; the <a href="/configuration.html#settings">settings window</a> has a box for it.</p>
+<figure class="shot narrow"><a href="/assets/img/setup-pawnio.png"><img src="/assets/img/setup-pawnio.webp" width="1144" height="1007" alt="The setup window's question Install the PawnIO driver, asked with LibreHardwareMonitor: yes, install it with WinGet, or go on without it, with fewer sensors" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-pawnio-800.webp 800w, /assets/img/setup-pawnio.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Asked only with LibreHardwareMonitor, when PawnIO is not installed.</figcaption></figure>
 
 <h3 id="options">Options</h3>
-<figure class="shot"><a href="/assets/img/setup-options.png"><img width="1144" height="1007" src="/assets/img/setup-options.webp" alt="The setup window&#39;s options: gaming panels, GPU power connector panels, keep unsent data on disk, tray icon, tray icon for every user, stay paused after a restart, and exact benchmark FPS" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-options-800.webp 800w, /assets/img/setup-options.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The options. Scroll down for the rest of the list.</figcaption></figure>
 <ul>
-<li><b>Gaming panels (FPS, frame times):</b> tick it if you want frame-rate graphs. Without it, they are only added if a game was running during the install. With HWiNFO, FPS also needs its PresentMon support turned on (<a href="#hwinfo">step 4</a>).</li>
+<li><b>Gaming panels (FPS, frame times):</b> tick it if you want frame-rate graphs. Without it, they are only added if a game was running during the install. With HWiNFO, FPS also needs its <a href="#hwinfo">PresentMon support</a> turned on.</li>
 <li><b>GPU power connector panels:</b> only for a Thermal Grizzly WireView Pro II; added by itself when one is detected.</li>
-<li><b>Keep unsent data on disk:</b> keeps readings that could not be written yet across a restart; mainly useful with a separate server. It can stay off.</li>
+<li><b>Keep unsent data on disk:</b> keeps readings that could not be written yet across a restart. Mainly useful with a separate server; it can stay off.</li>
 <li><b>Tray icon:</b> keep it. It shows whether recording works and opens the dashboard.</li>
-<li><b>Stay paused after a restart:</b> if you pause recording from the tray, it stays paused until you resume it.</li>
-<li><b>Exact benchmark FPS (frame capture):</b> for <a href="/benchmarking.html">benchmarking</a>; downloads Intel's PresentMon (about 1 MB). You can turn it on later, in the settings window.</li>
 <li><b>Tray icon for every user:</b> everyone who signs in to this PC gets the icon. Unticked, only the signed-in user.</li>
+<li><b>Stay paused after a restart:</b> a pause from the tray lasts until you resume it.</li>
+<li><b>Exact benchmark FPS (frame capture):</b> for <a href="/benchmarking.html">benchmarking</a>; downloads Intel's PresentMon (about 1 MB). You can turn it on later in the settings window.</li>
 </ul>
+<figure class="shot narrow"><a href="/assets/img/setup-options.png"><img src="/assets/img/setup-options.webp" width="1144" height="1007" alt="The setup window's options: gaming panels, GPU power connector panels, keep unsent data on disk, tray icon, tray icon for every user, stay paused after a restart, and exact benchmark FPS" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-options-800.webp 800w, /assets/img/setup-options.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The tray icon and “stay paused” are ticked in advance.</figcaption></figure>
 
 <h3 id="case">Case display dashboard</h3>
-<figure class="shot"><a href="/assets/img/setup-case-display.png"><img width="1144" height="1007" src="/assets/img/setup-case-display.webp" alt="The setup window&#39;s case display page: Wide (chosen), Tall, Small or None" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-case-display-800.webp 800w, /assets/img/setup-case-display.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>An extra, simplified dashboard for a small screen. <b>None</b> is fine if you do not have one.</figcaption></figure>
+<p>An extra, simplified dashboard for a small screen in or on the case. <b>Wide</b> is chosen already; <b>None</b> is fine if you have no such screen.</p>
+<figure class="shot narrow"><a href="/assets/img/setup-case-display.png"><img src="/assets/img/setup-case-display.webp" width="1144" height="1007" alt="The setup window's case display page: Wide (chosen), Tall, Small or None" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-case-display-800.webp 800w, /assets/img/setup-case-display.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Pick the shape of your screen.</figcaption></figure>
 
 <h3 id="ready">Summary</h3>
-<figure class="shot"><a href="/assets/img/setup-summary.png"><img width="1144" height="1007" src="/assets/img/setup-summary.webp" alt="The setup window&#39;s summary before a local install, with the choices made, a button that only shows what would be done, and Install" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-summary-800.webp 800w, /assets/img/setup-summary.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The summary. Check it, then press <b>Install</b>.</figcaption></figure>
-<p><b>Only show what would be done</b> lists every planned action and changes nothing (it is not there while HWiNFO still has to be installed or started). <b>Cancel</b> leaves the PC as it was. While setup works, the window shows the current step and the log. The full list of questions, including the server ones, is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#the-questions">installation guide</a>.</p>
+<p>Check your choices, then press <b>Install</b>. <b>Only show what would be done</b> lists every planned action and changes nothing (it is not there while HWiNFO still has to be installed or started). While setup works, the window shows the current step and the log. Every question, including those for a server, is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#the-questions">installation guide</a>.</p>
+<figure class="shot narrow"><a href="/assets/img/setup-summary.png"><img src="/assets/img/setup-summary.webp" width="1144" height="1007" alt="The setup window's Summary page: install InfluxDB + Grafana on this PC, keep 30 days, tray icon on, opens first: Canvas overview, case display wide, and a button that only shows what would be done" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-summary-800.webp 800w, /assets/img/setup-summary.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Nothing has changed on the PC yet.</figcaption></figure>
 
-<h2 id="hwinfo">4. HWiNFO setup</h2>
-<figure class="shot"><a href="/assets/img/setup-hwinfo.png"><img width="1144" height="1007" src="/assets/img/setup-hwinfo.webp" alt="The setup window&#39;s page HWiNFO is needed, on a PC without it: install it with WinGet, use a portable copy, or install it yourself; and the HWiNFO settings that setup changes" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-hwinfo-800.webp 800w, /assets/img/setup-hwinfo.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The page setup shows when HWiNFO is not on the PC.</figcaption></figure>
-<p>Only when HWiNFO is the source; with LibreHardwareMonitor, skip this step. Setup looks for HWiNFO and checks that it is sharing fresh readings. If HWiNFO is missing, closed or not set up, the page <b>HWiNFO is needed</b> offers to fix that, and changes nothing you did not choose. (In the console, the same questions come after the summary.)</p>
+<h2 id="hwinfo" data-toc="4. HWiNFO setup">HWiNFO setup</h2>
+<p>Only when HWiNFO is the sensor source; with LibreHardwareMonitor, skip this. Setup looks for HWiNFO and checks that it is sharing fresh readings. If not, the page <b>HWiNFO is needed</b> offers to fix it, and changes nothing you did not choose. In the console, these questions come after the summary.</p>
 <ol class="steps">
-<li><p><b>Install.</b> If HWiNFO is not installed, it offers the official WinGet package:</p>
+<li><p><b>Install.</b> If HWiNFO is not installed, setup offers the official WinGet package:</p>
 <pre tabindex="0"><code>winget install --id REALiX.HWiNFO --exact --source winget --interactive</code></pre>
 <p>HWiNFO's own installer window opens, sometimes behind the setup window, so you see and accept its license yourself. An HWiNFO that is already installed is never upgraded or reinstalled. You can also use a portable copy (<code>-HWiNFOPath</code>) or the official download page.</p></li>
-<li><p><b>Configure.</b> It lists the settings it would change: <b>Shared Memory Support</b> (required: this is how WTFA reads the sensors), Sensors-only mode, Auto Start at sign-in, start the sensors window minimized, and keep HWiNFO running when its window is closed. They are written to <code>HWiNFO64.INI</code>, with a backup next to it first.</p></li>
-<li><p><b>Start.</b> It starts HWiNFO (only a REALiX-signed <code>HWiNFO64.exe</code>, for the user signed in at the screen) and waits for readings.</p></li>
-<li><p><b>For FPS graphs,</b> turn on HWiNFO's <b>PresentMon</b> support in its sensor settings yourself. It has no documented setting the installer could change, so the installer only explains it. After changing HWiNFO's sensor settings, use <b>Rescan hardware...</b> in the tray menu.</p></li>
+<li><b>Configure.</b> Setup lists the settings it would change: <b>Shared Memory Support</b> (required: this is how WTFA reads the sensors), Sensors-only mode, Auto Start at sign-in, start the sensors window minimized, and keep HWiNFO running when its window is closed. They are written to <code>HWiNFO64.INI</code>, after a backup next to it.</li>
+<li><b>Start.</b> Setup starts HWiNFO (only a REALiX-signed <code>HWiNFO64.exe</code>, for the user signed in at the screen) and waits for readings.</li>
+<li><b>For FPS graphs, turn on PresentMon support yourself,</b> in HWiNFO's sensor settings. It has no documented setting the installer could change. After changing HWiNFO's sensor settings, use <b>Rescan hardware...</b> in the tray menu.</li>
 </ol>
-<p>Check HWiNFO any time, read-only, from <code>C:\Program Files\wintelefluxana\setup</code>: <code>.\scripts\Get-HwinfoStatus.ps1</code>.</p>
-<div class="callout"><b>FREE OR PRO</b><p>Neither is required to use WTFA: LibreHardwareMonitor works without HWiNFO. With HWiNFO Free's 12-hour sessions: start HWiNFO, reproduce the crash or stutter, then <a href="/investigating-failures.html#walkthrough">investigate</a>. HWiNFO Pro has no session limit, so it suits always-on monitoring, long-term trends and alerts.</p></div>
+<figure class="shot narrow"><a href="/assets/img/setup-hwinfo.png"><img src="/assets/img/setup-hwinfo.webp" width="1144" height="1007" alt="The setup window's page HWiNFO is needed, on a PC without it: install it with WinGet, use a portable copy, or install it yourself; and the HWiNFO settings that setup changes" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-hwinfo-800.webp 800w, /assets/img/setup-hwinfo.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The page setup shows when HWiNFO is not on the PC.</figcaption></figure>
+<p>To check HWiNFO later, read-only, run this in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>: <code>.\scripts\Get-HwinfoStatus.ps1</code></p>
 
-<h2 id="done">5. When it finishes</h2>
-<p>The installer does not finish on hope. It installs the collector as a Windows service, starts InfluxDB and Grafana, and then <b>waits until new sensor data from this PC has arrived in the database</b>. Then the window says <b>wintelefluxana is set up</b>, with a button to open the dashboard, and lists where everything went, including:</p>
+<h2 id="done" data-toc="5. When it finishes">When setup finishes</h2>
+<p>Setup installs the collector as a Windows service, starts InfluxDB and Grafana, and then <b>waits until new sensor data from this PC has arrived in the database</b>. Then the window says <b>wintelefluxana is set up</b>, with a button to open the dashboard. It lists where things went, including the Grafana address (port 3000) and how to sign in, how many days InfluxDB keeps, and any important sensors your source did not give.</p>
+<p><b>Copy the log</b> copies everything setup wrote, with passwords and tokens blanked out. If something failed, the window says what, and <b>Try again</b> is offered after most failures. A failed install or upgrade is rolled back.</p>
+<p>In the console, exit code <code>0</code> means installed and data verified. <code>10</code> means installed, but the data could not be confirmed: open the dashboard and check. Other codes mean it stopped: see <a href="/troubleshooting.html#installer">the installer stopped</a>.</p>
+<p><b>The tray icon</b> is a small bar chart next to the clock. Windows may put it in the hidden-icons area (the <b>^</b> arrow); drag it out to keep it visible. It starts with a <b>blue</b> badge, “not known yet”, and turns <b>green</b> once the collector, the sensors and the database have each reported. <a href="/configuration.html#tray">What the colours mean</a></p>
+
+<h2 id="open" data-toc="6. Open the dashboard">Open the dashboard</h2>
+<p><b>Double-click the tray icon</b>, or choose <b>Open dashboard</b> from its menu. The <b>Canvas overview</b> opens first: your PC drawn with live readings and a status card. The <b>Full dashboard</b> link at the top, or a click on a part, leads to the history.</p>
+<figure class="shot"><a href="/assets/img/canvas-healthy.png"><img src="/assets/img/canvas-healthy-wide.webp" width="1920" height="918" alt="Canvas overview with example data: status Healthy, a drawing of a PC with a Ryzen 7 9850X3D at 64 degrees, an RTX 5090 at 61 degrees, memory, drive, fans, power supply and WireView connector, and cards for the game, health checks and events in the selected range" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/canvas-healthy-wide-800.webp 800w, /assets/img/canvas-healthy-wide-1280.webp 1280w, /assets/img/canvas-healthy-wide.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Canvas overview, with example data.</figcaption></figure>
+<p>Without the tray, open <code>http&#x3A;//localhost:3000</code> on a local install; if you require signing in, use <code>admin</code> and your password. With your own Grafana, see <a href="/configuration.html#first-dashboard">which dashboard opens first</a>.</p>
+<p>The overview shows the last hour, the full dashboard the last 3 hours, and both refresh every 10 seconds. Graphs start where the install finished, so they are short at first. A healthy start looks like this in the full dashboard's <b>Collector &amp; pipeline health</b> row (<a href="/dashboards.html#collector-health">every panel explained</a>):</p>
 <ul>
-<li><b>Grafana:</b> the dashboard's address on this PC (port 3000), and how to sign in;</li>
-<li><b>InfluxDB:</b> the local database and how many days it keeps;</li>
-<li>the important sensors your source did not give, if any.</li>
+<li>Pipeline status <b>OK</b> for the sensors, the Telegraf collector and the Windows counters</li>
+<li>Last seen a few seconds ago, and telemetry coverage near 100%</li>
+<li>No dropped or failed writes, and the output buffer near 0%</li>
 </ul>
-<p><b>Copy the log</b> copies everything setup wrote, with passwords and tokens blanked out. If something failed, the window says what, and <b>Try again</b> starts it once more after most failures; a failed install or upgrade is rolled back.</p>
-<p>In the console, the exit code says how it went: <code>0</code> is installed and delivery verified. <code>10</code> is installed, but delivery could not be confirmed: open the dashboard and check. Other codes mean it stopped. See <a href="/troubleshooting.html#installer">Troubleshooting</a>.</p>
-<p><b>The tray icon</b> is a small bar chart in the notification area, next to the clock. Windows may put new icons in the hidden-icons area (the <b>^</b> arrow); drag it out to keep it visible. At first it shows a <b>blue</b> badge: "not known yet", never "fine". The sensor line stays blue until enough readings arrived, and InfluxDB until there was something to write. Once each part has reported, the badge turns <b>green</b>. Hover over it for three lines: <b>Collector</b>, <b>HWiNFO</b> (<b>Sensors</b> with LibreHardwareMonitor) and <b>InfluxDB</b>. <a href="#tray">What the colours mean</a>.</p>
+<p><b>Some things take time.</b> Sensors and Windows counters are sent every 10 seconds; changes to drivers and Windows are checked every 10 minutes. The slate “off or asleep” regions appear after the first restart or sleep after the install. FPS graphs need a game drawing frames and, with HWiNFO, its PresentMon support turned on.</p>
 
-<h2 id="open">6. Open the dashboard</h2>
-<p><b>Double-click the tray icon</b>, or choose <b>Open dashboard</b> from its menu. Without the tray, open the Grafana address from the end of setup, or <code>http&#x3A;//localhost:3000</code>, which opens the PC dashboard. If you chose to require signing in, the user name is <code>admin</code> with the password you chose.</p>
-<p>The dashboard opens on the <b>last 3 hours</b> and refreshes every 10 seconds. Graphs start where the install finished, so they are short at first. What a healthy start looks like, in the <b>Collector &amp; pipeline health</b> row (<a href="/dashboards.html#collector-health">every panel explained</a>):</p>
-<ul>
-<li>Pipeline status <b>OK</b> for the sensors, the Telegraf collector and the Windows counters;</li>
-<li>Last seen a few seconds ago, and telemetry coverage near 100%;</li>
-<li>zero dropped or failed writes, and the output buffer near 0%;</li>
-<li>steady bars of sensor values.</li>
-</ul>
-<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Grafana's Collector and pipeline health row during a 3-minute InfluxDB outage: write errors appear, the output buffer fills to about 60 percent and drains in one burst, and the HWiNFO sample bars show no gap." loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/collector-health-800.webp 800w, /assets/img/collector-health-1280.webp 1280w, /assets/img/collector-health.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Collector &amp; pipeline health row, here across a staged 3-minute database outage on the author's PC (1.x dashboard): buffered, then written. On a healthy install, write errors stay at zero.</figcaption></figure>
-<p><b>Some things take time.</b> Sensors and Windows counters are sent every 10 seconds; changes to drivers and Windows are checked every 10 minutes. The slate "off or asleep" regions appear after the first restart or sleep following the install. FPS graphs need a game drawing frames and, with HWiNFO, its PresentMon support turned on.</p>
-
-<h2 id="first-session">7. Your first session</h2>
+<h2 id="first-session" data-toc="7. Your first session">Your first session</h2>
 <ol class="steps">
-<li><p>Make sure the tray icon is green, then <b>play a game</b> for 10 to 15 minutes.</p></li>
-<li><p>In Grafana, open the time picker at the top right (it shows <b>Last 3 hours</b>) and choose <b>Last 15 minutes</b>.</p></li>
-<li><p>Read the <b>Overview</b> row first: frame rate, error counts, peak temperatures and power, and time spent throttling. Zero errors is the result you hope for.</p></li>
-<li><p>Then open the <b>GPU</b> and <b>Gaming</b> rows: temperatures, clocks and power while you played, and frame times per game.</p></li>
-<li><p>Point at the <b>(i)</b> next to a panel's title: every panel explains how to read it. The collapsed <b>Legend &amp; help</b> row at the top explains the markers.</p></li>
+<li><b>Check the tray icon is green, then play a game</b> for 10 to 15 minutes.</li>
+<li><b>Open the dashboard.</b> The status card says whether anything is past a limit. <b>In the selected range</b> lists GPU driver faults, hardware errors and crashes: “None recorded” is what you hope for.</li>
+<li><b>Open the Full dashboard</b> and choose <b>Last 15 minutes</b> in the time picker at the top right. The <b>Overview</b> row has frame rate, error counts, peak temperatures and power, and time spent throttling.</li>
+<li><b>Open the GPU and Gaming rows</b> for temperatures, clocks and power while you played, and frame times per game. The <b>(i)</b> next to a panel's title explains how to read it.</li>
 </ol>
-<p>What a healthy session looks like: ten minutes with Overwatch on the author's PC, 29 December 2026, 01:03 to 01:13, in the 2.0 dashboard, unedited.</p>
-<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/dashboard-overview-800.webp 800w, /assets/img/dashboard-overview-1280.webp 1280w, /assets/img/dashboard-overview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Overview row: zeros in the error tiles and 0% throttling are what you hope to see.</figcaption></figure>
-<figure class="shot"><a href="/assets/img/gaming.png"><img width="1584" height="914" src="/assets/img/gaming.webp" alt="Gaming row over ten minutes: Overwatch with 153 FPS average and 115 FPS 1% low, up to 330 FPS while playing and 60 FPS in the menus; frame time and CPU-bound vs GPU-bound over time, with a 30-second benchmark as a purple region" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gaming-800.webp 800w, /assets/img/gaming-1280.webp 1280w, /assets/img/gaming.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Gaming row: FPS and frame time per game. The purple region is a 30-second benchmark. The game ran at 60 FPS in its menus and at up to 330 FPS while playing.</figcaption></figure>
-<p>Next: <a href="/dashboards.html">tour the dashboard</a>, learn how to <a href="/investigating-failures.html">investigate a crash</a>, or <a href="/benchmarking.html">compare a change</a>. If something looks wrong, see <a href="/troubleshooting.html">Troubleshooting</a> and the <a href="/faq.html">FAQ</a>.</p>
+<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img src="/assets/img/dashboard-overview.webp" width="1584" height="762" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/dashboard-overview-800.webp 800w, /assets/img/dashboard-overview-1280.webp 1280w, /assets/img/dashboard-overview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>A healthy session on the developer's PC: ten minutes of Overwatch on 29 December 2026, 01:03 to 01:13, in the 2.0 full dashboard, unedited. Zeros in the error tiles and 0% throttling.</figcaption></figure>
+<p>Next: <a href="/dashboards.html">tour the dashboards</a>, <a href="/investigating-failures.html">investigate a crash</a> or <a href="/benchmarking.html">compare a change</a>.</p>
 
-<h2 id="one-line" data-toc="One-line installer">The one-line installer</h2>
-<p>Quicker than steps 1 and 2, with one check fewer. In PowerShell opened <a href="#elevated">as administrator</a>:</p>
-<pre tabindex="0"><code>irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex</code></pre>
-<p>This downloads the latest release, checks its SHA-256, extracts it to <code>C:\Program Files\wintelefluxana\setup</code> and opens the same setup window. The setup folder stays afterwards, for upgrades, the scripts and the uninstaller. With options after it, it runs without questions in the console: <a href="#parameters">installer options</a>.</p>
-<div class="callout warn"><b>CAVEAT</b><p>This runs downloaded PowerShell as administrator. It checks the release ZIP's hash, but <code>irm ... | iex</code> does not verify the build attestation: both files come from the same GitHub release. To check first, download <code>get.ps1</code> and the ZIP, verify both, or use the <a href="#install">verified steps</a>. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#the-one-line-installer-irm-getps1--iex">What it checks</a>.</p></div>
-
-<h2 id="where" data-toc="Use my existing server">Use my existing server (advanced)</h2>
-<p>For people who already run InfluxDB and Grafana. Telegraf, the collector, always runs on the gaming PC; only the database and dashboard move. <a href="/how-it-works.html#setups">What runs where</a>.</p>
+<h2 id="where" data-toc="Use my existing server">Use my existing server</h2>
+<p>For people who already run InfluxDB and Grafana. The collector always runs on the gaming PC; only the database and dashboards move. <a href="/how-it-works.html#setups">What runs where</a></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="This PC or your own server (table)"><table>
-<thead><tr><th><span class="sr-only">Aspect</span></th><th>Install on my PC (<code>-Local</code>)</th><th>Your own server</th></tr></thead>
+<thead><tr><th scope="col">Compared</th><th scope="col">Install on my PC (<code>-Local</code>)</th><th scope="col">Your own server</th></tr></thead>
 <tbody>
-<tr><td>Runs on the gaming PC</td><td>Telegraf + InfluxDB 1.13 + Grafana 13</td><td>Telegraf only (each with WTFA's sensor collector)</td></tr>
-<tr><td>Setup</td><td>the installer does it</td><td>an InfluxDB + Grafana you run yourself</td></tr>
-<tr><td>Dashboard while the PC is off</td><td>no: it stops with the PC</td><td>reachable, if the server stays up</td></tr>
-<tr><td>History if the PC is reinstalled</td><td>lost, unless you back up <code>C:\ProgramData\wintelefluxana</code></td><td>kept</td></tr>
-<tr><td>Dashboard from a phone or second PC</td><td>only if you allow it (<code>-GrafanaLan</code>)</td><td>yes</td></tr>
-<tr><td>Several PCs in one place</td><td>no</td><td>yes</td></tr>
+<tr><th scope="row">Runs on the gaming PC</th><td>Telegraf, InfluxDB 1.13 and Grafana 13</td><td>Telegraf only (each with WTFA's sensor collector)</td></tr>
+<tr><th scope="row">Setup</th><td>The installer does it</td><td>An InfluxDB and Grafana you run yourself</td></tr>
+<tr><th scope="row">Dashboard while the PC is off</th><td>No: it stops with the PC</td><td>Reachable, if the server stays up</td></tr>
+<tr><th scope="row">History if the PC is reinstalled</th><td>Lost, unless you back up <code>C:\ProgramData\wintelefluxana</code></td><td>Kept</td></tr>
+<tr><th scope="row">From a phone or second PC</th><td>Only if you allow it (<code>-GrafanaLan</code>)</td><td>Yes</td></tr>
+<tr><th scope="row">Several PCs in one place</th><td>No</td><td>Yes</td></tr>
 </tbody></table></div>
-<p>Either way, live data is only collected while the PC is running. Requirements: InfluxDB 1.x, 2.x or 3.x reachable from the PC (tested: 1.13.2, 2.10.3 and 3.12.4 Core), and Grafana 10 or later (tested: 13.4.1) with an InfluxDB datasource using <b>InfluxQL</b>; name it <code>PC Metrics</code> and the dashboard selects it automatically.</p>
-<p>In setup, choose <b>Send to an existing InfluxDB server</b>. It asks for the InfluxDB address (the version is detected), the database or bucket and the account, and later whether to send the dashboard to your Grafana now; address and account of Grafana are checked when you press <b>Next</b>. <code>.\setup-influxdb.ps1</code> in the setup folder can create the database and accounts. Create accounts just for WTFA; never give it an admin account. Type the full address, starting with <code>https://</code> where your server supports it (plain <code>http</code> sends the credentials unencrypted over your network, and setup warns about it).</p>
-<p>The same choices as flags, from an elevated PowerShell in the setup folder (replace the address with your server's):</p>
+<p>Live data is only collected while the PC is running, either way. You need InfluxDB 1.x, 2.x or 3.x reachable from the PC (tested: 1.13.2, 2.10.3 and 3.12.4 Core) and Grafana 10 or later (tested: 13.4.1) with an InfluxDB data source using <b>InfluxQL</b>. Name it <code>PC Metrics</code> and the dashboards select it by themselves. The Canvas overview needs Grafana 11.6 or newer.</p>
+<ol class="steps">
+<li><b>Prepare the database.</b> Create accounts just for WTFA, never an admin account. <code>.\setup-influxdb.ps1</code> in the setup folder can create the database and accounts.</li>
+<li><b>In setup, choose “Send to an existing InfluxDB server”.</b> It asks for the InfluxDB address (the version is detected), the database or bucket and the account. Type the full address, starting with <code>https://</code> where your server supports it: plain <code>http</code> sends the credentials unencrypted over your network, and setup warns about it.</li>
+<li><b>Send the dashboards to your Grafana,</b> in the same run or later by hand. Setup checks the Grafana address and account when you press <b>Next</b>.</li>
+</ol>
+<p>The same as flags, from an elevated PowerShell in the setup folder (replace the address with your server's):</p>
 <pre tabindex="0"><code>.\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8086 -Database pcmetrics -Username telegraf   # 1.x
 .\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8086 -Database pcmetrics -Organization home   # 2.x
 .\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8181 -Database pcmetrics                      # 3.x
 .\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8086 -WhatIf          # prints every planned action</code></pre>
-<p>Servers with a private certificate authority, Docker Compose examples and the accounts to create: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#2-create-the-database-and-credentials-optional">installation guide</a>.</p>
-
-<h2 id="tray">Reference: the tray</h2>
-<p>A new install adds a tray icon for whoever is signed in at the console. It starts with Windows (you can <a href="#settings">turn that off</a>), runs as you (not elevated), and refuses to run as administrator. Closing it changes nothing about collection. The badge is the worst of three lines in its menu:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Tray status lines (table)"><table>
-<thead><tr><th>Line</th><th>Green</th><th>Amber</th><th>Red</th></tr></thead>
-<tbody>
-<tr><td><b>Collector</b> (Telegraf service)</td><td>running and reporting</td><td>not used</td><td>stopped, missing, or no report for 3 intervals (at least 45 s)</td></tr>
-<tr><td><b>HWiNFO</b>, or <b>Sensors</b> with LibreHardwareMonitor</td><td>readings arriving</td><td>no readings twice in a row (HWiNFO closed, or the Free 12-hour limit), readings not stored, or a game recorded under another program's name</td><td>not used</td></tr>
-<tr><td><b>InfluxDB</b></td><td>data written</td><td>write errors, data dropped, or the buffer filling</td><td>not used</td></tr>
-</tbody></table></div>
-<p>A blue arrow means "not known yet", never "fine". A grey pause badge means collection is paused on purpose. <b>Not measured: ...</b> below the lines names the kinds of readings this PC has no value for; choose it for the reason. The menu:</p>
-<ul>
-<li><b>Open dashboard</b> and, when the install has a case display address, <b>Open case display</b>. On a server install, Open dashboard opens only the address you gave the installer; without one it reads <b>Dashboard: open it in your Grafana</b>, greyed out.</li>
-<li><b>Pause collection...</b> / <b>Resume collection...</b>: stops Telegraf (and, on a local install, the local Grafana and InfluxDB) until you resume, also across restarts by default. HWiNFO is never touched. Windows asks for administrator rights.</li>
-<li><b>Start benchmark...</b> / <b>Stop benchmark: <i>name</i> (<i>elapsed</i>)...</b>, and <b>Cancel benchmark</b> while one runs: a named session for before/after comparisons. It finds the game by itself; <b>Change the game of the last benchmark...</b> picks another program afterwards, when frame capture recorded more than one. See <a href="/benchmarking.html">Benchmarking</a>.</li>
-<li><b>Export diagnostics</b>: the last 30 minutes, the window around a recent crash, or a range you type, saved as one ZIP to send to a vendor or a forum. See <a href="/investigating-failures.html#export">Exporting diagnostics</a>.</li>
-<li><b>Check for updates</b>: turns into <b>Update available</b> when a newer release is out. It opens a window with the new version, a link to its release page, and <b>Update</b>, which downloads, checks and installs it with your settings. Nothing is downloaded or installed until you choose it.</li>
-<li><b>Settings...</b>: the <a href="#settings">settings window</a>.</li>
-<li><b>Rescan hardware...</b>: after adding or changing hardware, rebuilds this PC's dashboards.</li>
-<li><b>Exit</b>: closes the icon only. It starts again at your next sign-in, or from <b>wintelefluxana</b> in the Start menu.</li>
-</ul>
-<p>To add or remove the tray on an existing install, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
-<pre tabindex="0"><code>.\install.ps1 -Upgrade -Tray                      # for whoever is signed in at the console
-.\install.ps1 -Upgrade -TrayAllUsers              # for every account that signs in to this PC
-.\install.ps1 -Upgrade -TrayAllUsers:$false       # back to one account
-.\install.ps1 -Upgrade -TrayStartup:$false        # keep it, but do not start it with Windows
-.\install.ps1 -Upgrade -Tray:$false               # remove it</code></pre>
-<p>Limits: one account per PC unless you add the tray for every user, and each pause, resume, benchmark start and stop asks for administrator rights (UAC). <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">Tray guide</a>.</p>
-
-<h2 id="settings" data-toc="Reference: settings">Reference: the settings window</h2>
-<p>Open <b>wintelefluxana</b> in the Start menu, or <b>Settings...</b> in the tray menu. Windows asks for administrator rights once.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Tabs of the settings window (table)"><table>
-<thead><tr><th>Tab</th><th>What you can change</th></tr></thead>
-<tbody>
-<tr><td><b>General</b></td><td>tray icon, start with Windows, tray icon for every user, stay paused after a restart, keep unsent data on disk</td></tr>
-<tr><td><b>Sensors</b></td><td>HWiNFO or LibreHardwareMonitor, the PawnIO driver, gaming panels, GPU power connector panels, exact benchmark FPS, and which sensors are collected</td></tr>
-<tr><td><b>Dashboard</b></td><td>which panels and sensors the dashboard shows</td></tr>
-<tr><td><b>Database</b></td><td>your server and account, or how many days a local install keeps</td></tr>
-<tr><td><b>Grafana</b></td><td>where the dashboard is sent; on a local install, access from other devices and signing in</td></tr>
-<tr><td><b>Case display</b></td><td>Wide, Tall, Small or None</td></tr>
-<tr><td><b>About</b></td><td>versions, folders, and links to the website, the releases and setup</td></tr>
-</tbody></table></div>
-<ul>
-<li><b>OK</b> and <b>Apply</b> change only what you changed. Collecting restarts briefly.</li>
-<li><b>Start with Windows</b> is the startup item <code>wintelefluxana</code>. Turned off in Windows <b>Settings &gt; Apps &gt; Startup</b>, it stays off through upgrades.</li>
-<li>A sensor that is not collected is not stored; a hidden one still is. <a href="/features.html#choices">The difference</a>. These lists need the 2.0 collector; right after changing to it, they appear with the next upgrade.</li>
-<li>Upgrades, repairs and moving to a server stay in setup; links in the window open it.</li>
-</ul>
-<p>More: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#the-settings-window">the settings window</a>.</p>
-
-<h2 id="scripts">Reference: PowerShell</h2>
-<p>Everything the tray does has a way without it. The collector is a Windows service, <code>wintelefluxana-telegraf</code> (LocalSystem, delayed auto-start, restart on failure), so it starts shortly after boot by itself. Use an elevated PowerShell.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="PowerShell commands (table)"><table>
-<thead><tr><th>To</th><th>Run</th></tr></thead>
-<tbody>
-<tr><td>Check the collector</td><td><code>Get-Service wintelefluxana-telegraf</code></td></tr>
-<tr><td>Restart it</td><td><code>Restart-Service wintelefluxana-telegraf</code></td></tr>
-<tr><td>Pause collection</td><td><code>&amp; 'C:\Program Files\wintelefluxana\tray\Set-Collection.ps1' -Action Pause</code></td></tr>
-<tr><td>Resume collection</td><td><code>&amp; 'C:\Program Files\wintelefluxana\tray\Set-Collection.ps1' -Action Resume</code></td></tr>
-<tr><td>Check HWiNFO</td><td><code>.\scripts\Get-HwinfoStatus.ps1</code> (in the setup folder)</td></tr>
-<tr><td>Change settings in the console</td><td><code>.\install.ps1 -ChangeSettings</code> (in the setup folder)</td></tr>
-<tr><td>Rescan hardware</td><td><code>.\rescan-hardware.ps1</code> (in the setup folder)</td></tr>
-<tr><td>Start / stop a benchmark</td><td><code>.\scripts\Start-Benchmark.ps1</code> / <code>.\scripts\Stop-Benchmark.ps1</code> (in the setup folder)</td></tr>
-</tbody></table></div>
-<p>Prefer pause and resume over stopping the service by hand. A pause:</p>
-<ul>
-<li>covers the local InfluxDB and Grafana too (scheduled tasks <code>wintelefluxana InfluxDB</code> and <code>wintelefluxana Grafana</code>), and puts back how they started when you resume;</li>
-<li>marks the paused span on the dashboard as a grey <b>Collection paused</b> <a href="/dashboards.html#markers">region</a>, so the gap does not look like an outage;</li>
-<li>lasts across restarts by default: <code>-KeepAfterRestart:$false</code> makes one pause end at the next restart.</li>
-</ul>
-
-<h2 id="parameters">Reference: installer options</h2>
-<p>Every answer in setup is also a flag, for repeatable or unattended installs. <b>Always name the sensor source:</b> without <code>-SensorSource</code>, a new install gets the HWiNFO plugin and the dashboard of 1.x, and an upgrade keeps what the PC has. A few common ones:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Installer options (table)"><table>
-<thead><tr><th>Parameter</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td><code>-SensorSource</code></td><td><code>hwinfo</code> (the most sensors; HWiNFO must be running) or <code>lhm</code> (LibreHardwareMonitor: without HWiNFO, can give fewer sensors).</td></tr>
-<tr><td><code>-InstallPawnIO</code></td><td>With <code>lhm</code>: agree to install the PawnIO driver. <code>-InstallPawnIO:$false</code> says no in advance.</td></tr>
-<tr><td><code>-Local</code></td><td>Install InfluxDB + Grafana on this PC too.</td></tr>
-<tr><td><code>-GrafanaAnonymous</code></td><td>Local install: view the dashboards without signing in. Anyone who can reach Grafana can then run read queries against all collected telemetry, not just view the panels.</td></tr>
-<tr><td><code>-GrafanaLan</code></td><td>Let phones and other PCs open the local Grafana (firewall rule for Private networks only).</td></tr>
-<tr><td><code>-RetentionDays</code></td><td>Days of history the local InfluxDB keeps (30 by default; <code>0</code> = forever).</td></tr>
-<tr><td><code>-GrafanaUrl</code>, <code>-GrafanaToken</code></td><td>Server install: send this PC's dashboard to your Grafana in the same run (checked first).</td></tr>
-<tr><td><code>-Tray</code></td><td>The tray icon. On by default for a new install when someone is signed in; <code>-Tray:$false</code> leaves it out. <code>-TrayStartup:$false</code> does not start it with Windows.</td></tr>
-<tr><td><code>-ExcludeSensor</code>, <code>-HideSensor</code>, <code>-HidePanel</code></td><td>Do not collect a sensor; do not show a sensor or a panel. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#choosing-sensors-and-panels">Names and examples</a>.</td></tr>
-<tr><td><code>-DiskBuffer</code></td><td>Keep unsent data on disk so it survives restarts during an outage.</td></tr>
-<tr><td><code>-WhatIf</code></td><td>Discover, generate and print every action, change nothing.</td></tr>
-</tbody></table></div>
-<p>Through the one-liner (the options are the same as <code>install.ps1</code>'s):</p>
-<pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
-&amp; $get -Local -SensorSource hwinfo                              # InfluxDB + Grafana on this PC (recommended for a first install)
-&amp; $get -Local -SensorSource lhm                                 # the same without HWiNFO: fewer sensors
-&amp; $get -Upgrade -SensorSource lhm                               # change to LibreHardwareMonitor
-&amp; $get -Upgrade                                                 # newest version, same settings (from 1.x: with the 2.0 collector)
-&amp; $get -Uninstall                                               # remove it again</code></pre>
-<p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#modes-parameters-and-exit-codes">All modes, parameters and exit codes</a>.</p>
-
-<h2 id="expect">Resource use</h2>
-<p>Measured once with WTFA 1.x, which read the sensors every second. 2.0 collects about a tenth of the sensor data, and has not been measured over a long run yet. The author's PC: 16 logical processors, a local install, about 430 HWiNFO readings, sampled every 30 seconds for 3.5 hours that included a 3DMark run (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/performance.md">measurements and how to repeat them</a>):</p>
-<ul>
-<li><b>Telegraf, InfluxDB and Grafana together:</b> a median of about 0.08% of the whole CPU (1.2% of one logical processor; 1.3% during the 3DMark run) and about 460 MB of memory, the sum of each one's median. Peaks were higher: Telegraf up to 308 MB during a staged outage, Grafana up to 547 MB.</li>
-<li><b>Not included:</b> HWiNFO itself (about 4% of one logical processor and 171 MB: it costs more than everything else together), the HWiNFO plugin process, and the 1.x tray icon (about 140 MB, measured separately; the 2.0 tray used about 55 MB in one short measurement while idle).</li>
-<li><b>Server install:</b> only Telegraf runs on the PC: about 150 MB.</li>
-<li><b>Frame rates:</b> the effect of collection on FPS has not been measured yet.</li>
-<li><b>Disk:</b> with 1.x, roughly 0.5 to 4 GB of history per PC per month. Not measured for 2.0.</li>
-</ul>
-<p><b>With HWiNFO Free,</b> HWiNFO stops sharing readings when its session ends (up to 12 hours). The tray turns amber and collector health shows the sensors as stale. Windows counters, NVIDIA data and the event log keep flowing. That is the free version working as designed, not a fault. Restart HWiNFO to start a new session.</p>
-
-<h2 id="first-run">If something goes wrong</h2>
-<p>The most common first-run problems: HWiNFO not running or not sharing its readings, HWiNFO closing with its window, and an empty dashboard. <a href="/troubleshooting.html">Troubleshooting</a> lists each one with what to check, in plain words.</p>
-<p>The Telegraf log is <code>C:\ProgramData\wintelefluxana\telegraf\logs\telegraf.log</code>. When asking for help, never attach the installed <code>telegraf.conf</code>: it contains the credential.</p>
+<p>Private certificate authorities, Docker Compose examples and the accounts to create: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#2-create-the-database-and-credentials-optional">installation guide</a>.</p>
 
 <h2 id="upgrade">Upgrade from 1.x</h2>
-<p>2.0 reads the sensors with a collector of its own and has a new dashboard. The upgrade keeps your settings and your history.</p>
-<figure class="shot"><a href="/assets/img/setup-upgrade.png"><img width="1144" height="1007" src="/assets/img/setup-upgrade.webp" alt="The setup window on a PC with 1.15.0: change the settings, upgrade (chosen), repair, or another kind of install" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/setup-upgrade-800.webp 800w, /assets/img/setup-upgrade.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Setup on a PC that has WTFA already.</figcaption></figure>
+<p>2.0 reads the sensors with a collector of its own and has new dashboards. The upgrade keeps your settings and your history.</p>
 <ol class="steps">
-<li><p>Open setup: with the <a href="#one-line">one-line command</a>, or install the <a href="#msi">Windows installer package</a> and leave <b>Open wintelefluxana setup now</b> ticked.</p></li>
-<li><p>Choose <b>Upgrade the existing install</b>.</p></li>
-<li><p>Choose the <a href="#source">sensor source</a>. HWiNFO is chosen already: keep it running with <b>Shared Memory Support</b> on, as before. Its settings are not touched. LibreHardwareMonitor can give fewer sensors.</p></li>
+<li><b>Open setup:</b> install the <a href="#msi">Windows installer package</a> and leave <b>Open wintelefluxana setup now</b> ticked, or use the <a href="#one-line">one-line command</a>.</li>
+<li><b>Choose “Upgrade the existing install”.</b></li>
+<li><b>Choose the <a href="#source">sensor source</a>.</b> HWiNFO is chosen already: keep it running with <b>Shared Memory Support</b> on, as before. Its settings are not touched.</li>
 </ol>
+<figure class="shot narrow"><a href="/assets/img/setup-upgrade.png"><img src="/assets/img/setup-upgrade.webp" width="1144" height="1007" alt="The setup window on a PC with 1.15.0: change the settings, upgrade (chosen), repair, or another kind of install" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-upgrade-800.webp 800w, /assets/img/setup-upgrade.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Setup on a PC that has WTFA already.</figcaption></figure>
 <p>On the command line, <code>-Upgrade</code> does the same with HWiNFO. To read the sensors without HWiNFO, add <code>-SensorSource lhm</code>; to stay on the 1.x plugin and dashboard, add <code>-SensorSource ''</code>.</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
 &amp; $get -Upgrade</code></pre>
+
 <h3 id="what-changes">What happens to the dashboard and the history</h3>
 <ul>
-<li><b>Nothing is deleted or converted.</b> The 1.x dashboard keeps everything up to the upgrade, and gets no new readings.</li>
-<li><b>The 2.0 dashboard</b> starts at the upgrade. It is called <b>PC Health &amp; Performance</b>; with your own Grafana, the name of the PC follows. Its <b>1.x history</b> menu opens the old one. The graphs do not join the two. Delete the 1.x dashboard yourself when you no longer need it.</li>
-<li><b>Your own Grafana:</b> setup sends the new dashboards there if it has a token. Otherwise import <code>dashboard.json</code> and <code>overview.json</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#4-import-the-dashboard">how</a>).</li>
+<li><b>Nothing is deleted or converted.</b> The 1.x dashboard keeps everything up to the upgrade and gets no new readings.</li>
+<li><b>The 2.0 dashboards start at the upgrade:</b> the Canvas overview and <b>PC Health &amp; Performance</b> (with your own Grafana, the PC's name follows). Its <b>1.x history</b> menu opens the old one. The graphs do not join the two. Delete the 1.x dashboard yourself when you no longer need it.</li>
+<li><b>Your own Grafana:</b> setup sends the new dashboards there if it has a token. Otherwise import <code>dashboard.json</code>, <code>overview.json</code> and <code>canvas.json</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#4-import-the-dashboard">how</a>).</li>
 <li><b>Alert rules:</b> <a href="/dashboards.html#alerting">install them again</a>, or they keep reading 1.x data only.</li>
 <li><b>Your own panels, queries and alerts</b> on the measurement <code>hwinfo</code> get no new data. The 2.0 readings are in <code>wtf_sensor</code>, under other names (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>).</li>
 <li><b>Not in 2.0 yet:</b> the classification of PCIe link recoveries, with its panels and its alert.</li>
 <li><b>If the upgrade fails,</b> the previous version is put back by itself.</li>
 </ul>
+
 <h3 id="going-back">Going back</h3>
 <p>To the 1.x plugin and dashboard, keeping the rest of 2.0, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>. It needs HWiNFO:</p>
 <pre tabindex="0"><code>.\install.ps1 -Repair -SensorSource ''</code></pre>
 <p>To version 1.15.0: <a href="#uninstall">uninstall</a> first, which keeps the local history unless you say otherwise, then install that version. It does not show what 2.0 collected:</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
 &amp; $get -Version 1.15.0</code></pre>
-<p>All the details: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/release-notes-2.0.0.md#upgrading-from-1x">upgrading from 1.x</a> in the release notes.</p>
+<p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/release-notes-2.0.0.md#upgrading-from-1x">Upgrading from 1.x, in the release notes</a></p>
 
 <h2 id="later-upgrades">Later upgrades</h2>
-<p>The tray tells you when a release is out. Upgrading keeps your settings, your sensor source and your choice of sensors and panels.</p>
-<p><b>From the tray (2.1.1 and newer):</b> choose <b>Update available</b> in its menu, then <b>Update</b>. The step from an older version to 2.1.1 is one of the ways below.</p>
-<p><b>With the Windows installer:</b> download and open the new <code>.msi</code>, and let it open setup. Until setup has run, the tray shows <b>Finish the update</b>. Once a PC uses the package, the one-line installer and the ZIP refuse to run there.</p>
+<p>The tray asks GitHub for the latest release at most once a day. Upgrading keeps your settings, your sensor source and your choice of sensors and panels.</p>
+<p><b>From the tray (2.1.1 and newer):</b> choose <b>Check for updates</b> (it reads <b>Update available</b> when there is a new release), then <b>Update</b>. It downloads the package, checks it and who signed it, installs it and upgrades with your settings. Nothing is downloaded or installed until you choose it. From 2.1.0 or older, take one of the ways below once.</p>
+<p><b>With the Windows installer:</b> download and open the new <code>.msi</code>, and let it open setup. Until setup has run, the tray offers <b>Finish the update</b>. Once a PC uses the package, the one-line installer and the ZIP refuse to run there.</p>
 <p><b>With the one-line command:</b> it opens setup, where you choose <b>Upgrade the existing install</b>.</p>
 <p><b>With PowerShell only:</b> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>, or through the one-liner, which refreshes that folder first:</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade      # after downloading a new release, or after changing hardware
@@ -451,19 +339,20 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 
 &amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Upgrade</code></pre>
 <p>An upgrade is staged and backed up. If the new version fails validation, nothing is replaced; if it fails after the swap, the previous version is restored automatically (exit code <code>4</code>).</p>
+
 <h2 id="uninstall">Uninstall</h2>
-<p>Installed with the Windows installer? Use <b>Uninstall</b> in Windows' <b>Installed apps</b>. Otherwise:</p>
+<p><b>Installed with the Windows installer?</b> Use <b>Uninstall</b> in Windows' <b>Installed apps</b>. Otherwise:</p>
 <pre tabindex="0"><code>&amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Uninstall</code></pre>
-<p>Or, from an elevated PowerShell in the setup folder, run <code>.\uninstall.ps1</code> without flags to see what is installed and choose: the optional parts are a checklist (checked = removed, unchecked = kept). WTFA itself is always removed: the collector service, its program folder, its config (which holds the InfluxDB credentials), logs and backups, the tray and the installer copy it uses. The optional parts, each listed only if this install added it:</p>
+<p>Or run <code>.\uninstall.ps1</code> without flags from an elevated PowerShell in the setup folder, to see what is installed and choose. WTFA itself is always removed: the collector service, its program folder, its config (which holds the InfluxDB credentials), logs and backups, the tray and the installer copy it uses. The optional parts are a checklist (checked means removed), each listed only if this install added it:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="What the uninstaller removes or keeps (table)"><table>
-<thead><tr><th>Part</th><th>What it is</th><th>Default</th><th>Flag</th></tr></thead>
+<thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">Default</th><th scope="col">Flag</th></tr></thead>
 <tbody>
-<tr><td>Frame capture</td><td>the PresentMon copy in <code>C:\Program Files\wintelefluxana\presentmon</code></td><td>removed</td><td><code>-KeepFrameCapture</code></td></tr>
-<tr><td>Local InfluxDB and Grafana</td><td>the programs, their startup tasks and firewall rule (local installs)</td><td>removed</td><td><code>-KeepLocalStack</code>: they keep running</td></tr>
-<tr><td>Local history</td><td>their data in <code>C:\ProgramData\wintelefluxana\influxdb</code> and <code>grafana</code> (history, Grafana settings and dashboards), and the sessions of benchmarks run with administrator rights (<code>users</code>)</td><td>kept</td><td><code>-RemoveData</code></td></tr>
-<tr><td>Reports</td><td>incident reports, diagnostics exports and raw benchmark captures</td><td>removed</td><td><code>-KeepReports</code></td></tr>
-<tr><td>HWiNFO</td><td>only if WTFA's installer installed it (through WinGet) and it is still that install</td><td>kept</td><td><code>-RemoveHWiNFO</code></td></tr>
-<tr><td>PawnIO driver</td><td>the same rule as HWiNFO</td><td>kept</td><td><code>-RemovePawnIO</code></td></tr>
+<tr><th scope="row">Frame capture</th><td>The PresentMon copy in <code>C:\Program Files\wintelefluxana\presentmon</code></td><td>Removed</td><td><kbd>-KeepFrameCapture</kbd></td></tr>
+<tr><th scope="row">Local InfluxDB and Grafana</th><td>The programs, their startup tasks and firewall rule (local installs)</td><td>Removed</td><td><kbd>-KeepLocalStack</kbd>: they keep running</td></tr>
+<tr><th scope="row">Local history</th><td>Their data in <code>C:\ProgramData\wintelefluxana\influxdb</code> and <code>grafana</code> (history, Grafana settings and dashboards), and the sessions of benchmarks run with administrator rights (<code>users</code>)</td><td>Kept</td><td><kbd>-RemoveData</kbd></td></tr>
+<tr><th scope="row">Reports</th><td>Incident reports, diagnostics exports and raw benchmark captures</td><td>Removed</td><td><kbd>-KeepReports</kbd></td></tr>
+<tr><th scope="row">HWiNFO</th><td>Only if WTFA's installer installed it (through WinGet) and it is still that install</td><td>Kept</td><td><kbd>-RemoveHWiNFO</kbd></td></tr>
+<tr><th scope="row">PawnIO driver</th><td>The same rule as HWiNFO</td><td>Kept</td><td><kbd>-RemovePawnIO</kbd></td></tr>
 </tbody></table></div>
 <pre tabindex="0"><code>.\uninstall.ps1                               # the defaults above
 .\uninstall.ps1 -RemoveData                   # ... and the local history
@@ -471,7 +360,22 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 .\uninstall.ps1 -KeepReports -RemoveHWiNFO    # keep reports; remove the HWiNFO the installer added
 .\uninstall.ps1 -WhatIf                       # show what would be removed</code></pre>
 <p>The local InfluxDB and Grafana cannot be kept without their data: <code>-KeepLocalStack -RemoveData</code> is refused before anything is changed. Benchmark results stay in the sessions when the raw captures go. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code>: running <code>.\uninstall.ps1</code> again offers to remove it, and installing again takes it over (a local install upgrades a kept InfluxDB and Grafana in place, with their data).</p>
-<div class="callout good"><b>WHAT STAYS</b><p>Anything that was on the PC before the install (HWiNFO, PresentMon, an InfluxDB or Grafana) is never listed or removed. HWiNFO is kept by default even when the installer installed it, because other programs often use it too; with <code>-RemoveHWiNFO</code> (or checked in the list) HWiNFO's own uninstaller opens through WinGet, after everything else. Its settings and license are never touched. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#uninstall">Uninstall details</a>.</p></div>
+<div class="callout good"><b>What stays</b>
+<p>Anything that was on the PC before the install (HWiNFO, PawnIO, PresentMon, an InfluxDB or Grafana) is never listed or removed. HWiNFO is kept by default even when the installer installed it, because other programs often use it too; with <code>-RemoveHWiNFO</code> its own uninstaller opens through WinGet. Its settings and license are never touched. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#uninstall">Uninstall details</a></p></div>
+
+<h2 id="first-run">If something goes wrong</h2>
+<p>The most common first-run problems are HWiNFO not running or not sharing its readings, HWiNFO closing with its window, and an empty dashboard. <a href="/troubleshooting.html">Troubleshooting</a> starts from what you see.</p>
+<p>The collector's log is <code>C:\ProgramData\wintelefluxana\telegraf\logs\telegraf.log</code>. When asking for help, never attach the installed <code>telegraf.conf</code>: it contains the credential.</p>
+
+<h2 id="reference">Reference</h2>
+<p>Looking things up after the install is on the <a href="/configuration.html">Configuration</a> page.</p>
+<ul class="links">
+<li id="tray"><a href="/configuration.html#tray"><b>Tray icon</b><span>Colours, menu, pausing and the flags to add or remove it.</span></a></li>
+<li id="settings"><a href="/configuration.html#settings"><b>Settings window</b><span>Every tab and what it changes.</span></a></li>
+<li id="scripts"><a href="/configuration.html#scripts"><b>PowerShell commands</b><span>Check, restart, pause, rescan and benchmark without the tray.</span></a></li>
+<li id="parameters"><a href="/configuration.html#parameters"><b>Installer options</b><span>Flags for repeatable and unattended installs.</span></a></li>
+<li id="expect"><a href="/configuration.html#resource-use"><b>Resource use</b><span>CPU, memory and disk, as far as they have been measured.</span></a></li>
+</ul>
 
 <!-- wtfa:shared pager -->
 <nav class="pager" aria-label="Previous and next page">

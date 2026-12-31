@@ -161,6 +161,22 @@ if (navigator.clipboard && window.isSecureContext) {
   });
 }
 
+// ---------- Tables of three or more columns: labels for the stacked layout on phones. The roles keep them tables there.
+$$('.table-wrap table').forEach((table) => {
+  const heads = $$('thead th', table);
+  if (heads.length < 3) return;
+  table.classList.add('stack');
+  table.setAttribute('role', 'table');
+  $$('thead, tbody', table).forEach((el) => el.setAttribute('role', 'rowgroup'));
+  $$('tr', table).forEach((row) => {
+    row.setAttribute('role', 'row');
+    [...row.cells].forEach((cell, i) => {
+      if (cell.tagName === 'TD') { cell.setAttribute('role', 'cell'); cell.dataset.label = heads[i] ? heads[i].firstChild.textContent.trim() : ''; const body = document.createElement('div'); body.append(...cell.childNodes); cell.append(body); }
+      else cell.setAttribute('role', cell.closest('thead') ? 'columnheader' : 'rowheader');
+    });
+  });
+});
+
 // ---------- Documents: a link on every heading, and the current section in the contents.
 $$('.prose h2[id], .prose h3[id]').forEach((h) => {
   const a = document.createElement('a');

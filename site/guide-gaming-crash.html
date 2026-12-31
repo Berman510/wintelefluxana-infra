@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to investigate a gaming PC crash | WTFA</title>
-<meta name="description" content="From the moment a game closed to a short list of suspects: a worked example with two real GPU driver resets.">
+<meta name="description" content="From the time of a problem to a short list of things to test: a worked example with two real GPU driver resets.">
 <meta name="theme-color" content="#0a0f17">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wtfa.bermanoc.net/guide-gaming-crash.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="WTFA">
 <meta property="og:title" content="How to investigate a gaming PC crash">
-<meta property="og:description" content="From the moment a game closed to a short list of suspects: a worked example with two real GPU driver resets.">
+<meta property="og:description" content="From the time of a problem to a short list of things to test: a worked example with two real GPU driver resets.">
 <meta property="og:url" content="https://wtfa.bermanoc.net/guide-gaming-crash.html">
 <meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -76,22 +76,88 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Investigate a gaming crash</span><meta itemprop="position" content="3"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>Investigate a gaming crash</h1><p class="lede">STUB</p></div></div>
+<h1>How to investigate a gaming crash</h1>
+<p class="lede">A worked example with two real GPU driver resets during Red Dead Redemption 2. You go from the time of the problem to a short list of things to test. No cause was established for this one.</p>
+</div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
 <details open><summary>On this page</summary>
 <ul>
-<li><a href="#a">STUB</a></li>
-<li><a href="#b">STUB</a></li>
+<li><a href="#before">Before you start</a></li>
+<li><a href="#find-the-time">Find the time</a></li>
+<li><a href="#overview">Read the overview</a></li>
+<li><a href="#gpu">The exact moment</a></li>
+<li><a href="#events">Read the events</a></li>
+<li><a href="#report">Incident report</a></li>
+<li><a href="#test">What to test</a></li>
+<li><a href="#result">What it can tell you</a></li>
+<li><a href="#next">Next</a></li>
 </ul></details>
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
-<h2 id="a">STUB</h2>
-<p>STUB</p>
-<h2 id="b">STUB</h2>
-<p>STUB</p>
+<h2 id="before" data-toc="Before you start">Before it happens</h2>
+<p>You can only look back at time that was recorded, so the collector has to be running before the problem. Windows events are picked up afterwards if Windows still has them. Sensor readings are not: with HWiNFO Free, start HWiNFO before you play, because it publishes readings for up to 12 hours per session.</p>
+<p>The example comes from the developer's PC on 5 December 2026. The pictures show the older 1.x dashboard. The 2.0 dashboard has the same rows, but reads sensors every 10 seconds by default instead of every second, and does not classify PCIe recoveries.</p>
+
+<h2 id="find-the-time" data-toc="Find the time">Find the time</h2>
+<ol class="steps">
+<li><b>Note when it happened.</b> Or look for red markers on the full dashboard. Windows' Reliability Monitor (<code>perfmon /rel</code>) also lists times.</li>
+<li><b>Open the full dashboard.</b> The <a href="/dashboards.html#canvas">Canvas overview</a> opens first; choose <b>Full dashboard</b> at the top. The time range carries over.</li>
+<li><b>Set the time picker</b> to a window around the problem. The example uses 18:50 to 20:30.</li>
+<li><b>Check there is data.</b> An empty panel can mean nothing happened or nothing was collected. The <a href="/dashboards.html#collector-health">Collector &amp; pipeline health</a> row says which.</li>
+</ol>
+
+<h2 id="overview" data-toc="Read the overview">Read the Overview row</h2>
+<figure class="shot"><a href="/assets/img/live-fail-overview.png"><img src="/assets/img/live-fail-overview.webp" width="1600" height="682" alt="1.x Overview row for 18:50 to 20:30 on 5 December 2026: RDR2 at 142 FPS average and 87.4 FPS 1% low, GPU driver faults 4 in red, hardware errors, app crashes and suspected PCIe recoveries 0, peak temperatures GPU core 72.7, hot spot 81.5, memory junction 82 and CPU 77 degrees, 0% of the time limited or throttling, GPU peak power 423 W against a 575 W limit" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-overview-800.webp 800w, /assets/img/live-fail-overview-1280.webp 1280w, /assets/img/live-fail-overview.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>One error tile is not zero: <b>GPU driver faults, 4</b>.</figcaption></figure>
+<p>The tile says where to look next: the GPU. The rest of the row says just as much:</p>
+<ul>
+<li>Hardware errors (WHEA), app crashes and suspected PCIe recoveries are all 0. Windows logged no application crash or hang in this window.</li>
+<li>Time limited or throttling is 0% for GPU power, GPU thermal, GPU maximum voltage and CPU thermal.</li>
+<li>Peaks were 72.7 °C GPU core, 81.5 °C hot spot, 82 °C memory junction and 77 °C CPU.</li>
+<li>Peak GPU power was 423 W against a 575 W limit.</li>
+</ul>
+
+<h2 id="gpu" data-toc="The exact moment">Look at the exact moment</h2>
+<p>Open the GPU row with the same time range. Red dashed lines mark the events.</p>
+<figure class="shot"><a href="/assets/img/live-fail-gpu.png"><img src="/assets/img/live-fail-gpu.webp" width="1600" height="1216" alt="1.x GPU row for the same window: at about 19:21 and 20:10, marked by red dashed lines, GPU clock, power, load and VRAM use drop to near idle and the PCIe link speed falls, then recover; temperatures stay at or below 82 degrees and no power, thermal or voltage limit is active" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-gpu-800.webp 800w, /assets/img/live-fail-gpu-1280.webp 1280w, /assets/img/live-fail-gpu.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Clocks, power, load and VRAM use collapse at both lines, then come back.</figcaption></figure>
+<p>At both lines the GPU clock, power, load and VRAM use drop to near idle and the PCIe link slows. All of them recover. The limit timeline shows no active power, thermal, voltage or utilization limit. (Reliability Voltage is drawn in blue and is normal.)</p>
+<p>After the first reset, GPU load stayed far below its earlier level until about 20:05. The pictures do not say why. On your own PC, add what you remember as a note while you still do: menus, a restart of the game, a break.</p>
+
+<h2 id="events">Read the events</h2>
+<p>The <b>Windows Event Log</b> row lists what Windows wrote, with exact times.</p>
+<figure class="shot"><a href="/assets/img/live-fail-events.png"><img src="/assets/img/live-fail-events.webp" width="1600" height="240" alt="Windows Event Log table: four Error rows from source nvlddmkm, event ID 153, at 19:21:26, 19:21:27, 20:10:36 and 20:10:38, each with the text Error occurred on GPUID: 100" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-events-800.webp 800w, /assets/img/live-fail-events-1280.webp 1280w, /assets/img/live-fail-events.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Four errors in two pairs.</figcaption></figure>
+<p>They are <code>nvlddmkm</code> event 153, the NVIDIA driver recovering from a GPU error, at 19:21:26 and 19:21:27, then at 20:10:36 and 20:10:38.</p>
+
+<h2 id="report" data-toc="Incident report">Make an incident report</h2>
+<p>A report gathers the same facts into one file you can keep or share. Run it in an elevated PowerShell in the setup folder, with your own time. This is the documented form:</p>
+<pre tabindex="0"><code>.\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14'                     # 15 min before, 5 after</code></pre>
+<p>For the first reset here, the time would be <code>2026-12-05 19:21</code>. The report lists the data coverage, the Windows events, the peaks and the changes from the 7 days before. Each finding is split into <a href="/investigating-failures.html#evidence-inference">evidence, inference and next steps</a>.</p>
+<p>To send the raw data to a vendor or forum, choose <b>Export diagnostics</b> in the tray. <b>Around a crash</b> offers only the last 24 hours, so for an older problem use <b>Custom range...</b>. <a href="/investigating-failures.html#export">What an export holds</a></p>
+
+<h2 id="test" data-toc="What to test">Decide what to test</h2>
+<p>These are possibilities to test, not findings. Change one thing, then play again.</p>
+<ol class="steps">
+<li><b>Recent changes.</b> Check the blue markers for a driver, BIOS, Windows update or new program just before the problem.</li>
+<li><b>Overclock or undervolt.</b> If you have one, go back to stock and test again.</li>
+<li><b>Same spot every time.</b> At stock, a fault at the same place in a game points more toward the game or driver.</li>
+<li><b>Power.</b> Look at the 12 V rails in the power and cooling row. The pictures here do not show them, so nothing is concluded either way.</li>
+</ol>
+<p>Record each change as a note so it shows on the graphs next time. For example, from an elevated PowerShell:</p>
+<pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
+
+<h2 id="result" data-toc="What it can tell you">What this can and cannot tell you</h2>
+<p><b>It can tell you</b> when the resets happened, how many there were, what the sensors read around them, and that the card showed no heat or power limiting in this window.</p>
+<p><b>It cannot tell you</b> why the driver reset. It also cannot show anything shorter than the gap between readings, or anything that no sensor or Windows event records. A game bug, a driver bug, unstable settings and a hardware fault can look alike here. For this example the cause was never established.</p>
+
+<h2 id="next">Next</h2>
+<ul class="links">
+<li><a href="/investigating-failures.html"><b>Crashes and freezes</b><span>Everything WTFA records about a failure.</span></a></li>
+<li><a href="/hardware-health.html#alerts"><b>Alerts</b><span>Get told when a driver fault happens, instead of finding out later.</span></a></li>
+<li><a href="/guide-gpu-undervolt.html"><b>Benchmark a GPU undervolt</b><span>Check a tuning change before you trust it.</span></a></li>
+</ul>
+
 <!-- wtfa:shared pager -->
 <nav class="pager" aria-label="Previous and next page">
 <a class="next" href="/guide-gpu-undervolt.html"><span>Next</span>Benchmark a GPU undervolt</a>

@@ -149,7 +149,7 @@ for every pinned component, secret and IaC scans, exception review, live site ch
 
 ```bash
 # Preview at http://localhost:8000
-python -m http.server 8000 --directory site
+python tools/site-pages/preview.py      # http://127.0.0.1:8000 with the production headers
 
 # Same checks as CI (no AWS credentials needed)
 python scripts/check-site.py

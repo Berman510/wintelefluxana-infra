@@ -74,7 +74,7 @@ jobs:
       - name: Only content files changed
         run: |
           set -euo pipefail
-          allowed='^(content/app-content\.lock\.json|content/app/manifest\.json|content/app/content\.json|site/(index|roadmap|compatibility)\.html)$'
+          allowed='^(content/app-content\.lock\.json|content/app/manifest\.json|content/app/content\.json|site/(index|download|roadmap|compatibility)\.html)$'
           bad=$(git status --porcelain=v1 --untracked-files=all | cut -c4- | grep -Ev "$allowed" || true)
           if [ -n "$bad" ]; then echo "::error::The sync changed files outside its allow-list:"; echo "$bad"; exit 1; fi
       - name: Site and content checks
@@ -99,7 +99,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B "$BRANCH"
           git add -- content/app-content.lock.json content/app/manifest.json content/app/content.json \
-            site/index.html site/roadmap.html site/compatibility.html
+            site/index.html site/download.html site/roadmap.html site/compatibility.html
           git commit -q -F - <<MSG
           Website content from wintelefluxana ${TARGET}
 

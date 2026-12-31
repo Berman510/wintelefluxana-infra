@@ -76,7 +76,8 @@
 <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Privacy</span><meta itemprop="position" content="2"></li>
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
-<h1>Privacy</h1><p class="lede">What the WTFA application sends (nothing, to us), what this website measures (only totals), and what neither of them will ever do.</p></div></div>
+<h1>Privacy</h1>
+<p class="lede">The application sends us nothing. The website is measured only as totals. Neither one tracks you.</p></div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
 <nav class="toc" aria-label="On this page">
@@ -94,7 +95,6 @@
 </nav>
 <!-- /wtfa:shared toc -->
 <article class="prose">
-
 <h2 id="by-design">Privacy by design</h2>
 <p>WTFA is self-hosted. Your PC's collected hardware measurements, performance history and diagnostic data remain on infrastructure you control. The application does not send usage analytics or diagnostic information to us.</p>
 <p>This website does not use tracking cookies, browser fingerprinting, advertising trackers or persistent visitor identifiers.</p>
@@ -107,16 +107,17 @@
 <li>the installer downloads its pinned components from their publishers and checks them, and, only if you agree, has WinGet download HWiNFO or the PawnIO driver;</li>
 <li>the tray icon asks GitHub for the latest release, at most once a day. GitHub sees that request like any other web request; the project receives nothing from it.</li>
 </ul>
+<p>If you choose <b>Check for updates</b> and then <b>Update</b>, the new release is downloaded from GitHub and checked before it is installed. Nothing installs unless you choose it.</p>
 <p>Diagnostic exports and incident reports are files you create and share yourself, if you choose to. Details: <a href="/faq.html#data-leaves">Does WTFA send my data anywhere?</a></p>
 
 <h2 id="kinds" data-toc="Four kinds of data">Four kinds of data, kept apart</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Four kinds of data (table)"><table>
-<thead><tr><th>Kind</th><th>What it means</th><th>Here</th></tr></thead>
+<thead><tr><th scope="col">Kind</th><th scope="col">What it means</th><th scope="col">Here</th></tr></thead>
 <tbody>
-<tr><td><b>Operational hosting metrics</b></td><td>Totals the hosting service computes to keep the site running: requests, data transferred, error rates.</td><td>Yes, from CloudFront's built-in metrics.</td></tr>
-<tr><td><b>Aggregate website statistics</b></td><td>Totals across everyone: most requested pages, referring websites, countries, broad device and browser categories, search impressions and clicks.</td><td>Yes, as totals only.</td></tr>
-<tr><td><b>Individual visitor tracking</b></td><td>Following one person: cookies, identifiers, fingerprints, browsing histories, session recordings.</td><td>No.</td></tr>
-<tr><td><b>Application telemetry</b></td><td>WTFA reporting from your PC to the project.</td><td>No.</td></tr>
+<tr><th scope="row">Operational hosting metrics</th><td>Totals the hosting service computes to keep the site running: requests, data transferred, error rates.</td><td>Yes, from CloudFront's built-in metrics.</td></tr>
+<tr><th scope="row">Aggregate website statistics</th><td>Totals across everyone: most requested pages, referring websites, countries, broad device and browser categories, search impressions and clicks.</td><td>Yes, as totals only.</td></tr>
+<tr><th scope="row">Individual visitor tracking</th><td>Following one person: cookies, identifiers, fingerprints, browsing histories, session recordings.</td><td>No.</td></tr>
+<tr><th scope="row">Application telemetry</th><td>WTFA reporting from your PC to the project.</td><td>No.</td></tr>
 </tbody></table></div>
 
 <h2 id="hosting">How the site is served</h2>
@@ -150,8 +151,7 @@
 <p>We may use Google Search Console, which reports how this site appears in Google Search: impressions, clicks, search terms, pages, countries and device types, all as totals. That information comes from Google's own search records, not from this website. Setting it up adds no script to the site.</p>
 
 <h2 id="changes">Changes</h2>
-<p>Last updated 12 December 2026. Every change to this page is public in the <a href="https://github.com/Berman510/wintelefluxana-infra/commits/master/site/privacy.html">website repository's history</a>. Questions are welcome as <a href="https://github.com/Berman510/wintelefluxana/issues">issues</a>.</p>
-
+<p>Last updated 30 December 2026. Every change to this page is public in the <a href="https://github.com/Berman510/wintelefluxana-infra/commits/master/site/privacy.html">website repository's history</a>. Questions are welcome as <a href="https://github.com/Berman510/wintelefluxana/issues">issues</a>.</p>
 </article></div>
 </main>
 <!-- wtfa:shared footer -->

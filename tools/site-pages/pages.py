@@ -46,7 +46,7 @@ PAGES: dict[str, tuple[str, str, str, str]] = {
     "guides.html": ("Guides", "Use cases", "Guides: practical PC troubleshooting and tuning | WTFA",
                     "Step-by-step guides for PC enthusiasts: investigate a crash, benchmark an undervolt, find a bottleneck and compare cooling."),
     "guide-gaming-crash.html": ("Investigate a gaming crash", "Guides", "How to investigate a gaming PC crash | WTFA",
-                                "From the moment a game closed to a short list of suspects: a worked example with two real GPU driver resets."),
+                                "From the time of a problem to a short list of things to test: a worked example with two real GPU driver resets."),
     "guide-gpu-undervolt.html": ("Benchmark a GPU undervolt", "Guides", "How to benchmark a GPU undervolt | WTFA",
                                  "Measure an undervolt properly: a baseline, repeated runs, exact frame times, and what to look at besides average FPS."),
     "guide-bottleneck.html": ("Find a CPU or GPU bottleneck", "Guides", "How to find a CPU or GPU bottleneck | WTFA",

@@ -116,8 +116,10 @@ code{font-family:var(--mono);font-size:.875em}
 .view-tabs a[aria-selected=true]{color:var(--text)}
 .view-tabs a[aria-selected=true]::after{content:"";position:absolute;inset:auto .6rem 0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
 .view{display:none;padding-top:var(--space-2)}
-.view:first-child,.view:target,.view.on{display:block}
-.views:has(.view:target:not(:first-child)) .view:first-child,.views.live .view:not(.on){display:none}
+.view.on{display:block}
+/* Without the script the address chooses the view. With it, :target must not count: it goes stale when the script changes the address. */
+.views:not(.live) :is(.view:first-child,.view:target){display:block}
+.views:not(.live):has(.view:target:not(:first-child)) .view:first-child{display:none}
 .view-note{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem 2rem;margin-top:var(--space-2)}
 .view-note .caption{color:var(--text-3)}
 .view-note p{max-width:var(--measure);font-size:1rem}
@@ -243,27 +245,41 @@ code{font-family:var(--mono);font-size:.875em}
 .prose h3{margin-top:2.25rem}.prose h2+h3{margin-top:1.5rem}
 .prose li{color:var(--text-2)}.prose ul,.prose ol{padding-left:1.35rem}.prose li+li{margin-top:.5rem}.prose li::marker{color:var(--text-3)}
 .prose li>ul,.prose li>ol,.prose li>p+p{margin-top:.5rem}
-.prose :not(pre)>code{padding:.1em .38em;border-radius:4px;background:var(--surface-2);color:var(--text);overflow-wrap:anywhere}
+.prose .flow{padding-left:0}
+.prose :not(pre)>code{display:inline-block;max-width:100%;line-height:1.45;padding:.1em .38em;border-radius:4px;background:var(--surface-2);color:var(--text);overflow-wrap:anywhere}
 .anchor{margin-left:.4em;color:var(--text-3);text-decoration:none;font-weight:400;opacity:0;transition:opacity var(--ease)}
 :is(h2,h3):hover>.anchor,.anchor:focus-visible{opacity:1}
 @media(hover:none){.anchor{opacity:.55}}
 pre{font:400 .9rem/1.65 var(--mono);color:#cfe6f7;background:#070b11;border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.15rem;overflow-x:auto;tab-size:4}
 pre code{font-size:inherit}
-.code-block{position:relative}.code-block pre{padding-right:5.5rem}
-.copy-code{position:absolute;top:.5rem;right:.5rem;min-height:34px;padding:0 .75rem;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);font-size:.8125rem;font-weight:600}
+/* The button has a column of its own, so it never covers a command */
+.code-block{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;background:#070b11;border:1px solid var(--line);border-radius:var(--radius)}
+.code-block pre{border:0;border-radius:var(--radius) 0 0 var(--radius)}
+.copy-code{margin:.5rem;min-height:36px;padding:0 .75rem;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);font-size:.8125rem;font-weight:600}
 .copy-code:hover{border-color:var(--accent)}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
 table{width:100%;border-collapse:collapse;font-size:.9688rem;line-height:1.55}
 th,td{padding:.75rem 1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:var(--text-2)}
 thead th{color:var(--text);font-weight:650;background:var(--bg-raised);font-size:var(--step--1)}
-@media(max-width:640px){th,td{padding:.7rem .8rem}thead tr>:nth-child(n+3),thead:has(th:nth-child(3))+tbody td{min-width:11rem}}
 tbody th{color:var(--text);font-weight:600}tbody tr:last-child>*{border-bottom:0}
+@media(max-width:640px){
+  th,td{padding:.7rem .8rem}
+  thead:has(th:nth-child(3))+tbody td{min-width:11rem}
+  /* With the script, a table of three or more columns becomes one block per row; without it, it scrolls sideways */
+  .stack,.stack tbody,.stack tr{display:block}
+  .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .stack tr{padding:.8rem .9rem;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}
+  .stack tbody :is(th,td){display:block;min-width:0!important;padding:0;border:0}
+  .stack tbody td{display:grid;grid-template-columns:9.25rem minmax(0,1fr);gap:.6rem;margin-top:.45rem}
+  .stack tbody td::before{content:attr(data-label);color:var(--text-3);font-size:var(--step--1);line-height:1.7;overflow-wrap:anywhere}
+}
 .shot{margin-block:1.75rem}
 .shot>a,.shot .screen{position:relative;display:block;overflow:hidden;border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:#111217}
 .shot img{width:100%}
 .shot figcaption{margin-top:.7rem;font-size:var(--step--1);line-height:1.55;color:var(--text-3)}
 .shot figcaption b{color:var(--text-2)}
-.shot.narrow{max-width:560px}
+.shot.narrow{max-width:460px}
+.shot.narrow>a{width:fit-content;max-width:100%}.shot.narrow img{width:auto}
 .shot-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--space-3)}
 .shot-row .shot{margin:0}
 .callout{padding:.95rem 1.2rem;border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;background:var(--accent-wash);color:var(--text-2);max-width:var(--measure)}
