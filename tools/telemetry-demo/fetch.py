@@ -29,13 +29,30 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+# Never follows a redirect: urllib would send the token along to wherever it points.
+DIRECT = urllib.request.build_opener(NoRedirect)
+
+
+def same_place(url: str, target: str) -> bool:
+    """The same host and port, and not from https down to http: the only redirect the token may follow."""
+    a, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(target)
+    port = lambda u: u.port or {"http": 80, "https": 443}.get(u.scheme)
+    upgraded = (a.scheme, b.scheme) == ("http", "https") and (port(a), port(b)) == (80, 443)
+    return bool(a.hostname) and a.hostname == b.hostname and ((a.scheme, port(a)) == (b.scheme, port(b)) or upgraded)
+
+
 def base_url(url: str) -> str:
-    """Grafana behind a proxy redirects its root to the real address."""
+    """Grafana behind a proxy redirects its root to the real address. Asked without the token."""
+    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+        raise SystemExit("The Grafana address must start with http:// or https://.")
     try:
-        urllib.request.build_opener(NoRedirect).open(url.rstrip("/") + "/", timeout=20)
+        DIRECT.open(url.rstrip("/") + "/", timeout=20)
     except urllib.error.HTTPError as e:
         if e.headers.get("Location"):
-            return re.sub(r"/(login)?$", "", urllib.parse.urljoin(url.rstrip("/") + "/", e.headers["Location"]))
+            target = urllib.parse.urljoin(url.rstrip("/") + "/", e.headers["Location"])
+            if not same_place(url, target):
+                raise SystemExit("Grafana redirects to another host or to plain http. Put its real address in the token file.") from None
+            return re.sub(r"/(login)?$", "", target)
     return url.rstrip("/")
 
 
@@ -64,7 +81,7 @@ def main() -> None:
                                                     "query": query, "resultFormat": "table", "maxDataPoints": 1_000_000}]}
         req = urllib.request.Request(root + "/api/ds/query", data=json.dumps(body).encode(),
                                      headers={"Authorization": "Bearer " + secret["token"], "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with DIRECT.open(req, timeout=120) as r:
             result = json.load(r)["results"]["A"]
         if result.get("error"):
             raise SystemExit("Query failed: " + result["error"][:200])

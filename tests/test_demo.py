@@ -14,6 +14,7 @@ from pathlib import Path
 from helpers import ROOT
 
 sys.path.insert(0, str(ROOT / "tools" / "telemetry-demo"))
+import fetch  # noqa: E402
 import prepare  # noqa: E402
 
 DATA = ROOT / "site/assets/demo/rdr2-2026-12-05.js"
@@ -27,6 +28,47 @@ def config():
             "metrics": [{"id": "clock", "sensor": SENSOR, "reading": "GPU Clock", "label": "GPU clock", "unit": "MHz", "decimals": 0, "axis": [0, 3000], "limits": [0, 4000]}],
             "constant": [{"sensor": SENSOR, "reading": "Performance Limit - Thermal", "value": 0}],
             "events": {"sources": {"nvlddmkm": "NVIDIA display driver"}, "ids": [153], "expected": 1}}
+
+
+class FetchToken(unittest.TestCase):
+    def test_the_token_goes_only_to_the_configured_place(self):
+        for a, b, ok in (("http://g.test:3000/", "http://g.test:3000/x/login", True), ("http://g.test/", "https://g.test/", True),
+                         ("https://g.test/", "https://sso.test/login", False), ("https://g.test/", "http://g.test/", False),
+                         ("http://g.test:3000/", "http://g.test:9000/", False), ("https://g.test/", "https://g.test.evil.test/", False)):
+            self.assertEqual(fetch.same_place(a, b), ok, (a, b))
+
+    def test_a_redirected_query_is_an_error_and_is_not_followed(self):
+        import http.server
+        import threading
+        import urllib.error
+        import urllib.request
+        seen = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append(self.path)
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(302)
+                self.send_header("Location", "/elsewhere")
+                self.end_headers()
+
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+
+            def log_message(self, *_args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        req = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/api", data=b"{}", headers={"Authorization": "Bearer test"})
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            fetch.DIRECT.open(req, timeout=5)
+        caught.exception.close()
+        self.assertEqual(seen, ["/api"])
 
 
 class Prepare(unittest.TestCase):
