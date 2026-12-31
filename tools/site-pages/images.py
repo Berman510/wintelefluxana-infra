@@ -23,19 +23,22 @@ CROPS = {
     **{f"canvas-{s}-wide": (f"canvas-{s}", (0, 138, 1920, 1056), f"Canvas overview without Grafana's toolbar. {EXAMPLE}")
        for s in ("healthy", "warning", "critical")},
     **{f"canvas-{s}-board": (f"canvas-{s}", (180, 262, 1102, 956), f"Canvas overview, the motherboard with its parts. {EXAMPLE}")
-       for s in ("healthy", "warning", "critical")},
+       for s in ("healthy", "warning")},
     **{f"canvas-{s}-status": (f"canvas-{s}", (1482, 140, 1904, 452), f"Canvas overview, status and game cards. {EXAMPLE}")
        for s in ("healthy", "warning", "critical")},
     "canvas-critical-connector": ("canvas-critical", (1116, 607, 1449, 955), f"Canvas overview, the WireView connector card. {EXAMPLE}"),
-    "canvas-critical-health": ("canvas-critical", (1482, 461, 1904, 786), f"Canvas overview, the health card. {EXAMPLE}"),
+    "canvas-warning-health": ("canvas-warning", (1482, 461, 1904, 786), f"Canvas overview, the health card. {EXAMPLE}"),
     "dashboard-overview-temps": ("dashboard-overview", (38, 199, 608, 538), f"Overview row, peak temperatures. {AUTHOR}"),
+    "dashboard-overview-tiles": ("dashboard-overview", (38, 46, 802, 194), f"Overview row, frame rate and GPU driver faults. {AUTHOR}"),
+    "gaming-pacing": ("gaming", (808, 276, 1570, 610), f"Gaming row, frame times of Stalker 2. {AUTHOR}"),
     "gaming-fps": ("gaming", (38, 282, 802, 610), f"Gaming row, frame rate of Stalker 2. {AUTHOR}"),
     "gpu-row-temps": ("gpu-row", (38, 52, 802, 344), f"GPU row, temperatures. {AUTHOR}"),
     "cpu-temps": ("cpu", (38, 50, 802, 344), f"CPU row, temperatures. {AUTHOR}"),
     "live-fail-clocks": ("live-fail-gpu", (38, 337, 808, 634), f"GPU clocks and core voltage around two driver resets. {AUTHOR}"),
     "live-fail-power": ("live-fail-gpu", (814, 32, 1588, 328), f"GPU power around two driver resets. {AUTHOR}"),
     "live-fail-tiles": ("live-fail-overview", (38, 184, 1006, 330), f"Overview tiles with four GPU driver faults. {AUTHOR}"),
-    "live-fail-eventlist": ("live-fail-events", (32, 6, 960, 236), f"Windows event list with four nvlddmkm errors. {AUTHOR}"),
+    "live-fail-summary": ("live-fail-overview", (38, 184, 1198, 672), f"Overview row with four GPU driver faults, without the last column. {AUTHOR}"),
+    "live-fail-eventlist": ("live-fail-events", (32, 6, 752, 236), f"Windows event list with four nvlddmkm errors, first five columns. {AUTHOR}"),
     "live-bench-fps": ("live-bench-gaming", (38, 282, 802, 610), f"Frame rate with a benchmark session as a purple region. {AUTHOR}"),
 }
 

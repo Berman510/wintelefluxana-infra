@@ -141,14 +141,15 @@
 <div class="callout warn"><b>The package alone records nothing</b>
 <p>It only puts the setup files on the PC. Until you finish setup, a new PC records nothing, and a PC that already has WTFA keeps running its old version. For silent installs, see <a href="/configuration.html#unattended">unattended installs</a>.</p></div>
 
-<h3 id="one-line">Or: PowerShell, one line</h3>
+<details class="more-ways"><summary>Other ways: one PowerShell command, or the ZIP</summary>
+<h3 id="one-line">PowerShell, one line</h3>
 <p>In PowerShell <a href="#elevated">opened as administrator</a>:</p>
 <pre tabindex="0"><code>irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex</code></pre>
 <p>It downloads the latest release, checks its SHA-256, extracts it to <code>C:\Program Files\wintelefluxana\setup</code> and opens the same setup window. That folder stays, for upgrades, the scripts and the uninstaller. With <a href="/configuration.html#parameters">installer options</a> after it, the installer runs in the console instead.</p>
 <div class="callout warn"><b>This runs a downloaded script as administrator</b>
 <p>The script checks the release ZIP's hash, but <code>irm ... | iex</code> does not verify the build attestation: both files come from the same GitHub release. To check first, download <code>get.ps1</code> and the ZIP and verify both, or use the ZIP steps below. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#the-one-line-installer-irm-getps1--iex">What the script checks</a></p></div>
 
-<h3 id="install">Or: the ZIP, checked by hand</h3>
+<h3 id="install">The ZIP, checked by hand</h3>
 <p>You can read every script before you run it. Do these steps in one PowerShell window <a href="#elevated">opened as administrator</a>.</p>
 <ol class="steps">
 <li id="manual"><p>Go to a folder for the download. PowerShell opened as administrator starts in <code>C:\Windows\system32</code>, which is the wrong place:</p>
@@ -168,6 +169,7 @@ Set-Location .\wintelefluxana</code></pre></li>
 gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>A file changed after the build, or built anywhere else, fails this check. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Details</a></p></li>
 </ol>
+</details>
 
 <h2 id="elevated" data-toc="2. Start setup">Start setup</h2>
 <p><b>From the Windows installer or the one-line script,</b> the setup window opens by itself. Go on to <a href="#wizard">the setup pages</a>.</p>

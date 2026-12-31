@@ -13,23 +13,11 @@
       "reviewed_by": "owner",
       "notes": "The question after a benchmark, Which one was the game. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
-    "assets/img/canvas-critical-board.webp": {
-      "sha256": "603271018ce8636df8783c2277f43b905f83a2f8d4e6062f2c1381902753cb8c",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token."
-    },
     "assets/img/canvas-critical-connector.webp": {
       "sha256": "585f76b272ae70a919f140fc6fe03d6e4f3d45db0e936d05bbe804a6f10656c2",
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
       "notes": "Canvas overview, the WireView connector card. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token."
-    },
-    "assets/img/canvas-critical-health.webp": {
-      "sha256": "ce5a2f85c99fa1d01e094fd4f59da3d6f23dd6d608903f5fb6481484194f5f1d",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
-      "notes": "Canvas overview, the health card. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-critical-status.webp": {
       "sha256": "3ee181ab5fba79b043429a649d1bb78e97effd508a32a77fc10e4ae2a94f62d1",
@@ -102,6 +90,12 @@
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
       "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token."
+    },
+    "assets/img/canvas-warning-health.webp": {
+      "sha256": "91b3d6aab2b0d3c135ce80108b740dcd9eaa048b73883d0a1aea5593e2658cc9",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, the health card. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-warning-status.webp": {
       "sha256": "0632d76ba2af344a3c8688c772a68f0bcb94cb86c774fd79d11fe168b68a7915",
@@ -253,6 +247,12 @@
       "reviewed_by": "agent",
       "notes": "Overview row, peak temperatures. From the author's PC, unedited. Crop of dashboard-overview.png. No host, user, address, serial, URL or token."
     },
+    "assets/img/dashboard-overview-tiles.webp": {
+      "sha256": "280afff2a9ba123dd88069fb5c75d0199388ac097f61c6da9984844f1e486a55",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Overview row, frame rate and GPU driver faults. From the author's PC, unedited. Crop of dashboard-overview.png. No host, user, address, serial, URL or token."
+    },
     "assets/img/dashboard-overview.png": {
       "sha256": "06e4846ed40a7f623cd47e023ed52b47f46a6dfbd364389e77ea8001df3e82e0",
       "reviewed": "2026-12-29",
@@ -282,6 +282,12 @@
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
       "notes": "Gaming row, frame rate of Stalker 2. From the author's PC, unedited. Crop of gaming.png. No host, user, address, serial, URL or token."
+    },
+    "assets/img/gaming-pacing.webp": {
+      "sha256": "9643c5809639db06e134d2dc8e3560c7e9fa699d71a00239492297fe9da71cb4",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Gaming row, frame times of Stalker 2. From the author's PC, unedited. Crop of gaming.png. No host, user, address, serial, URL or token."
     },
     "assets/img/gaming.png": {
       "sha256": "a28d5828e6df9d6cb362f7698baf494e37c4fca1eca6ee57c76d4fdceab513a6",
@@ -386,10 +392,10 @@
       "notes": "GPU clocks and core voltage around two driver resets. From the author's PC, unedited. Crop of live-fail-gpu.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-eventlist.webp": {
-      "sha256": "003b2ca247520c55231d35f3f93cbf1bf388a3c7656987556490ce6aebd4e3a6",
-      "reviewed": "2026-12-30",
+      "sha256": "482938f55dd34a336495876d79b116796261d0e6a06df56c2550fe3c85148a94",
+      "reviewed": "2026-12-31",
       "reviewed_by": "agent",
-      "notes": "Windows event list with four nvlddmkm errors. From the author's PC, unedited. Crop of live-fail-events.png. No host, user, address, serial, URL or token."
+      "notes": "Windows event list with four nvlddmkm errors, first five columns. From the author's PC, unedited. Crop of live-fail-events.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-events-1280.webp": {
       "sha256": "3c326fef045d8cc5af2fe96e542950f9faa213d6951fb9a23c0fee75f5dce695",
@@ -439,35 +445,29 @@
       "reviewed_by": "owner",
       "notes": "Owner's live dashboard, GPU row for the same window: clocks, power and VRAM collapse at the two driver resets (red markers at 19:21 and 20:10), PCIe link speed drops, limit reasons. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/gpu.png (same SHA-256) on 2026-12-12."
     },
-    "assets/img/live-fail-overview-1280.webp": {
-      "sha256": "43f6cd258d710e34366168155fdb862019a7b8e567042bbd6c39ea378c073b3d",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed live-fail-overview.png. 1280 pixels wide."
-    },
-    "assets/img/live-fail-overview-800.webp": {
-      "sha256": "0561cf2f2c33c0532033c2118eaf0f2697e0bd92606c97ceb121222b994f9dc9",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Smaller copy of the reviewed live-fail-overview.png. 800 pixels wide."
-    },
     "assets/img/live-fail-overview.png": {
       "sha256": "ae5fd37dd17814f44cca58770dbb9f9f886e7710120756c21f29eb58fc7c020a",
       "reviewed": "2026-12-12",
       "reviewed_by": "owner",
       "notes": "Owner's live dashboard, Overview row, 2026-12-05 18:50-20:30: RDR2, 4 GPU driver fault events (two resets), other error tiles 0, peak temperatures, throttling 0%. Captured with headless Edge, cropped to whole panels or rows, with no dashboard title. Hardware model names only: no host, user, path, address, serial, URL or token. Owner approved the application's docs/images/incident-overview.png (same SHA-256) on 2026-12-12."
     },
-    "assets/img/live-fail-overview.webp": {
-      "sha256": "d77edf557541a2fc1345023fc61e0c23dd351ec5fe1c6537f0053a520ac830b6",
-      "reviewed": "2026-12-12",
-      "reviewed_by": "owner",
-      "notes": "Owner's live dashboard, Overview row, 2026-12-05 18:50-20:30: RDR2, 4 GPU driver fault events (two resets), other error tiles 0, peak temperatures, throttling 0%. Display copy (WebP q90) of the reviewed PNG. Owner approved the application's docs/images/incident-overview.png (same SHA-256) on 2026-12-12."
-    },
     "assets/img/live-fail-power.webp": {
       "sha256": "78ef12c00812c7e57409fb9f4ada91b6535cf63548603cec7c8a2a6ad7d3cf75",
       "reviewed": "2026-12-30",
       "reviewed_by": "agent",
       "notes": "GPU power around two driver resets. From the author's PC, unedited. Crop of live-fail-gpu.png. No host, user, address, serial, URL or token."
+    },
+    "assets/img/live-fail-summary-800.webp": {
+      "sha256": "14df9ff5d9e967a7d10cb6292d668b1b2b2f9f23ff8d24155621cd642a8dba85",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Overview row with four GPU driver faults, without the last column. From the author's PC, unedited. Crop of live-fail-overview.png. No host, user, address, serial, URL or token. 800 pixels wide."
+    },
+    "assets/img/live-fail-summary.webp": {
+      "sha256": "a9fe3766f7392e30d9d34d1bf53822b9382286903ebf9caf1476781c8cd393d7",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "agent",
+      "notes": "Overview row with four GPU driver faults, without the last column. From the author's PC, unedited. Crop of live-fail-overview.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-tiles-800.webp": {
       "sha256": "55ec5f0f29611b7ac467d0c4ac05ebfe2a60833659c40c7e1efdb46eaef3338c",

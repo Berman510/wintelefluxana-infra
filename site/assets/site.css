@@ -163,7 +163,7 @@ code{font-family:var(--mono);font-size:.875em}
 .use-copy .more{margin-top:var(--space-2)}
 .use-art{display:grid;gap:var(--space-2)}
 .use-art figcaption,.caption{font-size:var(--step--1);color:var(--text-3);line-height:1.55}
-.use-pair{display:grid;grid-template-columns:333fr 422fr;gap:var(--space-2);align-items:start;max-width:40rem}
+.use-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);align-items:start;max-width:40rem}
 @media(max-width:860px){
   .use,.use:nth-of-type(even){grid-template-columns:minmax(0,1fr)}
   .use:nth-of-type(even)>.use-copy{order:0}
@@ -281,7 +281,8 @@ tbody th{color:var(--text);font-weight:600}tbody tr:last-child>*{border-bottom:0
 .shot figcaption{margin-top:.7rem;font-size:var(--step--1);line-height:1.55;color:var(--text-3)}
 .shot figcaption b{color:var(--text-2)}
 .shot.narrow{max-width:460px}
-.shot.narrow>a{width:fit-content;max-width:100%}.shot.narrow img{width:auto}
+.more-ways{border:1px solid var(--line);border-radius:var(--radius);padding:0 1rem;margin-block:1.5rem}.more-ways>summary{cursor:pointer;font-weight:650;min-height:48px;padding-block:.75rem}.more-ways[open]{padding-bottom:1rem}
+.flow-title{margin:0 0 1.25rem}
 .shot-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--space-3)}
 .shot-row .shot{margin:0}
 .callout{padding:.95rem 1.2rem;border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;background:var(--accent-wash);color:var(--text-2);max-width:var(--measure)}
@@ -335,7 +336,8 @@ tbody th{color:var(--text);font-weight:600}tbody tr:last-child>*{border-bottom:0
 .lightbox-stage img{margin:auto;max-width:100%;max-height:calc(100dvh - 7rem);width:auto;border-radius:4px;cursor:zoom-in}
 .lightbox-stage.full img{max-width:none;max-height:none;cursor:zoom-out}
 .lightbox .button{flex:none}
-@media(max-width:640px){.lightbox-bar{flex-wrap:wrap}.lightbox-bar p{flex:1 0 100%;order:-1}.lightbox-bar .button{flex:1}}
+/* Phones open a wide screenshot as high as the screen, to swipe sideways */
+@media(max-width:640px){.lightbox-stage.full img{height:calc(100dvh - 9.5rem)}.lightbox-bar{flex-wrap:wrap}.lightbox-bar p{flex:1 0 100%;order:-1}.lightbox-bar .button{flex:1}}
 
 /* ---------- footer */
 .footer{border-top:1px solid var(--line);background:var(--bg-raised);font-size:.9375rem}
@@ -351,4 +353,5 @@ tbody th{color:var(--text);font-weight:600}tbody tr:last-child>*{border-bottom:0
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(min-width:2000px){:root{--content:1400px;font-size:112.5%}}
+@media(max-width:900px){.view-note{flex-direction:column;align-items:flex-start;grid-template-columns:minmax(0,1fr)}}
 @media print{.header,.footer,.toc,.copy-code,.pager{display:none}body{background:#fff;color:#000}}

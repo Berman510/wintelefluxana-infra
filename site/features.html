@@ -144,7 +144,7 @@
 
 <h2 id="failure-evidence" data-toc="Crash evidence">Events and failure evidence</h2>
 <p>You get Windows' own account of what went wrong next to the sensor data: GPU driver faults and timeouts, hardware errors (WHEA), application crashes and hangs, unexpected shutdowns, and boot events. They appear as red markers on every graph.</p>
-<figure class="shot"><a href="/assets/img/live-fail-events.png"><img src="/assets/img/live-fail-eventlist.webp" width="928" height="230" alt="Windows Event Log table on the dashboard: four nvlddmkm error events with ID 153, two at 19:21 and two at 20:10" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Four graphics driver faults on the developer's PC, from the 1.x dashboard.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/live-fail-events.png"><img src="/assets/img/live-fail-eventlist.webp" width="720" height="230" alt="Windows Event Log table on the dashboard: four nvlddmkm error events with ID 153, two at 19:21 and two at 20:10" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Four graphics driver faults on the developer's PC, from the 1.x dashboard.</figcaption></figure>
 <ul>
 <li><b>Backfill:</b> selected events logged while the collector was not running are picked up later, as long as Windows still has them.</li>
 <li><b>Incident reports:</b> everything recorded around a time, as Markdown and JSON, with optional redaction. They separate evidence, inference and next steps. <a href="/investigating-failures.html#incident-reports">How to make one</a></li>

@@ -103,7 +103,7 @@ if (shots.length && window.HTMLDialogElement) {
   const box = document.createElement('dialog');
   box.className = 'lightbox';
   box.setAttribute('aria-label', 'Screenshot');
-  box.innerHTML = '<div class="lightbox-bar"><p></p><button type="button" class="button secondary small" aria-pressed="false">Actual size</button>'
+  box.innerHTML = '<div class="lightbox-bar"><p></p><button type="button" class="button secondary small" aria-pressed="false">Zoom</button>'
     + '<a class="button secondary small">Open original</a><button type="button" class="button primary small">Close</button></div>'
     + '<div class="lightbox-stage" tabindex="0" role="group" aria-label="Screenshot, scrolls at actual size"><img alt=""></div>';
   document.body.append(box);
@@ -121,7 +121,8 @@ if (shots.length && window.HTMLDialogElement) {
     image.alt = shown.alt;
     original.href = a.href;
     caption.textContent = a.dataset.caption || $('figcaption', a.closest('figure') || document.createElement('i'))?.textContent.trim() || '';
-    setFull(false);
+    const phone = matchMedia('(max-width: 640px)').matches;
+    setFull(phone && Number(shown.getAttribute('width')) > Number(shown.getAttribute('height')));
     box.showModal();
     close.focus();
   }));

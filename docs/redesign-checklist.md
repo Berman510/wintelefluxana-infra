@@ -19,10 +19,10 @@ State file for the `redesign/website` branch (worktree `wtfa-site-redesign`). No
 - [x] Benchmarking, Investigating failures, Guides
 - [x] How it works (outage test, overhead), FAQ, Troubleshooting, Compatibility, Glossary, Roadmap, Privacy
 - [x] Compare, About
-- [ ] Tests, docs, site checks
-- [ ] Visual QA: all viewports, Edge and Firefox; two review passes; first-time visitor critique
-- [ ] Lighthouse
-- [ ] Report
+- [x] Tests, docs, site checks
+- [x] Visual QA: all viewports, Edge and Firefox; two review passes; first-time visitor critique
+- [x] Lighthouse
+- [x] Report
 
 ## Decisions
 1. Hero and product showcase are one tabbed viewer that starts on the Canvas overview, so the same picture is not shown twice.
@@ -41,3 +41,19 @@ State file for the `redesign/website` branch (worktree `wtfa-site-redesign`). No
 
 ## Corrected facts
 - Homepage: "Setup does not make the Canvas overview; one command does" was true for 2.1.0. Since 2.1.1 setup makes it and it opens first.
+- Setup folder: with the Windows installer it is `C:\Program Files\wintelefluxana-setup`, not `...\wintelefluxana\setup`. One-line commands do not run on such a PC.
+- A new install without `-SensorSource` does not get the 1.x plugin; only `-SensorSource ''` or a 1.x profile does.
+- Case display and redacted profile commands lacked required parameters.
+
+## Results (31 December 2026)
+- 352 unit tests pass (1 skipped: needs branch master). `check-site.py` and `content_scan.py` report no problems. gitleaks is not installed on this PC.
+- Edge and Firefox: menus, tabs, back and forward, deep links, screenshot viewer, phone menu, no JavaScript, and no sideways scrolling on 24 pages at six sizes.
+- Lighthouse 13.9.1, phone, local preview: performance 97 to 100, accessibility 100, best practices 96 to 100, SEO 92 (its robots.txt request is blocked by the CSP).
+- Fact check against v2.1.1 (17 findings, all fixed) and a first-time visitor critique (main findings fixed).
+
+## Follow-ups
+- Application: version-free `wintelefluxana.msi` in each release; documentation still says localhost:3000 opens the PC dashboard.
+- Missing material: before and after undervolt runs, a temperature trend over weeks, overhead and frame-rate cost of 2.x, tests on Radeon and laptops.
+- Owner: approve the pictures marked `agent`; open the HWiNFO, MSI and Guru3D links by hand (they refuse automated requests); set the privacy page's date when publishing.
+- Configuration page: its first table changes layout on phones when the script loads (layout shift 0.109).
+- Critique points left open: long homepage chart pictures, amount of 1.x material, server facts spread over several pages.
