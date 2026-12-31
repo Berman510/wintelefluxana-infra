@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to find a CPU or GPU bottleneck | WTFA</title>
+<meta name="description" content="Use frame times, CPU and GPU busy time and limit reasons to see what holds a game back, instead of guessing from load.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/guide-bottleneck.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="How to find a CPU or GPU bottleneck">
+<meta property="og:description" content="Use frame times, CPU and GPU busy time and limit reasons to see what holds a game back, instead of guessing from load.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/guide-bottleneck.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
+</head>
+<body>
+<!-- wtfa:shared header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/guides.html"><span itemprop="name">Guides</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Find a CPU or GPU bottleneck</span><meta itemprop="position" content="3"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>How to find a CPU or GPU bottleneck</h1>
+<p class="lede">Use frame times to see whether the processor, the graphics card or a frame limit is holding a game back. You end with an answer for one game and one scene, and a way to check it.</p>
+</div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
+<ul>
+<li><a href="#ready">Before you start</a></li>
+<li><a href="#busy">CPU busy and GPU busy</a></li>
+<li><a href="#frame-caps">Rule out a frame cap</a></li>
+<li><a href="#limit-reasons">GPU limit reasons</a></li>
+<li><a href="#busiest-thread">Busiest thread</a></li>
+<li><a href="#confirm">Confirm it with one change</a></li>
+<li><a href="#result">What it can tell you</a></li>
+<li><a href="#next">Next</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
+<h2 id="ready" data-toc="Before you start">Before you start</h2>
+<p>You need game readings. With HWiNFO, turn on its PresentMon support. With LibreHardwareMonitor they are on by default. Then play the part you care about for a few minutes, open the full dashboard (the <a href="/dashboards.html#canvas">Canvas overview</a> opens first; choose <b>Full dashboard</b>) and set the time range to that play.</p>
+<p>The examples are two sessions on the developer's PC: an hour of Stalker 2, and ten minutes of Overwatch with a flat frame rate.</p>
+
+<h2 id="busy" data-toc="CPU busy and GPU busy">Compare busy time with frame time</h2>
+<p>Every frame has a time budget. At 100 FPS it is 10 ms. In the <b>Gaming</b> row, the <b>CPU-bound vs GPU-bound</b> panel shows how long the processor and the graphics card were each busy per frame.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Reading busy times (table)"><table>
+<thead><tr><th scope="col">You see</th><th scope="col">It suggests</th></tr></thead>
+<tbody>
+<tr><th scope="row">GPU Busy close to the frame time</th><td>GPU-bound: the card sets the pace</td></tr>
+<tr><th scope="row">CPU Busy close to the frame time, GPU Busy well below it, GPU Wait rising</th><td>CPU-bound, or a limiter</td></tr>
+<tr><th scope="row">A spike in CPU Busy while GPU Busy stays flat</th><td>A stutter from the processor, shader compilation or asset streaming</td></tr>
+</tbody></table></div>
+<figure class="shot"><a href="/assets/img/gaming.png"><img src="/assets/img/gaming.webp" width="1584" height="914" alt="Gaming row over one hour of Stalker 2: 204 FPS average and 74 FPS sampled 1% low; the 99% frame time averages 13.5 ms with one spike to 71 ms at 21:25; CPU Busy averages 4.83 ms and GPU Busy 4.54 ms per frame" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gaming-800.webp 800w, /assets/img/gaming-1280.webp 1280w, /assets/img/gaming.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Stalker 2, 30 December 2026, 21:05 to 22:05.</figcaption></figure>
+<p>Read it with the table. The average frame took 4.96 ms, and the graphics card was busy for 4.54 ms of that, about nine tenths. That suggests this session was mostly GPU-bound. CPU Busy is high too, at 4.83 ms, so do not judge by CPU Busy alone: GPU Busy decides.</p>
+<p>The spike at 21:25 is a different thing: the 99% frame time jumps to 71 ms while the average frame time barely moves. That is a hitch of a few frames, not a bottleneck.</p>
+
+<h2 id="frame-caps" data-toc="Rule out a frame cap">Rule out a frame cap first</h2>
+<p>In the Overwatch session the menus ran at a flat 60 FPS. CPU Busy was 16.6 ms of a 16.7 ms frame and GPU Busy about 3 ms. By the table alone that looks CPU-bound. It is not useful evidence: the wait for the limit shows up as CPU time.</p>
+<p>In play the frame rate sat flat at 330 FPS. A flat line at a round number usually means a cap: an in-game limit, V-sync, a driver limit or a refresh-rate setting. While a cap holds, neither part shows what it could do. Raise or remove it, then measure again.</p>
+<p>The dashboard cannot tell you which setting is capping. Check the game and the driver.</p>
+
+<h2 id="limit-reasons" data-toc="GPU limit reasons">Check the GPU limit reasons</h2>
+<p>Open the <b>GPU</b> row. <b>GPU limit reasons</b> shows, over time, what was limiting the card's boost.</p>
+<ul>
+<li><b>Utilization</b> active: the GPU was not fully loaded. That fits a CPU limit, a cap, a menu or loading.</li>
+<li><b>Power</b> or <b>maximum operating voltage</b>: normal under heavy load. The card is working as hard as it is allowed to.</li>
+<li><b>Thermal</b>: the card is hot enough to hold back. Fix cooling before you judge anything else.</li>
+<li><b>Reliability Voltage</b> in blue: modern NVIDIA cards report it all the time. Ignore it.</li>
+</ul>
+<figure class="shot"><a href="/assets/img/gpu-row.png"><img src="/assets/img/gpu-row.webp" width="1584" height="1218" alt="GPU row over the ten minutes of Overwatch: core load up to 76%, power up to 381 W against a 575 W limit, hot spot up to 63.8 degrees; in the limit reasons only Utilization is active, all the way through" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/gpu-row-800.webp 800w, /assets/img/gpu-row-1280.webp 1280w, /assets/img/gpu-row.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Overwatch session. Only Utilization is active (red). The card never ran into power, heat or voltage.</figcaption></figure>
+<p>That matches the flat frame rate: core load reached at most 76% and power 381 W of a 575 W limit. The graphics card was not the limit in the Overwatch session.</p>
+
+<h2 id="busiest-thread" data-toc="Busiest thread">Look at the busiest thread</h2>
+<p>Total CPU load hides the usual case. A game often waits on one thread, and one full thread on a many-core processor barely moves the total. The <b>CPU usage: total vs busiest thread</b> panel in the CPU row shows both.</p>
+<figure class="shot"><a href="/assets/img/cpu.png"><img src="/assets/img/cpu.webp" width="1584" height="952" alt="CPU row over the ten minutes of Overwatch: package temperature up to 64.1 degrees, total usage up to 29% while the busiest thread reaches 78%, and no thermal throttling" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/cpu-800.webp 800w, /assets/img/cpu-1280.webp 1280w, /assets/img/cpu.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Overwatch again. Total load peaks at 29%, the busiest thread at 78%.</figcaption></figure>
+<p>Busiest thread near 100% with a low total means one thread is the limit. Here it peaks at 78% and there is no throttling.</p>
+
+<h2 id="confirm">Confirm it with one change</h2>
+<p>Turn the resolution or render scale well down and play the same scene. If the frame rate barely moves, the graphics card was not the limit. If it rises a lot, it was. To compare properly, record a <a href="/benchmarking.html">benchmark session</a> before and after, with the same name, and <a href="/benchmarking.html#frame-capture">frame capture</a> on for exact frame times.</p>
+
+<h2 id="result" data-toc="What it can tell you">What this can and cannot tell you</h2>
+<p><b>It can tell you</b> what set the pace in a given scene: a frame limit, the card's limit reasons, or a busy thread next to long CPU times.</p>
+<p><b>It cannot tell you</b> a "bottleneck percentage", or what happens in another game, scene or resolution. Dashboard values are samples averaged over time, by default every 10 seconds in 2.0, so a single bad frame can disappear. The sampled 1% low is an approximation. Busy times come from PresentMon and are not available without game readings.</p>
+
+<h2 id="next">Next</h2>
+<ul class="links">
+<li><a href="/features.html#game-performance"><b>Gaming performance</b><span>What is recorded while you play.</span></a></li>
+<li><a href="/guide-gpu-undervolt.html"><b>Benchmark a GPU undervolt</b><span>Measure a change to the card properly.</span></a></li>
+<li><a href="/guide-cooling.html"><b>Compare CPU cooling</b><span>When heat is what holds the processor back.</span></a></li>
+</ul>
+
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/guide-gpu-undervolt.html"><span>Previous</span>Benchmark a GPU undervolt</a>
+<a class="next" href="/guide-cooling.html"><span>Next</span>Compare CPU cooling</a>
+</nav>
+<!-- /wtfa:shared pager -->
+</article></div>
+</main>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

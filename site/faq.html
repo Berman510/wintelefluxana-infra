@@ -1,118 +1,207 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAQ: licensing, requirements, privacy and resource use · WTFA</title>
-<meta name="description" content="Answers about WTFA: with or without HWiNFO, Free or Pro, requirements, privacy, CPU and memory use, FPS impact, storage, anti-cheat and known limits.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/faq.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="FAQ: licensing, requirements, privacy and resource use · WTFA"><meta property="og:description" content="Answers about WTFA: with or without HWiNFO, Free or Pro, requirements, privacy, CPU and memory use, FPS impact, storage, anti-cheat and known limits."><meta property="og:url" content="https://wtfa.bermanoc.net/faq.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frequently asked questions | WTFA</title>
+<meta name="description" content="Short answers on HWiNFO Free and Pro, privacy, resource use, FPS impact, anti-cheat, storage and uninstalling.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/faq.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Frequently asked questions">
+<meta property="og:description" content="Short answers on HWiNFO Free and Pro, privacy, resource use, FPS impact, anti-cheat, storage and uninstalling.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/faq.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html" aria-current="page">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html" aria-current="page">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Help</p><p class="kicker">HELP · FAQ</p><h1>Frequently asked questions</h1><p class="lede">Short answers, with links to the details. Not sure what a word means? See the <a href="/glossary.html">glossary</a>. Something not working? See <a href="/troubleshooting.html">troubleshooting</a>.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#basics">The basics</a><a href="#licensing">Licensing and cost</a><a href="#requirements">Requirements</a><a href="#privacy">Privacy</a><a href="#resources">Resource use and FPS</a><a href="#storage">Storage</a><a href="#games">Games and anti-cheat</a><a href="#limits">Known limitations</a><a href="#more-help">More help</a></aside><article class="prose">
-
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Documentation</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">FAQ</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Frequently asked questions</h1>
+<p class="lede">Short answers, with links to the details. See also the <a href="/glossary.html">glossary</a> and <a href="/troubleshooting.html">troubleshooting</a>.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
+<ul>
+<li><a href="#basics">The basics</a></li>
+<li><a href="#licensing">Licensing and cost</a></li>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#privacy">Privacy</a></li>
+<li><a href="#resources">Resource use and FPS</a></li>
+<li><a href="#storage">Storage</a></li>
+<li><a href="#games">Games and anti-cheat</a></li>
+<li><a href="#limits">Known limitations</a></li>
+<li><a href="#more-help">More help</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
 <h2 id="basics">The basics</h2>
 <h3 id="what">What does WTFA do?</h3>
-<p>It records your Windows PC's temperatures, clocks, power, frame rates, Windows errors and the driver, BIOS, Windows and program changes, in the background, on your own hardware. When a game crashes, the PC freezes or reboots, or performance changes, you can look back at what happened just before, all on one timeline.</p>
+<p>It records your PC's temperatures, clocks, power and frame rates, plus Windows errors and driver, BIOS, Windows and program changes, in the background on your own hardware. After a crash, freeze, reboot or slowdown, you can look back at what happened just before, on one timeline.</p>
 <h3 id="vs-monitor">My hardware monitor can already log. Why WTFA?</h3>
-<p>Many tools can log sensor history; HWiNFO itself can write a CSV log, and by default WTFA reads its sensors from HWiNFO. What WTFA adds is the context around the readings: Windows errors, driver and BIOS changes and your own notes on the same timeline as the sensors, dashboards built for your hardware, a check of its own recording so you can tell missing data from quiet data, and <a href="/investigating-failures.html">incident reports</a> that put the evidence around a crash together.</p>
+<p>Many tools can log sensors; HWiNFO can write a CSV log, and WTFA reads its sensors from HWiNFO by default. WTFA adds the context: Windows errors, driver and BIOS changes and your own notes on the same timeline, dashboards built for your hardware, a check of its own recording so missing data is visible, and <a href="/investigating-failures.html">incident reports</a>. <a href="/comparison.html">How it compares with other tools</a></p>
 <h3 id="server">Do I need a server?</h3>
-<p>No. A <a href="/get-started.html#paths">local install</a> puts everything on your gaming PC. A server is only useful if you already run one, or want the history reachable while the PC is off.</p>
+<p>No. A <a href="/get-started.html#paths">local install</a> puts everything on your gaming PC. A server helps only if you already run one, or want the history reachable while the PC is off.</p>
 <h3 id="know-grafana">Do I need to know Grafana or InfluxDB?</h3>
-<p>No. A local install downloads, configures and connects them, and the dashboard is ready when the installer finishes. Every panel explains how to read it.</p>
+<p>No. A local install downloads, sets up and connects them, and the dashboards are ready when it finishes. Panels on the full dashboard explain how to read them.</p>
 <h3 id="overlay">Is it an in-game overlay?</h3>
-<p>No. WTFA records history to look at afterwards, in a browser, on this PC or another device. In-game overlays are not planned for now.</p>
+<p>No. WTFA records history to look at afterwards, in a browser on this PC or another device. In-game overlays are not planned.</p>
 
 <h2 id="licensing">Licensing and cost</h2>
 <h3 id="free">Is WTFA free?</h3>
-<p>Yes. It is open source under the <a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a>, every feature included. Telegraf, InfluxDB and Grafana keep their own open-source licenses.</p>
+<p>Yes. It is open source under the <a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a>, with every feature included. Telegraf, InfluxDB and Grafana keep their own open-source licenses.</p>
 <h3 id="hwinfo-pro">Do I need HWiNFO Pro?</h3>
-<p>No. You do not even need HWiNFO, though it gives the most sensors (<a href="#without-hwinfo">below</a>). <b>HWiNFO Free is enough for troubleshooting and benchmark sessions:</b> it shares its sensor readings for up to 12 hours per HWiNFO session. Start HWiNFO, play or reproduce the problem, then look. <b>HWiNFO Pro</b> has no session limit, so it is needed for continuous, always-on recording with HWiNFO, long-term trends and alerts. HWiNFO is separate software by REALiX with its own license; check <a href="https://www.hwinfo.com/licenses/">HWiNFO's licensing page</a> for which one applies to you. You are responsible for your HWiNFO license.</p>
+<p>No. You do not even need HWiNFO, though it gives the most sensors (<a href="#without-hwinfo">below</a>).</p>
+<ul>
+<li><b>HWiNFO Free</b> shares its readings for up to 12 hours per session. That is enough for troubleshooting and benchmarks: start HWiNFO, play or reproduce the problem, then look.</li>
+<li><b>HWiNFO Pro</b> has no session limit, so you need it for always-on recording with HWiNFO, long-term trends and alerts.</li>
+</ul>
+<p>HWiNFO is separate software by REALiX with its own license. You are responsible for yours; <a href="https://www.hwinfo.com/licenses/">HWiNFO's licensing page</a> says which applies.</p>
 <h3 id="after-12h">What happens after 12 hours with HWiNFO Free?</h3>
-<p>HWiNFO stops sharing its readings, so the sensor graphs stop; the tray turns amber and the dashboard shows the sensors as stale. Windows errors, Windows counters and NVIDIA data keep being recorded. Restart HWiNFO for a new session. This is the free version working as designed.</p>
+<p>The sensor graphs stop, the tray turns amber and the dashboard shows the sensors as stale. Windows errors, Windows counters and NVIDIA data are still recorded. Restart HWiNFO to start a new session. This is the free version working as designed.</p>
 <h3 id="without-hwinfo">Will WTFA work without HWiNFO?</h3>
-<p>Yes, since WTFA 2.0. Choose <b>LibreHardwareMonitor</b> in setup: it is open source, included, and has no time limit. It can show fewer sensors: on the author's PC 310 readings against 422 with HWiNFO, and what is missing depends on the hardware. That is why HWiNFO stays the default and the recommendation. One PC uses one source at a time.</p>
+<p>Yes, since 2.0. Choose <b>LibreHardwareMonitor</b> in setup: it is open source, included and has no time limit. It can show fewer sensors: on the developer's PC, 310 readings against 422 with HWiNFO, and what is missing depends on the hardware. That is why HWiNFO stays the default. One PC uses one source at a time. <a href="/download.html#sensor-source">The two compared</a></p>
 <h3 id="pawnio">What is PawnIO, and do I need it?</h3>
-<p>Only with LibreHardwareMonitor, and it is optional. PawnIO is a separate kernel driver by namazso with its own license. LibreHardwareMonitor reads the CPU, the motherboard, the fans and the memory modules through it; without it the install works, but those sensors are missing. Setup asks first, and installs it with WinGet only if you agree. You can add it later in the settings window, <b>Sensors</b> tab.</p>
+<p>Only with LibreHardwareMonitor, and it is optional. PawnIO is a separate kernel driver by namazso with its own license, used to read the CPU, motherboard, fans and memory modules. Without it the install works, but those sensors are missing. Setup installs it through WinGet only if you agree, and you can add it later in the settings window, <b>Sensors</b> tab.</p>
 <h3 id="switch-source">Can I change the sensor source later?</h3>
-<p>Yes: tray menu, <b>Settings...</b>, <b>Sensors</b> tab. If you change to LibreHardwareMonitor, HWiNFO stays installed: close it, or remove it, yourself.</p>
+<p>Yes: tray menu, <b>Settings...</b>, <b>Sensors</b> tab. If you switch to LibreHardwareMonitor, HWiNFO stays installed: close or remove it yourself.</p>
 <h3 id="upgrade-1x">What happens to my history when I upgrade from 1.x?</h3>
-<p>It stays. The 1.x dashboard keeps everything up to the upgrade, and a new 2.0 dashboard starts there; the graphs do not join the two. <a href="/get-started.html#upgrade">Upgrading from 1.x, and going back</a>.</p>
+<p>It stays. The 1.x dashboard keeps everything up to the upgrade and the new dashboard starts there; the graphs do not join the two. <a href="/get-started.html#upgrade">Upgrading from 1.x, and going back</a></p>
 
 <h2 id="requirements">Requirements</h2>
 <h3 id="hardware">What hardware and Windows do I need?</h3>
-<p>Windows 10 or 11, 64-bit, with Windows PowerShell 5.1 (built in), and administrator rights for setup. For the sensors, HWiNFO64 7.x or 8.x (recommended), or nothing else with LibreHardwareMonitor, which can give fewer. NVIDIA graphics cards get the most data; AMD and Intel graphics get what the sensor source reports. What has and has not been tested on real hardware is on <a href="/compatibility.html">Hardware compatibility</a>.</p>
+<p>Windows 10 or 11, 64-bit, and administrator rights for setup. For the sensors, HWiNFO64 7.x or 8.x, or the included LibreHardwareMonitor, which can give fewer. NVIDIA cards get the most data; AMD and Intel graphics get what the sensor source reports. <a href="/compatibility.html">What has been tested</a></p>
 <h3 id="server-requirements">What do I need for a server install?</h3>
-<p>InfluxDB 1.x, 2.x or 3.x reachable from the PC, and Grafana 10 or later with an InfluxDB datasource that uses InfluxQL. Tested versions: InfluxDB 1.13.2, 2.10.3 and 3.12.4 Core; Grafana 13.4.1. <a href="/get-started.html#where">Server setup</a>.</p>
+<p>InfluxDB 1.x, 2.x or 3.x that the PC can reach, and Grafana 10 or later with an InfluxDB data source that uses InfluxQL. The Canvas overview needs Grafana 11.6 or newer. Tested: InfluxDB 1.13.2, 2.10.3 and 3.12.4 Core; Grafana 13.4.1. <a href="/get-started.html#where">Server setup</a></p>
 <h3 id="laptop">Does it work on a laptop?</h3>
-<p>It is expected to, but it has not been tested on a real laptop or a PC with only integrated graphics. The dashboards are generated from whatever sensors your PC has, and a synthetic laptop profile is tested. Please <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=hardware_compatibility.yml">report how it goes</a>.</p>
+<p>It is expected to, but no real laptop or PC with only integrated graphics has been tested; a made-up laptop profile is. <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=hardware_compatibility.yml">Please report how it goes</a>.</p>
 <h3 id="language">Does it work on Windows in another language?</h3>
-<p>Not tested. The Windows performance counters are configured with English names, so those panels may be empty on a non-English Windows. HWiNFO readings and Windows events are not affected.</p>
+<p>Not tested. Windows performance counters are configured with English names, so those panels may be empty on a non-English Windows. HWiNFO readings and Windows events are not affected.</p>
 
 <h2 id="privacy">Privacy</h2>
 <h3 id="data-leaves">Does WTFA send my data anywhere?</h3>
-<p>Your telemetry goes only to the InfluxDB you chose: on a local install, the database on this PC. WTFA has no account and no usage tracking. The network connections it makes on its own: the installer downloads its pinned components (and checks them), and the tray icon asks GitHub for the latest release at most once a day. Grafana's usage reporting and update checks are turned off on a local install. This website sets no cookies, runs no trackers or third-party scripts, and keeps only aggregate statistics: see <a href="/privacy.html">Privacy</a>.</p>
+<p>Your telemetry goes only to the InfluxDB you chose: on a local install, the database on this PC. There is no account and no usage tracking. On its own, the installer downloads its pinned components and checks them, and the tray icon asks GitHub for the latest release at most once a day. If you choose <b>Update</b>, the new release is downloaded from GitHub. A local install turns off Grafana's usage reporting and update checks. This website sets no cookies, runs no trackers or third-party scripts, and keeps only aggregate statistics: see <a href="/privacy.html">Privacy</a>.</p>
 <h3 id="identifiers">What personal information is in the recorded data?</h3>
-<p>Telemetry includes the computer name, hardware model names, the names of installed or updated programs, drive serial numbers (in sensor names), the GPU serial number and UUID (from nvidia-smi), and Windows event messages, which can contain user names and file paths. It stays in your database. Before sharing a report or profile, use the <code>-Redact</code> option, or the tray's shareable diagnostics export, which leaves out names, messages and serial numbers. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#privacy">Privacy details</a>.</p>
+<p>The computer name, hardware model names, names of installed or updated programs, drive serial numbers, the GPU serial number and UUID, and Windows event messages, which can contain user names and file paths. It stays in your database. Before sharing a report or profile, use <code>-Redact</code>, or the tray's shareable diagnostics export, which leaves out names, messages and serial numbers. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#privacy">Privacy details</a></p>
 <h3 id="network-access">Can other people on my network see my dashboard?</h3>
-<p>Not unless you allow it. A local install listens on this PC only, unless you choose <b>Allow phones/other PCs on your network</b>, which opens it on Private networks. If you also skip signing in, anyone on that network can read all recorded data, and the installer asks you to confirm.</p>
+<p>Not unless you allow it. A local install listens on this PC only, unless you choose <b>Let phones and other PCs on your network open Grafana</b>, which opens it on Private networks. If you also skip signing in, anyone on that network can read all recorded data, and the installer asks you to confirm.</p>
 
 <h2 id="resources">Resource use and FPS</h2>
 <h3 id="overhead">How much CPU and memory does it use?</h3>
-<p>Measured once with WTFA 1.x, which read the sensors every second, on the author's PC (16 logical processors, local install, about 430 HWiNFO readings, 3.5 hours including a 3DMark run): Telegraf, InfluxDB and Grafana together used a median of about 0.08% of the whole CPU and about 460 MB of memory. Peaks were higher (Grafana up to 547 MB). That excludes HWiNFO itself (about 4% of one logical processor and 171 MB), the HWiNFO plugin process and the 1.x tray (about 140 MB). A server install runs only Telegraf on the PC, about 150 MB. WTFA 2.0 collects about a tenth of the sensor data, but has not been measured over a long run yet; its tray used about 55 MB in one short measurement while idle. Your numbers will differ. <a href="/get-started.html#expect">Details</a>.</p>
+<p>The one long measurement was made with 1.x on the developer's PC: Telegraf, InfluxDB and Grafana together used a median of about 0.08% of the whole CPU and about 460 MB of memory. HWiNFO used more CPU than all three, and is not in that total. 2.x has not been measured over a long run. <a href="/how-it-works.html#overhead">Conditions and full tables</a></p>
 <h3 id="fps-impact">Does it lower my FPS?</h3>
-<p>Not measured yet. The CPU use above suggests a small effect, but the effect on frame rates during a game has not been measured; that measurement is on the <a href="/roadmap.html">roadmap</a>.</p>
+<p>Not measured. No comparison of frame rates with and without WTFA has been run yet, so no effect, or absence of one, is claimed. It is on the <a href="/roadmap.html#later">roadmap</a>.</p>
 
 <h2 id="storage">Storage</h2>
 <h3 id="disk">How much disk space does it use?</h3>
-<p>With 1.x, roughly 0.5 to 4 GB of history per PC per month, depending on how many sensors your PC has. 2.0 stores about a tenth of the sensor data, because it reads every 10 seconds instead of every second; its disk use has not been measured yet. A local install keeps 30 days by default (you choose in setup), so the database stops growing after that. The installer also keeps backups of earlier versions for rollback; the newest keeps the program files (about 350 MB). Exact-FPS benchmark captures are capped at 10 folders or 10 GB.</p>
+<p>With 1.x, roughly 0.5 to 4 GB of history per PC per month, depending on its sensors. 2.0 and later store about a tenth of the sensor data, but their disk use has not been measured. A local install keeps 30 days by default, so the database stops growing after that. The installer also keeps backups for rollback (the newest holds the program files, about 350 MB). Benchmark frame captures are limited to the newest 10 folders, and to 10 GB in all except the newest.</p>
 <h3 id="change-retention">Can I keep more or less history?</h3>
-<p>Yes: choose the number of days in setup, or later in the settings window (tray menu, <b>Settings...</b>), <b>Database</b> tab. <code>0</code> keeps everything. With fewer days than now, older readings are deleted.</p>
+<p>Yes: choose the number of days in setup, or later in the settings window, <b>Database</b> tab. <code>0</code> keeps everything. If you lower it, older readings are deleted.</p>
 <h3 id="choose-sensors">Can I leave out sensors I do not need?</h3>
-<p>Yes, with the 2.0 collector. In the settings window, the <b>Sensors</b> tab turns off collecting a sensor, and the <b>Dashboard</b> tab only hides panels or sensors that are still collected. <a href="/features.html#choices">What the difference is</a>.</p>
-
+<p>Yes, with the 2.0 collector. In the settings window, the <b>Sensors</b> tab stops collecting a sensor, and the <b>Dashboard</b> tab only hides panels or sensors that are still collected. <a href="/features.html#choices">The difference</a></p>
 <h3 id="uninstall">What does uninstalling remove?</h3>
-<p>WTFA itself always goes: the collector service, its program folder, its settings with the database password, the tray and its logs. Then you choose. By default the uninstaller also removes the frame-capture copy of PresentMon, the local database and dashboard programs, and reports (incident reports, diagnostics exports and raw benchmark captures), and keeps the local history, HWiNFO and the PawnIO driver. HWiNFO and PawnIO are offered for removal only if WTFA's installer installed them and they are unchanged; HWiNFO's settings and license are never touched. Anything that was on the PC before WTFA is never removed. What you keep is recorded, so a later install picks it up again. <a href="/get-started.html#upgrade">Uninstall options</a>.</p>
+<p>WTFA itself always goes: the collector service, its program folder, its settings with the database password, the tray and logs. Then you choose. By default the uninstaller also removes the frame-capture copy of PresentMon, the local database and dashboard programs, and reports and raw captures. It keeps the local history, HWiNFO and the PawnIO driver. HWiNFO and PawnIO are offered for removal only if WTFA's installer installed them and they are unchanged, and HWiNFO's settings and license are never touched. Anything that was on the PC before is never removed. <a href="/get-started.html#uninstall">Uninstall options</a></p>
 
 <h2 id="games">Games and anti-cheat</h2>
 <h3 id="anti-cheat">Is it safe with anti-cheat?</h3>
-<p>Not tested, so we cannot promise that any particular game's anti-cheat accepts it. WTFA does not add an overlay or anything inside the game; it reads HWiNFO or LibreHardwareMonitor, Windows counters and the Windows event log. With LibreHardwareMonitor it can use the PawnIO kernel driver, if you installed it, and runs Intel's PresentMon for FPS; the optional exact frame capture runs PresentMon too. If a game complains, pause recording from the tray, close HWiNFO if you use it, then start the game again, and please <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=bug_report.yml">report it</a>.</p>
+<p>Not tested, so there is no promise that a game's anti-cheat accepts it. WTFA adds no overlay and nothing inside the game. It reads HWiNFO or LibreHardwareMonitor, Windows counters and the event log. With LibreHardwareMonitor it can use the PawnIO kernel driver, if you installed it, and runs Intel's PresentMon for FPS; optional frame capture runs PresentMon too. If a game complains, pause recording from the tray, close HWiNFO if you use it, start the game again, and please <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=bug_report.yml">report it</a>.</p>
 <h3 id="pause">Can I turn it off while I play?</h3>
-<p>Yes: <b>Pause collection...</b> in the tray stops the collector (and, on a local install, the database and dashboard) until you resume. The paused time is marked on the graphs, so it does not look like a fault.</p>
+<p>Yes: <b>Pause collection...</b> in the tray stops the collector (and, on a local install, the database and dashboard) until you resume. The paused time is marked on the graphs.</p>
 
 <h2 id="limits">Known limitations</h2>
 <ul>
-<li><b>LibreHardwareMonitor</b> gives fewer sensors than HWiNFO, and without the PawnIO driver no CPU, motherboard, fan and memory module sensors.</li>
-<li><b>HWiNFO Free</b> shares readings for 12 hours per session; continuous recording with HWiNFO needs HWiNFO Pro.</li>
-<li><b>1.x and 2.0 readings</b> are on separate dashboards. Only the All PCs overview, the alert rules, incident reports and exports read both.</li>
-<li><b>Local install:</b> the dashboard and recording stop when the PC is off, and the history is lost with the PC unless you back it up.</li>
-<li><b>Non-English Windows:</b> untested; performance-counter panels may be empty.</li>
-<li><b>Sampled FPS lows</b> are short-window values, not session-wide; use exact frame capture for benchmarks.</li>
-<li><b>PCIe recovery classification</b> exists only with the 1.x plugin so far, not in the 2.0 collector. It is a heuristic: it flags leads, not proven faults.</li>
+<li><b>LibreHardwareMonitor</b> gives fewer sensors than HWiNFO, and without PawnIO none for the CPU, motherboard, fans and memory modules.</li>
+<li><b>HWiNFO Free</b> shares readings for 12 hours per session.</li>
+<li><b>1.x and 2.0 readings</b> are on separate dashboards. Only the All PCs overview, alert rules, incident reports and exports read both.</li>
+<li><b>Local install:</b> recording and the dashboard stop when the PC is off, and the history is lost with the PC unless you back it up.</li>
+<li><b>Non-English Windows:</b> untested; performance counter panels may be empty.</li>
+<li><b>Sampled FPS lows</b> cover short windows, not a whole session. Use frame capture for benchmarks.</li>
+<li><b>PCIe recovery classification</b> exists only with the 1.x plugin. It is a heuristic that flags leads, not proven faults.</li>
 <li><b>Renaming sensors in HWiNFO</b> can hide them from the dashboard.</li>
-<li><b>Gaps without a marker:</b> time the PC was off, asleep or paused is labelled on the graphs; other gaps (for example HWiNFO closed) are not. The collector health row shows which part stopped.</li>
+<li><b>Gaps:</b> time the PC was off, asleep or paused is labelled on the graphs. Other gaps, such as HWiNFO closed, are not; the collector health row shows which part stopped.</li>
 </ul>
-<p>The full list is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#known-limitations">operations guide</a>.</p>
+<p><a class="more" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#known-limitations">The full list in the operations guide</a></p>
 
 <h2 id="more-help">More help</h2>
-<ul>
-<li><a href="/troubleshooting.html">Troubleshooting</a>: what to check when something does not work.</li>
-<li><a href="/glossary.html">Glossary</a>: every term, in plain language.</li>
-<li><a href="/compatibility.html">Hardware compatibility</a>: tested, expected and untested.</li>
-<li><a href="https://github.com/Berman510/wintelefluxana/issues">Issues on GitHub</a>: questions, bugs and hardware reports.</li>
+<ul class="links">
+<li><a href="/troubleshooting.html"><b>Troubleshooting</b><span>What to check when something does not work.</span></a></li>
+<li><a href="/glossary.html"><b>Glossary</b><span>The terms in plain language.</span></a></li>
+<li><a href="/compatibility.html"><b>Hardware compatibility</b><span>Tested, expected and untested.</span></a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/issues"><b>Issues on GitHub</b><span>Questions, bugs and hardware reports.</span></a></li>
 </ul>
-
-<nav class="pager" aria-label="More pages"><a href="/get-started.html">← Get started</a><a href="/glossary.html">Glossary →</a></nav>
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html" aria-current="page">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

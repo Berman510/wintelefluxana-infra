@@ -1,207 +1,321 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How it works · WTFA</title>
-<meta name="description" content="How WTFA collects Windows PC telemetry with its own sensor collector and Telegraf, stores it in InfluxDB and shows it in Grafana: data flow, buffering, cost, security.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/how-it-works.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="How it works · WTFA"><meta property="og:description" content="How WTFA collects Windows PC telemetry with its own sensor collector and Telegraf, stores it in InfluxDB and shows it in Grafana: data flow, buffering, cost, security."><meta property="og:url" content="https://wtfa.bermanoc.net/how-it-works.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works: architecture, buffering and overhead | WTFA</title>
+<meta name="description" content="How WTFA reads sensors, records them in the background, survives an outage and what it costs in CPU, memory and disk.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/how-it-works.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="How it works: architecture, buffering and overhead">
+<meta property="og:description" content="How WTFA reads sensors, records them in the background, survives an outage and what it costs in CPU, memory and disk.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/how-it-works.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html" aria-current="page">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group here" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html" aria-current="page">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / How it works</p><p class="kicker">ARCHITECTURE</p><h1>How it works</h1><p class="lede">One Windows service collects, one database keeps the history, Grafana shows it. This page follows the data from the sensor to the dashboard, and says what runs where and with which rights.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#pipeline">The pipeline</a><a href="#sources">Where the data comes from</a><a href="#collector">The collector</a><a href="#buffering">Buffering and gaps</a><a href="#storage">InfluxDB</a><a href="#grafana">Grafana</a><a href="#tray">The tray icon</a><a href="#setups">What runs where</a><a href="#installer">What the installer changes</a><a href="#overhead">Overhead</a><a href="#security">Security model</a><a href="#lifecycle">Upgrades and removal</a></aside><article class="prose">
-<h2 id="pipeline">The pipeline</h2>
-<p>WTFA is built from standard parts:</p>
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Product</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">How it works</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>How it works</h1>
+<p class="lede">Something reads your sensors, a Windows service records them, a database keeps the history and your browser shows it. Setup installs and connects all of it.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
 <ul>
-<li><strong>Collector:</strong> Telegraf runs on the Windows PC as a service. It reads Windows counters, the Windows event log and, on NVIDIA GPUs, <code>nvidia-smi</code>. WTFA's own sensor collector runs inside it and reads the hardware sensors, from HWiNFO64 or through LibreHardwareMonitor.</li>
-<li><strong>Storage:</strong> Telegraf writes everything to InfluxDB.</li>
-<li><strong>Dashboards:</strong> Grafana reads InfluxDB with InfluxQL and draws them.</li>
+<li><a href="#pipeline">The four parts</a></li>
+<li><a href="#setups">What runs where</a></li>
+<li><a href="#overhead">Performance overhead</a></li>
+<li><a href="#sources">Where the data comes from</a></li>
+<li><a href="#collector">The collector</a></li>
+<li><a href="#buffering">Buffering and gaps</a></li>
+<li><a href="#storage">InfluxDB</a></li>
+<li><a href="#grafana">Grafana</a></li>
+<li><a href="#tray">The tray icon</a></li>
+<li><a href="#installer">What the installer changes</a></li>
+<li><a href="#security">Security model</a></li>
+<li><a href="#lifecycle">Upgrades and removal</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
+<h2 id="pipeline">The four parts</h2>
+<ol class="flow">
+<li><b>Reads</b>A sensor source reads temperatures, clocks, voltages, power and fans. That is HWiNFO64, a separate program and the default, or the included LibreHardwareMonitor, which can give fewer sensors.</li>
+<li><b>Records</b>Telegraf, a small Windows service with WTFA's sensor collector inside it, gathers those readings every 10 seconds, with Windows counters, the event log and, on NVIDIA cards, <code>nvidia-smi</code>.</li>
+<li><b>Keeps</b>InfluxDB, a database for readings over time, stores the history. A local install keeps 30 days unless you choose otherwise.</li>
+<li><b>Shows</b>Grafana draws the dashboards in your browser. The <a href="/dashboards.html#canvas">Canvas overview</a>, a picture of your PC with live values, opens first.</li>
+</ol>
+<p>You do not need to know any of these tools. The <a href="/glossary.html">glossary</a> explains the words. On your PC, the scripts, folders, services and release files are named <code>wintelefluxana</code>, the project's published name.</p>
+<p>The <a href="/download.html#requirements">system requirements</a> are on the download page.</p>
+
+<h2 id="setups">What runs where</h2>
+<p>A local install, recommended for a first install, puts all four parts on your gaming PC. If you already run InfluxDB and Grafana, for example on a NAS or with Home Assistant, the PC can send to them instead.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="What runs where (table)"><table>
+<thead><tr><th scope="col">Compared</th><th scope="col">All on this PC</th><th scope="col">Your own server</th></tr></thead>
+<tbody>
+<tr><th scope="row">On the gaming PC</th><td>Collector, InfluxDB 1.13.2, Grafana 13.4.1, the tray icon, and HWiNFO if it is the source</td><td>Collector, the tray icon, and HWiNFO if it is the source</td></tr>
+<tr><th scope="row">Dashboard while the PC is off</th><td>No</td><td>Yes, if the server stays up</td></tr>
+<tr><th scope="row">History after a Windows reinstall</th><td>Lost, unless you back up <code>C:\ProgramData\wintelefluxana</code></td><td>Kept on the server</td></tr>
+<tr><th scope="row">Dashboard on a phone or another PC</th><td>Only if you allow it (<code>-GrafanaLan</code>)</td><td>Yes</td></tr>
+</tbody></table></div>
+<p>On a local install, InfluxDB and Grafana run as two scheduled tasks, <code>wintelefluxana InfluxDB</code> and <code>wintelefluxana Grafana</code>. They start at boot as SYSTEM, at below-normal CPU priority.</p>
+<p>Either way, data is only collected while the PC is running. <a href="/get-started.html#where">Setting up a server install</a></p>
+
+<h2 id="overhead">Performance overhead</h2>
+<p>WTFA uses some CPU, memory and disk space. In the one long measurement, made with 1.x on the developer's PC, Telegraf, InfluxDB and Grafana together used a median of about 0.08% of the whole CPU and about 460 MB of memory. HWiNFO is not in that total, and it used more CPU than the other three together.</p>
+<div class="callout warn"><b>What these numbers do not tell you</b>
+<ul>
+<li>They are from <b>1.x</b>, whose plugin sent every sensor reading every second. 2.0 and later send them every 10 seconds through a different collector. <b>2.x has not been measured over a long run.</b></li>
+<li><b>The effect on frame rates has never been measured.</b> No FPS impact, or absence of one, is claimed.</li>
+<li>This is one PC under one set of conditions, not a guarantee for yours.</li>
+</ul></div>
+
+<h3 id="overhead-run">Measured with 1.x on 8 December 2026</h3>
+<ul>
+<li><b>PC:</b> Ryzen 7 9850X3D (16 logical processors), RTX 5090, Windows 11.</li>
+<li><b>Software:</b> wintelefluxana 1.0.1 to 1.1.0, local install (InfluxDB 1.13.2, Grafana 13.3.2), HWiNFO 8.60 at its default 2-second polling, about 430 HWiNFO readings.</li>
+<li><b>Method:</b> 3.5 hours, sampled every 30 seconds. Each process's CPU time and working set were read with <code>Get-Process</code>.</li>
+<li><b>During the run:</b> the browser was closed most of the time, so Grafana mostly ran with nobody viewing it. The run included a 3DMark session (15:06 to 15:24), a staged 3-minute InfluxDB outage and an upgrade.</li>
 </ul>
-<p>The scripts, folders, service and release files are named <code>wintelefluxana</code>, the project's published name. That is the name you will see in paths and service lists below.</p>
-<div class="pipeline"><div class="pipeline-row"><div class="node"><b>Windows PC</b><span>HWiNFO64 or LibreHardwareMonitor<br>Windows counters · event log · nvidia-smi</span></div><span class="pipe-arrow" aria-hidden="true">→</span><div class="node"><b>Telegraf service</b><span>Collect · buffer · deliver<br>Report on itself</span></div></div><div class="pipeline-down" aria-hidden="true">↓</div><div class="pipeline-row"><div class="node visual"><b>Grafana</b><span>Dashboards · optional alerts</span></div><span class="pipe-arrow" aria-hidden="true">←</span><div class="node storage"><b>InfluxDB</b><span>1.x, 2.x or 3.x<br>database <code>pcmetrics</code></span></div></div><div class="pipeline-foot"><span class="live-dot"></span> InfluxDB and Grafana on your server, or on this PC with -Local</div></div>
-<p>Scripts for annotations, benchmarks and incident reports write to and read from InfluxDB directly. The tray icon never queries InfluxDB: it reads a status file the Telegraf service writes.</p>
-<div class="callout"><b>REQUIREMENTS</b><p>Windows 10 or 11, x64 only. Administrator rights for setup. For the sensors, HWiNFO64 with shared memory support (the default: separate software with its own license, which WTFA does not bundle), or LibreHardwareMonitor, which is included and can give fewer sensors. Full list on <a href="/get-started.html#requirements">Get started</a>.</p></div>
+<p>CPU is a share of <b>one</b> logical processor. On this PC, divide by 16 for the share of the whole CPU, which is what Task Manager shows.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Measured CPU and memory use with 1.x (table)"><table>
+<thead><tr><th scope="col">Process</th><th scope="col">CPU, median</th><th scope="col">CPU, 95th percentile</th><th scope="col">CPU during 3DMark</th><th scope="col">Memory, median / max</th></tr></thead>
+<tbody>
+<tr><th scope="row">HWiNFO64 (in 2.x only if it is the source)</th><td>4.0%</td><td>4.7%</td><td>3.9%</td><td>171 / 176 MB</td></tr>
+<tr><th scope="row">Telegraf</th><td>0.7%</td><td>1.4%</td><td>0.7%</td><td>149 / 308 MB</td></tr>
+<tr><th scope="row">InfluxDB (local install only)</th><td>0.2%</td><td>2.2%</td><td>0.3%</td><td>112 / 204 MB</td></tr>
+<tr><th scope="row">Grafana and its plugin (local install only)</th><td>0.3%</td><td>2.1%</td><td>0.3%</td><td>202 / 547 MB</td></tr>
+<tr><th scope="row">Telegraf, InfluxDB and Grafana together</th><td>1.2% of one core (0.08% of the CPU)</td><td>Not given</td><td>1.3% of one core</td><td>About 460 MB</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>CPU:</b> the total did not go up during the 3DMark run, the only load measured. A longer HWiNFO polling period lowers HWiNFO's share.</li>
+<li><b>Memory peaks</b> came from rare events: Telegraf's buffer during the outage (308 MB) and Grafana while dashboards were open (up to 547 MB). A server install has only Telegraf on the PC, about 150 MB.</li>
+<li><b>Disk:</b> the local database grew from about 54 to 73 MB over the 3.5 hours, compacting as it went. See <a href="#storage">how much history takes</a>.</li>
+<li><b>Not in the table:</b> the 1.x HWiNFO plugin process and the tray icon. The 1.x tray used about 140 MB of memory. The 2.0 tray used about 55 MB, in one measurement of 125 seconds with no game running.</li>
+</ul>
+
+<h3 id="overhead-server">An earlier check: server install while gaming</h3>
+<p>The same PC in early December 2026, before the collector's self-monitoring and the larger buffer were added. Average over several minutes, from Task Manager's CPU column (share of the whole CPU).</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Earlier CPU check on a server install (table)"><table>
+<thead><tr><th scope="col">Process</th><th scope="col">CPU</th></tr></thead>
+<tbody>
+<tr><th scope="row">HWiNFO64</th><td>About 0.75%</td></tr>
+<tr><th scope="row">Telegraf</th><td>About 0.05%</td></tr>
+<tr><th scope="row">hwinfo-telegraf-plugin</th><td>About 0.05%</td></tr>
+</tbody></table></div>
+
+<h3 id="overhead-measure">Measure it on your PC</h3>
+<ol class="steps">
+<li><b>Let the PC settle.</b> Wait 10 minutes after boot, with HWiNFO and the service running.</li>
+<li><b>Record.</b> Capture 10 minutes idle, then 10 minutes in a repeatable game benchmark:
+<pre tabindex="0"><code>$p = 'telegraf', 'hwinfo-telegraf-plugin', 'HWiNFO64'
+Get-Counter -Counter ($p | ForEach-Object { "\Process($_)\% Processor Time"; "\Process($_)\Working Set - Private" }) `
+    -SampleInterval 5 -MaxSamples 120 | Export-Counter -Path .\overhead.blg</code></pre>
+Divide <code>% Processor Time</code> by the number of logical processors to get the share of the whole CPU. The process list was written for 1.x: on 2.x, the sensor collector is a separate program, <code>Wtf.Collector</code>, so add it to the list.</li>
+<li><b>Frame rates</b> need a separate test: an independent frame capture, alternating runs with and without each part. The <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/overhead-protocol.md">gaming overhead protocol</a> describes it. It has not been run yet.</li>
+</ol>
+<p><a class="more" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/performance.md#how-to-measure">The full measurement guide</a></p>
 
 <h2 id="sources">Where the data comes from</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Where the data comes from (table)"><table>
 <thead><tr><th>Source</th><th>What it gives</th><th>How often</th></tr></thead>
 <tbody>
-<tr><td>Hardware sensors: HWiNFO64 shared memory, or LibreHardwareMonitor</td><td>Every sensor the source gives and you did not turn off: temperatures, clocks, voltages, power, fans, limits, drive health. FPS and frame times per game from HWiNFO's PresentMon support, or with LibreHardwareMonitor from Intel's PresentMon.</td><td>Every 10 seconds (<code>-Interval</code>, default <code>10s</code>)</td></tr>
-<tr><td>Windows performance counters</td><td>CPU, memory, page file, disks, disk I/O, network adapters, uptime, selected service states.</td><td>Every 10 seconds (<code>-Interval</code>, default <code>10s</code>)</td></tr>
-<tr><td>Windows event log</td><td>System and Application errors and criticals, GPU driver and display (TDR) warnings, WHEA, Kernel-Power, boot and shutdown events.</td><td>Event-driven. Events logged while Telegraf was not running are sent later (checked every 2 minutes).</td></tr>
-<tr><td><code>nvidia-smi</code></td><td>NVIDIA driver telemetry: clocks, power and power limit, temperatures, memory, PCIe link, driver version.</td><td>Every 10 seconds (<code>-Interval</code>). Only on PCs with an NVIDIA GPU; left out otherwise.</td></tr>
-<tr><td>Configuration watcher</td><td>A marker for each GPU driver, BIOS, Windows, GPU power limit, memory, power plan, program or hardware change.</td><td>Every 10 minutes</td></tr>
-<tr><td>Telegraf itself</td><td>Metrics gathered, written and dropped, write and gather errors, buffer fill.</td><td>Every 10 seconds (<code>-Interval</code>).</td></tr>
+<tr><td>Hardware sensors: HWiNFO64 or LibreHardwareMonitor</td><td>Every sensor the source gives that you did not turn off: temperatures, clocks, voltages, power, fans, limits, drive health. FPS and frame times per game, from HWiNFO's PresentMon support or, with LibreHardwareMonitor, from Intel's PresentMon.</td><td>Every 10 seconds (<code>-Interval</code>)</td></tr>
+<tr><td>Windows performance counters</td><td>CPU, memory, page file, disks, disk activity, network adapters, uptime, selected service states</td><td>Every 10 seconds</td></tr>
+<tr><td>Windows event log</td><td>Errors and criticals, GPU driver and display (TDR) warnings, hardware (WHEA) errors, power, boot and shutdown events</td><td>As they happen. Events logged while the collector was not running are sent later.</td></tr>
+<tr><td><code>nvidia-smi</code> (NVIDIA only)</td><td>Clocks, power and power limit, temperatures, memory, PCIe link, driver version</td><td>Every 10 seconds</td></tr>
+<tr><td>Configuration watcher</td><td>A marker for each GPU driver, BIOS, Windows, GPU power limit, memory, power plan, program or hardware change</td><td>Every 10 minutes</td></tr>
+<tr><td>The collector's own health</td><td>Readings gathered, written and dropped, errors, buffer fill</td><td>Every 10 seconds</td></tr>
 </tbody></table></div>
-<p>AMD and Intel GPUs are covered through the sensor source only. HWiNFO runs in the signed-in user's session, not as a service, so its readings arrive only while HWiNFO is running. LibreHardwareMonitor is part of the collector, so it runs whenever the service does.</p>
-<p>LibreHardwareMonitor gives fewer sensors than HWiNFO, and needs the optional PawnIO driver for the CPU, the motherboard, the fans and the memory modules. <a href="/features.html#sources">The two sources, compared</a>.</p>
-<p>Benchmark sessions use the same data:</p>
-<ul>
-<li><strong>Sampled FPS</strong> comes from the sensor source, once per collection interval.</li>
-<li><strong>Exact per-frame statistics</strong> are optional and off by default. With frame capture set up (<code>-FrameCapture</code>), Intel's PresentMon console app records every frame during a benchmark session, and only then. On a first install, frame capture is turned on if PresentMon's console app is already on the PC.</li>
-</ul>
-<p>More on the <a href="/benchmarking.html#frame-capture">benchmarking page</a>.</p>
-<div class="callout warn"><b>HWINFO FREE</b><p>The free version of HWiNFO publishes shared memory for up to 12 hours per session. After that, HWiNFO readings stop and the dashboard shows them as stale. Windows counters, NVIDIA data and events keep coming, because they do not come from HWiNFO. HWiNFO Pro has no limit. WTFA never works around this limit; LibreHardwareMonitor, the other source, has none of its own.</p></div>
+<p>AMD and Intel GPUs are covered through the sensor source only. HWiNFO runs in the signed-in user's session, so its readings arrive only while it is running. LibreHardwareMonitor is part of the collector and runs whenever the service does; it needs the optional PawnIO driver for CPU, motherboard, fan and memory module sensors. <a href="/features.html#sources">The two sources compared</a></p>
+<div class="callout warn"><b>HWiNFO Free stops sharing after 12 hours</b>The free version shares its readings for up to 12 hours per HWiNFO session. Then the sensor graphs stop and show as stale until you restart HWiNFO. Windows counters, NVIDIA data and events keep coming. HWiNFO Pro has no limit, and LibreHardwareMonitor has none. WTFA never works around the limit.</div>
+<p><b>Benchmarks</b> use the same data, so their FPS is sampled once per collection interval. For statistics from every frame, set up optional <a href="/benchmarking.html#frame-capture">frame capture</a>, which records with Intel's PresentMon only while a benchmark runs. It is off by default; setup ticks it for you if PresentMon's console app is already on the PC.</p>
 
 <h2 id="collector">The collector</h2>
-<p>The collector is Telegraf 1.40.4 (pinned), installed as the Windows service <code>wintelefluxana-telegraf</code> (the Telegraf service):</p>
+<p>The collector is Telegraf 1.40.4, a pinned version, installed as the Windows service <code>wintelefluxana-telegraf</code>. It runs as LocalSystem, starts delayed after boot and restarts after a failure. LocalSystem lets it read the sensors, performance counters, the System event log and <code>nvidia-smi</code> without per-user setup. It runs only the pinned Telegraf and the checked sensor collector, from a folder only administrators can change.</p>
+<p>Setup generates its configuration from your PC's hardware:</p>
 <ul>
-<li>It runs as LocalSystem, with delayed auto-start and restart on failure.</li>
-<li>LocalSystem lets it read the hardware sensors (HWiNFO's global shared memory, or the hardware itself), performance counters, the System event log and <code>nvidia-smi</code> without per-user setup.</li>
-<li>It runs only the pinned Telegraf and the checked sensor collector, from a folder only administrators can change.</li>
+<li><b>Sensors:</b> WTFA's own signed collector program, which Telegraf starts. It names readings the same way for both sources and reports its own health.</li>
+<li><b>Windows:</b> system inputs, performance counters, service states and an event log subscription.</li>
+<li><b>Helper scripts:</b> they send events the service missed (every 2 minutes), detect configuration changes (every 10 minutes) and record when the PC was off, asleep or paused (every minute).</li>
+<li><b>Self-monitoring:</b> Telegraf's own statistics, tagged <code>wtf_collector</code> so another Telegraf on the PC cannot be mistaken for it.</li>
 </ul>
-<p>The configuration is generated from your PC's hardware profile. Its main parts:</p>
-<ul>
-<li><strong>Sensors:</strong> WTFA's own signed collector program, which Telegraf starts. It sends the readings of the chosen source, under names that do not depend on the source, and reports on its own health.</li>
-<li><strong>Windows:</strong> Telegraf's system inputs, performance counters, service states and an event-log subscription.</li>
-<li><strong>Helper scripts:</strong> PowerShell scripts run by the service on a schedule. They send events logged while Telegraf was not running (every 2 minutes), detect configuration changes (every 10 minutes), and record when the PC was off or asleep and when collection was paused (every minute).</li>
-<li><strong>PCIe classifier, 1.x only:</strong> with the 1.x plugin, on GPUs that report a PCIe recovery count, a small processor writes a <code>gpu_pcie_health</code> point whenever that count goes up, and classifies it, for example as under load or during a link transition. It is a heuristic: it flags leads, not faults. The 2.0 collector does not have it yet.</li>
-<li><strong>Self-monitoring:</strong> Telegraf's own statistics, tagged <code>wtf_collector</code> so they cannot be mistaken for another Telegraf on the same PC.</li>
-</ul>
-<p>An install that stays on 1.x data uses the <code>hwinfo-telegraf-plugin</code> of 1.x instead of the collector. That happens when an upgrade or install from the command line does not name a sensor source (<a href="/get-started.html#one-line">commands</a>).</p>
+<p>An install can stay on the 1.x data format, which uses the 1.x <code>hwinfo-telegraf-plugin</code> instead of the collector. That happens only if you ask for it with <code>-SensorSource ''</code>, or give a 1.x hardware profile. Only that plugin classifies PCIe link recoveries (for example under load, or during a link transition). It is a heuristic that flags leads, not faults, and 2.x does not have it yet.</p>
 <p>To check the HWiNFO side, run the read-only <code>.\scripts\Get-HwinfoStatus.ps1</code> from the setup folder.</p>
 
 <h2 id="buffering">Buffering and gaps</h2>
-<p>Telegraf keeps metrics in an in-memory output buffer and writes them to InfluxDB in batches. If InfluxDB or the network is down, the buffer fills. When it is full, the oldest metrics are dropped.</p>
-<p>The installer sizes the buffer from your hardware, for about 5 minutes of outage (<code>-OutageMinutes</code>, default <code>5</code>):</p>
+<p>If the database or the network is down, the collector keeps readings in memory and writes them when it can. The buffer is sized from your hardware for about 5 minutes of outage (<code>-OutageMinutes</code>). When it is full, the oldest readings are dropped, and the drops are shown on the dashboard.</p>
+
+<h3 id="outage-test">A staged database outage</h3>
+<p>A test from the project's own documentation, run with WTFA 1.x on the developer's PC: InfluxDB was stopped on purpose at 15:25 for 3 minutes while the PC kept collecting.</p>
+<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Collector and pipeline health row after a staged 3-minute InfluxDB outage: pipeline status OK, 19 write errors, no dropped metrics, output buffer fill rising to about 61 percent and draining, a burst in written metrics when InfluxDB returned, and HWiNFO samples per interval with no gap" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/collector-health-800.webp 800w, /assets/img/collector-health-1280.webp 1280w, /assets/img/collector-health.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Collector &amp; pipeline health row across the outage (1.x dashboard). Notice the write errors, the buffer filling and draining, and no gap in the HWiNFO samples.</figcaption></figure>
+<ul>
+<li><b>During the outage:</b> the readings stayed in the buffer, which peaked at about 61%. 19 failed writes were logged, and nothing was dropped.</li>
+<li><b>When InfluxDB came back:</b> the buffer was written in one burst and drained to near zero.</li>
+<li><b>Result:</b> no gap in the sensor samples. The dashboard shows that the outage happened.</li>
+</ul>
+<p><a class="more" href="/dashboards.html#collector-health">How to read the collector health row</a></p>
+
+<h3 id="buffer-limits">What can be lost</h3>
+<ul>
+<li><b>An outage longer than the buffer</b> loses the oldest data.</li>
+<li><b>A restart or reboot during an outage</b> loses what was buffered.</li>
+<li><b>While the PC is off or asleep</b> nothing is collected. The dashboard marks the gap.</li>
+<li><b>Windows events</b> logged while the collector was not running, such as an unexpected shutdown, are sent later with their original times, unless Windows has already rotated them out of its log.</li>
+</ul>
+<p><code>-DiskBuffer</code> keeps the buffer on disk, so it survives a restart, at the cost of some disk writes. <code>-BufferLimit</code> sets the size directly; memory use grows with it. <code>-Interval 5s</code> gives twice the resolution for twice the data.</p>
 <pre tabindex="0"><code>rate   = readings / sensor interval + (120 + 2 x CPU threads) / Telegraf interval   [metrics/s]
 buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximum 1 000 000)</code></pre>
-<p>The sensor interval is <code>-Interval</code>, 10 seconds by default. A typical gaming PC with HWiNFO reports 300 to 500 readings, so they make 30 to 50 metrics per second, and the minimum buffer covers more than 5 minutes. The 1.x plugin sends them every second: on the author's PC that was about 437 metrics per second and a 140 000-metric buffer. To change it:</p>
-<ul>
-<li><code>-BufferLimit</code> sets the size directly. Memory use grows with it.</li>
-<li><code>-DiskBuffer</code> keeps the buffer on disk in <code>C:\ProgramData\wintelefluxana\telegraf\buffer</code>, so it survives a Telegraf restart or a reboot during an outage. It costs some disk writes.</li>
-<li><code>-Interval 5s</code> gives twice the resolution for twice the data.</li>
-</ul>
-<p>What gets lost, and when:</p>
-<ul>
-<li><strong>Outage longer than the buffer:</strong> without <code>-DiskBuffer</code>, the oldest data is dropped.</li>
-<li><strong>Restart during an outage:</strong> without <code>-DiskBuffer</code>, what was buffered is lost.</li>
-<li><strong>PC off or asleep:</strong> nothing is collected, with or without <code>-DiskBuffer</code>. The dashboard marks it as a gap.</li>
-<li><strong>Windows events while Telegraf is not running</strong>, such as an unexpected-shutdown event at boot: sent later with their original timestamps, unless they rotated out of the Windows log first.</li>
-</ul>
-<p>Drops, write errors and buffer fill show up on the dashboard's <a href="/dashboards.html#collector-health">Collector &amp; pipeline health row</a>.</p>
-<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Grafana collector and pipeline health row during a 3-minute InfluxDB outage: write errors appear, the output buffer fills and drains, and the HWiNFO samples show no gap." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Collector &amp; pipeline health row across a staged 3-minute InfluxDB outage (1.x dashboard). The buffer filled and drained; no samples were lost. <span class="full">Select the image for full resolution (1600 × 495 PNG).</span></figcaption></figure>
-<p>For a worked example of reading this evidence, see the <a href="/#evidence">case study on the home page</a>.</p>
+<p>A typical gaming PC with HWiNFO reports 300 to 500 readings, which is 30 to 50 metrics per second at the default 10-second interval, so the minimum buffer covers more than 5 minutes. The 1.x plugin sent them every second: on the developer's PC that was about 437 metrics per second and a 140,000-metric buffer.</p>
 
-<h2 id="storage">InfluxDB</h2>
-<p>WTFA writes to InfluxDB 1.x, 2.x or 3.x (tested with 1.13.2, 2.10.3 and 3.12.4 Core; Enterprise is expected to work, untested). The installer detects the version from the server. The data lives in a database named <code>pcmetrics</code> (a bucket of that name on 2.x). The dashboards use InfluxQL, which all three versions answer.</p>
+<h2 id="storage" data-toc="InfluxDB">The database: InfluxDB</h2>
+<p>WTFA writes to InfluxDB 1.x, 2.x or 3.x, tested with 1.13.2, 2.10.3 and 3.12.4 Core. Enterprise is expected to work, untested. The installer detects the version. The data goes to a database named <code>pcmetrics</code> (a bucket on 2.x), and every point carries the computer name, so one database can hold several PCs. The scripts for notes, benchmarks and incident reports read and write the database directly.</p>
 <ul>
-<li><strong>Accounts:</strong> Telegraf and Grafana use separate accounts, and Grafana's is read-only. <code>setup-influxdb.ps1</code> can create the database and both accounts or tokens. InfluxDB 3 Core only has admin tokens, so there both tokens have full access.</li>
-<li><strong>Retention:</strong> 30 days by default on a local install (<code>-RetentionDays</code>, <code>0</code> keeps everything). On your own server, set it with <code>setup-influxdb.ps1 -RetentionDays</code>.</li>
-<li><strong>Size:</strong> with 1.x, roughly 0.5 to 4 GB per month per PC, depending on how many sensors it has. 2.0 stores about a tenth of the sensor data; its size has not been measured yet.</li>
+<li><b>Accounts:</b> Telegraf and Grafana use separate accounts, and Grafana's can only read. InfluxDB 3 Core has only admin tokens, so there both have full access.</li>
+<li><b>Retention:</b> 30 days on a local install by default (<code>-RetentionDays</code>, <code>0</code> keeps everything). On your own server, set it with <code>setup-influxdb.ps1 -RetentionDays</code>.</li>
+<li><b>Size:</b> with 1.x, roughly 0.5 to 4 GB per month per PC, depending on its sensors. 2.0 and later store about a tenth of the sensor data; their size has not been measured yet. For a local install, this shows it: <code>Get-ChildItem C:\ProgramData\wintelefluxana\influxdb -Recurse | Measure-Object Length -Sum</code></li>
 </ul>
-<p>Measurements are named after their source:</p>
-<ul>
-<li><code>wtf_sensor</code> for the sensor readings and <code>wtf_collector_health</code> for the collector's report on itself;</li>
-<li><code>hwinfo</code> and <code>gpu_pcie_health</code> from the 1.x plugin: 2.0 keeps them as history and adds nothing to them;</li>
-<li><code>win_eventlog</code> and <code>nvidia_smi</code>;</li>
-<li>Telegraf's system measurements (<code>cpu</code>, <code>mem</code>, <code>disk</code> and others), <code>win_*</code> counters and <code>internal_*</code> self-monitoring;</li>
-<li><code>wtf_annotation</code> for change markers and notes, <code>wtf_benchmark</code> and <code>wtf_benchmark_span</code> for benchmark sessions, <code>wtf_downtime</code> for time the PC was off or asleep, and <code>wtf_collection_pause</code> for paused collection.</li>
-</ul>
-<p>Every point carries the computer name as the <code>host</code> tag, so one database can hold several PCs.</p>
+<p>Readings are stored by source. The <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a> lists the measurements, if you want to query them yourself.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Database measurements (table)"><table>
+<thead><tr><th scope="col">Measurement</th><th scope="col">Holds</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>wtf_sensor</code>, <code>wtf_collector_health</code></th><td>Sensor readings, and the collector's report on itself</td></tr>
+<tr><th scope="row"><code>hwinfo</code>, <code>gpu_pcie_health</code></th><td>1.x history. 2.x keeps it and adds nothing to it</td></tr>
+<tr><th scope="row"><code>win_eventlog</code>, <code>nvidia_smi</code></th><td>Windows events and NVIDIA driver data</td></tr>
+<tr><th scope="row"><code>cpu</code>, <code>mem</code>, <code>disk</code>, <code>win_*</code>, <code>internal_*</code></th><td>Windows counters and Telegraf's self-monitoring</td></tr>
+<tr><th scope="row"><code>wtf_annotation</code></th><td>Change markers and notes</td></tr>
+<tr><th scope="row"><code>wtf_benchmark</code>, <code>wtf_benchmark_span</code></th><td>Benchmark sessions</td></tr>
+<tr><th scope="row"><code>wtf_downtime</code>, <code>wtf_collection_pause</code></th><td>Time the PC was off or asleep, and paused collection</td></tr>
+</tbody></table></div>
 
-<h2 id="grafana">Grafana</h2>
-<p>Dashboards are generated from the hardware profile the installer makes from a scan of the sensors. Panels for hardware the PC lacks are left out, and so are the sensors and panels you turned off. After adding or removing hardware, <strong>Rescan hardware...</strong> in the tray, or <code>.\rescan-hardware.ps1</code>, rebuilds them.</p>
+<h2 id="grafana" data-toc="Grafana">The dashboards: Grafana</h2>
+<p>The dashboards are generated from a scan of your sensors, so hardware you do not have gets no panels, and neither do the sensors and panels you turned off. After you add or remove hardware, choose <b>Rescan hardware...</b> in the tray, or run <code>.\rescan-hardware.ps1</code>.</p>
+<p>Setup makes the <a href="/dashboards.html#canvas">Canvas overview</a> as well as the full dashboard, and the overview opens first. It needs Grafana 11.6 or newer; on an older one, setup does not send it and the full dashboard opens first.</p>
 <ul>
-<li><strong>Local install:</strong> Grafana 13.4.1 on port 3000 of the PC, with the dashboards and the <code>PC Metrics</code> datasource provisioned. Usage reporting, update checks and every data-source plugin except InfluxDB are off.</li>
-<li><strong>Your own Grafana (10 or later; tested with 13.4.1):</strong> each PC gets its own dashboard, plus an overview, <strong>All PCs</strong>. They are in a <strong>WTFA</strong> folder, with a folder for each PC inside it. The installer can send them with a Grafana token, or you import them by hand. Dashboards you edited are not overwritten without asking.</li>
+<li><b>Local install:</b> Grafana 13.4.1 on port 3000, with the dashboards and data source already set up. Usage reporting, update checks and every data source plugin except InfluxDB are off.</li>
+<li><b>Your own Grafana</b> (10 or later, tested with 13.4.1): a <b>WTFA</b> folder with a folder for each PC, and an <b>All PCs</b> overview. The installer sends them with a Grafana token, or you import them by hand. A dashboard you edited is not overwritten without asking.</li>
 </ul>
-<p>Alerting is optional and runs in Grafana. <code>.\scripts\New-GrafanaAlerts.ps1</code> pushes the rules through Grafana's API or writes them as a provisioning file. They cover GPU driver faults, WHEA errors, unexpected restarts, temperature limits, the 12 V rail and collector problems, and for PCs on the 1.x plugin PCIe recoveries under load. Notifications use Grafana's own contact points. See the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">alerting guide</a>.</p>
-<p>What the dashboards look like is on the <a href="/dashboards.html">dashboards page</a>.</p>
+<p>Alerts are optional and run in Grafana. <code>.\scripts\New-GrafanaAlerts.ps1</code> adds rules for GPU driver faults, hardware errors, unexpected restarts, temperature limits, the 12 V rail and collector problems. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">Alerting guide</a></p>
 
 <h2 id="tray">The tray icon</h2>
-<p>New installs add a tray icon (in the Windows notification area) for whoever is signed in at the console. It is part of <code>wintelefluxana.exe</code>, the same program as the setup and settings windows. It shows the status of the collector, the sensors and InfluxDB, opens the dashboards, pauses collection, runs benchmarks, rescans hardware and flags new releases. The full menu is on the <a href="/features.html#tray">features page</a>.</p>
-<p>It gets its status without credentials:</p>
+<p>A new install adds an icon next to the clock for the signed-in user. It shows whether the collector, the sensors and the database work, opens the dashboards, pauses recording, runs benchmarks and opens the settings. Closing it changes nothing about collection. <a href="/configuration.html#tray">The whole menu</a></p>
 <ul>
-<li>The Telegraf service writes its own counters to <code>C:\ProgramData\wintelefluxana\status\collector.json</code> every interval.</li>
-<li>An allow-list limits that file to counters and plugin names: no host name, database name, address, credential or sensor value. It stays under 256 KB plus one older file.</li>
-<li>The tray reads it every 15 seconds. It never reads <code>telegraf.conf</code> and never queries InfluxDB or Grafana.</li>
+<li><b>No credentials:</b> the service writes its counters to a small status file (names of plugins and counts only, no host name, address or sensor value). The tray reads that file and, with HWiNFO, its shared readings, to warn when a game is recorded under another program's name. It never reads <code>telegraf.conf</code> and never queries InfluxDB or Grafana.</li>
+<li><b>Not elevated:</b> it runs as you and refuses to run as administrator. Actions that need administrator rights go through the normal Windows prompt, to files that only administrators can change. No privileged helper runs in the background.</li>
+<li><b>Updates:</b> it asks GitHub for the latest release at most once a day. <b>Check for updates</b> opens a window, and <b>Update</b> downloads the release, checks its checksum, signature and version, and installs it. Nothing installs unless you choose it.</li>
 </ul>
-<p>The tray runs as you, not elevated, and refuses to run as administrator. It starts with Windows from the startup items, where you can turn it off, as in the settings window (<b>Start with Windows</b>). The scheduled task that started it in 1.x is removed by the upgrade.</p>
-<p>For actions that need administrator rights (pause, resume, benchmarks, exports, settings, rescan), it starts the installed program or script from an admin-only folder through the normal Windows UAC prompt, after checking that only administrators can change it. No privileged helper runs in the background. A helper that could remove the prompts is on the roadmap as a proof of concept; it is not built.</p>
-<p>Closing the tray changes nothing about collection. See the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">tray guide</a>.</p>
+<p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">Tray guide</a></p>
 
-<h2 id="setups">What runs where</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="What runs where (table)"><table>
-<thead><tr><th><span class="sr-only">Aspect</span></th><th>Your own server (if you already run one)</th><th>All on this PC (-Local, recommended for a first install)</th></tr></thead>
-<tbody>
-<tr><td>On the gaming PC</td><td>Telegraf with the collector, and HWiNFO if it is the source (plus the tray)</td><td>The same, and InfluxDB 1.13.2 and Grafana 13.4.1 (plus the tray)</td></tr>
-<tr><td>Dashboard while the PC is off</td><td>yes, if the server stays up</td><td>no</td></tr>
-<tr><td>History after a Windows reinstall</td><td>kept</td><td>lost, unless you back up <code>C:\ProgramData\wintelefluxana</code></td></tr>
-<tr><td>Dashboard from a phone or another PC</td><td>yes</td><td>only with <code>-GrafanaLan</code></td></tr>
-</tbody></table></div>
-<p>On a local install, InfluxDB and Grafana run as two scheduled tasks, <code>wintelefluxana InfluxDB</code> and <code>wintelefluxana Grafana</code>. They start at boot as SYSTEM at below-normal CPU priority. Either way, data is only collected while the PC is running.</p>
-
-<h2 id="installer">What the installer changes</h2>
-<p>The setup window, the settings window and the console questions all hand the work to the same installer, <code>install.ps1</code>. It works in stages and changes nothing running until the new version has been checked:</p>
+<h2 id="installer" data-toc="What the installer changes">What the installer changes</h2>
+<p>The setup window, the settings window and the console questions all run the same installer, <code>install.ps1</code>. It changes nothing that is running until the new version has been checked.</p>
 <ol class="steps">
-<li><strong>Preflight:</strong> administrator rights, the checks of the app and the collector, and with HWiNFO as the source its fresh readings. A service it did not create is never touched without <code>-Force</code>.</li>
-<li><strong>Check InfluxDB:</strong> detects the version and writes one test point to confirm the credentials.</li>
-<li><strong>Discover and generate:</strong> a scan of the sensors, then the hardware profile, <code>telegraf.conf</code> and dashboards, in <code>output\</code>.</li>
-<li><strong>Stage:</strong> downloads and verifies Telegraf, copies the collector and checks it again, and tests the config.</li>
-<li><strong>Back up and install:</strong> backs up the current install to <code>C:\ProgramData\wintelefluxana\telegraf\backups</code> (the last 3 are kept), copies the files to <code>C:\Program Files\wintelefluxana\telegraf</code>, registers the service and starts it.</li>
-<li><strong>Verify:</strong> waits until new sensor data from this PC arrives in InfluxDB. Without read access (common for a 1.x write-only account) it checks <code>telegraf.log</code> instead and exits with code <code>10</code>: installed, delivery not verified. Any failure after the backup rolls back.</li>
-<li><strong>Record:</strong> lists everything it created in <code>C:\ProgramData\wintelefluxana\install-manifest.json</code>, without credentials.</li>
+<li><b>Check the PC.</b> Administrator rights, and with HWiNFO, fresh sensor readings. A service it did not create is never touched without <code>-Force</code>.</li>
+<li><b>Check the database.</b> It detects the InfluxDB version and writes one test point to confirm the credentials.</li>
+<li><b>Scan and generate.</b> A sensor scan gives the hardware profile, the configuration and the dashboards.</li>
+<li><b>Stage.</b> It downloads and verifies Telegraf, checks the collector and tests the configuration.</li>
+<li><b>Back up and install.</b> The current install is saved (the last 3 backups are kept), then the service is registered and started.</li>
+<li><b>Verify.</b> It waits for new data from this PC to arrive in InfluxDB. If it cannot read the database, it checks the log instead and ends with code <code>10</code>: installed, delivery not verified. A failure after the backup restores the previous install.</li>
+<li><b>Record.</b> It lists everything it created in <code>C:\ProgramData\wintelefluxana\install-manifest.json</code>, without credentials.</li>
 </ol>
-<p>If you chose HWiNFO and it is missing or not set up, the installer offers to install it through WinGet and set it up, asking first and backing up its settings file (<a href="/get-started.html#hwinfo">HWiNFO setup</a>), and records that it installed it. The installer never uninstalls or upgrades HWiNFO; the uninstaller removes it only when you ask (<a href="#lifecycle">below</a>). With LibreHardwareMonitor it offers the PawnIO driver in the same way: only if you agree, through WinGet, with PawnIO's own setup.</p>
-<p><b>Only show what would be done</b> in the setup window, or <code>-WhatIf</code>, prints every planned action and changes nothing. The full table is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#what-the-installer-does">installation guide</a>.</p>
-
-<h2 id="overhead">Overhead</h2>
-<p>These are measurements of WTFA 1.x, whose plugin sent every reading every second. 2.0 sends them every 10 seconds, about a tenth of the sensor data, through its own collector; it has not been measured over a long run yet.</p>
-<p>Measured on the author's PC (Ryzen 7 9850X3D with 16 logical processors, RTX 5090, Windows 11) over 3.5 hours with a local install of wintelefluxana 1.0.1 to 1.1.0, HWiNFO at its default 2-second polling and about 430 HWiNFO readings. The run included a 3DMark session and a staged 3-minute InfluxDB outage. CPU is a share of one logical processor.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Overhead (table)"><table>
-<thead><tr><th>Process</th><th>CPU, median</th><th>Memory, median / max</th></tr></thead>
-<tbody>
-<tr><td>HWiNFO64 (in 2.0 only if it is the source)</td><td>4.0%</td><td>171 / 176 MB</td></tr>
-<tr><td>Telegraf</td><td>0.7%</td><td>149 / 308 MB</td></tr>
-<tr><td>InfluxDB (local only)</td><td>0.2%</td><td>112 / 204 MB</td></tr>
-<tr><td>Grafana and its plugin (local only)</td><td>0.3%</td><td>202 / 547 MB</td></tr>
-</tbody></table></div>
-<ul>
-<li><strong>CPU:</strong> Telegraf, InfluxDB and Grafana came to a median of 1.2% of one core, about 0.08% of the whole CPU, and 1.3% of one core during a 3DMark run. The HWiNFO plugin process and the tray were not included. HWiNFO costs more than the rest together.</li>
-<li><strong>Memory:</strong> the peaks came from the InfluxDB outage and from open dashboards. A server install has only Telegraf on the PC, about 150 MB. The 1.x tray added about 140 MB of working set; the 2.0 tray used about 55 MB in one short measurement while idle.</li>
-<li><strong>Not measured:</strong> the effect on frame rates.</li>
-</ul>
-<p>These are numbers from one PC, not guarantees. The <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/performance.md#how-to-measure">performance guide</a> explains how to measure your own.</p>
+<p>If HWiNFO is the source and is missing, setup offers to install it through WinGet and configure it, asking first and backing up its settings file. With LibreHardwareMonitor it offers the PawnIO driver the same way. It never upgrades or uninstalls either one on its own.</p>
+<p><b>Only show what would be done</b> in setup, or <code>-WhatIf</code>, prints every planned action and changes nothing. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#what-the-installer-does">Installation guide</a></p>
 
 <h2 id="security">Security model</h2>
 <ul>
-<li><strong>Rights:</strong> <code>install.ps1</code> and <code>uninstall.ps1</code> need an elevated PowerShell; <code>-GenerateOnly</code>, <code>-Validate</code> and <code>-WhatIf</code> do not. The Telegraf service runs as LocalSystem, the tray icon as you.</li>
-<li><strong>WTFA's own programs:</strong> the app and the collector are signed. The installer accepts them only when every file matches its list and the signature is the publisher's, and puts them in folders only administrators can change.</li>
-<li><strong>Passwords in the setup window</strong> go to the installer through its standard input: not in a command line, a file or the log.</li>
-<li><strong>Credentials:</strong> the InfluxDB password or token is written only to the installed <code>telegraf.conf</code> in <code>C:\ProgramData\wintelefluxana\telegraf</code>, readable only by SYSTEM and Administrators from the moment it is created. Generated files in <code>output\</code> hold a placeholder, never the value.</li>
-<li><strong>Local network exposure:</strong> a local InfluxDB listens on the loopback address only, with authentication on. Grafana does too, unless you pass <code>-GrafanaLan</code>, which opens it to Private networks only. Grafana's datasource uses a read-only InfluxDB account.</li>
-<li><strong>Transport:</strong> unencrypted HTTP to a remote InfluxDB works, with a warning. <code>-CaCertificate</code> adds a private CA. Certificate validation is never turned off.</li>
-<li><strong>Downloads:</strong> every third-party download (Telegraf, PresentMon, with <code>-Local</code> InfluxDB and Grafana, and the HWiNFO plugin for an install that stays on 1.x data) is pinned with a SHA-256 hash. HWiNFO itself, if the installer installs it, comes from WinGet's official package, after asking (or with <code>-InstallHWiNFO</code>); the same goes for the PawnIO driver (<code>-InstallPawnIO</code>). Telegraf must also carry InfluxData's signature, and PresentMon Intel's. Downloads fail closed.</li>
-<li><strong>Files:</strong> folders the SYSTEM service reads from are checked to be writable only by administrators.</li>
-<li><strong>Privacy:</strong> telemetry stays in your InfluxDB. It includes the computer name, hardware names, drive and GPU serial numbers and event messages. Use <code>-Redact</code> on incident reports and profiles before sharing them.</li>
+<li><b>Rights:</b> installing and uninstalling need an elevated PowerShell; <code>-WhatIf</code>, <code>-GenerateOnly</code> and <code>-Validate</code> do not. The collector service runs as LocalSystem, the tray as you.</li>
+<li><b>Signed programs:</b> the installer accepts WTFA's app and collector only when every file matches its list and carries the publisher's signature, and puts them in folders only administrators can change.</li>
+<li><b>Credentials:</b> the database password or token is written only to the installed <code>telegraf.conf</code>, readable only by SYSTEM and Administrators. The setup window passes it to the installer without a command line, file or log. Generated files hold a placeholder.</li>
+<li><b>Network:</b> a local InfluxDB listens on this PC only, with authentication on, and so does Grafana unless you pass <code>-GrafanaLan</code> (Private networks only). Unencrypted HTTP to a remote InfluxDB works, with a warning. Certificate validation is never turned off; <code>-CaCertificate</code> adds a private CA.</li>
+<li><b>Downloads:</b> every file the installer downloads itself is pinned by SHA-256, and Telegraf and PresentMon must also carry their publishers' signatures. HWiNFO and PawnIO come from WinGet's official packages, after asking or with <code>-InstallHWiNFO</code> or <code>-InstallPawnIO</code>.</li>
+<li><b>Privacy:</b> telemetry stays in your InfluxDB. It includes the computer name, hardware names, drive and GPU serial numbers and event messages. Use <code>-Redact</code> on reports and profiles before sharing them.</li>
 </ul>
-<p>Details, including how to check a release's build provenance: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md">security model</a>.</p>
+<p>More, including how to check where a release came from: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md">security model</a>.</p>
 
 <h2 id="lifecycle">Upgrades and removal</h2>
-<p>The tray checks GitHub for a new release at most once a day and shows <strong>Update available</strong>. It downloads and installs one only when you choose <strong>Update</strong> and Windows has given administrator rights. Upgrades run in the setup window, from an elevated PowerShell in the setup folder, <code>C:\Program Files\wintelefluxana\setup</code>, or through the one-line installer (<a href="/get-started.html#upgrade">how</a>):</p>
+<p>From 2.1.1 on, choose <b>Check for updates</b> in the tray, then <b>Update</b>. From an older version, run the new <a href="/download.html#upgrade">installer</a>. From an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade      # after downloading a new release, or after changing hardware
 .\install.ps1 -Repair       # service broken or files damaged: same settings, same hardware profile</code></pre>
-<p>Both reuse the recorded settings and roll back if the new version fails. The first <code>-Upgrade</code> of a PC on 1.x changes it to the 2.0 collector, with HWiNFO unless you choose LibreHardwareMonitor: <a href="/get-started.html#upgrade">upgrading from 1.x</a>.</p>
-<p>The uninstaller removes only what the manifest records, and only if it still matches: a service only if it still runs the recorded program, a folder only after it is checked. WTFA itself (the collector service, its program folder, the config with the credentials, logs, backups, the tray and the setup copy) is always removed. The optional parts this install added are a checklist, each with a flag. By default frame capture, the local InfluxDB and Grafana, and reports are removed; the local history, HWiNFO and the PawnIO driver are kept (the last two are listed only if WTFA's installer installed them, with <code>-RemoveHWiNFO</code> and <code>-RemovePawnIO</code> to remove them):</p>
-<pre tabindex="0"><code>.\uninstall.ps1                               # the defaults above
-.\uninstall.ps1 -RemoveData                   # ... and the local history
-.\uninstall.ps1 -KeepLocalStack               # keep the local InfluxDB and Grafana running, with their data
-.\uninstall.ps1 -KeepReports -RemoveHWiNFO    # keep reports; remove the HWiNFO the installer added
-.\uninstall.ps1 -KeepFiles                    # remove services and tasks only
-.\uninstall.ps1 -WhatIf                       # show what would be removed</code></pre>
-<p><code>-KeepFrameCapture</code> keeps the PresentMon copy. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code> (administrators only): running the uninstaller again offers to remove it, and the next install takes it over. HWiNFO is offered only when WTFA's installer installed it through WinGet and it is still that install; it is kept by default, and its settings and license are never touched. Anything that was on the PC before the install is never listed. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="/get-started.html#upgrade">The full list</a>.</p>
-<nav class="pager" aria-label="More pages"><a href="/features.html">← Features</a><a href="/get-started.html">Get started →</a></nav>
+<p>Both reuse your settings and roll back if the new version fails. The first upgrade from 1.x moves the PC to the 2.0 collector, with HWiNFO unless you choose LibreHardwareMonitor: <a href="/get-started.html#upgrade">upgrading from 1.x</a>.</p>
+<p>The uninstaller removes only what its record shows it installed. WTFA itself is always removed, and you choose about the optional parts; your local history, HWiNFO and PawnIO are kept by default. Anything that was on the PC before is never listed, and data on a remote server is never touched. <code>-KeepFrameCapture</code> keeps the PresentMon copy, and <code>-KeepFiles</code> removes only the services and tasks. <a href="/get-started.html#uninstall">All uninstall options</a></p>
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/dashboards.html"><span>Previous</span>Dashboards</a>
+<a class="next" href="/comparison.html"><span>Next</span>Compare</a>
+</nav>
+<!-- /wtfa:shared pager -->
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html" aria-current="page">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

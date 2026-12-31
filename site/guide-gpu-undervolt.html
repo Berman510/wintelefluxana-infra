@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to benchmark a GPU undervolt | WTFA</title>
+<meta name="description" content="Measure an undervolt properly: a baseline, repeated runs, exact frame times, and what to look at besides average FPS.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/guide-gpu-undervolt.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="How to benchmark a GPU undervolt">
+<meta property="og:description" content="Measure an undervolt properly: a baseline, repeated runs, exact frame times, and what to look at besides average FPS.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/guide-gpu-undervolt.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
+</head>
+<body>
+<!-- wtfa:shared header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/guides.html"><span itemprop="name">Guides</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Benchmark a GPU undervolt</span><meta itemprop="position" content="3"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>How to benchmark a GPU undervolt</h1>
+<p class="lede">Run the same workload at stock and undervolted, several times each, and compare. You learn what the change did to frame times, temperature and power on your PC, and whether the difference is bigger than the noise.</p>
+</div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
+<ul>
+<li><a href="#set-up">Set up once</a></li>
+<li><a href="#workload">Pick the workload</a></li>
+<li><a href="#baseline">Record the baseline at stock</a></li>
+<li><a href="#change">Change one thing</a></li>
+<li><a href="#compare">Compare the runs</a></li>
+<li><a href="#read">What to read</a></li>
+<li><a href="#clock-stretching">Clock stretching</a></li>
+<li><a href="#stability">Check stability afterwards</a></li>
+<li><a href="#result">What it can tell you</a></li>
+<li><a href="#next">Next</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
+<p>This is a method. WTFA has no published before and after results, and your card will not behave like anyone else's.</p>
+
+<h2 id="set-up" data-toc="Set up once">Set up once</h2>
+<ul>
+<li><b>Turn on frame capture,</b> so you get every frame instead of a sample every 10 seconds. Choose <b>Exact benchmark FPS (frame capture)</b> in setup or the settings window, or run this from an elevated PowerShell in the setup folder:</li>
+</ul>
+<pre tabindex="0"><code>.\install.ps1 -Upgrade -FrameCapture          # on; -FrameCapture:$false turns it off again</code></pre>
+<ul>
+<li><b>Keep collection running,</b> with the same sensor source for every run. With HWiNFO Free, start HWiNFO first: the whole comparison should fit in its 12-hour session.</li>
+<li><b>Have administrator rights ready.</b> Windows asks for them each time you start or stop a benchmark from the tray.</li>
+</ul>
+
+<h2 id="workload">Pick the workload</h2>
+<p>Use a game's built-in benchmark, or one route you can repeat exactly. Fix the resolution and graphics settings, close other programs that draw and leave the room temperature as it is. Write the room temperature down yourself: WTFA only records what your PC's sensors report.</p>
+<p><b>Warm up first.</b> Run the workload once without recording, so the card and cooler are warm and shaders are compiled. Otherwise your first run is measured cold.</p>
+<div class="callout"><b>3DMark is different</b>The program that draws starts only when the test begins. Leave <b>Game</b> at <b>Detect automatically</b>, set <b>Length</b> to 0, start the test and stop the benchmark when it ends. Run one test per session.</div>
+
+<h2 id="baseline">Record the baseline at stock</h2>
+<ol class="steps">
+<li><b>Set the card to stock.</b> No undervolt, no overclock.</li>
+<li><b>Choose Start benchmark... in the tray.</b> Give it a <b>Name</b> you will reuse, a <b>Length</b> that matches the test, a <b>Delay</b> long enough to switch to the game, and <b>Notes</b> such as "stock".</li>
+<li><b>Run the same workload at least three times,</b> one session each, without changing anything.</li>
+</ol>
+<p>The same from an elevated PowerShell in the setup folder. These are the documented examples; use your own name, game and length:</p>
+<pre tabindex="0"><code># 70 s session, sampled FPS (no extra tools)
+.\scripts\Start-Benchmark.ps1 -Name 'Cyberpunk built-in, RT Overdrive' -Game Cyberpunk2077 -DurationSeconds 70 -DelaySeconds 10
+
+# Open-ended: start, play, then stop
+.\scripts\Start-Benchmark.ps1 -Name 'Starfield New Atlantis walk' -Notes 'driver 596.02'
+.\scripts\Stop-Benchmark.ps1</code></pre>
+<p>With frame capture set up, these record every frame too.</p>
+
+<h2 id="change" data-toc="Change one thing">Change one thing</h2>
+<p>Apply the undervolt in your tuning tool. WTFA does not set clocks or voltages, and it cannot read your voltage curve. So write the curve down, with its voltage and clock points and any memory offset, in the <b>Notes</b> of every undervolted run, and add a note to the timeline:</p>
+<pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock</code></pre>
+<p>That example is for a CPU: put your GPU curve in the quotes. A changed NVIDIA power limit is detected on its own, but a curve is not. Then warm up again and record at least three runs with the <b>same name</b>. Do not change the driver or game settings between the two sets.</p>
+
+<h2 id="compare">Compare the runs</h2>
+<pre tabindex="0"><code>.\scripts\Get-Benchmark.ps1                       # all sessions
+.\scripts\Compare-Benchmark.ps1 -Baseline 20261201-2030 -Candidate latest
+.\scripts\Compare-Benchmark.ps1 -Baseline 20261201-2030 -Candidate latest -OutFile compare.md   # .md, .csv, .json</code></pre>
+<p>Ids come from the list and can be shortened to any unique prefix; the one above is only a format example. The tool compares two sessions at a time. First compare two stock runs with each other: that is your noise on this workload. Then compare stock with undervolted, more than one pair. A difference counts only if it shows in every pair and is larger than what stock varies by on its own.</p>
+<p>Each metric is marked better, worse or same, where "same" means a change under 2% (<code>-NoisePct</code> changes it). The same threshold applies to temperatures and power. Read the warnings above the numbers, and the configuration differences below them: only your change should be there.</p>
+
+<h2 id="read" data-toc="What to read">Read more than average FPS</h2>
+<dl class="terms">
+<dt>fps_1pct_low, fps_01pct_low, stutters</dt><dd>An undervolt that keeps the average but adds stutter is not a free win.</dd>
+<dt>Frame-time percentiles</dt><dd>Where the slow frames are.</dd>
+<dt>GPU power, temperature and hot spot</dt><dd>What you hoped to gain.</dd>
+<dt>coverage_pct</dt><dd>Below 90% the session is flagged, so its temperature and power averages may mislead.</dd>
+</dl>
+
+<h2 id="clock-stretching" data-toc="Clock stretching">Watch for clock stretching</h2>
+<p>A card that lacks voltage can keep reporting its clock while doing less work each second. This is called clock stretching. To check, open the GPU row on the full dashboard and compare <b>Core clock</b> with <b>Effective clock</b> during the runs, where your sensor source reports an effective clock.</p>
+<p>Look only at full load: the effective clock also falls when the GPU is idle. If the gap under load grows after the undervolt, while FPS does not improve, the reported clock is not the whole story. The clock in a benchmark result is the reported one, so it will not show this.</p>
+
+<h2 id="stability">Check stability afterwards</h2>
+<p>Finishing a benchmark does not prove an undervolt is stable. Play your usual games for some days, then look at the <b>GPU driver faults</b> and <b>Hardware errors</b> tiles for that range, or the red markers on the graphs. If there is one, go back to stock and test again, then follow <a href="/guide-gaming-crash.html">Investigate a gaming crash</a>. Optional <a href="/hardware-health.html#alerts">alerts</a> can tell you as it happens.</p>
+
+<h2 id="result" data-toc="What it can tell you">What this can and cannot tell you</h2>
+<p><b>It can tell you</b> how frame times, temperatures and power differed on this workload, on this PC, on those days.</p>
+<p><b>It cannot tell you</b> that the undervolt is stable everywhere, that the same result holds in another game, or that a small difference is real when your runs vary more than it. Power figures are what the card's sensors report, not power at the wall.</p>
+
+<h2 id="next">Next</h2>
+<ul class="links">
+<li><a href="/benchmarking.html"><b>Benchmarks and undervolts</b><span>Every option, value and limit of benchmark sessions.</span></a></li>
+<li><a href="/guide-bottleneck.html"><b>Find a CPU or GPU bottleneck</b><span>Check the card is what limits your frame rate at all.</span></a></li>
+<li><a href="/guide-cooling.html"><b>Compare CPU cooling</b><span>The same method for fans, coolers and paste.</span></a></li>
+</ul>
+
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/guide-gaming-crash.html"><span>Previous</span>Investigate a gaming crash</a>
+<a class="next" href="/guide-bottleneck.html"><span>Next</span>Find a CPU or GPU bottleneck</a>
+</nav>
+<!-- /wtfa:shared pager -->
+</article></div>
+</main>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

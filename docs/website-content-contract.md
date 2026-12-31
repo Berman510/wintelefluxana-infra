@@ -108,7 +108,7 @@ checks against the code. This site renders two sections from it, in this shape:
    outside these paths:
    - `content/app-content.lock.json`;
    - `content/app/manifest.json` and `content/app/content.json`;
-   - `site/index.html`, `site/roadmap.html` and `site/compatibility.html`.
+   - `site/index.html`, `site/download.html` (version and installer links), `site/roadmap.html` and `site/compatibility.html`.
 
    It runs the render, version, site and content checks, then opens or updates **one** pull request from
    `content-sync/app`. A newer release replaces an older proposal in the same pull request.

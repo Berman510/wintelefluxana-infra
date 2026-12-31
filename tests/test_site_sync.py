@@ -150,7 +150,7 @@ class Checkout(unittest.TestCase):
         self.root = Path(self.tmp.name)
         # The repository's pages, with the fixed 1.12.1 baseline in place of the live lock and content, so the
         # tests do not depend on which release the site is currently synchronized to.
-        for rel in ("site/index.html", "site/roadmap.html", "site/compatibility.html", "security/reviewed-images.json"):
+        for rel in ("site/index.html", "site/download.html", "site/roadmap.html", "site/compatibility.html", "security/reviewed-images.json"):
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, self.root / rel)
         (self.root / "content/app").mkdir(parents=True)
@@ -201,7 +201,7 @@ class DiscoveryTests(Checkout):
         self.assertEqual(plan["state"], "update")
         self.assertEqual(sorted(attest.checked), ["website-content-1.13.0.manifest.json", "website-content-1.13.0.zip"])
         self.assertEqual(set(changed), {"content/app-content.lock.json", "content/app/manifest.json", "content/app/content.json",
-                                        "site/index.html", "site/roadmap.html"})
+                                        "site/index.html", "site/download.html", "site/roadmap.html"})
         lock = ss.read_lock(self.root)
         self.assertEqual((lock["app_version"], lock["source_commit"], lock["origin"], lock["archive_sha256"]),
                          ("1.13.0", commit("v1.13.0"), "sync", hashlib.sha256(a["website-content-1.13.0.zip"]).hexdigest()))
@@ -210,6 +210,7 @@ class DiscoveryTests(Checkout):
                       'docs/installation.md#uninstall">the guide</a>.', roadmap)
         self.assertIn('data-release="version">v1.13.0<', roadmap)
         self.assertIn('content="1.13.0" data-release="version"', (self.root / "site/index.html").read_text(encoding="utf-8"))
+        self.assertIn("/releases/download/v1.13.0/wintelefluxana-1.13.0.msi\"", (self.root / "site/download.html").read_text(encoding="utf-8"))
         self.assertEqual(ss.check(self.root), [])
         downloads = [k for k in fake.seen if k.startswith("https://")]
         self.assertEqual(len(downloads), 3)
@@ -491,6 +492,9 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("cron: '11,41 * * * *'", text)
         self.assertIn("render --check", propose)
         allow = next(line for line in propose.splitlines() if "allowed=" in line)
+        for page in ss.PAGES:  # the workflow's own lists must match the tool's
+            self.assertIn(page.removesuffix(".html"), allow)
+            self.assertIn(f"site/{page}", propose)
         for never in (".github", "iam", "infra", "privacy", "scripts", "tools"):
             self.assertNotIn(never, allow)
         self.assertFalse(any(p.startswith((".github", "iam/", "infra/", "scripts/", "tools/")) or "privacy" in p for p in ss.WRITABLE))

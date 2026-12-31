@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware health: long-term trends and alerts | WTFA</title>
+<meta name="description" content="Follow temperatures, fans, power, memory, drives and the PCIe link over weeks, and get an alert when something leaves its limits.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/hardware-health.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Hardware health: long-term trends and alerts">
+<meta property="og:description" content="Follow temperatures, fans, power, memory, drives and the PCIe link over weeks, and get an alert when something leaves its limits.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/hardware-health.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
+</head>
+<body>
+<!-- wtfa:shared header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html" aria-current="page">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Use cases</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Hardware health</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Is your hardware still <span class="nk">healthy?</span></h1><p class="lede">Temperatures creep, fans change, drives wear. With a history you can compare this week with three weeks ago, and have Grafana tell you when a reading passes a limit.</p></div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
+<ul>
+<li><a href="#trends">Trends over weeks</a></li>
+<li><a href="#pcie">PCIe link</a></li>
+<li><a href="#connector">Power connector</a></li>
+<li><a href="#alerts">Alerts</a></li>
+<li><a href="#limits">Limits</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
+<h2 id="trends" data-toc="Trends over weeks">What to compare over weeks</h2>
+<p>Set the dashboard's time picker to weeks and look for drift. Compare like with like: a temperature means little without the power and fan speed beside it, so use the same game or test at about the same power.</p>
+<div class="callout warn"><b>Keep enough history</b>A local install keeps 30 days by default. To keep more, answer <b>Days of history to keep</b> in setup, or use <code>-RetentionDays 90</code>, or <code>0</code> to keep everything. On your own server, its retention applies.</div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Readings to compare over weeks (table)"><table>
+<thead><tr><th scope="col">Compare</th><th scope="col">Worth a closer look</th></tr></thead><tbody>
+<tr><th scope="row">CPU and GPU temperature</th><td>Higher than before at about the same power. <span class="note">Row: Overview, CPU, GPU</span></td></tr>
+<tr><th scope="row">Fans and pumps</th><td>Slower at the same fan duty, or stopped where it used to turn. Some fans stop at idle on purpose. <span class="note">Row: Power delivery, motherboard &amp; cooling</span></td></tr>
+<tr><th scope="row">SSD wear and temperature</th><td>Remaining life or available spare falling, a Failure or Warning flag, or rising temperature. <span class="note">Row: Storage</span></td></tr>
+<tr><th scope="row">Memory</th><td>Hotter modules, a DDR5 power fault flag, or a clock or timing that changed by itself. <span class="note">Row: System memory &amp; DRAM</span></td></tr>
+<tr><th scope="row">12 V rails</th><td>The lowest values dipping further under load. <span class="note">Row: Power delivery, motherboard &amp; cooling</span></td></tr>
+<tr><th scope="row">Hardware errors (WHEA)</th><td>New ones, or more of them. One corrected error is not proof of a fault. <span class="note">Seen as: red markers and the Overview count</span></td></tr>
+</tbody></table></div>
+<p>SSD health values appear only where the sensor source reports them. When you clean the case, repaste or change a fan curve, <a href="/dashboards.html#markers">add a note</a>, so before and after are marked on the graph. For a fair test of a cooling change, follow <a href="/guide-cooling.html">compare CPU cooling</a>.</p>
+<figure class="shot"><a href="/assets/img/cpu.png"><img src="/assets/img/cpu-temps.webp" width="764" height="294" alt="CPU temperatures over ten minutes with a game: the package peaks at 64.1 degrees with a mean of 56.9; the purple region is a benchmark" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>CPU temperatures on the developer's PC during ten minutes of play. The min, mean and max columns are what to compare between sessions.</figcaption></figure>
+<div class="shot-row">
+<figure class="shot"><a href="/assets/img/cooling.png"><img src="/assets/img/cooling.webp" width="1584" height="952" alt="Power delivery, motherboard and cooling row: 12 V, 5 V and 3.3 V rails, board temperatures, fan and pump speeds in rpm and fan duty" sizes="(max-width: 640px) 94vw, 400px" loading="lazy" decoding="async" srcset="/assets/img/cooling-800.webp 800w, /assets/img/cooling-1280.webp 1280w, /assets/img/cooling.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Rails, board temperatures, fans and pumps.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/memory.png"><img src="/assets/img/memory.webp" width="1584" height="800" alt="Memory row: module temperatures around 36 degrees, DIMM voltages, no PMIC fault flags, and the memory clock and timing tiles" sizes="(max-width: 640px) 94vw, 400px" loading="lazy" decoding="async" srcset="/assets/img/memory-800.webp 800w, /assets/img/memory-1280.webp 1280w, /assets/img/memory.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Memory: temperatures, voltages, fault flags, clock and timings.</figcaption></figure>
+</div>
+
+<h2 id="pcie" data-toc="PCIe link">PCIe link generation and width</h2>
+<p>The graphics card talks to the PC over PCIe. The generation sets the speed of each lane, and the width, such as x16, is the number of lanes. For NVIDIA cards, <b>Best PCIe link</b> on the Overview row shows the highest each reached in the time range.</p>
+<ul>
+<li><b>Normal:</b> a lower generation at idle. The link slows down to save power and speeds up again under load.</li>
+<li><b>Worth a look:</b> the best link stays below what your card and slot support although the card was busy. Check the slot, the seating, any riser cable and the BIOS setting.</li>
+</ul>
+<figure class="shot"><a href="/assets/img/pcie-health.png"><img src="/assets/img/pcie-health.webp" width="1400" height="1030" alt="PCIe link health panel over 30 minutes: the link speed drops from 32 GT/s to as low as 2.5 GT/s at idle and returns under load; recoveries are classified as low load or link speed change, none as suspected" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/pcie-health-800.webp 800w, /assets/img/pcie-health.webp 1400w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>From the 1.x dashboard: the link drops speed at idle and returns to full speed under load. No recovery here is suspected.</figcaption></figure>
+<h3 id="recoveries">Link recoveries, 1.x only</h3>
+<p>HWiNFO counts how often an NVIDIA card's link retrains. The count also rises when the link changes speed and when the driver resets the card, so the raw number is not a fault indicator. The 1.x plugin sorts each increase:</p>
+<dl class="terms">
+<dt>Suspected (under load)</dt><dd>The card was at least 50% busy (configurable) and the link was steady at the highest speed seen for it. Worth investigating.</dd>
+<dt>Link speed change or reset</dt><dd>The speed changed around the recovery.</dd>
+<dt>Low load</dt><dd>Usually power management.</dd>
+<dt>Unclassified</dt><dd>Not enough fresh evidence, for example right after a restart.</dd>
+</dl>
+<p>A suspected recovery is a lead, not proof of a hardware fault. The 2.0 collector does not classify recoveries yet: it shows the link's speed and traffic and the hardware errors Windows logs. <a href="/investigating-failures.html#pcie">What to do with a suspected recovery</a></p>
+
+<h2 id="connector" data-toc="Power connector">GPU power connector pins</h2>
+<p>With a <b>Thermal Grizzly WireView Pro II</b> you see the current on each of the six 12 V pins, the connector's temperatures and the device's fault flags. Without that device, WTFA cannot measure the pins. HWiNFO reads it over USB; close the Thermal Grizzly app, because only one program can use the device at a time. Then choose <b>Rescan hardware...</b> in the tray.</p>
+<p>Under load the pins should sit close together. The dashboard marks a per-pin rating of about 9.2 A. Look at both things: pins can share the current evenly and all carry too much.</p>
+<figure class="shot narrow"><a href="/assets/img/canvas-critical.png"><img src="/assets/img/canvas-critical-connector.webp" width="333" height="348" alt="The Canvas overview's WireView card in a critical state, example data: pin 3 carries 9.6 A and is red, the other five carry 5.9 to 6.3 A, and the highest minus lowest is 3.70 A" sizes="(max-width: 640px) 94vw, 333px" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Example data: one pin far above the rest, and past the rating.</figcaption></figure>
+<figure class="shot"><a href="/assets/img/wireview.png"><img src="/assets/img/wireview.webp" width="1584" height="914" alt="GPU power connector row from a WireView Pro II: per-pin currents up to 5.4 A, imbalance up to 1.02 A, connector temperatures up to 36 degrees, pin voltages around 12.1 V, no fault flags" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/wireview-800.webp 800w, /assets/img/wireview-1280.webp 1280w, /assets/img/wireview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Real readings from the developer's PC during a game: the six pins share the current and no fault flag is set.</figcaption></figure>
+<div class="callout danger"><b>Not a safety device</b>These readings are informational. They do not replace the WireView's own alarms or a correctly seated cable rated for the card, and "within limits" says nothing about how well the plug is seated.</div>
+
+<h2 id="alerts" data-toc="Alerts">Get an alert when a limit is passed</h2>
+<p>WTFA can add alert rules to Grafana, so you hear about a problem while it happens or while you are away. They are off unless you set them up, and Grafana must be running to check them.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Alert rules and thresholds (table)"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Fires when</th></tr></thead><tbody>
+<tr><th scope="row">GPU hot spot or memory at its limit</th><td>100 °C reached for about 5 minutes (<code>-GpuHotC</code>)</td></tr>
+<tr><th scope="row">CPU at its temperature limit</th><td>95 °C reached for about 5 minutes (<code>-CpuHotC</code>)</td></tr>
+<tr><th scope="row">12 V rail below the ATX limit</th><td>Any 12 V reading under 11.4 V (<code>-Rail12vMinV</code>)</td></tr>
+<tr><th scope="row">GPU power connector pin above its rating</th><td>With <code>-WireView</code>: a pin above 9.2 A for 30 seconds</td></tr>
+<tr><th scope="row">Hardware error (WHEA)</th><td>A WHEA event in the last 10 minutes</td></tr>
+<tr><th scope="row">GPU driver fault or timeout</th><td>A graphics driver or Display event in the last 10 minutes</td></tr>
+<tr><th scope="row">Unexpected restart</th><td>Kernel-Power 41 or EventLog 6008 in the last 15 minutes</td></tr>
+<tr><th scope="row">Sensor readings stopped (2.0)</th><td>The collector runs but has written no readings for 10 minutes, then 5 more</td></tr>
+<tr><th scope="row">Sensor collector stopped (2.0)</th><td>Telegraf runs but nothing has arrived from the collector for 10 minutes, then 5 more</td></tr>
+<tr><th scope="row">Telemetry being dropped</th><td>The buffer overflowed in the last 15 minutes</td></tr>
+<tr><th scope="row">Telegraf input failing</th><td>One input reported more than 2 errors in 15 minutes</td></tr>
+<tr><th scope="row">Collector offline</th><td>With <code>-ExpectOnline</code>: a PC seen in the last 24 hours has been quiet for 10 minutes or more</td></tr>
+</tbody></table></div>
+<p>PCs on the 1.x plugin also have <b>HWiNFO data stopped</b> and <b>PCIe link recoveries under load</b>. "Reached for about 5 minutes" means the highest reading was at or above the threshold in every 30-second window of 3 minutes, and stayed so for 2 more, so short spikes do not fire it.</p>
+<p>The temperature defaults are typical values, not your hardware's limits. Check your parts and set your own: for example, about 90 °C for AMD Ryzen 5000 and about 100 °C for Intel Core 12th to 14th generation. Rules work per PC, and no data means OK, because a PC that is off is not a problem.</p>
+<h3 id="alerts-setup">Turn them on</h3>
+<ol class="steps">
+<li><b>Create a token.</b> In Grafana, add a service account with the Editor role under <b>Administration &gt; Users and access &gt; Service accounts</b>, then add a token to it.</li>
+<li><b>Install the rules.</b> From PowerShell in the setup folder, with your Grafana's address:
+<pre tabindex="0"><code>.\scripts\New-GrafanaAlerts.ps1 -GrafanaUrl &lt;Grafana&gt; -GrafanaToken (Read-Host 'Token' -AsSecureString)</code></pre>
+For the Grafana of a local install, on port 3000 of the PC, you can use <code>-GrafanaCredential (Get-Credential admin)</code> instead of a token.</li>
+<li><b>Add a contact point</b> under <b>Alerting &gt; Contact points</b>: e-mail, Discord, Telegram, ntfy, or a webhook into Home Assistant.</li>
+<li><b>Select it</b> in <b>Notification policies &gt; Default policy</b>.</li>
+</ol>
+<p>The rules go to the Grafana folder <b>WTFA</b>, group <b>PC health</b>. Running the script again replaces the whole group, so set options on the script, not in Grafana. After an upgrade from 1.x, run it again, or the rules keep reading 1.x data only. A provisioning file is the other way: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md#installing-the-rules">alerting guide</a>.</p>
+<div class="callout warn"><b>HWiNFO Free</b>When its 12-hour shared memory session ends, "Sensor readings stopped (2.0)" fires. That is expected. Mute the rule or leave it out with <code>-Exclude</code>.</div>
+
+<h2 id="limits" data-toc="Limits">What sensors cannot tell you</h2>
+<ul>
+<li><b>This is not a diagnosis.</b> A reading or an alert says what was measured, not what caused it.</li>
+<li>Software readings do not replace electrical test equipment or your hardware's own protections.</li>
+<li>You see only what your hardware and sensor source expose. A 2.0 alert rule also needs the reading under the name it looks for: a voltage that LibreHardwareMonitor names by its position instead of +12V is not watched.</li>
+<li>Readings arrive every 10 seconds by default, so shorter events can be missed.</li>
+<li>Nothing is recorded while the PC is off.</li>
+</ul>
+<p>If something has already gone wrong, start with <a href="/investigating-failures.html">crashes and freezes</a>.</p>
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/benchmarking.html"><span>Previous</span>Benchmarks and undervolts</a>
+<a class="next" href="/guides.html"><span>Next</span>Guides</a>
+</nav>
+<!-- /wtfa:shared pager -->
+</article></div>
+</main>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html" aria-current="page">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

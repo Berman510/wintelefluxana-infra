@@ -37,6 +37,17 @@ def verified_version(lock: Path = LOCK) -> str:
     return json.loads(lock.read_text(encoding="utf-8"))["app_version"]
 TEXT_MARKER = re.compile(r'(data-release="version">v?)(\d+\.\d+\.\d+)(<)')
 META_MARKER = re.compile(r'(content=")(\d+\.\d+\.\d+)("\s+data-release="version")')
+# Release files that carry the version in their name: .../releases/download/v2.1.1/wintelefluxana-2.1.1.msi
+FILE_LINK = re.compile(r'(/releases/download/v)(\d+\.\d+\.\d+)(/wintelefluxana-)(\d+\.\d+\.\d+)(?=\.(?:msi|zip)\b)')
+
+
+def set_markers(text: str, version: str) -> str:
+    """The page text with every version marker and versioned release link set to this version."""
+    for pattern in (TEXT_MARKER, META_MARKER):
+        text = pattern.sub(lambda m: m.group(1) + version + m.group(3), text)
+    return FILE_LINK.sub(lambda m: m.group(1) + version + m.group(3) + version, text)
+
+
 TAG = re.compile(r"/releases/tag/v?(\d+\.\d+\.\d+)$")
 
 
@@ -121,6 +132,7 @@ def markers(site: Path = SITE) -> dict[str, set[str]]:
     for page in sorted(site.glob("*.html")):
         text = page.read_text(encoding="utf-8")
         versions = {m.group(2) for m in TEXT_MARKER.finditer(text)} | {m.group(2) for m in META_MARKER.finditer(text)}
+        versions |= {m.group(g) for m in FILE_LINK.finditer(text) for g in (2, 4)}
         if versions:
             found[page.name] = versions
     return found
@@ -130,8 +142,7 @@ def write(version: str, site: Path = SITE) -> list[str]:
     changed = []
     for page in sorted(site.glob("*.html")):
         text = page.read_text(encoding="utf-8")
-        new = TEXT_MARKER.sub(lambda m: m.group(1) + version + m.group(3), text)
-        new = META_MARKER.sub(lambda m: m.group(1) + version + m.group(3), new)
+        new = set_markers(text, version)
         if new != text:
             page.write_text(new, encoding="utf-8", newline="\n")
             changed.append(page.name)

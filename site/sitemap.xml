@@ -1,2 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://wtfa.bermanoc.net/</loc></url><url><loc>https://wtfa.bermanoc.net/features.html</loc></url><url><loc>https://wtfa.bermanoc.net/how-it-works.html</loc></url><url><loc>https://wtfa.bermanoc.net/get-started.html</loc></url><url><loc>https://wtfa.bermanoc.net/dashboards.html</loc></url><url><loc>https://wtfa.bermanoc.net/benchmarking.html</loc></url><url><loc>https://wtfa.bermanoc.net/investigating-failures.html</loc></url><url><loc>https://wtfa.bermanoc.net/faq.html</loc></url><url><loc>https://wtfa.bermanoc.net/troubleshooting.html</loc></url><url><loc>https://wtfa.bermanoc.net/glossary.html</loc></url><url><loc>https://wtfa.bermanoc.net/compatibility.html</loc></url><url><loc>https://wtfa.bermanoc.net/roadmap.html</loc></url><url><loc>https://wtfa.bermanoc.net/privacy.html</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://wtfa.bermanoc.net/</loc></url>
+<url><loc>https://wtfa.bermanoc.net/download.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/features.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/dashboards.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/how-it-works.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/comparison.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/investigating-failures.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/benchmarking.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/hardware-health.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/guides.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/guide-gaming-crash.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/guide-gpu-undervolt.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/guide-bottleneck.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/guide-cooling.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/get-started.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/configuration.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/troubleshooting.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/compatibility.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/faq.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/glossary.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/about.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/roadmap.html</loc></url>
+<url><loc>https://wtfa.bermanoc.net/privacy.html</loc></url>
+</urlset>

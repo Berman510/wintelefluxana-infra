@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import shutil
 import tempfile
 import unittest
@@ -116,7 +117,6 @@ class SiteWideChecksTests(unittest.TestCase):
 
     def test_duplicate_titles_and_descriptions_rejected(self):
         index = (self.site / "index.html").read_text(encoding="utf-8")
-        import re
         title = re.search(r"<title>.*?</title>", index).group(0)
         p = self.site / "features.html"
         p.write_text(re.sub(r"<title>.*?</title>", title, p.read_text(encoding="utf-8")), encoding="utf-8")
@@ -134,7 +134,7 @@ class SiteWideChecksTests(unittest.TestCase):
         self.assertRejected("exactly one <h1>")
 
     def test_images_need_alt_and_dimensions(self):
-        self.edit("index.html", '<img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt=',
+        self.edit("index.html", '<img src="/assets/img/dashboard-overview.webp" width="1584" height="762" alt=',
                   '<img src="/assets/img/dashboard-overview.webp" alt=')
         self.assertRejected("without width and height")
 
@@ -158,12 +158,45 @@ class SiteWideChecksTests(unittest.TestCase):
         self.assertRejected("Release version markers disagree")
 
     def test_duplicate_table_region_labels_rejected(self):
-        self.edit("get-started.html", 'aria-label="Installer options (table)"', 'aria-label="PowerShell commands (table)"')
+        p = self.site / "configuration.html"
+        text = p.read_text(encoding="utf-8")
+        labels = re.findall(r'class="table-wrap"[^>]*aria-label="([^"]+)"', text)
+        self.assertGreater(len(labels), 1)
+        p.write_text(text.replace(f'aria-label="{labels[1]}"', f'aria-label="{labels[0]}"'), encoding="utf-8")
         self.assertRejected("share the label")
 
     def test_cross_page_anchor_must_exist(self):
-        self.edit("index.html", 'href="/dashboards.html#collector-health"', 'href="/dashboards.html#no-such-section"')
+        self.edit("index.html", 'href="/dashboards.html#gaming-gpu"', 'href="/dashboards.html#no-such-section"')
         self.assertRejected("points to a missing anchor in dashboards.html")
+
+    def test_srcset_files_must_exist_and_count_as_used(self):
+        (self.site / "assets/img/gaming-800.webp").unlink()
+        self.assertRejected("missing local asset /assets/img/gaming-800.webp")
+
+    def test_image_dimensions_must_match_the_file(self):
+        self.edit("index.html", 'dashboard-overview.webp" width="1584"', 'dashboard-overview.webp" width="1600"')
+        self.assertRejected("dashboard-overview.webp is 1584x762 pixels, but the page says 1600x762")
+
+    def test_image_size_agrees_with_every_published_format(self):
+        sizes = {p.name: check_site.image_size(p) for p in sorted((ROOT / "site/assets").rglob("*")) if p.suffix in (".png", ".webp")}
+        self.assertTrue(all(sizes.values()), sizes)
+
+    def test_external_srcset_rejected(self):
+        self.edit("index.html", 'srcset="/assets/img/gaming-800.webp', 'srcset="https://example.com/a.webp')
+        self.assertRejected("external subresource https://example.com/a.webp")
+
+    def test_stylesheet_files_must_be_local_and_exist(self):
+        css = self.site / "assets/site.css"
+        original = css.read_text(encoding="utf-8")
+        for link, contains in {"https://example.com/x.svg": "must be a root-relative file", "//example.com/x.svg": "must be a root-relative file",
+                               "data:image/svg+xml,x": "must be a root-relative file", "/assets/none.svg": "missing local asset"}.items():
+            with self.subTest(link):
+                css.write_text(original + f"\n.x{{background:url('{link}')}}", encoding="utf-8")
+                self.assertRejected(contains)
+
+    def test_release_file_links_must_match_the_shown_version(self):
+        self.edit("download.html", "/releases/download/v", "/releases/download/v9")
+        self.assertRejected("Release version markers disagree")
 
     def test_unreferenced_publishable_file_rejected(self):
         (self.site / "assets" / "img" / "stray.png").write_bytes(

@@ -1,223 +1,270 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Investigating failures · WTFA</title>
-<meta name="description" content="Find out what happened before a crash, freeze or reboot: recorded events, sensors and changes, and incident reports that separate evidence from inference.">
-<meta name="theme-color" content="#0a1019"><link rel="canonical" href="https://wtfa.bermanoc.net/investigating-failures.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="WTFA"><meta property="og:title" content="Investigating failures · WTFA"><meta property="og:description" content="Find out what happened before a crash, freeze or reboot: recorded events, sensors and changes, and incident reports that separate evidence from inference."><meta property="og:url" content="https://wtfa.bermanoc.net/investigating-failures.html"><meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WTFA. Your PC. On the record. Open-source, self-hosted PC observability, with a real Grafana dashboard screenshot."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why did my PC crash? Investigating failures | WTFA</title>
+<meta name="description" content="Look back at the minutes before a crash, freeze or reboot: temperatures, clocks, power, driver faults and Windows events together.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/investigating-failures.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="Why did my PC crash? Investigating failures">
+<meta property="og:description" content="Look back at the minutes before a crash, freeze or reboot: temperatures, clocks, power, driver faults and Windows events together.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/investigating-failures.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
 </head>
 <body>
+<!-- wtfa:shared header -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><nav aria-label="Main navigation"><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html" aria-current="page">Failures</a><a href="/get-started.html">Get started</a><a href="/faq.html">Help</a></nav><div class="nav-end"><a class="nav-cta" href="/get-started.html">Get WTFA</a><a class="nav-repo" href="https://github.com/Berman510/wintelefluxana" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></div></div></header>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="menu" aria-label="Main">
+<details class="group" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+</ul></details>
+<details class="group here" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html" aria-current="page">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
 <main id="main">
-<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Investigating failures</p><p class="kicker">FAILURE ANALYSIS</p><h1>Something went wrong. Now find out what.</h1><p class="lede">WTFA keeps the Windows events, sensor readings and configuration changes from the minutes before a crash, freeze or reboot. One command turns them into a report that separates what was measured from what it might mean. WTFA records evidence and flags candidates to check; it does not diagnose the root cause for you.</p></div></section>
-<div class="wrap doc"><aside class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#evidence">What is recorded</a><a href="#walkthrough">Step by step</a><a href="#incident-reports">Incident reports</a><a href="#evidence-inference">Evidence and inference</a><a href="#pcie">PCIe recoveries</a><a href="#changes">Changes and notes</a><a href="#trust">Trusting the data</a><a href="#sharing">Sharing a report</a><a href="#export">Exporting diagnostics</a><a href="#alerts">Alerts</a><a href="#limits">Limits</a><a href="#troubleshooting">Troubleshooting</a></aside><article class="prose">
-<h2 id="evidence">What is recorded</h2>
-<p>A crash rarely explains itself. The useful questions are what the PC was doing just before, and what changed recently. WTFA's collector (the Telegraf service) records both, continuously, in your own InfluxDB.</p>
-<div class="callout"><b>EVIDENCE, NOT A DIAGNOSIS</b> WTFA records what happened and flags candidates worth checking, such as a WHEA error, a 12 V dip or a suspected PCIe recovery. It does not decide what caused a crash. Incident reports keep the two apart: <a href="#evidence-inference">evidence and inference</a>.</div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="What is recorded (table)"><table>
-<thead><tr><th>Kind of failure</th><th>Evidence WTFA records</th></tr></thead>
-<tbody>
-<tr><td>GPU driver fault or timeout (TDR)</td><td>Windows events from <code>nvlddmkm</code>, <code>amdkmdag</code> and Display 4101.</td></tr>
-<tr><td>Hardware errors</td><td>WHEA-Logger events.</td></tr>
-<tr><td>Unexpected reboot or power loss</td><td>Kernel-Power 41 and EventLog 6008, plus a reset in Windows uptime. Planned shutdowns (User32 1074) are recorded too, so they can be told apart.</td></tr>
-<tr><td>Game crash or hang</td><td>Application crash and hang events.</td></tr>
-<tr><td>Thermal and power</td><td>GPU core, hot spot and memory junction temperatures, CPU temperatures, throttling and limit reasons, GPU power against its limit, the lowest 12 V readings per interval.</td></tr>
-<tr><td>Memory pressure</td><td>Commit charge against the commit limit, RAM and VRAM use.</td></tr>
-<tr><td>PCIe link</td><td>Link speed and width (NVIDIA counters), and with the 1.x plugin classified PCIe recoveries.</td></tr>
-</tbody></table></div>
-<p>On the dashboard, crash-relevant events are <b>red</b> markers on every graph and configuration changes and notes are <b>blue</b>. Shaded regions show benchmark sessions (purple), time the PC was off or asleep (slate) and collection paused on purpose from the tray icon (grey). Time the PC was off, asleep or paused is shaded with its reason; other gaps have no marker, so check collector health. <a href="/dashboards.html#markers">All markers and regions</a>.</p>
-<p>Events logged while Telegraf was not running, including early boot events, are backfilled every two minutes, as long as Windows still keeps them in its logs.</p>
-
-<h2 id="walkthrough">Something went wrong: step by step</h2>
-<ol class="steps">
-<li><b>Find the time.</b> Look for the red markers on the dashboard, or open Windows' Reliability Monitor (<code>perfmon /rel</code>).</li>
-<li><b>Check collector health for that time.</b> If there was no data, the dashboard cannot tell you what happened then. See <a href="#trust">Trusting the data</a>.</li>
-<li><b>Zoom in.</b> Set the Grafana time picker to the few minutes around the problem.</li>
-<li><b>Read the Overview row.</b> Any non-zero error tile says where to look first: GPU driver faults, WHEA errors, app crashes or power loss, and in the 1.x dashboard suspected PCIe recoveries under load.</li>
-<li><b>Check peak temperatures and time limited or throttling.</b> Was anything hot or held back?</li>
-<li><b>Check commit charge.</b> Near 100% means Windows may have refused new memory requests. That is consistent with an out-of-memory crash, but not proof: check the game's own error message or log before changing the page file or closing background apps.</li>
-<li><b>Look at the subsystem rows at the exact moment.</b> Clocks collapsing, voltages dipping, fans stopping.</li>
-<li><b>Check the blue markers.</b> Did a driver, BIOS, Windows build or setting change just before it started?</li>
-<li><b>Generate an incident report</b> for that time, and keep it with your notes. To send the data behind it to a vendor or a forum, use <a href="#export">Export diagnostics</a> &gt; <b>Around a crash</b> in the tray.</li>
-</ol>
-<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img width="1584" height="762" src="/assets/img/dashboard-overview.webp" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU, gauges for VRAM, commit charge, RAM and CPU limits, 5.43 A peak pin current" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>The Overview row summarises the selected range. Start here. <span class="full">Select the image for full resolution (1584 × 762 PNG).</span></figcaption></figure>
-<p>How to read the common tiles:</p>
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Use cases</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Crashes and freezes</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>Find out what happened before a crash</h1>
+<p class="lede">WTFA keeps the Windows events, sensor readings and configuration changes from before a crash, freeze or reboot. It shows what was measured and what to test. It does not diagnose the cause for you.</p>
+<div class="actions"><a class="button primary" href="/guide-gaming-crash.html">Follow a worked example</a></div>
+</div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
 <ul>
-<li><b>GPU driver faults:</b> the GPU hung. With a GPU overclock or undervolt, go back to stock and test again. At stock, at the same spot in a game every time, a game or driver bug is the more likely explanation.</li>
-<li><b>WHEA errors:</b> CPU, RAM or Infinity Fabric instability (EXPO/XMP, PBO/Curve Optimizer, FCLK) are common causes. A single corrected error is not proof.</li>
-<li><b>Kernel-Power 41 with nothing else logged:</b> an instant power loss, a hard hang or a forced power-off. The event alone does not say which. Check the 12 V rails and GPU power.</li>
-</ul>
-<p>More detail: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/dashboard.md#investigating-a-crash-stutter-or-reboot">Investigating a crash, stutter or reboot</a>.</p>
+<li><a href="#evidence">What is recorded</a></li>
+<li><a href="#walkthrough">Step by step</a></li>
+<li><a href="#incident-reports">Incident reports</a></li>
+<li><a href="#evidence-inference">Evidence and inference</a></li>
+<li><a href="#pcie">PCIe recoveries</a></li>
+<li><a href="#changes">Changes and notes</a></li>
+<li><a href="#trust">Trusting the data</a></li>
+<li><a href="#sharing">Sharing a report</a></li>
+<li><a href="#export">Exporting diagnostics</a></li>
+<li><a href="#alerts">Alerts</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
+<h2 id="evidence">What is recorded</h2>
+<p>A crash rarely explains itself. The useful questions are what the PC was doing just before, and what changed recently. The collector (the Telegraf service) records both, all the time, in your own database.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Evidence by kind of failure (table)"><table>
+<thead><tr><th scope="col">Kind of failure</th><th scope="col">What WTFA records</th></tr></thead>
+<tbody>
+<tr><th scope="row">GPU driver fault or timeout (TDR)</th><td>Windows events from <code>nvlddmkm</code>, <code>amdkmdag</code> and Display 4101</td></tr>
+<tr><th scope="row">Hardware errors</th><td>WHEA-Logger events</td></tr>
+<tr><th scope="row">Unexpected reboot or power loss</th><td>Kernel-Power 41, EventLog 6008 and a reset in Windows uptime. Planned shutdowns (User32 1074) too, so they can be told apart</td></tr>
+<tr><th scope="row">Game crash or hang</th><td>Application crash and hang events</td></tr>
+<tr><th scope="row">Thermal and power</th><td>GPU core, hot spot and memory temperatures, CPU temperatures, limit reasons, GPU power against its limit, the lowest 12 V readings</td></tr>
+<tr><th scope="row">Memory pressure</th><td>Commit charge against its limit, RAM and VRAM use</td></tr>
+<tr><th scope="row">PCIe link</th><td>Link speed and width (NVIDIA), and with the 1.x plugin classified <a href="#pcie">PCIe recoveries</a></td></tr>
+</tbody></table></div>
+<p>On the full dashboard, crash events are <b>red</b> markers on every graph, and configuration changes and notes are <b>blue</b>. Shading shows benchmark sessions (purple), time off or asleep (slate) and collection paused from the tray (grey). Unshaded gaps mean data was not collected or not delivered. <a href="/dashboards.html#markers">All markers</a></p>
+<p>Events logged while the collector was not running, including early boot events, are picked up every two minutes, as long as Windows still keeps them.</p>
+
+<h2 id="walkthrough" data-toc="Step by step">Something went wrong: step by step</h2>
+<ol class="steps">
+<li><b>Find the time.</b> Look for red markers, or open Windows' Reliability Monitor (<code>perfmon /rel</code>).</li>
+<li><b>Open the full dashboard.</b> The <a href="/dashboards.html#canvas">Canvas overview</a> opens first. Choose <b>Full dashboard</b> at the top, or click a part; the time range carries over.</li>
+<li><b>Check there is data.</b> See <a href="#trust">trusting the data</a>.</li>
+<li><b>Zoom to the few minutes around it</b> with the time picker.</li>
+<li><b>Read the Overview row.</b> A non-zero error tile says where to look first.</li>
+<li><b>Check peak temperatures and time limited or throttling.</b></li>
+<li><b>Check commit charge.</b> Near 100% is consistent with an out-of-memory crash, not proof of one. Check the game's own error message first.</li>
+<li><b>Look at the exact moment</b> in the subsystem rows: clocks collapsing, voltages dipping, fans stopping.</li>
+<li><b>Check the blue markers.</b> Did a driver, BIOS, Windows build or setting change just before it started?</li>
+<li><b>Make an <a href="#incident-reports">incident report</a></b> and keep it with your notes.</li>
+</ol>
+<figure class="shot"><a href="/assets/img/dashboard-overview.png"><img src="/assets/img/dashboard-overview.webp" width="1584" height="762" alt="Overview row over ten minutes with Overwatch: 153 FPS average and 115 FPS 1% low (sampled), no GPU driver faults, hardware errors or crashes, PCIe Gen 5 x16, peak temperatures up to 70 degrees, 0% of the time limited or throttling, peak power 381 W for the GPU and 91.8 W for the CPU" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/dashboard-overview-800.webp 800w, /assets/img/dashboard-overview-1280.webp 1280w, /assets/img/dashboard-overview.webp 1584w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The Overview row summarizes the selected range. Start here. This session had no faults.</figcaption></figure>
+<p>What the common tiles suggest:</p>
+<dl class="terms">
+<dt>GPU driver faults</dt><dd>The GPU hung. With an overclock or undervolt, go back to stock and test again. At stock, a fault at the same spot in a game every time makes a game or driver bug the more likely explanation.</dd>
+<dt>WHEA errors</dt><dd>CPU, RAM or Infinity Fabric instability (EXPO/XMP, PBO/Curve Optimizer, FCLK) are common causes. A single corrected error is not proof.</dd>
+<dt>Kernel-Power 41 with nothing else logged</dt><dd>An instant power loss, a hard hang or a forced power-off; the event alone does not say which. Check the 12 V rails and GPU power.</dd>
+</dl>
 
 <h3 id="real-example">A real example: two GPU driver resets</h3>
-<p>From the author's PC on 5 December 2026, playing Red Dead Redemption 2, unedited. The steps above, in order:</p>
-<figure class="shot"><a href="/assets/img/live-fail-overview.png"><img width="1600" height="682" src="/assets/img/live-fail-overview.webp" alt="Overview row for 18:50 to 20:30: RDR2 at 142 FPS average, GPU driver faults 4 in red, hardware errors, app crashes and suspected PCIe recoveries 0, no throttling." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption><b>Overview:</b> the GPU driver faults tile is the only non-zero error tile, so the GPU rows are where to look. Each reset logged two events. <span class="full">Select the image for full resolution (1600 × 682 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/live-fail-gpu.png"><img width="1600" height="1216" src="/assets/img/live-fail-gpu.webp" alt="GPU row for the same window: at 19:21 and 20:10, marked by red dashed lines, GPU clock, power and VRAM use drop to near idle and the PCIe link speed falls, then recover; temperatures were moderate, under 82 degrees." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption><b>The GPU row at the exact moment:</b> at each red line, clocks, power and VRAM use collapse and the PCIe link drops, then recover. Temperatures were moderate and nothing was throttling, so overheating is not the explanation here. <span class="full">Select the image for full resolution (1600 × 1216 PNG).</span></figcaption></figure>
-<figure class="shot"><a href="/assets/img/live-fail-events.png"><img width="1600" height="240" src="/assets/img/live-fail-events.webp" alt="Windows Event Log table: four Error rows from source nvlddmkm, event ID 153, at 19:21:26, 19:21:27, 20:10:36 and 20:10:38." loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption><b>The events themselves:</b> <code>nvlddmkm</code> event 153, the NVIDIA driver recovering from a GPU error. <span class="full">Select the image for full resolution (1600 × 240 PNG).</span></figcaption></figure>
-<p>What this shows and does not show: the resets, their exact times and that the card was neither hot nor power-limited. It does not show the cause. Next steps from here are the ones in the list: blue markers for recent changes, stock settings if anything is overclocked or undervolted, and an incident report for each time.</p>
+<p>On 5 December 2026, during Red Dead Redemption 2 on the developer's PC, the NVIDIA driver logged event 153 twice at 19:21 and twice at 20:10. Each time GPU clocks, power and VRAM use fell to near idle and then recovered. The dashboard showed no thermal or power limiting. It did not show the cause.</p>
+<figure class="shot"><a href="/assets/img/live-fail-events.png"><img src="/assets/img/live-fail-events.webp" width="1600" height="240" alt="Windows Event Log table: four Error rows from source nvlddmkm, event ID 153, at 19:21:26, 19:21:27, 20:10:36 and 20:10:38 on 5 December 2026" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-fail-events-800.webp 800w, /assets/img/live-fail-events-1280.webp 1280w, /assets/img/live-fail-events.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The four events, from the 1.x dashboard.</figcaption></figure>
+<p><a class="more" href="/guide-gaming-crash.html">The full walkthrough of this example</a></p>
 
 <h2 id="incident-reports">Incident reports</h2>
-<p><code>Get-IncidentReport.ps1</code> collects everything recorded around a point in time and writes a report.</p>
-<ul>
-<li><b>Where to run it:</b> an elevated PowerShell in the setup folder, <code>C:\Program Files\wintelefluxana\setup</code> (WTFA's scripts, folders and Telegraf service are named wintelefluxana).</li>
-<li><b>Why elevated:</b> it takes the database address from the install and re-uses the installed Telegraf credential, which only administrators can read. Otherwise pass <code>-InfluxUrl</code> and credentials.</li>
-</ul>
+<p>One command collects what was recorded around a point in time. Run it in an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer). It reads the collector's database credentials, which only administrators can read. Otherwise pass <code>-InfluxUrl</code> and credentials.</p>
 <pre tabindex="0"><code>.\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14'                     # 15 min before, 5 after
 .\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14' -Before 60 -After 10
 .\scripts\Get-IncidentReport.ps1 -Start '2026-12-08 20:00' -End '2026-12-08 22:00'
 .\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14' -Redact -Bundle      # to share</code></pre>
-<p>The report is written as Markdown and JSON to <code>%ProgramData%\wintelefluxana\incidents\</code>, a folder only administrators can read, because a report names events, programs and serial numbers. Pass <code>-OutDir</code> to write it elsewhere. Reports from earlier versions, which were in the setup folder and readable by every user, are moved there on upgrade. It contains:</p>
+<p>The report is written as Markdown and JSON to <code>%ProgramData%\wintelefluxana\incidents\</code>, which only administrators can read because a report names events, programs and serial numbers. <code>-OutDir</code> writes it elsewhere. It contains:</p>
 <ul>
-<li><b>Coverage per source:</b> the share of polling intervals with data, separately for Telegraf's Windows metrics and for the sensors, with the longest gap, and whether Windows restarted. The lower of the two is the headline figure.</li>
+<li><b>Coverage:</b> how much of the window has data, separately for Windows metrics and sensors, with the longest gap, and whether Windows restarted.</li>
 <li><b>Windows events:</b> GPU driver faults and timeouts, WHEA errors, unexpected restarts, planned shutdowns, application crashes and hangs.</li>
-<li><b>Measurements:</b> peak GPU core, hot spot, memory junction and CPU temperatures; peak GPU power and its limit; the lowest 12 V readings; commit charge and VRAM; thermal throttling; PCIe recoveries (1.x data); WireView pin currents when present.</li>
+<li><b>Measurements:</b> peak GPU and CPU temperatures, GPU power and its limit, the lowest 12 V readings, commit charge and VRAM, thermal throttling, PCIe recoveries (1.x data) and WireView pin currents when present. GPU values name the GPU they came from.</li>
 <li><b>Changes:</b> detected changes and your notes from the 7 days before.</li>
 </ul>
-<p>Values are read per GPU, and the report names the GPU each peak came from. A PC with an integrated and a dedicated GPU is not reported as "GPU 0".</p>
-<p>The report separates "nothing happened" from "we could not tell":</p>
-<ul>
-<li><b>Failed queries</b> are listed under "Queries failed", and those values are unknown.</li>
-<li><b>Crash-related events</b> are read separately, up to 1000, so a burst of ordinary errors cannot push them out. Other events are limited to 300 and changes to 100.</li>
-<li><b>When a row limit is reached</b>, the report says so: narrow the window.</li>
-</ul>
-<div class="callout good"><b>NO ALWAYS-ON COLLECTION NEEDED</b> With HWiNFO Free, start HWiNFO with its sensors window, reproduce the problem within the session (up to 12 hours), then run the report for that time. LibreHardwareMonitor, the other sensor source, has no time limit but can give fewer sensors. Without sensor data the report still has the Windows events, counters and NVIDIA data, and says which sources were missing. <a href="/get-started.html#hwinfo">HWiNFO Free or Pro</a>.</div>
+<p>Failed queries are listed as unknown, not as "nothing happened". Crash events are read separately (up to 1000) so ordinary errors cannot push them out; other events are limited to 300 and changes to 100, and the report says when a limit is reached.</p>
+<p>With HWiNFO Free you do not need to collect all the time: start HWiNFO, reproduce the problem within 12 hours, then run the report. Without sensor data it still has the Windows events, counters and NVIDIA data, and says what was missing.</p>
 
 <h2 id="evidence-inference">Evidence and inference</h2>
-<p>Each finding has three parts:</p>
-<ul>
-<li><b>Evidence:</b> what was measured, with times and values.</li>
-<li><b>Inference:</b> what that is <em>consistent with</em>. Never what <em>caused</em> the crash: the data cannot prove that.</li>
-<li><b>Next steps:</b> what to test to tell the possibilities apart.</li>
-</ul>
-<div class="callout warn"><b>A FINDING IS A CANDIDATE, NOT A VERDICT</b> Evidence is what was measured. Inference is a possibility to test, not a diagnosis. Confirming the root cause is up to you, by changing one thing and testing again.</div>
-<p>The rules are deliberately conservative and documented in <code>scripts/Incident.psm1</code>. For example:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Evidence and inference (table)"><table>
-<thead><tr><th>Rule</th><th>Evidence needed</th></tr></thead>
+<p>Each finding in a report has three parts:</p>
+<dl class="terms">
+<dt>Evidence</dt><dd>What was measured, with times and values.</dd>
+<dt>Inference</dt><dd>What that is consistent with. Never what caused the crash, because the data cannot prove that.</dd>
+<dt>Next steps</dt><dd>What to test to tell the possibilities apart.</dd>
+</dl>
+<p>The rules are conservative and documented in <code>scripts/Incident.psm1</code>. For example:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Example rules for findings (table)"><table>
+<thead><tr><th scope="col">Finding</th><th scope="col">Evidence needed</th></tr></thead>
 <tbody>
-<tr><td>GPU driver fault or timeout</td><td>an nvlddmkm, amdkmdag or Display event</td></tr>
-<tr><td>Hardware errors</td><td>a WHEA-Logger event</td></tr>
-<tr><td>Unexpected restart</td><td>Kernel-Power 41 or EventLog 6008, or an uptime reset without a planned-shutdown event</td></tr>
-<tr><td>12 V rail below the ATX limit</td><td>a 12 V reading under 11.4 V (0 V readings are ignored as sensor gaps)</td></tr>
-<tr><td>Temperature at its limit</td><td>GPU at its slowdown temperature, hot spot or memory junction at 100 C or above, CPU at 95 C or above</td></tr>
-<tr><td>Commit charge nearly exhausted</td><td>95% or more of the commit limit</td></tr>
-<tr><td>PCIe recoveries under load</td><td>recoveries the classifier of the 1.x plugin marked as under load; a PC on the 2.0 collector has none</td></tr>
+<tr><th scope="row">GPU driver fault or timeout</th><td>An nvlddmkm, amdkmdag or Display event</td></tr>
+<tr><th scope="row">Hardware errors</th><td>A WHEA-Logger event</td></tr>
+<tr><th scope="row">Unexpected restart</th><td>Kernel-Power 41 or EventLog 6008, or an uptime reset without a planned-shutdown event</td></tr>
+<tr><th scope="row">12 V rail below the ATX limit</th><td>A 12 V reading under 11.4 V (0 V readings are ignored as sensor gaps)</td></tr>
+<tr><th scope="row">Temperature at its limit</th><td>GPU at its slowdown temperature, hot spot or memory junction at 100 C or above, CPU at 95 C or above</td></tr>
+<tr><th scope="row">Commit charge nearly exhausted</th><td>95% or more of the commit limit</td></tr>
+<tr><th scope="row">PCIe recoveries under load</th><td>Recoveries marked as under load by the 1.x plugin; the 2.0 collector has none</td></tr>
 </tbody></table></div>
-<p>"No anomaly found in the collected data" is a real result, but not an all-clear. It means none of the monitored warning signs was detected; the cause is still unknown. It may be outside what is monitored (a game bug, a mod, the network), or it fell between samples. The report never says it while data is unknown.</p>
+<p>"No anomaly found in the collected data" is a real result but not an all-clear. None of the monitored warning signs was seen; the cause may be outside what is monitored (a game bug, a mod, the network) or fell between samples. The report never says it while data is unknown.</p>
 
 <h2 id="pcie">PCIe recoveries</h2>
-<div class="callout"><b>1.x ONLY FOR NOW</b> The classification needs the HWiNFO plugin of WTFA 1.x. The 2.0 collector does not have it yet: its dashboard shows the link's speed and traffic and the WHEA errors, but no classified recoveries. History recorded with 1.x stays readable in the 1.x dashboard.</div>
-<p>HWiNFO's PCIe Recovery Count (NVIDIA GPUs) counts link retrains since boot. It also rises when the link changes speed to save power and when the driver resets the GPU, so a raw count is not a fault indicator. With the 1.x plugin, a Telegraf processor classifies every increase, per GPU, from fresh readings only:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="PCIe recoveries (table)"><table>
-<thead><tr><th>Category</th><th>Meaning</th></tr></thead>
-<tbody>
-<tr><td>Suspected (under load)</td><td>GPU at or above the load threshold (default 50%) and the link steady at the highest speed seen for that GPU. Worth investigating.</td></tr>
-<tr><td>Link speed change / reset</td><td>The link speed changed around the recovery: power saving, or a driver reset.</td></tr>
-<tr><td>Low load</td><td>Below the load threshold. Usually power management.</td></tr>
-<tr><td>Unclassified</td><td>Not enough fresh evidence: right after a restart, after a data gap, or without a load reading.</td></tr>
-</tbody></table></div>
-<figure class="shot"><a href="/assets/img/pcie-health.png"><img width="1400" height="1030" src="/assets/img/pcie-health.webp" alt="PCIe link health panel: the link speed drops at idle to save power and returns to full speed under load; each recovery is classified as low load or a speed change, none as suspected" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>Link speed drops at idle and returns under load. Every recovery here is classified as low load or a speed change; none is suspected. <span class="full">Select the image for full resolution (1400 × 1030 PNG).</span></figcaption></figure>
-<p>A suspected recovery is a lead worth checking (seating, riser, PCIe generation), not proof of an unstable link or faulty hardware. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/dashboard.md#pcie-recoveries">How the classifier works</a>.</p>
+<div class="callout"><b>1.x only for now</b>Recoveries are classified by the HWiNFO plugin of WTFA 1.x. The 2.0 collector does not do this yet: its dashboard shows link speed, traffic and WHEA errors. History recorded with 1.x stays readable.</div>
+<p>HWiNFO's PCIe Recovery Count (NVIDIA) also rises when the link changes speed to save power and when the driver resets the GPU, so a raw count is not a fault. The 1.x plugin sorts each increase into suspected (under load), link speed change or reset, low load, or unclassified. A <b>suspected</b> one is a lead worth checking (seating, riser, PCIe generation), not proof of an unstable link or faulty hardware. <a href="/dashboards.html#pcie">The categories and a picture</a></p>
 
 <h2 id="changes">Changes and notes</h2>
-<p>"It started after..." is the most useful sentence in a crash investigation. Every 10 minutes, the Telegraf service runs <code>Watch-ConfigChanges.ps1</code> and records what changed as a blue marker:</p>
-<ul>
-<li><b>Drivers and firmware:</b> GPU driver version, BIOS version and date, NVIDIA VBIOS.</li>
-<li><b>Hardware:</b> CPU, motherboard and GPU models; number of memory modules, total size and configured speed.</li>
-<li><b>Settings:</b> NVIDIA power limit, Windows build, hardware-accelerated GPU scheduling, power plan.</li>
-<li><b>Software:</b> the HWiNFO and Telegraf versions, updates from Windows Update and the Microsoft Store, and programs installed, updated or removed.</li>
-</ul>
-<p>The first run records a baseline without markers. <a href="/features.html#change-tracking">Change tracking in the feature list</a>.</p>
-<p>Anything the PC cannot detect, such as an overclock, a new cable or a reseated GPU, is worth a note. Write it when you make the change, from an elevated PowerShell in the setup folder:</p>
+<p>"It started after..." is often the most useful sentence in a crash investigation. Every 10 minutes the collector records what changed as a blue marker: GPU driver, BIOS and VBIOS, CPU, board and GPU models, memory modules and speed, NVIDIA power limit, Windows build, GPU scheduling and power plan, HWiNFO and Telegraf versions, Windows and Store updates, and installed, updated or removed programs. The first run records a baseline without markers. <a href="/features.html#change-tracking">Change tracking</a></p>
+<p>The PC cannot detect an overclock, a new cable or a reseated GPU. Write a note when you make the change, from an elevated PowerShell in the setup folder:</p>
 <pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock
 .\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware
 .\scripts\Add-Annotation.ps1 'Installed game patch 2.3' -Time '2026-12-08 19:30'</code></pre>
-<p>Notes and detected changes appear in the <b>Configuration changes &amp; notes</b> table and in every incident report from the following 7 days. To see the current snapshot without writing anything:</p>
+<p>Notes and changes appear in the <b>Configuration changes &amp; notes</b> table and in reports for the following 7 days. Annotations are not in the tray menu. To see what is recorded right now, without writing anything:</p>
 <pre tabindex="0"><code>.\scripts\Watch-ConfigChanges.ps1 -Show</code></pre>
-<p>The change watcher records no serial numbers or user names; it does record the names and versions of installed programs that change. Like every reading, its markers carry the computer name. Other telemetry can contain identifiers: sensor names can include drive serial numbers, nvidia-smi reports the GPU serial, and Windows event messages can contain user names and paths. <a href="/faq.html#identifiers">What is recorded</a>.</p>
-<p>Annotations are not in the tray menu: use the script. Incident reports run from the script, or inside a tray <a href="#export">diagnostics export</a>. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">Change tracking and annotations</a>.</p>
+<p>The change watcher records no serial numbers or user names, but it does record names and versions of programs that change. Markers carry the computer name, and other telemetry can hold identifiers, such as drive serial numbers in sensor names or user names in event messages. <a href="/faq.html#identifiers">What is recorded</a></p>
 
 <h2 id="trust">Trusting the data</h2>
-<p>An empty panel can mean "nothing happened" or "no data was collected". The dashboard's <b>Collector &amp; pipeline health</b> row tells them apart: pipeline status per source, last seen, telemetry coverage for the range, dropped or failed writes, Windows uptime, collector throughput, output buffer fill and sensor values per interval. <a href="/dashboards.html#collector-health">Each panel explained</a>.</p>
-<figure class="shot"><a href="/assets/img/collector-health.png"><img width="1600" height="495" src="/assets/img/collector-health.webp" alt="Collector and pipeline health across a 3-minute InfluxDB outage: write errors appear, the output buffer fills to about 60% and drains in one burst, and the HWiNFO sample bars show no gap" loading="lazy" decoding="async"><span class="sr-only"> (open the full-resolution screenshot)</span></a><figcaption>InfluxDB stopped for 3 minutes. Telegraf buffered the readings, then wrote them in one burst. No samples are missing. <span class="full">Select the image for full resolution (1600 × 495 PNG).</span></figcaption></figure>
+<p>An empty panel can mean "nothing happened" or "no data was collected". The <a href="/dashboards.html#collector-health">Collector &amp; pipeline health</a> row tells them apart.</p>
 <ul>
-<li><b>Telegraf fresh, sensors stale:</b> the sensor source gave nothing. With HWiNFO: it was closed, hung, or its shared memory expired.</li>
+<li><b>Telegraf fresh, sensors stale:</b> the sensor source gave nothing. With HWiNFO, it was closed, hung, or its shared memory expired.</li>
 <li><b>Everything stale:</b> the PC was off or asleep, the service stopped, or InfluxDB or the network was down.</li>
 <li><b>Coverage below 100%:</b> counts in other panels only cover the part with data.</li>
-<li><b>Dropped writes above zero:</b> an outage outlasted the buffer.</li>
+<li><b>Dropped writes above zero:</b> an outage outlasted the buffer, which is sized to cover about five minutes. <a href="/how-it-works.html#buffering">Buffering</a></li>
 </ul>
-<p>The output buffer is sized from your hardware profile to cover about five minutes of InfluxDB or network outage. When it is full, the oldest metrics are dropped. The optional installer switch <code>-DiskBuffer</code> keeps buffered data across a Telegraf restart or reboot. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#durability-and-buffering">Durability and buffering</a>.</p>
-<p>On a PC that uses HWiNFO, <code>.\scripts\Get-HwinfoStatus.ps1</code> (read-only) says whether HWiNFO is missing, not running, waiting for a login, has shared memory off, possibly expired or stale, or is healthy. It never restarts HWiNFO or re-enables its shared memory.</p>
+<p>On a PC with HWiNFO, <code>.\scripts\Get-HwinfoStatus.ps1</code> (read-only) says whether HWiNFO is missing, not running, has shared memory off, is possibly expired or stale, or is healthy. It never restarts HWiNFO.</p>
 
 <h2 id="sharing">Sharing a report</h2>
-<p><code>-Redact</code> removes these from every output (the Markdown and JSON reports and the events CSV):</p>
-<ul>
-<li>the computer name and your user name, and user names in file paths;</li>
-<li>e-mail and IP addresses;</li>
-<li>GPU UUIDs and drive serial numbers.</li>
-</ul>
-<p>Before anything is written, the redacted output is checked for leftovers. If anything is found, nothing is written and the script stops with an error.</p>
-<p><code>-OmitFreeText</code> also leaves out event messages and the titles and text of changes and notes.</p>
-<p><code>-Bundle</code> adds a ZIP with the report, a CSV of the events, and a manifest listing each file with its size and SHA-256 hash.</p>
-<div class="callout warn"><b>READ IT BEFORE POSTING</b> Even with <code>-Redact</code>, read the report before sharing it: event messages from third-party software can contain anything.</div>
+<p><code>-Redact</code> removes the computer and user names, user names in file paths, e-mail and IP addresses, GPU UUIDs and drive serial numbers, from all outputs. The result is checked before it is written; if anything is left, nothing is written. <code>-OmitFreeText</code> also leaves out event messages and the text of changes and notes. <code>-Bundle</code> adds a ZIP with the report, an events CSV and a manifest with SHA-256 hashes.</p>
+<div class="callout warn"><b>Read it before you post it</b>Even with <code>-Redact</code>, event messages from third-party software can contain anything.</div>
 
 <h2 id="export">Exporting diagnostics</h2>
-<p>A report summarises a window. To send the data behind it, such as to a GPU vendor or a forum, <b>Export diagnostics</b> in the tray icon's menu saves this PC's measurements for a window as one ZIP. Nothing is uploaded anywhere.</p>
+<p>To send the data behind a report to a GPU vendor or a forum, choose <b>Export diagnostics</b> in the tray menu. It saves one ZIP on the PC. Nothing is uploaded.</p>
 <ul>
 <li><b>Last 30 minutes...</b></li>
-<li><b>Around a crash:</b> the crash events of the last 24 hours, newest first (GPU driver faults and timeouts, WHEA errors, restarts without a shutdown, application crashes and hangs). One exports 10 minutes before it to 2 minutes after.</li>
-<li><b>Custom range...:</b> type the start and end as you would say them, such as <code>yesterday at 10pm</code>, <code>2 hours ago</code> or <code>2026-12-08 21:14</code>. The dialog shows the times it understood, in local time, before anything runs.</li>
+<li><b>Around a crash:</b> lists the crash events of the last 24 hours; picking one exports 10 minutes before to 2 minutes after.</li>
+<li><b>Custom range...:</b> type times such as <code>yesterday at 10pm</code> or <code>2026-12-08 21:14</code>. The dialog shows what it understood before it runs.</li>
 <li><b>Open exports folder:</b> <code>%LOCALAPPDATA%\wintelefluxana\exports</code>.</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Kinds of export (table)"><table>
-<thead><tr><th>Kind</th><th>For</th><th>What it holds</th></tr></thead>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Kinds of diagnostics export (table)"><table>
+<thead><tr><th scope="col">Kind</th><th scope="col">For</th><th scope="col">What it holds</th></tr></thead>
 <tbody>
-<tr><td><b>Shareable</b> (default)</td><td>a vendor, a forum or a bug report</td><td>Hardware telemetry, event sources and IDs, marker kinds. No PC, user or domain names, event messages, notes, serial numbers or GPU UUIDs.</td></tr>
-<tr><td><b>Full</b></td><td>your own analysis</td><td>Everything recorded for this PC in the window, including its name, event messages and serial numbers. Do not post it.</td></tr>
+<tr><th scope="row">Shareable (default)</th><td>A vendor, forum or bug report</td><td>Hardware telemetry, event sources and IDs, marker kinds. No PC, user or domain names, event messages, notes, serial numbers or GPU UUIDs</td></tr>
+<tr><th scope="row">Full</th><td>Your own analysis</td><td>Everything recorded for the window, including the PC's name, event messages and serial numbers. Do not post it</td></tr>
 </tbody></table></div>
-<p>The ZIP holds the incident report for the window, one CSV per measurement (time in UTC), a README, and a manifest with each measurement's status and limits and the SHA-256 of every file. Before a shareable export is saved, it is checked for this PC's own identifiers (names, accounts, addresses, serial numbers, the database server and user) and the install's credentials; if anything is found, nothing is saved. A window can be up to 24 hours. Up to 15 minutes, every sensor sample is kept; longer windows keep the mean and maximum of each reading per 10 seconds (up to 1 hour), per minute (up to 6 hours) or per 5 minutes.</p>
-<p>Reading InfluxDB needs the collector's credentials, so the export asks through UAC, like pausing, and collection goes on meanwhile. The same from an elevated PowerShell in the setup folder:</p>
+<p>The ZIP holds the incident report, one CSV per measurement (UTC), a README and a manifest with hashes. A shareable export is checked for this PC's identifiers and the install's credentials before it is saved; if any are found, nothing is saved. A window can be up to 24 hours, and longer windows keep averages and maximums instead of every sample. Exporting asks for administrator rights. From an elevated PowerShell:</p>
 <pre tabindex="0"><code>.\scripts\Export-Diagnostics.ps1 -Start '2026-12-08 21:00' -End '2026-12-08 21:20'
 .\scripts\Export-Diagnostics.ps1 -Start '2026-12-08 21:00' -End '2026-12-08 21:20' -Privacy Full -OutDir C:\Temp</code></pre>
-<div class="callout warn"><b>SHAREABLE IS NOT ANONYMOUS</b> A shareable export still holds hardware models, driver and firmware versions, game process names and the times of events. A combination of hardware and times can still be distinctive. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md#exporting-diagnostics">What is kept and what is checked</a>.</div>
+<div class="callout warn"><b>Shareable is not anonymous</b>A shareable export still holds hardware models, driver and firmware versions, game process names and event times, which together can be distinctive. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md#exporting-diagnostics">What is kept and checked</a></div>
 
 <h2 id="alerts">Alerts</h2>
-<p>The dashboard is for looking back. Optional Grafana alert rules tell you while it happens:</p>
-<ul>
-<li><b>Failures:</b> GPU driver fault or timeout, WHEA error, unexpected restart.</li>
-<li><b>Limits:</b> GPU hot spot or memory junction and CPU at their temperature limits, 12 V rail below 11.4 V, and for PCs on the 1.x plugin PCIe recoveries under load.</li>
-<li><b>Collector problems:</b> dropped telemetry, a failing Telegraf input, sensor readings or the sensor collector stopping.</li>
-</ul>
-<p>They are off until you install them with <code>New-GrafanaAlerts.ps1</code>, and Grafana must be running to evaluate them. After an upgrade from 1.x, install them again. With HWiNFO Free, "Sensor readings stopped (2.0)" fires when the 12-hour session ends. An alert says what was measured, not what caused it. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">Alerting</a>.</p>
+<p>The dashboard is for looking back. Optional Grafana alert rules tell you while it happens: GPU driver faults, WHEA errors and unexpected restarts; temperature and 12 V limits (and PCIe recoveries on 1.x); and collector problems such as dropped data or readings that stopped. They are off until you install them with <code>New-GrafanaAlerts.ps1</code>, and Grafana must be running. After an upgrade from 1.x, install them again. With HWiNFO Free, "Sensor readings stopped (2.0)" fires when the 12-hour session ends. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">Alerting</a></p>
 
 <h2 id="limits">Limits</h2>
 <ul>
-<li>No kernel-dump analysis, no automatic repair and no automatic root-cause diagnosis: findings are evidence and candidates to test.</li>
-<li>Nothing can be collected while the PC is off, and a problem can fall between samples.</li>
-<li>Sensor readings come from HWiNFO64 (separate software with its own license; HWiNFO Free publishes shared memory for up to 12 hours per session, Pro without a limit) or from LibreHardwareMonitor, which can give fewer sensors, so less evidence.</li>
-<li>2.0 reads the sensors every 10 seconds by default (1.x: every second), so shorter spikes can be missed. <code>-Interval</code> changes it.</li>
-<li>Setup needs administrator rights. Full reports need an elevated shell or explicitly supplied database credentials.</li>
-<li>Windows 10 and 11 (x64) only. PCIe recovery counters come from NVIDIA GPUs, and what is available depends on what the sensor source gives for your hardware.</li>
+<li>No kernel-dump analysis, automatic repair or automatic root-cause diagnosis.</li>
+<li>Nothing is collected while the PC is off, and a problem can fall between samples. 2.0 reads the sensors every 10 seconds by default (1.x every second); <code>-Interval</code> changes it.</li>
+<li>LibreHardwareMonitor can give fewer sensors than HWiNFO, so there is less evidence. HWiNFO Free publishes readings for up to 12 hours per session.</li>
+<li>Windows 10 and 11 (x64) only. PCIe counters come from NVIDIA GPUs.</li>
 <li>Software sensor readings are diagnostic evidence, not a replacement for electrical test equipment or hardware protections.</li>
 </ul>
 
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
-<li><b>"The local InfluxDB needs signing in"</b> from an incident report or annotation: run the script from an elevated PowerShell.</li>
-<li><b>HWiNFO data stops after about 12 hours</b> while Telegraf and Windows data continue: expected with HWiNFO Free. HWiNFO Pro has no limit.</li>
-<li><b>HWiNFO data stops after closing its window:</b> turn on HWiNFO's <b>Minimize Sensors instead of closing</b>.</li>
-<li><b>"not collected"</b> in collector panels: the collector predates self-monitoring. Run <code>.\install.ps1 -Upgrade</code> from the setup folder.</li>
+<li><b>"The local InfluxDB needs signing in":</b> run the script from an elevated PowerShell.</li>
+<li><b>HWiNFO data stops after about 12 hours:</b> expected with HWiNFO Free; Pro has no limit.</li>
+<li><b>HWiNFO data stops after you close its window:</b> turn on <b>Minimize Sensors instead of closing</b>.</li>
+<li><b>"not collected" in collector panels:</b> the collector is older than its self-monitoring. Run <code>.\install.ps1 -Upgrade</code> from the setup folder.</li>
 </ul>
-<p>When asking for help, attach a redacted profile (<code>Get-HardwareProfile.ps1 -Redact</code>) and the relevant part of <code>telegraf.log</code> (in <code>C:\ProgramData\wintelefluxana\telegraf\logs</code>), never the installed <code>telegraf.conf</code>: it contains the credential. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/troubleshooting.md">Full troubleshooting table</a> · <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/incidents.md">Incident reports reference</a>.</p>
-<nav class="pager" aria-label="More pages"><a href="/benchmarking.html">← Benchmarking</a><a href="/get-started.html">Get started →</a></nav>
+<p>When you ask for help, attach a <a href="/troubleshooting.html#asking">redacted hardware profile</a> and the relevant part of <code>telegraf.log</code> in <code>C:\ProgramData\wintelefluxana\telegraf\logs</code>. Never send the installed <code>telegraf.conf</code>: it contains the database credential. <a href="/troubleshooting.html">All troubleshooting</a></p>
+
+<!-- wtfa:shared pager -->
+<nav class="pager" aria-label="Previous and next page">
+<a class="next" href="/benchmarking.html"><span>Next</span>Benchmarks and undervolts</a>
+</nav>
+<!-- /wtfa:shared pager -->
 </article></div>
 </main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA<span class="brand-dot">.</span></span></a><p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p><p class="fine">Independent open-source project. Not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel or Microsoft. HWiNFO is separate software with its own license.</p></div>
-<div class="footer-cols"><div><h2>Product</h2><a href="/features.html">Features</a><a href="/how-it-works.html">How it works</a><a href="/dashboards.html">Dashboards</a><a href="/benchmarking.html">Benchmarking</a><a href="/investigating-failures.html">Investigating failures</a></div>
-<div><h2>Install</h2><a href="/get-started.html">Get started</a><a href="https://github.com/Berman510/wintelefluxana/releases/latest">Latest release</a><a href="https://github.com/Berman510/wintelefluxana/releases">Release notes</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Verify a download</a></div>
-<div><h2>Help</h2><a href="/faq.html">FAQ</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/glossary.html">Glossary</a><a href="/compatibility.html">Hardware compatibility</a></div>
-<div><h2>Project</h2><a href="https://github.com/Berman510/wintelefluxana">Source code</a><a href="https://github.com/Berman510/wintelefluxana/issues">Issues</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a><a href="/roadmap.html">Roadmap</a><a href="/privacy.html">Privacy</a><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">MIT license</a><a href="https://github.com/sponsors/Berman510">Sponsor</a></div></div></div>
-<div class="wrap footer-end"><span>WTFA · published as wintelefluxana</span><span>Static site. No cookies, trackers or third-party scripts. <a href="/privacy.html">Privacy</a></span></div></footer>
-</body></html>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html" aria-current="page">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

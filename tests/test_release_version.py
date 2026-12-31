@@ -57,6 +57,13 @@ class ReleaseVersionTests(unittest.TestCase):
         self.assertIn('content="9.8.7" data-release="version"', text)
         self.assertIn('data-release="version">v9.8.7<', text)
 
+    def test_write_updates_links_to_versioned_release_files(self):
+        self.assertIn("download.html", crv.write("9.8.7", self.site))
+        text = (self.site / "download.html").read_text(encoding="utf-8")
+        for name in ("wintelefluxana-9.8.7.msi\"", "wintelefluxana-9.8.7.msi.sha256\""):
+            self.assertIn(f"/releases/download/v9.8.7/{name}", text)
+        self.assertNotRegex(text, r"/releases/download/v(?!9\.8\.7/)")
+
 
 class FakeJsonOpener:
     def __init__(self, payload=None, error=None):

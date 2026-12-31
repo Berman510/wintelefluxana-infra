@@ -962,5 +962,5 @@ No AWS credentials needed:
 python -m unittest discover -s tests
 python scripts/check-site.py
 terraform -chdir=infra init -backend=false -lockfile=readonly && terraform -chdir=infra test   # plain Terraform, no backend
-python -m http.server 8000 --directory site      # preview at http://localhost:8000
+python tools/site-pages/preview.py      # http://127.0.0.1:8000 with the production headers
 ```
