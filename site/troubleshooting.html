@@ -187,6 +187,7 @@
 <dt>A server install shows nothing</dt><dd>Pick the right <b>InfluxDB</b> data source and <b>Host</b> at the top. The data source must use <b>InfluxQL</b>, not Flux or SQL.</dd>
 <dt>A panel is missing</dt><dd>No sensor on your PC provides that reading, or it was turned off or hidden: <b>Sensors</b> and <b>Dashboard</b> tabs of the settings window.</dd>
 <dt>Collector panels say “not collected”</dt><dd>That PC's collector is older than the self-monitoring: run <code>.\install.ps1 -Upgrade</code>.</dd>
+<dt>Benchmarks or notes are missing, but the graphs have data</dt><dd>Up to 2.1.1 this happened on PCs whose name has a lowercase letter or more than 15 characters. Update, then <a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/release-notes-2.1.2.md#benchmarks-recorded-before-the-upgrade">bring back the earlier benchmarks</a>.</dd>
 <dt>Windows counter panels are empty on a non-English Windows</dt><dd>A <a href="/faq.html#language">known limitation</a>.</dd>
 </dl>
 
