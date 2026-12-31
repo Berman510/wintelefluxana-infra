@@ -194,6 +194,7 @@ class CommittedRecording(unittest.TestCase):
         missing = lambda a, b: sum(x is None for x in v["fps"][at(a):at(b)]) / (at(b) - at(a))
         self.assertLess(missing("19:23:01", "19:26:35"), 0.1)
         self.assertGreater(missing("19:26:36", "20:06:00"), 0.5)
+        self.assertEqual(set(v["fps"][at("20:26:34"):]), {312})
         self.assertEqual((v["memclock"][at("19:31:56")], v["memclock"][at("19:31:57")]), (1775, 1750))
         self.assertEqual(max(window("memclock", "19:31:57", "20:29:59")), 1750)
 

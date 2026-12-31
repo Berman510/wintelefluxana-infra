@@ -409,7 +409,7 @@
       try { await navigator.clipboard.writeText(location.origin + location.pathname + formatState(data, s, standard) + '#explore'); } catch { done = 'Copy failed'; }
       copy.textContent = done;
       say(done);
-      setTimeout(() => { copy.textContent = 'Copy link to this view'; }, 2000);
+      setTimeout(() => { copy.textContent = 'Copy link'; }, 2000);
     });
 
     // The guided story: each step is written in the page and brings its own view
@@ -430,13 +430,18 @@
       render();
     };
     const leave = () => { stop(); tell(0); s.show = standard; view([0, n]); next.focus(); };
+    // On a narrow screen the card sits above the graphs: bring it to the top, so the graphs show below it
+    const narrow = matchMedia('(max-width: 1020px)');
+    const follow = () => {
+      $('.x-steps > li.on').focus({ preventScroll: true });
+      if (narrow.matches || guide.getBoundingClientRect().top < 64) guide.scrollIntoView({ block: 'start' });
+    };
     next.addEventListener('click', () => {
       if (s.step === steps.length) { leave(); return; }
       tell(s.step + 1, true);
-      $('.x-steps > li.on').focus({ preventScroll: true });
-      if (guide.getBoundingClientRect().top < 64) guide.scrollIntoView({ block: 'start' });
+      follow();
     });
-    back.addEventListener('click', () => { if (s.step === 1) leave(); else { tell(s.step - 1, true); $('.x-steps > li.on').focus({ preventScroll: true }); } });
+    back.addEventListener('click', () => { if (s.step === 1) leave(); else { tell(s.step - 1, true); follow(); } });
     $('.x-again').addEventListener('click', () => tell(s.step, true));
     $('.x-leave').addEventListener('click', leave);
     steps.forEach((li) => { li.tabIndex = -1; });

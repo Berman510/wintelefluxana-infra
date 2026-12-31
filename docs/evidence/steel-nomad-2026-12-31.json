@@ -1,8 +1,8 @@
 {
  "what": "3DMark Steel Nomad on the developer's PC (GeForce RTX 5090, 575 W limit, Ryzen 7 9850X3D), 31 December 2026, recorded with WTFA 2.1.1: frame capture on, sensors every 10 seconds",
- "rule": "Frames: every PresentMon frame after the last loading frame over 200 ms, which leaves the 60-second scene. FPS = frames / time. 1% low = 1000 / 99th percentile frame time. Sensors: readings from 5 seconds after the scene starts to its end; power and clock are means, the hot spot is the highest reading, voltage the lowest and highest.",
+ "rule": "Frames: every PresentMon frame after the last loading frame over 200 ms, which leaves the 60-second scene. FPS = frames / time. 1% low = 1000 / 99th percentile frame time. Sensors: readings from 5 seconds after the scene starts to its end; power and clock are means, the hot spot is the highest reading, voltage the lowest and highest. +150 MHz at 950 mV is left out because its three runs peaked at 0.935, 0.995 and 0.975 V, so they are not repeats of one setting. The 900 mV runs went up to 20 mV above their cap and are kept.",
+ "room": "about 23 °C (73 °F), one reading noted by hand",
  "not_known": [
-  "room temperature",
   "stability in games",
   "why the voltage cap did not hold in two of the +150 MHz runs"
  ],
@@ -25,7 +25,8 @@
    ],
    "effective_clock_mhz": 2628,
    "hot_spot_max_c": 83.7,
-   "left_out": "stress test, not the benchmark"
+   "left_out": "longer run, not the benchmark",
+   "memory_clock_mhz": 1750
   },
   {
    "round": 1,
@@ -45,7 +46,8 @@
    ],
    "effective_clock_mhz": 2668,
    "hot_spot_max_c": 78.4,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 1,
@@ -65,7 +67,8 @@
    ],
    "effective_clock_mhz": 2348,
    "hot_spot_max_c": 68.2,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 1,
@@ -85,7 +88,8 @@
    ],
    "effective_clock_mhz": 2618,
    "hot_spot_max_c": 73.3,
-   "left_out": null
+   "left_out": "setting not repeated",
+   "memory_clock_mhz": 1750
   },
   {
    "round": 1,
@@ -105,7 +109,8 @@
    ],
    "effective_clock_mhz": 2680,
    "hot_spot_max_c": 74.2,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 2,
@@ -125,7 +130,8 @@
    ],
    "effective_clock_mhz": 2683,
    "hot_spot_max_c": 74.0,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 2,
@@ -145,7 +151,8 @@
    ],
    "effective_clock_mhz": 2793,
    "hot_spot_max_c": 76.4,
-   "left_out": "voltage above the cap"
+   "left_out": "setting not repeated",
+   "memory_clock_mhz": 1750
   },
   {
    "round": 2,
@@ -165,7 +172,8 @@
    ],
    "effective_clock_mhz": 2425,
    "hot_spot_max_c": 69.5,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 2,
@@ -185,7 +193,8 @@
    ],
    "effective_clock_mhz": 2661,
    "hot_spot_max_c": 76.6,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 3,
@@ -205,7 +214,8 @@
    ],
    "effective_clock_mhz": 2405,
    "hot_spot_max_c": 67.6,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 3,
@@ -225,7 +235,8 @@
    ],
    "effective_clock_mhz": 2682,
    "hot_spot_max_c": 74.3,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 3,
@@ -245,7 +256,8 @@
    ],
    "effective_clock_mhz": 2645,
    "hot_spot_max_c": 78.6,
-   "left_out": "stress test, not the benchmark"
+   "left_out": "longer run, not the benchmark",
+   "memory_clock_mhz": 1750
   },
   {
    "round": 3,
@@ -265,7 +277,8 @@
    ],
    "effective_clock_mhz": 2668,
    "hot_spot_max_c": 75.5,
-   "left_out": null
+   "left_out": null,
+   "memory_clock_mhz": 1750
   },
   {
    "round": 3,
@@ -285,7 +298,8 @@
    ],
    "effective_clock_mhz": 2659,
    "hot_spot_max_c": 72.1,
-   "left_out": "voltage above the cap"
+   "left_out": "setting not repeated",
+   "memory_clock_mhz": 1750
   }
  ]
 }

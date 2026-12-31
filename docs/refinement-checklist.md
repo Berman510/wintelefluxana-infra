@@ -38,7 +38,7 @@ State file for branch `refine/website-phase-2`. The first phase is in [redesign-
 ## The undervolt comparison
 
 - Counted: stock, +225 MHz at 950 mV and +100 MHz at 900 mV, three runs each.
-- Left out: +150 MHz at 950 mV, because the voltage went above the cap in two of its three runs, and two stress tests started by mistake.
+- Left out: +150 MHz at 950 mV, because its three runs peaked at different voltages (0.935, 0.995, 0.975 V), and two longer runs that were not the benchmark.
 - The seven runs from 01:06 to 01:46 were the trial; they are not used.
 - Not shown: stability. It needs weeks of normal play without driver faults.
 

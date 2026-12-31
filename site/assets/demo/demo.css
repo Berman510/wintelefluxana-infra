@@ -42,7 +42,7 @@
 .x-axis{display:block;width:100%;height:22px}
 .x-cursor{position:absolute;top:30px;bottom:22px;left:0;border-left:1px solid var(--text);pointer-events:none}
 .x-select{position:absolute;top:30px;bottom:22px;border:solid var(--accent);border-width:0 1px;background:#6ccbff29;pointer-events:none}
-.x-guide{position:sticky;top:calc(var(--header) + 20px);padding:1.15rem 1.25rem;border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--bg-raised);scroll-margin-top:calc(var(--header) + 12px)}
+.x-guide{position:sticky;top:calc(var(--header) + 20px);padding:1.15rem 1.25rem;border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--bg-raised)}
 .x-count{font-size:var(--step--1);color:var(--text-3)}
 .x-guide h3{font-size:var(--step-1);margin:.15rem 0 .6rem}
 .x-guide p+p{margin-top:.7rem}

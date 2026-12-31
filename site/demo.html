@@ -124,8 +124,7 @@
 <li data-from="19:16:00" data-to="19:26:00" data-at="19:21:25" data-show="clock power temp hot memtemp"><h3>What the evidence supports</h3><p>The recorded temperatures and power readings show no evidence of thermal throttling or sustained power limiting. The card's thermal and power limit flags stayed off in every reading, and power peaked at 423 W of the 575 W limit.</p><p>That makes heat and sustained power limiting less likely. It does not name the cause.</p></li>
 <li data-from="18:50:00" data-to="20:30:00" data-at="19:31:57" data-show="fps clock memclock volt"><h3>What to test next</h3><p>Change one thing at a time and play the same part again: another driver version, then everything back to stock clocks, memory included.</p><p>The second failure came at the lower memory clock, so that step alone did not prevent it.</p></li>
 </ol>
-<div class="x-nav"><button type="button" class="button secondary small x-back" hidden>Back</button><button type="button" class="button primary small x-next">Start</button><button type="button" class="x-text x-again" hidden>Show this view again</button><button type="button" class="x-text x-leave" hidden>Leave the guide</button></div>
-<div class="x-nav"><button type="button" class="x-text x-copy" hidden>Copy link to this view</button></div>
+<div class="x-nav"><button type="button" class="button secondary small x-back" hidden>Back</button><button type="button" class="button primary small x-next">Start</button><button type="button" class="x-text x-again" hidden>Reset view</button><button type="button" class="x-text x-leave" hidden>Leave the guide</button><button type="button" class="x-text x-copy" hidden>Copy link</button></div>
 </aside>
 </div>
 <p class="sr-only x-live" role="status"></p>
@@ -165,7 +164,7 @@
 <section aria-labelledby="data">
 <h2 id="data">About the data</h2>
 <p>These are the original readings from the developer's PC, recorded with WTFA 1.x and HWiNFO. Nothing is smoothed, averaged or filled in; values are only rounded. A second without a reading is shaded. For the frame rate it means the sensor reported nothing in that second; the recording does not say why.</p>
-<p>Some sensors, such as the connector voltage and the memory temperature, change only about every other second, and the frame rate holds its last value for a few seconds after the game stops. Windows events carry whole seconds, so an event and a reading can be a second apart. Version 2 records every 10 seconds by default. Detail like this needs a shorter interval, which the installer sets with <code>-Interval 1s</code>, and <a href="/how-it-works.html#storage">more storage</a>.</p>
+<p>Some sensors, such as the connector voltage and the memory temperature, change only about every other second, and the frame rate can hold its last value: for four seconds after each failure, and at 312 FPS from 20:26:34 to the end, which is probably not a live reading. Windows events carry whole seconds, so an event and a reading can be a second apart. Version 2 records every 10 seconds by default. Detail like this needs a shorter interval, which the installer sets with <code>-Interval 1s</code>, and <a href="/how-it-works.html#storage">more storage</a>.</p>
 <p>Only the sensors listed above and the four events were exported. Names, addresses, serial numbers and other programs were never copied. <a href="/assets/demo/rdr2-2026-12-05.js">The data file</a> and <a href="https://github.com/Berman510/wintelefluxana-infra/tree/master/tools/telemetry-demo">the tool that makes it</a> are public. Times are the PC's local time (UTC−8).</p>
 </section>
 <section aria-labelledby="more">
