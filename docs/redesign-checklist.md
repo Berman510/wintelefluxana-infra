@@ -54,6 +54,6 @@ State file for the `redesign/website` branch (worktree `wtfa-site-redesign`). No
 ## Follow-ups
 - Application: version-free `wintelefluxana.msi` in each release; documentation still says localhost:3000 opens the PC dashboard.
 - Missing material: before and after undervolt runs, a temperature trend over weeks, overhead and frame-rate cost of 2.x, tests on Radeon and laptops.
-- Owner: approve the pictures marked `agent`; open the HWiNFO, MSI and Guru3D links by hand (they refuse automated requests); set the privacy page's date when publishing.
+- Owner: open the HWiNFO, MSI and Guru3D links by hand (they refuse automated requests); set the privacy page's date when publishing.
 - Configuration page: its first table changes layout on phones when the script loads (layout shift 0.109).
 - Critique points left open: long homepage chart pictures, amount of 1.x material, server facts spread over several pages.

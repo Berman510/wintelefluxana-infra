@@ -15,32 +15,32 @@
     },
     "assets/img/canvas-critical-connector.webp": {
       "sha256": "585f76b272ae70a919f140fc6fe03d6e4f3d45db0e936d05bbe804a6f10656c2",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, the WireView connector card. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-critical-status.webp": {
       "sha256": "3ee181ab5fba79b043429a649d1bb78e97effd508a32a77fc10e4ae2a94f62d1",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, status and game cards. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-critical-wide-1280.webp": {
       "sha256": "9f8a2c1cd2003bf231d7cd7a5a5c5f570a16070666cd00a117c83b32913539c9",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token. 1280 pixels wide."
     },
     "assets/img/canvas-critical-wide-800.webp": {
       "sha256": "60cbd687b895ff9bcbe2e0e179fcf545d59cfb474a3f6989c54c50969c489a37",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token. 800 pixels wide."
     },
     "assets/img/canvas-critical-wide.webp": {
       "sha256": "45939ae6fef43a5a53378bb9eaf73e7a6cf7987397227fa5b2856998a9daafc5",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-critical.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-critical.png": {
@@ -51,32 +51,32 @@
     },
     "assets/img/canvas-healthy-board.webp": {
       "sha256": "ebd0845ea19700b9bd9165ed705391b89925db0e94a9f70200dadce14064c015",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-healthy.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-healthy-status.webp": {
       "sha256": "e77422c4c104ac6967a2daf031322eb299db2909f4182380dd0e8bdae0adeb4f",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, status and game cards. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-healthy.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-healthy-wide-1280.webp": {
       "sha256": "ad2167c5240442ab350839b7ad903a64280b872a662bc8e61039399b12500128",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-healthy.png. No host, user, address, serial, URL or token. 1280 pixels wide."
     },
     "assets/img/canvas-healthy-wide-800.webp": {
       "sha256": "0606e814b77351fa706e5b5f6410e6839b37878db85565e0b6b09b4806fdf626",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-healthy.png. No host, user, address, serial, URL or token. 800 pixels wide."
     },
     "assets/img/canvas-healthy-wide.webp": {
       "sha256": "3d99d0e71b46021536ab27a682e31da846f14601b99c386966af700c451bae9e",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-healthy.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-healthy.png": {
@@ -87,38 +87,38 @@
     },
     "assets/img/canvas-warning-board.webp": {
       "sha256": "3eeadea0774552cd09aa8931e08fe97c5f7df5de9894ca6d8e7aeb17af88ab61",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, the motherboard with its parts. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-warning-health.webp": {
       "sha256": "91b3d6aab2b0d3c135ce80108b740dcd9eaa048b73883d0a1aea5593e2658cc9",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, the health card. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-warning-status.webp": {
       "sha256": "0632d76ba2af344a3c8688c772a68f0bcb94cb86c774fd79d11fe168b68a7915",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview, status and game cards. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-warning-wide-1280.webp": {
       "sha256": "73daa1affb9452a65e71aef1ba695cdf694cd3e99a7454ee2d0b6d84e00792ee",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token. 1280 pixels wide."
     },
     "assets/img/canvas-warning-wide-800.webp": {
       "sha256": "73cd574123ea675744d6c6e49e7a8beb50905652b464141374a3eb4b5e27963f",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token. 800 pixels wide."
     },
     "assets/img/canvas-warning-wide.webp": {
       "sha256": "844c8197749a0dcc402510ab9568bb8e6c8d0a9ef2f402a75708bf90e350497a",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Canvas overview without Grafana's toolbar. Example data made by the application's own preview (EXAMPLE-PC). Crop of canvas-warning.png. No host, user, address, serial, URL or token."
     },
     "assets/img/canvas-warning.png": {
@@ -213,8 +213,8 @@
     },
     "assets/img/cpu-temps.webp": {
       "sha256": "bc020680e578de7ad1310f796cdb2b47e3381860bc4756ffc5f90c344b77e99b",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "CPU row, temperatures. From the author's PC, unedited. Crop of cpu.png. No host, user, address, serial, URL or token."
     },
     "assets/img/cpu.png": {
@@ -243,14 +243,14 @@
     },
     "assets/img/dashboard-overview-temps.webp": {
       "sha256": "5fd94748ad46a583a4d5b722a7bcd95a2173568f45da6b211fd399b95295ee9f",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Overview row, peak temperatures. From the author's PC, unedited. Crop of dashboard-overview.png. No host, user, address, serial, URL or token."
     },
     "assets/img/dashboard-overview-tiles.webp": {
       "sha256": "280afff2a9ba123dd88069fb5c75d0199388ac097f61c6da9984844f1e486a55",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Overview row, frame rate and GPU driver faults. From the author's PC, unedited. Crop of dashboard-overview.png. No host, user, address, serial, URL or token."
     },
     "assets/img/dashboard-overview.png": {
@@ -267,38 +267,38 @@
     },
     "assets/img/gaming-1280.webp": {
       "sha256": "64f3a91a053766a27d9371e90c6bf94a7cfcd8aad50ac050877937e06ea39bd3",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Smaller copy of the reviewed gaming.png. 1280 pixels wide."
     },
     "assets/img/gaming-800.webp": {
       "sha256": "4b28db53e590f2ec57e70a3af987bf28661e2af3a82da50b980d6d751c07c234",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Smaller copy of the reviewed gaming.png. 800 pixels wide."
     },
     "assets/img/gaming-fps.webp": {
       "sha256": "36179a26e750a0cca24b07046c01a8fcb8ebf04f454864f157fa6a7e729cca58",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Gaming row, frame rate of Stalker 2. From the author's PC, unedited. Crop of gaming.png. No host, user, address, serial, URL or token."
     },
     "assets/img/gaming-pacing.webp": {
       "sha256": "9643c5809639db06e134d2dc8e3560c7e9fa699d71a00239492297fe9da71cb4",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Gaming row, frame times of Stalker 2. From the author's PC, unedited. Crop of gaming.png. No host, user, address, serial, URL or token."
     },
     "assets/img/gaming.png": {
       "sha256": "a28d5828e6df9d6cb362f7698baf494e37c4fca1eca6ee57c76d4fdceab513a6",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Gaming row of the 2.x full dashboard, Stalker 2 on the developer's PC, 2026-12-30 21:05 to 22:05. Unedited. No host, user, private address, serial, account or token."
     },
     "assets/img/gaming.webp": {
       "sha256": "7655b77d0ab409b17dbeb58b99470bf3501337272850e6887a3fcdbba732768b",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Gaming row of the 2.x full dashboard, Stalker 2 on the developer's PC, 2026-12-30 21:05 to 22:05. Unedited. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/gpu-row-1280.webp": {
@@ -315,8 +315,8 @@
     },
     "assets/img/gpu-row-temps.webp": {
       "sha256": "e5002137c7f6fb99df76a54a0564ea575c42ff29c0dd3b3d74216ad12c3b363a",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "GPU row, temperatures. From the author's PC, unedited. Crop of gpu-row.png. No host, user, address, serial, URL or token."
     },
     "assets/img/gpu-row.png": {
@@ -333,32 +333,32 @@
     },
     "assets/img/live-bench-fps.webp": {
       "sha256": "f5c6c77a3b72f4d41303e5b463f1b8f35bbfb9ea2130fcbee1ebf6c3966a67b8",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Frame rate with a benchmark session as a purple region. From the author's PC, unedited. Crop of live-bench-gaming.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-bench-gaming-1280.webp": {
       "sha256": "53c547da7fa249474303dd8ee7b254b70d33ca1896e552fe1a3a9b4bd41f7978",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Smaller copy of the reviewed live-bench-gaming.png. 1280 pixels wide."
     },
     "assets/img/live-bench-gaming-800.webp": {
       "sha256": "cde801eed1cf871471d6932f10a04a0671f270ea72d133e7acfe85a1b085f2f8",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Smaller copy of the reviewed live-bench-gaming.png. 800 pixels wide."
     },
     "assets/img/live-bench-gaming.png": {
       "sha256": "c19843ad0aeac20bf52a1271859134b11ef51237ea34781843316a55b00f2ce3",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Gaming row with the 1.x dashboard's panels and recorded data: the 10-minute RDR2 benchmark session of 2026-12-09, 18:24 to 18:34, as a purple region. Unedited. No host, user, private address, serial, account or token."
     },
     "assets/img/live-bench-gaming.webp": {
       "sha256": "86967313e3654e452dcfc9e8326aae551b142d9d0bb1123499ea1a90e18c7732",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Gaming row with the 1.x dashboard's panels and recorded data: the 10-minute RDR2 benchmark session of 2026-12-09, 18:24 to 18:34, as a purple region. Unedited. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/live-bench-table-1280.webp": {
@@ -387,14 +387,14 @@
     },
     "assets/img/live-fail-clocks.webp": {
       "sha256": "57af269e18967211bffb1ddaf45f0926c9e805a011386b4b532685f8fe9ded3d",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "GPU clocks and core voltage around two driver resets. From the author's PC, unedited. Crop of live-fail-gpu.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-eventlist.webp": {
       "sha256": "482938f55dd34a336495876d79b116796261d0e6a06df56c2550fe3c85148a94",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Windows event list with four nvlddmkm errors, first five columns. From the author's PC, unedited. Crop of live-fail-events.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-events-1280.webp": {
@@ -453,32 +453,32 @@
     },
     "assets/img/live-fail-power.webp": {
       "sha256": "78ef12c00812c7e57409fb9f4ada91b6535cf63548603cec7c8a2a6ad7d3cf75",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "GPU power around two driver resets. From the author's PC, unedited. Crop of live-fail-gpu.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-summary-800.webp": {
       "sha256": "14df9ff5d9e967a7d10cb6292d668b1b2b2f9f23ff8d24155621cd642a8dba85",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Overview row with four GPU driver faults, without the last column. From the author's PC, unedited. Crop of live-fail-overview.png. No host, user, address, serial, URL or token. 800 pixels wide."
     },
     "assets/img/live-fail-summary.webp": {
       "sha256": "a9fe3766f7392e30d9d34d1bf53822b9382286903ebf9caf1476781c8cd393d7",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Overview row with four GPU driver faults, without the last column. From the author's PC, unedited. Crop of live-fail-overview.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-fail-tiles-800.webp": {
       "sha256": "55ec5f0f29611b7ac467d0c4ac05ebfe2a60833659c40c7e1efdb46eaef3338c",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Overview tiles with four GPU driver faults. From the author's PC, unedited. Crop of live-fail-overview.png. No host, user, address, serial, URL or token. 800 pixels wide."
     },
     "assets/img/live-fail-tiles.webp": {
       "sha256": "ed3f378985b2e38277455307795e18a71cf3501d294333ba7caa4ed24de05b5f",
-      "reviewed": "2026-12-30",
-      "reviewed_by": "agent",
+      "reviewed": "2026-12-31",
+      "reviewed_by": "owner",
       "notes": "Overview tiles with four GPU driver faults. From the author's PC, unedited. Crop of live-fail-overview.png. No host, user, address, serial, URL or token."
     },
     "assets/img/live-markers-off-1280.webp": {
@@ -574,19 +574,19 @@
     "assets/img/settings-dashboard-800.webp": {
       "sha256": "44750a3ed57ca3ff82967ea6b489bcca4bd443cbfa112fcaecd6498107933087",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Smaller copy of the reviewed settings-dashboard.png. 800 pixels wide."
     },
     "assets/img/settings-dashboard.png": {
       "sha256": "ca679b73f822f08e2dd737314daf76fe2fa10a208e5b824c6efc030c5d0831cf",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Settings window, Dashboard tab, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token."
     },
     "assets/img/settings-dashboard.webp": {
       "sha256": "ad86cd151d71ef69e48545d7f4e21aefa35a4894333bfb3bab4d0da586397e0a",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Settings window, Dashboard tab, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/settings-sensors-800.webp": {
@@ -736,19 +736,19 @@
     "assets/img/setup-summary-800.webp": {
       "sha256": "135d44de327d80d148e1f137dcef7bc09322a1ab4b040dfa9964287115f4661e",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Smaller copy of the reviewed setup-summary.png. 800 pixels wide."
     },
     "assets/img/setup-summary.png": {
       "sha256": "b6d6f1e44cdc17b80c7eb5a38d35268d79a136a1dfcd07eafed6be3d462cf97e",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Setup window, summary page, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token."
     },
     "assets/img/setup-summary.webp": {
       "sha256": "d7fca2b36725f832a53f90162ec915f42116ec7af21fc7c09bdcb1813df375be",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Setup window, summary page, drawn by the released 2.1.1 application's --snapshot with example data. No host, user, address, serial, account or token. Display copy (WebP q90) of the reviewed PNG."
     },
     "assets/img/setup-upgrade-800.webp": {
@@ -808,7 +808,7 @@
     "assets/social-card.png": {
       "sha256": "b3063fd293ec64c5fecec6986f9d5a53cf34d79e0fc840907f6fd3b4eb041f73",
       "reviewed": "2026-12-31",
-      "reviewed_by": "agent",
+      "reviewed_by": "owner",
       "notes": "Logo, tagline and the Canvas overview with example data (EXAMPLE-PC), from tools/site-pages/social-card.html. No host, user, address, serial, account or token."
     }
   }
