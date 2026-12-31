@@ -2,14 +2,14 @@
     "schema":  1,
     "kind":  "wintelefluxana-website-content",
     "contentSchema":  1,
-    "appVersion":  "2.1.1",
-    "tag":  "v2.1.1",
-    "sourceCommit":  "946f292843728c97b5d3638b35b3e8f53d656b75",
+    "appVersion":  "2.1.2",
+    "tag":  "v2.1.2",
+    "sourceCommit":  "19504b36e465f29a9a9c3ee5a55304f81636c183",
     "contentRevision":  0,
     "archive":  {
-                    "name":  "website-content-2.1.1.zip",
-                    "sha256":  "262f13397e54bb72df5c7ac324042d78f6ae239329cc700ad7d087903ea78ea3",
-                    "bytes":  4747058,
+                    "name":  "website-content-2.1.2.zip",
+                    "sha256":  "be0bd10ba8fa5939bb8ac7a0b50b3f45323c0a78eba8b3a9453ba0cd60fc351d",
+                    "bytes":  4749569,
                     "root":  "website-content/"
                 },
     "files":  [
@@ -21,14 +21,14 @@
                   },
                   {
                       "path":  "README.md",
-                      "sha256":  "6809ea00728d6c7a1945fa1a77ef1ef30c399026a015c93ce3b34f3b1314c398",
-                      "bytes":  17261,
+                      "sha256":  "f125a770ce14cf1b92fc21c7db03f866e7098adf2971c1dda99580d7c53d7f87",
+                      "bytes":  17385,
                       "mediaType":  "text/markdown"
                   },
                   {
                       "path":  "content.json",
-                      "sha256":  "08c79026df8321ed2f676c79ead66c1765ce75e27a974bf2268696fac81dfbda",
-                      "bytes":  81742,
+                      "sha256":  "4412f1056e40d9ac5ad8d5d5ba8137a2a17ce7c1d3f7bfc8d5e69204e0ac254b",
+                      "bytes":  82648,
                       "mediaType":  "application/json"
                   },
                   {
@@ -39,7 +39,7 @@
                   },
                   {
                       "path":  "derived.json",
-                      "sha256":  "212b44635dd8f38f4ba34792d8cd02accfdf8ba8b13508e9972986360debaa2e",
+                      "sha256":  "878ffefbf3bb00c7d8e779e7e29787954a850cecf38947e979bdf20ef17894e7",
                       "bytes":  2844,
                       "mediaType":  "application/json"
                   },
@@ -63,8 +63,8 @@
                   },
                   {
                       "path":  "docs/benchmarks.md",
-                      "sha256":  "024e332aabc6a0bccb05f70c8e3176c92e0c87966a2f1d26c45f4f812f390ef6",
-                      "bytes":  23955,
+                      "sha256":  "8b108fefe200e6908ef5dbba5dba3fc157b583d92cac9a7a75d472da6f4b4596",
+                      "bytes":  24702,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -321,8 +321,8 @@
                   },
                   {
                       "path":  "docs/operations.md",
-                      "sha256":  "affe186abdac2f9d52cb4c3a11477b41e9526fb4b8a225121715ada18176cff8",
-                      "bytes":  17635,
+                      "sha256":  "5a5c9c84c629662b1b49d05e13bc0bc6c1f3b12c7ec64c25b5ba1d8c79e9481e",
+                      "bytes":  17668,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -362,9 +362,15 @@
                       "mediaType":  "text/markdown"
                   },
                   {
+                      "path":  "docs/release-notes-2.1.2.md",
+                      "sha256":  "44cecb732d05dc44e35c9bbfc7dab51dc892999140e86d357c56dea489e8c269",
+                      "bytes":  2507,
+                      "mediaType":  "text/markdown"
+                  },
+                  {
                       "path":  "docs/roadmap.md",
-                      "sha256":  "04d453de5fe0897c14c9c482432892d12512479374a047f1b70d6a029216dfe0",
-                      "bytes":  58416,
+                      "sha256":  "2e8b838608d9961ca0d329caf8a9148119700d0d85ff76f4ceac6ce8a1748858",
+                      "bytes":  59786,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -387,8 +393,8 @@
                   },
                   {
                       "path":  "docs/troubleshooting.md",
-                      "sha256":  "9464e786b0c67de1a7c80bebd27076173d9b7412698fec4e63e67c2f234a1cae",
-                      "bytes":  12317,
+                      "sha256":  "bf776fd82d4bd4ced20e420fe3d3789d5ff58135c3ff106766c23a525c948b02",
+                      "bytes":  12733,
                       "mediaType":  "text/markdown"
                   },
                   {
@@ -1085,8 +1091,8 @@
                         }
                     ],
     "documentation":  {
-                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.1.1/",
-                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/946f292843728c97b5d3638b35b3e8f53d656b75"
+                          "baseUrl":  "https://github.com/Berman510/wintelefluxana/blob/v2.1.2/",
+                          "sourceUrl":  "https://github.com/Berman510/wintelefluxana/tree/19504b36e465f29a9a9c3ee5a55304f81636c183"
                       },
     "compatibility":  {
                           "contentSchema":  1,
