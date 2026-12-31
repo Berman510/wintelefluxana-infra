@@ -242,7 +242,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <li><b>For FPS graphs, turn on PresentMon support yourself,</b> in HWiNFO's sensor settings. It has no documented setting the installer could change. After changing HWiNFO's sensor settings, use <b>Rescan hardware...</b> in the tray menu.</li>
 </ol>
 <figure class="shot narrow"><a href="/assets/img/setup-hwinfo.png"><img src="/assets/img/setup-hwinfo.webp" width="1144" height="1007" alt="The setup window's page HWiNFO is needed, on a PC without it: install it with WinGet, use a portable copy, or install it yourself; and the HWiNFO settings that setup changes" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-hwinfo-800.webp 800w, /assets/img/setup-hwinfo.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The page setup shows when HWiNFO is not on the PC.</figcaption></figure>
-<p>To check HWiNFO later, read-only, run this in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>: <code>.\scripts\Get-HwinfoStatus.ps1</code></p>
+<p>To check HWiNFO later, read-only, run this in an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer): <code>.\scripts\Get-HwinfoStatus.ps1</code></p>
 
 <h2 id="done" data-toc="5. When it finishes">When setup finishes</h2>
 <p>Setup installs the collector as a Windows service, starts InfluxDB and Grafana, and then <b>waits until new sensor data from this PC has arrived in the database</b>. Then the window says <b>wintelefluxana is set up</b>, with a button to open the dashboard. It lists where things went, including the Grafana address (port 3000) and how to sign in, how many days InfluxDB keeps, and any important sensors your source did not give.</p>
@@ -305,7 +305,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <li><b>Choose the <a href="#source">sensor source</a>.</b> HWiNFO is chosen already: keep it running with <b>Shared Memory Support</b> on, as before. Its settings are not touched.</li>
 </ol>
 <figure class="shot narrow"><a href="/assets/img/setup-upgrade.png"><img src="/assets/img/setup-upgrade.webp" width="1144" height="1007" alt="The setup window on a PC with 1.15.0: change the settings, upgrade (chosen), repair, or another kind of install" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-upgrade-800.webp 800w, /assets/img/setup-upgrade.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Setup on a PC that has WTFA already.</figcaption></figure>
-<p>On the command line, <code>-Upgrade</code> does the same with HWiNFO. To read the sensors without HWiNFO, add <code>-SensorSource lhm</code>; to stay on the 1.x plugin and dashboard, add <code>-SensorSource ''</code>.</p>
+<p>On a PC without the Windows installer package, <code>-Upgrade</code> on the command line does the same with HWiNFO. To read the sensors without HWiNFO, add <code>-SensorSource lhm</code>; to stay on the 1.x plugin and dashboard, add <code>-SensorSource ''</code>.</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
 &amp; $get -Upgrade</code></pre>
 
@@ -313,7 +313,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <ul>
 <li><b>Nothing is deleted or converted.</b> The 1.x dashboard keeps everything up to the upgrade and gets no new readings.</li>
 <li><b>The 2.0 dashboards start at the upgrade:</b> the Canvas overview and <b>PC Health &amp; Performance</b> (with your own Grafana, the PC's name follows). Its <b>1.x history</b> menu opens the old one. The graphs do not join the two. Delete the 1.x dashboard yourself when you no longer need it.</li>
-<li><b>Your own Grafana:</b> setup sends the new dashboards there if it has a token. Otherwise import <code>dashboard.json</code>, <code>overview.json</code> and <code>canvas.json</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#4-import-the-dashboard">how</a>).</li>
+<li><b>Your own Grafana:</b> setup sends the new dashboards there if it has a token. Otherwise import <code>dashboard.json</code>, <code>overview.json</code> and <code>canvas.json</code> from <code>C:\ProgramData\wintelefluxana\output</code>, or from <code>output</code> in the setup folder without the Windows installer (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#4-import-the-dashboard">how</a>).</li>
 <li><b>Alert rules:</b> <a href="/dashboards.html#alerting">install them again</a>, or they keep reading 1.x data only.</li>
 <li><b>Your own panels, queries and alerts</b> on the measurement <code>hwinfo</code> get no new data. The 2.0 readings are in <code>wtf_sensor</code>, under other names (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>).</li>
 <li><b>Not in 2.0 yet:</b> the classification of PCIe link recoveries, with its panels and its alert.</li>
@@ -321,7 +321,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 </ul>
 
 <h3 id="going-back">Going back</h3>
-<p>To the 1.x plugin and dashboard, keeping the rest of 2.0, from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>. It needs HWiNFO:</p>
+<p>To the 1.x plugin and dashboard, keeping the rest of 2.0, from an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer). It needs HWiNFO:</p>
 <pre tabindex="0"><code>.\install.ps1 -Repair -SensorSource ''</code></pre>
 <p>To version 1.15.0: <a href="#uninstall">uninstall</a> first, which keeps the local history unless you say otherwise, then install that version. It does not show what 2.0 collected:</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
@@ -333,11 +333,11 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p><b>From the tray (2.1.1 and newer):</b> choose <b>Check for updates</b> (it reads <b>Update available</b> when there is a new release), then <b>Update</b>. It downloads the package, checks it and who signed it, installs it and upgrades with your settings. Nothing is downloaded or installed until you choose it. From 2.1.0 or older, take one of the ways below once.</p>
 <p><b>With the Windows installer:</b> download and open the new <code>.msi</code>, and let it open setup. Until setup has run, the tray offers <b>Finish the update</b>. Once a PC uses the package, the one-line installer and the ZIP refuse to run there.</p>
 <p><b>With the one-line command:</b> it opens setup, where you choose <b>Upgrade the existing install</b>.</p>
-<p><b>With PowerShell only:</b> from an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>, or through the one-liner, which refreshes that folder first:</p>
+<p><b>With PowerShell only:</b> from an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade      # after downloading a new release, or after changing hardware
-.\install.ps1 -Repair       # service broken or files damaged: same settings, same hardware profile
-
-&amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Upgrade</code></pre>
+.\install.ps1 -Repair       # service broken or files damaged: same settings, same hardware profile</code></pre>
+<p>Without the Windows installer package, the one-liner refreshes that folder and upgrades in one step:</p>
+<pre tabindex="0"><code>&amp; ([scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))) -Upgrade</code></pre>
 <p>An upgrade is staged and backed up. If the new version fails validation, nothing is replaced; if it fails after the swap, the previous version is restored automatically (exit code <code>4</code>).</p>
 
 <h2 id="uninstall">Uninstall</h2>
@@ -347,7 +347,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="What the uninstaller removes or keeps (table)"><table>
 <thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">Default</th><th scope="col">Flag</th></tr></thead>
 <tbody>
-<tr><th scope="row">Frame capture</th><td>The PresentMon copy in <code>C:\Program Files\wintelefluxana\presentmon</code></td><td>Removed</td><td><kbd>-KeepFrameCapture</kbd></td></tr>
+<tr><th scope="row">Frame capture and game readings</th><td>The PresentMon copy in <code>C:\Program Files\wintelefluxana\presentmon</code></td><td>Removed</td><td><kbd>-KeepFrameCapture</kbd></td></tr>
 <tr><th scope="row">Local InfluxDB and Grafana</th><td>The programs, their startup tasks and firewall rule (local installs)</td><td>Removed</td><td><kbd>-KeepLocalStack</kbd>: they keep running</td></tr>
 <tr><th scope="row">Local history</th><td>Their data in <code>C:\ProgramData\wintelefluxana\influxdb</code> and <code>grafana</code> (history, Grafana settings and dashboards), and the sessions of benchmarks run with administrator rights (<code>users</code>)</td><td>Kept</td><td><kbd>-RemoveData</kbd></td></tr>
 <tr><th scope="row">Reports</th><td>Incident reports, diagnostics exports and raw benchmark captures</td><td>Removed</td><td><kbd>-KeepReports</kbd></td></tr>

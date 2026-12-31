@@ -198,7 +198,7 @@
 </tbody></table></div>
 <p>A gap with no shading means nothing was collected or nothing reached the database: check <a href="#collector-health">collector health</a>. After a crash, the off region can start up to a minute early, and the first one appears after the first restart or sleep following the install. <b>Benchmark start and stop</b> (off by default) shows the older lines, with the results.</p>
 <figure class="shot"><a href="/assets/img/live-markers-off.png"><img src="/assets/img/live-markers-off.webp" width="1600" height="324" alt="GPU temperature and power from 17:40 to 19:20 with a shaded region from about 18:04 to 18:52, where the PC was off after an unexpected shutdown" loading="lazy" decoding="async" sizes="(max-width: 1100px) 94vw, 780px" srcset="/assets/img/live-markers-off-800.webp 800w, /assets/img/live-markers-off-1280.webp 1280w, /assets/img/live-markers-off.webp 1600w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The developer's PC on 10 December 2026, off after an unexpected shutdown. This is from 1.12.1, which drew lines straight across the gap; since 1.12.3 they break where nothing was collected.</figcaption></figure>
-<p>WTFA checks for driver, BIOS, hardware, Windows and program changes every 10 minutes. It cannot detect an overclock or a reseated cable. Add those as notes, from an elevated PowerShell in the setup folder (<code>C:\Program Files\wintelefluxana\setup</code>):</p>
+<p>WTFA checks for driver, BIOS, hardware, Windows and program changes every 10 minutes. It cannot detect an overclock or a reseated cable. Add those as notes, from an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock
 .\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
 <p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">Change tracking and notes, in full</a></p>
@@ -253,23 +253,25 @@
 <p>This needs the 2.0 collector. The case display ignores what is hidden here. If setup does not send dashboards to your Grafana, import the changed <code>dashboard.json</code> yourself. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#choosing-sensors-and-panels">The same from scripts</a></p>
 
 <h3 id="generated">Built from your sensors</h3>
-<p>Setup scans the sensors into a hardware profile (<code>output\hardware-profile.json</code>), and a panel is kept only if the profile has its readings. After a hardware change, such as a new graphics card, a WireView or a fan controller, choose <b>Rescan hardware...</b> in the tray, or run <code>.\rescan-hardware.ps1</code> from an elevated PowerShell in the setup folder. One change needs <code>.\install.ps1 -Upgrade</code> instead: an NVIDIA card arriving or leaving. The rescan says so.</p>
+<p>Setup scans the sensors into a hardware profile (<code>hardware-profile.json</code>), and a panel is kept only if the profile has its readings. After a hardware change, such as a new graphics card, a WireView or a fan controller, choose <b>Rescan hardware...</b> in the tray, or run <code>.\rescan-hardware.ps1</code> from an elevated PowerShell in the setup folder. One change needs <code>.\install.ps1 -Upgrade</code> instead: an NVIDIA card arriving or leaving. The rescan says so.</p>
 
 <h2 id="your-edits" data-toc="Keeping your edits">Keeping your own edits</h2>
 <p>A dashboard you edited in Grafana is not overwritten without asking. WTFA compares it with the version it last sent. Saving another time range or a selected PC does not count; changing panels does. For an edited dashboard, <code>-DashboardUpdate</code> (on the installer and <code>import-dashboard.ps1</code>) decides:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="What happens to an edited dashboard (table)"><table><thead><tr><th scope="col"><code>-DashboardUpdate</code></th><th scope="col">What happens</th></tr></thead><tbody>
 <tr><th scope="row"><code>Ask</code> (default at a console)</th><td>You choose one of the three below</td></tr>
 <tr><th scope="row"><code>Copy</code> (default without a console)</th><td>Yours stays. The new one is sent as a separate dashboard, "<i>title</i> (wintelefluxana <i>version</i>)"</td></tr>
-<tr><th scope="row"><code>Keep</code></th><td>Yours stays. The new one is not sent; it is in <code>output\</code></td></tr>
+<tr><th scope="row"><code>Keep</code></th><td>Yours stays. The new one is not sent; it is in <code>C:\ProgramData\wintelefluxana\output</code> with the Windows installer, or in <code>output</code> in the setup folder</td></tr>
 <tr><th scope="row"><code>Replace</code></th><td>Replaced. Yours stays in Grafana's history (<b>Dashboard settings &gt; Versions</b> &gt; Restore)</td></tr>
 </tbody></table></div>
 <p>An unedited dashboard is replaced without asking. Local installs work the same way.</p>
 
 <h2 id="customize">Customizing</h2>
-<p>To only leave out panels or sensors, <a href="#choose">untick them</a>. To add panels, edit <code>scripts/New-SensorDashboard.ps1</code> (1.x: <code>New-Dashboard.ps1</code>, both with helpers from <code>scripts/DashboardKit.psm1</code>) in the setup folder, then regenerate from an elevated PowerShell:</p>
+<p>To only leave out panels or sensors, <a href="#choose">untick them</a>. To add panels, edit <code>scripts/New-SensorDashboard.ps1</code> (1.x: <code>New-Dashboard.ps1</code>, both with helpers from <code>scripts/DashboardKit.psm1</code>) in the setup folder, then regenerate from an elevated PowerShell. An update replaces the file, so keep a copy of your changes.</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade</code></pre>
 <p>Other case display tiles or order are one command, which writes a variant (<code>-Uid</code> for a separate one); import it like the main dashboard:</p>
-<pre tabindex="0"><code>.\scripts\New-CaseDisplayDashboard.ps1 -Tiles GpuTemp,Fps,GpuPower</code></pre>
+<pre tabindex="0"><code>.\scripts\New-CaseDisplayDashboard.ps1 -Tiles GpuTemp,Fps,GpuPower `
+  -ProfilePath C:\ProgramData\wintelefluxana\telegraf\hardware-profile.json `
+  -OutFile "$HOME\Desktop\case-display.json"</code></pre>
 <p>The Canvas overview reads an optional <code>canvas-settings.json</code> for text size, hidden parts, fan names and more; run a rescan after changing it. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/canvas-dashboard.md#settings">Canvas settings</a>. The hardware profile can be edited too, for example to exclude programs that draw frames but are not games. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">Customization guide</a></p>
 
 <h2 id="alerting">Alerting</h2>

@@ -144,7 +144,7 @@
 <p><a class="more" href="/guide-gaming-crash.html">The full walkthrough of this example</a></p>
 
 <h2 id="incident-reports">Incident reports</h2>
-<p>One command collects what was recorded around a point in time. Run it in an elevated PowerShell in the setup folder, <code>C:\Program Files\wintelefluxana\setup</code>: it reads the collector's database credentials, which only administrators can read. Otherwise pass <code>-InfluxUrl</code> and credentials.</p>
+<p>One command collects what was recorded around a point in time. Run it in an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer). It reads the collector's database credentials, which only administrators can read. Otherwise pass <code>-InfluxUrl</code> and credentials.</p>
 <pre tabindex="0"><code>.\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14'                     # 15 min before, 5 after
 .\scripts\Get-IncidentReport.ps1 -Time '2026-12-08 21:14' -Before 60 -After 10
 .\scripts\Get-IncidentReport.ps1 -Start '2026-12-08 20:00' -End '2026-12-08 22:00'
@@ -246,7 +246,7 @@
 <li><b>HWiNFO data stops after you close its window:</b> turn on <b>Minimize Sensors instead of closing</b>.</li>
 <li><b>"not collected" in collector panels:</b> the collector is older than its self-monitoring. Run <code>.\install.ps1 -Upgrade</code> from the setup folder.</li>
 </ul>
-<p>When you ask for help, attach a redacted profile (<code>Get-HardwareProfile.ps1 -Redact</code>) and the relevant part of <code>telegraf.log</code> in <code>C:\ProgramData\wintelefluxana\telegraf\logs</code>. Never send the installed <code>telegraf.conf</code>: it contains the database credential. <a href="/troubleshooting.html">All troubleshooting</a></p>
+<p>When you ask for help, attach a <a href="/troubleshooting.html#asking">redacted hardware profile</a> and the relevant part of <code>telegraf.log</code> in <code>C:\ProgramData\wintelefluxana\telegraf\logs</code>. Never send the installed <code>telegraf.conf</code>: it contains the database credential. <a href="/troubleshooting.html">All troubleshooting</a></p>
 
 <!-- wtfa:shared pager -->
 <nav class="pager" aria-label="Previous and next page">

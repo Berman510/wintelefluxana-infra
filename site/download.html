@@ -142,7 +142,7 @@
 <p>Every release is built in public on GitHub, with a SHA-256 checksum and a signed record of the source it was built from. To check the installer, open PowerShell in the download folder:</p>
 <pre tabindex="0"><code>Get-FileHash .\wintelefluxana-*.msi -Algorithm SHA256
 Get-AuthenticodeSignature .\wintelefluxana-*.msi | Format-List Status, SignerCertificate</code></pre>
-<p>Compare the hash with <a href="https://github.com/Berman510/wintelefluxana/releases/download/v2.1.1/wintelefluxana-2.1.1.msi.sha256">the published checksum</a>. The signature's status must be <b>Valid</b>. To check the build itself, follow <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">where a release came from</a>.</p>
+<p>Compare the hash with <a href="https://github.com/Berman510/wintelefluxana/releases/download/v2.1.1/wintelefluxana-2.1.1.msi.sha256">the published checksum</a>. The status must be <b>Valid</b> and <b>SignerCertificate</b> must name <b>Charles Berman</b>. If anything differs, do not run the file. To check the build itself, follow <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">where a release came from</a>.</p>
 
 <h2 id="other-ways" data-toc="Other ways to install">Other ways to install</h2>
 <h3 id="powershell">PowerShell, one line</h3>

@@ -112,7 +112,7 @@
 <p>A blue arrow means “not known yet”, never “fine”. A grey pause badge means collection is paused on purpose. <b>Not measured</b>, below the lines, names the kinds of readings this PC has no value for; choose it for the reason. With HWiNFO Free, an amber HWiNFO line after 12 hours is the free version working as designed: restart HWiNFO for a new session.</p>
 
 <h3>The menu</h3>
-<figure class="shot narrow"><a href="/assets/img/tray-menu.png"><img src="/assets/img/tray-menu.webp" width="492" height="444" alt="The tray icon's menu in version 2.0.0: Collector healthy, running; HWiNFO healthy, 422 readings in the last interval; InfluxDB healthy, writing, buffer 0% full; then Open dashboard, Open case display, Pause collection, Start benchmark, Export diagnostics, Check for updates, Settings, Rescan hardware and Exit" sizes="(max-width: 620px) 94vw, 492px" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The menu, here from 2.0.0 on a healthy PC.</figcaption></figure>
+<figure class="shot narrow"><a href="/assets/img/tray-menu.png"><img src="/assets/img/tray-menu.webp" width="492" height="444" alt="The tray icon's menu in version 2.0.0: Collector healthy, running; HWiNFO healthy, 422 readings in the last interval; InfluxDB healthy, writing, buffer 0% full; then Open dashboard, Open case display, Pause collection, Start benchmark, Export diagnostics, Check for updates, Settings, Rescan hardware and Exit" sizes="(max-width: 620px) 94vw, 492px" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>The menu, from 2.0.0, with example data.</figcaption></figure>
 <dl class="terms">
 <dt>Open dashboard, Open case display</dt><dd>Double-click also opens the dashboard. On a server install, <b>Open dashboard</b> opens only the address you gave; without one it is greyed out and reads <b>Dashboard: open it in your Grafana</b>.</dd>
 <dt>Pause collection, Resume collection</dt><dd>See <a href="#pausing">pausing</a>.</dd>
@@ -127,7 +127,7 @@
 <p>A pause stops the collector until you resume it. On a local install it stops the local InfluxDB and Grafana too; HWiNFO is never touched. It lasts <b>across restarts</b> by default, and the dashboard marks the span as a grey <b>Collection paused</b> <a href="/dashboards.html#markers">region</a>, so the gap does not look like an outage.</p>
 
 <h3>Add or remove the tray</h3>
-<p>From an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
+<p>From an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade -Tray                      # for whoever is signed in at the console
 .\install.ps1 -Upgrade -TrayAllUsers              # for every account that signs in to this PC
 .\install.ps1 -Upgrade -TrayAllUsers:$false       # back to one account
@@ -182,7 +182,7 @@
 <pre tabindex="0"><code>.\install.ps1 -Upgrade -ExcludeSensor 'Network|nic[ethernet]|nic_rate|BytesPerSecond|nicName=Ethernet|op=upload'   # not collected
 .\install.ps1 -Upgrade -HidePanel p301, p404                 # collected, but not on the dashboard
 .\install.ps1 -Upgrade -ExcludeSensor @() -HidePanel @()     # everything on again</code></pre>
-<p>This PC's sensor ids and panel keys are in <code>dashboard-catalog.json</code>, in the install's output folder. Each switch replaces its whole list. Run these at a PowerShell prompt: <code>powershell.exe -File install.ps1</code> passes a list as one text.</p>
+<p>This PC's sensor ids and panel keys are in <code>dashboard-catalog.json</code>, in <code>C:\ProgramData\wintelefluxana\output</code> with the Windows installer, or in <code>output</code> in the setup folder. Each switch replaces its whole list. Run these at a PowerShell prompt: <code>powershell.exe -File install.ps1</code> passes a list as one text.</p>
 <p>To change the sensor source, pick the other one on the <b>Sensors</b> tab, or use <code>-SensorSource hwinfo</code> or <code>lhm</code>. LibreHardwareMonitor can read fewer sensors (<a href="/download.html#sensor-source">compared</a>). <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#choosing-sensors-and-panels">Choosing sensors and panels</a></p>
 
 <h2 id="where-data-lives" data-toc="Where the data lives">Where the data lives</h2>
@@ -193,7 +193,8 @@
 <tr><th scope="row">History (local install)</th><td><code>C:\ProgramData\wintelefluxana\influxdb</code></td></tr>
 <tr><th scope="row">Grafana settings and dashboards (local install)</th><td><code>C:\ProgramData\wintelefluxana\grafana</code></td></tr>
 <tr><th scope="row">Collector config and log</th><td><code>C:\ProgramData\wintelefluxana\telegraf</code> (the config holds the InfluxDB credential and is readable only by SYSTEM and administrators)</td></tr>
-<tr><th scope="row">Programs and scripts</th><td><code>C:\Program Files\wintelefluxana</code>, with the setup folder in <code>setup</code></td></tr>
+<tr><th scope="row">Programs</th><td><code>C:\Program Files\wintelefluxana</code></td></tr>
+<tr id="setup-folder"><th scope="row">Setup folder, with <code>install.ps1</code> and the scripts</th><td><code>C:\Program Files\wintelefluxana-setup</code> if you used the Windows installer or updated from the tray. <code>C:\Program Files\wintelefluxana\setup</code> if you used the one-line command or the ZIP.</td></tr>
 </tbody></table></div>
 <p><b>Back up a local install</b> by stopping the two scheduled tasks (<code>wintelefluxana InfluxDB</code> and <code>wintelefluxana Grafana</code>), copying <code>C:\ProgramData\wintelefluxana</code> and starting them again. Restoring is the same in reverse, in an elevated window. For a remote InfluxDB, back it up the way that server recommends.</p>
 
@@ -219,7 +220,7 @@
 <p>On your own server, use <code>https://</code> where you can: plain <code>http</code> sends credentials and readings unencrypted, with a warning. <code>-CaCertificate ca.pem</code> adds a private certificate authority. Certificate validation is never turned off. What else leaves the PC is on the <a href="/privacy.html">privacy page</a>.</p>
 
 <h2 id="scripts" data-toc="PowerShell commands">PowerShell commands</h2>
-<p>You do not need the tray. The collector is the Windows service <code>wintelefluxana-telegraf</code> (LocalSystem, delayed auto-start, restart on failure), so it starts shortly after boot by itself. Use an elevated PowerShell; the setup folder is <code>C:\Program Files\wintelefluxana\setup</code>.</p>
+<p>You do not need the tray. The collector is the Windows service <code>wintelefluxana-telegraf</code> (LocalSystem, delayed auto-start, restart on failure), so it starts shortly after boot by itself. Use an elevated PowerShell; the scripts are in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer).</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="PowerShell commands (table)"><table>
 <thead><tr><th scope="col">To</th><th scope="col">Run</th></tr></thead>
 <tbody>
@@ -235,7 +236,7 @@
 <p>Pause and resume rather than stopping the service by hand: a pause covers the local database and dashboards, is marked on the dashboard, and resume puts back how they started. <code>-KeepAfterRestart:$false</code> makes one pause end at the next restart.</p>
 
 <h2 id="parameters" data-toc="Installer options">Installer options</h2>
-<p>Every answer in setup is also a flag, for repeatable installs. Flags work with <code>install.ps1</code> and with the one-line installer.</p>
+<p>Every answer in setup is also a flag, for repeatable installs. Flags work with <code>install.ps1</code> in the <a href="/configuration.html#setup-folder">setup folder</a>, and with the one-line installer on a PC that does not use the Windows installer package.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Installer options (table)"><table>
 <thead><tr><th scope="col">Parameter</th><th scope="col">What it does</th></tr></thead>
 <tbody>
@@ -255,7 +256,7 @@
 <tr><th scope="row"><kbd>-DiskBuffer</kbd></th><td>Keep unsent data on disk so it survives restarts during an outage.</td></tr>
 <tr><th scope="row"><kbd>-WhatIf</kbd></th><td>Discover, generate and print every action, change nothing.</td></tr>
 </tbody></table></div>
-<p>Through the one-liner:</p>
+<p>Through the one-liner. It refuses to run on a PC that uses the Windows installer package: there, run <code>.\install.ps1</code> with the same flags in the setup folder, and uninstall from Windows' Installed apps.</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
 &amp; $get -Local -SensorSource hwinfo                              # InfluxDB + Grafana on this PC (recommended for a first install)
 &amp; $get -Local -SensorSource lhm                                 # the same without HWiNFO: fewer sensors

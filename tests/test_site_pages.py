@@ -24,5 +24,13 @@ class SharedPartsTests(unittest.TestCase):
             self.assertNotRegex(page.read_text(encoding="utf-8"), r"\b(STUB|TODO|FIXME|Lorem)\b", page.name)
 
 
+class SetupFolder(unittest.TestCase):
+    def test_pages_do_not_send_installer_users_to_the_folder_of_the_one_line_command(self):
+        """The Windows installer uses wintelefluxana-setup and removes wintelefluxana\\setup, so only the pages that explain both may name it."""
+        old = "C:\\Program Files\\wintelefluxana\\setup"
+        named = {p.name: p.read_text(encoding="utf-8").count(old) for p in (ROOT / "site").glob("*.html")}
+        self.assertEqual({k: v for k, v in named.items() if v}, {"configuration.html": 1, "get-started.html": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

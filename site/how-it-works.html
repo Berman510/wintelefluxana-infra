@@ -261,7 +261,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <h2 id="tray">The tray icon</h2>
 <p>A new install adds an icon next to the clock for the signed-in user. It shows whether the collector, the sensors and the database work, opens the dashboards, pauses recording, runs benchmarks and opens the settings. Closing it changes nothing about collection. <a href="/configuration.html#tray">The whole menu</a></p>
 <ul>
-<li><b>No credentials:</b> the service writes its counters to a small status file (names of plugins and counts only, no host name, address or sensor value). The tray reads that file. It never reads <code>telegraf.conf</code> and never queries InfluxDB or Grafana.</li>
+<li><b>No credentials:</b> the service writes its counters to a small status file (names of plugins and counts only, no host name, address or sensor value). The tray reads that file and, with HWiNFO, its shared readings, to warn when a game is recorded under another program's name. It never reads <code>telegraf.conf</code> and never queries InfluxDB or Grafana.</li>
 <li><b>Not elevated:</b> it runs as you and refuses to run as administrator. Actions that need administrator rights go through the normal Windows prompt, to files that only administrators can change. No privileged helper runs in the background.</li>
 <li><b>Updates:</b> it asks GitHub for the latest release at most once a day. <b>Check for updates</b> opens a window, and <b>Update</b> downloads the release, checks its checksum, signature and version, and installs it. Nothing installs unless you choose it.</li>
 </ul>
@@ -293,7 +293,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <p>More, including how to check where a release came from: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md">security model</a>.</p>
 
 <h2 id="lifecycle">Upgrades and removal</h2>
-<p>From 2.1.1 on, choose <b>Check for updates</b> in the tray, then <b>Update</b>. From an older version, run the new <a href="/download.html#upgrade">installer</a>. From an elevated PowerShell in the setup folder, <code>C:\Program Files\wintelefluxana\setup</code>:</p>
+<p>From 2.1.1 on, choose <b>Check for updates</b> in the tray, then <b>Update</b>. From an older version, run the new <a href="/download.html#upgrade">installer</a>. From an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\install.ps1 -Upgrade      # after downloading a new release, or after changing hardware
 .\install.ps1 -Repair       # service broken or files damaged: same settings, same hardware profile</code></pre>
 <p>Both reuse your settings and roll back if the new version fails. The first upgrade from 1.x moves the PC to the 2.0 collector, with HWiNFO unless you choose LibreHardwareMonitor: <a href="/get-started.html#upgrade">upgrading from 1.x</a>.</p>

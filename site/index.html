@@ -115,7 +115,7 @@
 <section class="view" id="cpu">
 <h2 class="sr-only">CPU</h2>
 <div><a class="zoom screen" href="/assets/img/cpu.png" data-caption="CPU row: Ryzen 7 9850X3D over ten minutes with Overwatch."><picture><source media="(max-width: 720px)" srcset="/assets/img/cpu-temps.webp" width="764" height="294"><img src="/assets/img/cpu.webp" width="1584" height="952" alt="CPU row over ten minutes with Overwatch: package temperature up to 64 degrees, power up to 92 W, headroom to the PPT, TDC and EDC limits, total usage against the busiest thread, effective clocks, no throttling" loading="lazy" decoding="async" sizes="(max-width: 1360px) 94vw, 1280px" srcset="/assets/img/cpu-800.webp 800w, /assets/img/cpu-1280.webp 1280w, /assets/img/cpu.webp 1584w"></picture><span class="sr-only">Enlarge this screenshot</span></a></div>
-<div class="view-note"><p>Temperature, package power, clocks and load per core, with how close the CPU is to its own limits. <span class="caption">The Ryzen 7 9850X3D over ten minutes with Overwatch.</span></p><div class="side"><a class="more" href="/dashboards.html#rows">Reading the CPU row</a></div></div>
+<div class="view-note"><p>Temperature, package power, clocks per core and total load against the busiest thread, with how close the CPU is to its own limits. <span class="caption">The Ryzen 7 9850X3D over ten minutes with Overwatch.</span></p><div class="side"><a class="more" href="/dashboards.html#rows">Reading the CPU row</a></div></div>
 </section>
 <section class="view" id="benchmarks">
 <h2 class="sr-only">Benchmarks</h2>
@@ -161,7 +161,7 @@
 
 <article class="use">
 <div class="use-copy"><h3 class="nk">Is my hardware still healthy?</h3>
-<p>Compare this month with last month. Dust, drying thermal paste, a tired fan or a PCIe link that drops a generation show up as trends before they show up as crashes. Optional alerts tell you when something overheats.</p>
+<p>Compare this month with last month (keep more than the default 30 days for this). Dust, drying thermal paste, a tired fan or a PCIe link that drops a generation show up as trends before they show up as crashes. Optional alerts tell you when something overheats.</p>
 <a class="more" href="/hardware-health.html">Watch hardware health</a></div>
 <figure class="use-art">
 <div class="use-pair"><div class="screen"><img src="/assets/img/canvas-critical-connector.webp" width="333" height="348" alt="GPU power connector card: pin 3 carries 9.6 A and is marked red, the other five pins carry about 6 A." loading="lazy" decoding="async" sizes="(max-width: 480px) 94vw, 280px"></div>
@@ -174,7 +174,7 @@
 <div class="band-head"><h2 id="evidence-title">19:21:26. The graphics driver resets.</h2>
 <p>A real evening on the developer's PC: Red Dead Redemption 2 on an RTX 5090, 5 December 2026. The driver failed twice. This is what the recording showed afterwards.</p></div>
 <div class="record-grid">
-<figure><a class="zoom screen" href="/assets/img/live-fail-gpu.png" data-caption="GPU row, 5 December 2026, 18:50 to 20:30. Unedited."><img src="/assets/img/live-fail-clocks.webp" width="770" height="297" alt="GPU clocks and core voltage from 18:50 to 20:30. At 19:21 and 20:10, marked by red dashed lines, clocks and voltage fall to almost nothing, then recover." loading="lazy" decoding="async" sizes="(max-width: 860px) 94vw, 640px"><span class="sr-only">Enlarge the full GPU row</span></a></figure>
+<figure><a class="zoom screen" href="/assets/img/live-fail-gpu.png" data-caption="GPU row, 5 December 2026, 18:50 to 20:30. Unedited."><img src="/assets/img/live-fail-clocks.webp" width="770" height="297" alt="GPU clocks and core voltage from 18:50 to 20:30. At 19:21 and 20:10, marked by red dashed lines, clocks fall to near idle and core voltage drops from about 1 V to about 0.8 V, then both recover." loading="lazy" decoding="async" sizes="(max-width: 860px) 94vw, 640px"><span class="sr-only">Enlarge the full GPU row</span></a></figure>
 <figure><a class="zoom screen" href="/assets/img/live-fail-gpu.png" data-caption="GPU row, 5 December 2026, 18:50 to 20:30. Unedited."><img src="/assets/img/live-fail-power.webp" width="774" height="296" alt="GPU power over the same time: about 400 W while playing, a collapse at both red lines, and well below the 575 W limit throughout." loading="lazy" decoding="async" sizes="(max-width: 860px) 94vw, 640px"><span class="sr-only">Enlarge the full GPU row</span></a></figure>
 </div>
 <ol class="timeline">
@@ -191,14 +191,14 @@
 <p class="lead">One setup window installs and connects the parts. You do not need to know any of the tools behind it.</p>
 <dl class="facts" id="requirements">
 <div><dt>Works on</dt><dd>Windows 10 and 11, 64-bit. <a href="/compatibility.html">Tested hardware</a></dd></div>
-<div><dt>Sensors</dt><dd>From HWiNFO64, or from the included LibreHardwareMonitor. <a href="/download.html#sensor-source">Which one?</a></dd></div>
+<div><dt>Sensors</dt><dd>From HWiNFO64, or from the included LibreHardwareMonitor. HWiNFO Free shares readings for up to 12 hours per session; HWiNFO Pro and LibreHardwareMonitor have no limit. <a href="/download.html#sensor-source">Which one?</a></dd></div>
 <div><dt>Privacy</dt><dd>No account, no cloud service, no telemetry to us. You decide where the data lives. <a href="/privacy.html">Privacy</a></dd></div>
 <div><dt>Already have a server?</dt><dd>Send the readings to your own InfluxDB and Grafana instead. <a href="/get-started.html#where">Use a server</a></dd></div>
 <div id="project"><dt>Open source</dt><dd>MIT license, with checksums and build provenance for every release. <a href="/about.html">About the project</a></dd></div>
 </dl></div>
 <div><ol class="flow">
 <li><b>Reads</b>Temperatures, clocks, voltages, power, fans and frame rates, plus the errors and driver changes Windows knows about.</li>
-<li><b>Records</b>Quietly in the background, every few seconds, while you play or work.</li>
+<li><b>Records</b>Quietly in the background, every 10 seconds, while you play or work.</li>
 <li><b>Keeps</b>A history on your own disk: 30 days by default, or as long as you like.</li>
 <li><b>Shows</b>Dashboards in your browser, built for the parts your PC actually has.</li>
 </ol>

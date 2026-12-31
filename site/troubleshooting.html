@@ -112,7 +112,7 @@
 <tr><th scope="row">Amber, InfluxDB line</th><td>The database could not be written to; readings are buffered for a while.</td><td>Local install: <a href="#dashboard-open">the dashboard will not open</a>. Server: check the server and network.</td></tr>
 <tr><th scope="row">Red, Collector line</th><td>The collector service stopped or stopped reporting.</td><td>Elevated PowerShell: <code>Get-Service wintelefluxana-telegraf</code>, then <code>Restart-Service wintelefluxana-telegraf</code></td></tr>
 </tbody></table></div>
-<p><b>No tray icon?</b> Open <b>wintelefluxana</b> in the Start menu: it starts the icon and opens the settings. To start it with Windows, turn on <b>Start with Windows</b> (<b>General</b> tab). Without <b>Tray icon for every user</b>, it is only for the user who was signed in during the install. If the install has no tray, run <code>.\install.ps1 -Upgrade -Tray</code> in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>.</p>
+<p><b>No tray icon?</b> Open <b>wintelefluxana</b> in the Start menu: it starts the icon and opens the settings. To start it with Windows, turn on <b>Start with Windows</b> (<b>General</b> tab). Without <b>Tray icon for every user</b>, it is only for the user who was signed in during the install. If the install has no tray, run <code>.\install.ps1 -Upgrade -Tray</code> in an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer).</p>
 
 <h2 id="installer">The installer stopped</h2>
 <p>Setup says what is wrong and what it changed. A failed install or upgrade is rolled back, and existing data is never deleted. <b>Copy the log</b> copies everything it wrote, with passwords and tokens blanked out, and after most failures <b>Try again</b> repeats it with the same answers.</p>
@@ -123,7 +123,7 @@
 <tr><th scope="row"><code>10</code></th><td>Installed, but it could not confirm the data arrived (on a server, usually because the writing account cannot read). Check the <b>Pipeline status</b> panel.</td></tr>
 <tr><th scope="row"><code>2</code>, <code>no interactive console: pass -X</code></th><td>Run from a script or remote session, where it cannot ask. Pass that option, or use a normal PowerShell window.</td></tr>
 <tr><th scope="row"><code>3</code> with <code>401</code>, <code>403</code> or <code>404</code></th><td>Wrong password or token; not allowed to write there; or the database, bucket or organization does not exist.</td></tr>
-<tr><th scope="row"><code>4</code> or <code>5</code></th><td>The install failed and was rolled back (<code>4</code>), or the rollback was incomplete (<code>5</code>; the message names the backup folder).</td></tr>
+<tr><th scope="row"><code>4</code> or <code>5</code></th><td>The install failed and was rolled back, or a needed folder cannot be trusted and nothing was changed (<code>4</code>), or the rollback was incomplete (<code>5</code>; the message names the backup folder).</td></tr>
 <tr><th scope="row"><code>6</code></th><td>Another service or an older install is in the way. The message explains the choices. Nothing was changed.</td></tr>
 <tr><th scope="row"><code>7</code></th><td>A newer version is installed than the one you ran. Nothing was changed. Get the latest release, or see <a href="/get-started.html#going-back">going back</a>.</td></tr>
 <tr><th scope="row"><code>Close the other setup window first</code></th><td>Another setup or settings window runs from the files to be replaced. Close it and press <b>Try again</b>. Nothing was changed.</td></tr>
@@ -136,7 +136,7 @@
 <p><b>Uninstalling</b> exits with <code>0</code> when done, <code>1</code> on an error (including a HWiNFO or PawnIO removal you asked for that did not happen: remove it in <b>Settings &gt; Apps &gt; Installed apps</b>), <code>2</code> when not elevated or the options cannot be used, and <code>3</code> when cancelled in the menu. With <code>2</code> and <code>3</code> nothing changed. <a href="/get-started.html#uninstall">Uninstall options</a></p>
 
 <h2 id="hwinfo">HWiNFO readings missing</h2>
-<p>Ask HWiNFO's state, read-only, in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>:</p>
+<p>Ask HWiNFO's state, read-only, in an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\scripts\Get-HwinfoStatus.ps1</code></pre>
 <p>It answers with one state, such as <code>healthy</code>, <code>not-running</code>, <code>shm-disabled</code> or <code>shm-possibly-expired</code>, and what to do.</p>
 <dl class="terms">
@@ -160,7 +160,7 @@
 <dt>A local install</dt><dd>The address is <code>http&#x3A;//localhost:3000</code>, on this PC. Phones and other PCs can only open it if you allowed that in the installer.</dd>
 <dt>Collection is paused</dt><dd>On a local install a pause also stops the database and dashboards. Tray menu: <b>Resume collection...</b></dd>
 <dt>The PC just restarted</dt><dd>The local database and dashboards start at boot, the collector shortly after. Give them a moment.</dd>
-<dt>Still nothing</dt><dd>Run <code>.\install.ps1 -Repair</code> in an elevated PowerShell in <code>C:\Program Files\wintelefluxana\setup</code>: it reinstalls with the recorded settings.</dd>
+<dt>Still nothing</dt><dd>Run <code>.\install.ps1 -Repair</code> in an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer): it reinstalls with the recorded settings.</dd>
 <dt>Grafana asks you to sign in</dt><dd>The user name is <code>admin</code>. If you chose to open dashboards without signing in, the generated password is in <code>C:\ProgramData\wintelefluxana\grafana\admin-password.txt</code> (open it as administrator). A password you chose yourself is not stored anywhere, and the application does not document a way to reset it yet: <a href="https://github.com/Berman510/wintelefluxana/issues">ask on GitHub</a>.</dd>
 <dt>Your own Grafana, and Open dashboard is greyed out</dt><dd>No address was given for the tray. Add it on the <b>Grafana</b> tab of the settings window.</dd>
 <dt>The full dashboard opens instead of the Canvas overview</dt><dd>The overview needs Grafana 11.6 or newer and the 2.0 collector. See <a href="/configuration.html#first-dashboard">which dashboard opens first</a>.</dd>
@@ -209,7 +209,7 @@
 <h2 id="asking">Asking for help</h2>
 <ul>
 <li>Use the tray's <b>Export diagnostics</b> for a ZIP of the time around the problem; keep the shareable kind for a forum. <a href="/investigating-failures.html#export">What it contains</a></li>
-<li>For hardware problems, attach a redacted hardware profile: <code>.\scripts\Get-HardwareProfile.ps1 -Redact</code> in the setup folder.</li>
+<li>For hardware problems, attach a redacted hardware profile. With HWiNFO running, in the setup folder: <code>.\scripts\Get-HardwareProfile.ps1 -Redact -OutFile "$HOME\Desktop\profile-redacted.json"</code>. With LibreHardwareMonitor, attach a <b>Shareable</b> diagnostics export instead.</li>
 <li>Copy the relevant part of the collector's log, <code>C:\ProgramData\wintelefluxana\telegraf\logs\telegraf.log</code>.</li>
 <li><b>Never attach the installed <code>telegraf.conf</code>:</b> it contains the database password.</li>
 <li>Open an <a href="https://github.com/Berman510/wintelefluxana/issues/new?template=bug_report.yml">issue on GitHub</a> with what happened, what you expected and the version.</li>
