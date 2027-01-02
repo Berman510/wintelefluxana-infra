@@ -323,6 +323,44 @@ tbody th{color:var(--text);font-weight:600}tbody tr:last-child>*{border-bottom:0
 .page{padding-block:var(--space-5) var(--space-6)}
 .page>section+section{margin-top:var(--space-6)}
 
+/* ---------- documentation (/docs/): the guides, the text, and its own contents */
+.guide{display:grid;grid-template-columns:13rem minmax(0,1fr) 13rem;gap:clamp(1.5rem,3vw,3.5rem);align-items:start;padding-block:var(--space-5) var(--space-6)}
+.guide>.guides{grid-column:1;grid-row:1}
+.guide>.prose{grid-column:2;grid-row:1}
+.guide>.toc{grid-column:3;grid-row:1}
+.guides{position:sticky;top:calc(var(--header) + 24px);max-height:calc(100dvh - var(--header) - 48px);overflow-y:auto;font-size:var(--step--1)}
+.guides summary{font-weight:650;list-style:none;padding-bottom:.5rem}
+.guides summary::-webkit-details-marker{display:none}
+.guides p{margin-top:var(--space-2);font-weight:650;color:var(--text)}
+.guides ul{list-style:none;margin:.2rem 0 0;padding:0;border-left:1px solid var(--line)}
+.guides a{display:block;padding:.25rem .25rem .25rem .8rem;color:var(--text-2);line-height:1.4;text-decoration:none}
+.guides ul a{border-left:2px solid transparent;margin-left:-1px}
+.guides .guides-home{padding-left:0;font-weight:600}
+.guides a:hover{color:var(--text)}.guides a[aria-current]{color:var(--text);border-left-color:var(--accent)}
+@media(min-width:1021px){.guides details::details-content{content-visibility:visible;display:block;height:auto}.guides details[open] summary{pointer-events:none}}
+@media(max-width:1020px){
+  .guide{grid-template-columns:minmax(0,1fr);gap:var(--space-3);padding-top:var(--space-4)}
+  .guide>.guides,.guide>.toc,.guide>.prose{grid-column:1;grid-row:auto}
+  .guides{position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raised)}
+  .guides summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 1rem}
+  .guides summary::after{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  .guides details[open] summary::after{transform:rotate(225deg)}
+  .guides-list{padding:0 1rem 1rem}.guides a{padding-block:.55rem}
+}
+.guide .prose{overflow-wrap:break-word}
+.guide .prose h4{margin-top:1.75rem;font:650 var(--step-1)/1.35 var(--display)}
+.guide .prose li>*+*{margin-top:.75rem}
+.guide .prose li>p:first-child{margin-top:0}
+.guide .prose blockquote{margin-inline:0;padding-left:1.1rem;border-left:3px solid var(--line-strong);max-width:var(--measure)}
+.guide .prose blockquote>*+*{margin-top:.75rem}
+.guide .prose hr{border:0;border-top:1px solid var(--line)}
+.guide .prose .right{text-align:right}.guide .prose .center{text-align:center}
+.guide .prose .shot>a{width:fit-content;max-width:100%}
+.guide .prose td img{min-width:8rem}
+.guide .prose td code.nowrap{white-space:nowrap}
+.guide-index h2{margin-bottom:var(--space-2)}
+.guide-index>section+section{margin-top:var(--space-5)}
+
 /* ---------- download page */
 .get{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(2rem,5vw,5rem);align-items:center}
 .get .button{min-height:60px;padding-inline:1.9rem;font-size:1.125rem}
@@ -359,4 +397,4 @@ tbody th{color:var(--text);font-weight:600}tbody tr:last-child>*{border-bottom:0
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(min-width:2000px){:root{--content:1400px;font-size:112.5%}}
 @media(max-width:900px){.view-note{flex-direction:column;align-items:flex-start;grid-template-columns:minmax(0,1fr)}}
-@media print{.header,.footer,.toc,.copy-code,.pager{display:none}body{background:#fff;color:#000}}
+@media print{.header,.footer,.toc,.guides,.copy-code,.pager{display:none}body{background:#fff;color:#000}}

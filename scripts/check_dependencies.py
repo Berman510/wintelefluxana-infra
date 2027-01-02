@@ -4,7 +4,7 @@
   check_dependencies.py --inventory
       security/components.json must match the pins actually in the repository: install-tools.sh downloads,
       every workflow `uses:` (full commit SHA plus a `# vX.Y.Z` comment), terraform_version, go-version,
-      `go install|run PATH@VERSION`, every provider in infra/*.tf and the lock file, every TFLint plugin. Any
+      `go install|run PATH@VERSION`, every line of a Python requirements file (`==` and a sha256 hash), every provider in infra/*.tf and the lock file, every TFLint plugin. Any
       other command that downloads or runs code (pip, npm, curl, docker, `| sh`, Terragrunt hooks, local-exec...)
       must be listed in reviewed_fetches with a reason. No network. Part of the required validate check.
 
@@ -49,7 +49,7 @@ EXCEPTIONS = ROOT / "security" / "vulnerability-exceptions.json"
 OSV_QUERY = "https://api.osv.dev/v1/query"
 OSV_VULN = "https://api.osv.dev/v1/vulns/"
 SOURCES = {"install-tools", "workflow-terraform", "workflow-go", "go-install", "terraform-provider",
-           "tflint-plugin", "github-action"}
+           "tflint-plugin", "github-action", "pip-requirements"}
 MAX_PAGES = 50
 
 Post = Callable[[str, dict], dict]
@@ -88,6 +88,7 @@ EXEC_FETCH = re.compile(
     r"|go\s+(?:install|get|run)\s|curl\s|wget\s|apt(?:-get)?\s+install|docker\s+(?:run|pull|build)\s|brew\s+install"
     r"|gem\s+install|cargo\s+install|uvx?\s|pipx\s|Invoke-WebRequest|Invoke-RestMethod|run_cmd|before_hook"
     r"|after_hook|error_hook|local-exec|remote-exec|data\s+\"external\")|\|\s*(?:sudo\s+)?(?:ba|z)?sh\b")
+PY_PIN = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([0-9][0-9A-Za-z.]*)((?:\s+--hash=sha256:[0-9a-f]{64})+)")
 GO_PIN = re.compile(r"\bgo\s+(?:install|run)\s+([\w.-]+(?:/[\w.-]+)+)@(v?[\w.+-]+)")
 USES = re.compile(r"^[ \t]*(?:-[ \t]*)?uses:[ \t]*['\"]?([^\s'\"#]+)['\"]?[ \t]*(?:#[ \t]*(\S+))?", re.M)
 
@@ -136,6 +137,20 @@ def discover(root: Path = ROOT) -> tuple[dict[str, dict], list[str]]:
             problems.append(f"{rel}: go-version-file is not supported by the inventory; pin go-version")
         for path, version in GO_PIN.findall(text):
             add(path.rsplit("/", 1)[-1], version.lstrip("v"), rel, source="go-install")
+
+    for req in sorted(root.rglob("requirements*.txt")):
+        rel = req.relative_to(root).as_posix()
+        if any(part.startswith(".") for part in req.relative_to(root).parts):
+            continue
+        for line in req.read_text(encoding="utf-8").replace("\\\n", " ").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            m = PY_PIN.fullmatch(line)
+            if not m:
+                problems.append(f"{rel}: every requirement needs an exact version and a sha256 hash, and nothing else: {line[:80]}")
+                continue
+            add(m.group(1), m.group(2), rel, source="pip-requirements")
 
     tf_files = sorted(p for p in (root / "infra").rglob("*.tf") if ".terraform" not in p.parts)
     for tf in tf_files:

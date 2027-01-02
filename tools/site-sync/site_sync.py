@@ -7,15 +7,18 @@ latest stable release, resolves its exact commit, downloads those assets, verifi
 (`gh attestation verify`), the archive hash, the manifest's identity (kind, version, tag, source commit, known
 content schema) and every file's size and SHA-256, unpacks the archive without trusting it, validates the
 sections it renders, and renders them into marked regions of the existing pages with templates kept in this
-repository. Nothing from the application is executed; text is escaped and only **bold**, `code` and
-allow-listed links become HTML.
+repository. The guides that content.json publishes become the Documentation pages (tools/site-docs), and links to
+them on the other pages follow. Nothing from the application is executed; text is escaped and only **bold**, `code`
+and allow-listed links become HTML.
 
   site_sync.py status                       # latest available release vs the version the site is verified against
   site_sync.py fetch --out DIR [--ref TAG]  # download and verify a snapshot (read-only; no repository writes)
   site_sync.py apply --snapshot DIR         # write the snapshot, the lock and the rendered pages into this checkout
   site_sync.py render [--check] [--version] # re-render the pages from the stored snapshot (--check: compare only)
+  site_sync.py check-reviews --before FILE  # the sync only removed picture reviews that are no longer needed
 
-Standard library plus the GitHub CLI for attestation checks. Network access: GitHub's REST API and release
+Standard library plus the GitHub CLI for attestation checks; making or checking the Documentation pages also needs
+the pinned Markdown parser (tools/site-docs/requirements.txt). Network access: GitHub's REST API and release
 downloads for one fixed public repository.
 """
 from __future__ import annotations
@@ -38,6 +41,10 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "site-docs"))
+import docs_list  # noqa: E402  (tools/site-docs: this repository's own, standard library only)
+import docs_site  # noqa: E402  (the Markdown parser is imported only when a guide is rendered)
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_REPO = "Berman510/wintelefluxana"
 API = "https://api.github.com"
@@ -47,9 +54,10 @@ KIND = "wintelefluxana-website-content"
 CONTENT_SCHEMAS = {1}  # content schemas this renderer knows; anything else is refused
 ARCHIVE_ROOT = "website-content/"
 LOCK = Path("content/app-content.lock.json")
-STORE = Path("content/app")  # the verified snapshot: manifest.json and content.json, byte for byte
+STORE = Path("content/app")  # the verified snapshot: manifest.json, content.json and the published guides, byte for byte
+DOCS_STORE = STORE / "docs"
 LIMITS = {"api": 2 << 20, "manifest": 256 << 10, "checksum": 1024, "archive": 40 << 20, "file": 5 << 20,
-          "content": 1 << 20, "unpacked": 60 << 20, "files": 256}
+          "content": 1 << 20, "doc": 1 << 20, "unpacked": 60 << 20, "files": 256}
 VERSION = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 REVISION_TAG = re.compile(r"^website-v(\d+\.\d+\.\d+)-r([1-9]\d{0,3})$")
 COMMIT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
@@ -64,9 +72,15 @@ REGIONS = {
     "roadmap.html": ("roadmap.recent", "roadmap.next", "roadmap.later"),
     "compatibility.html": ("compatibility.pc", "compatibility.software", "compatibility.stack"),
 }
-PAGES = ("index.html", "download.html", "roadmap.html", "compatibility.html")  # pages the sync may change (index, download: version)
-WRITABLE = {LOCK.as_posix(), (STORE / "manifest.json").as_posix(), (STORE / "content.json").as_posix()} | {
-    f"site/{p}" for p in PAGES}
+PAGES = ("index.html", "download.html", "roadmap.html", "compatibility.html")  # generated regions and version markers
+# Everything the sync may write, and what it may delete. Other pages change only in their links to guides.
+WRITABLE = tuple(re.compile(p) for p in (
+    r"content/app-content\.lock\.json", r"content/app/(?:manifest|content)\.json", r"content/app/docs/[a-z0-9][a-z0-9.-]*\.md",
+    r"site/(?!privacy\.html$|404\.html$)[a-z0-9-]+\.html", r"site/docs/[a-z0-9][a-z0-9.-]*\.html", r"site/sitemap\.xml",
+    r"security/reviewed-images\.json"))
+DELETABLE = tuple(re.compile(p) for p in (
+    r"content/app/docs/[a-z0-9][a-z0-9.-]*\.md", r"site/docs/[a-z0-9][a-z0-9.-]*\.html",
+    r"site/assets/img/doc-[a-z0-9-]+\.(?:png|webp)"))
 LOCK_KEYS = {"schema", "source_repository", "app_version", "release_tag", "release_commit", "content_release",
              "content_revision", "source_commit", "content_schema", "manifest_sha256", "archive_sha256",
              "content_sha256", "origin", "note"}
@@ -374,7 +388,8 @@ LEVELS = ("ok", "partial", "none")
 
 def validate_content(data: bytes, schema: int, version: str, base: str) -> dict:
     """The sections this site renders, checked strictly; other sections are the application's and are ignored.
-    Returns them with every text field already rendered to safe HTML."""
+    Returns them with every text field already rendered to safe HTML, and the guides to publish (checked, not yet
+    rendered)."""
     if len(data) > LIMITS["content"]:
         raise SyncError("Content file is too large")
     c = strict_json(data, "content")
@@ -405,7 +420,54 @@ def validate_content(data: bytes, schema: int, version: str, base: str) -> dict:
                          "label": inline(row["label"], w + ".label", base, links=False, max_len=60),
                          "notes": inline(row["notes"], w + ".notes", base)})
         out["compatibility"][table] = done
+    try:
+        out["docs"], out["temporary_list"] = docs_list.select(c)
+    except docs_list.DocsError as e:
+        raise SyncError(str(e)) from None
     return out
+
+
+def markdown_text(data: bytes | None, guide, manifest: dict) -> str:
+    """A published guide: exactly the file the manifest lists, UTF-8 without control characters."""
+    listed = next((f for f in manifest["files"] if f["path"] == guide.path), None)
+    if listed is None:
+        raise SyncError(f"content publishes {guide.path}, which is not in the release's website content")
+    if data is None or len(data) > LIMITS["doc"] or len(data) != listed["bytes"] or sha256(data) != listed["sha256"]:
+        raise SyncError(f"{guide.path} is missing, too large or does not match the manifest")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise SyncError(f"{guide.path}: not UTF-8") from None
+    if not docs_list.TEXT_CHARS.match(text):
+        raise SyncError(f"{guide.path}: has control characters or bidirectional overrides")
+    return text
+
+
+def stored_markdown(root: Path, guides: list, manifest: dict) -> dict[str, str]:
+    """The stored Markdown of exactly the published guides."""
+    folder = root / DOCS_STORE
+    present = {p.name for p in folder.iterdir()} if folder.is_dir() else set()
+    expected = {f"{g.name}.md" for g in guides}
+    if present != expected:
+        raise SyncError(f"{DOCS_STORE.as_posix()} does not hold the published guides: missing {sorted(expected - present)}, "
+                        f"unexpected {sorted(present - expected)}")
+    out = {}
+    for g in guides:
+        path = folder / f"{g.name}.md"
+        out[g.path] = markdown_text(path.read_bytes() if path.is_file() and not path.is_symlink() else None, g, manifest)
+    return out
+
+
+def docs_complete(root: Path) -> bool:
+    """Whether the checkout holds the Markdown of every guide its stored content publishes (it does not right after
+    the list changes here)."""
+    try:
+        manifest = strict_json((root / STORE / "manifest.json").read_bytes(), "manifest")
+        guides, _ = docs_list.select(strict_json((root / STORE / "content.json").read_bytes(), "content"))
+        stored_markdown(root, guides, manifest)
+    except (OSError, KeyError, TypeError, SyncError, docs_list.DocsError):
+        return False
+    return True
 
 
 # ================================================================ rendering (templates owned by this repository)
@@ -452,17 +514,55 @@ def set_version(text: str, version: str) -> str:
     return crv.set_markers(text, version)
 
 
-def render_site(root: Path, content: dict) -> dict[str, str]:
-    """Page path -> new text (only pages that change)."""
+def render_site(root: Path, content: dict, prune: bool = False) -> dict[str, str | None]:
+    """Path -> new text, or None to delete it: only what differs from the checkout. `content` is a validated snapshot;
+    its "docs" is the list of guides (with "manifest" and "markdown"), or None for hand-maintained content, which
+    leaves the Documentation pages alone. prune: also drop documentation-only pictures no page shows any more."""
     regions = render_regions(content)
-    changed = {}
+    version = content["version"]
+    after = {f"site/{p.name}": p.read_text(encoding="utf-8") for p in sorted((root / "site").glob("*.html"))}
     for page in PAGES:
-        path = root / "site" / page
-        old = path.read_text(encoding="utf-8")
-        new = set_version(fill(page, old, regions) if page in REGIONS else old, content["version"])
-        if new != old:
-            changed[f"site/{page}"] = new
-    return changed
+        old = after.get(f"site/{page}") or (root / "site" / page).read_text(encoding="utf-8")
+        after[f"site/{page}"] = set_version(fill(page, old, regions) if page in REGIONS else old, version)
+
+    guides = content.get("docs")
+    existing = {f"site/docs/{p.name}" for p in (root / "site/docs").glob("*.html")}
+    generated: dict[str, str] = {}
+    try:
+        if guides:
+            builder = docs_site.Builder(root, content)
+            generated = builder.build()
+            anchors = builder.anchors
+            content["notes"] = builder.notes
+        elif guides is not None and existing:
+            raise SyncError("The content publishes no guide, but the site has Documentation pages; keeping the last good content")
+        else:
+            anchors = docs_site.published_on_disk(root)
+    except docs_list.DocsError as e:
+        raise SyncError(str(e)) from None
+    except ImportError as e:
+        raise SyncError(f"{e.name} is missing: install tools/site-docs/requirements.txt (docs/website-content.md)") from None
+
+    for rel in after:
+        if rel.removeprefix("site/") not in docs_site.UNTOUCHED:
+            after[rel] = docs_site.relink(after[rel], anchors, "v" + version)
+    planned: dict[str, str | None] = dict(after)
+    if generated:
+        planned.update({f"site/{rel}": text for rel, text in generated.items()})
+        planned.update({rel: None for rel in existing - set(planned)})
+        planned["site/sitemap.xml"] = docs_site.pages.sitemap(list(generated))
+        if prune:
+            unused, reviews = docs_site.unused_pictures(root, [x for x in planned.values() if x is not None])
+            planned.update({f"site/{key}": None for key in unused})
+            if reviews is not None:
+                planned[docs_site.REVIEWED] = reviews
+
+    def differs(rel: str, text: str | None) -> bool:
+        path = root / rel
+        if text is None:
+            return path.exists()
+        return not path.is_file() or path.read_text(encoding="utf-8") != text
+    return {rel: text for rel, text in planned.items() if differs(rel, text)}
 
 
 # ================================================================ snapshot, lock, apply
@@ -501,7 +601,8 @@ def fetch(gh: GitHub, root: Path, out: Path, ref: str | None = None, attest=gh_a
             "release_commit": release_commit, "content_release": source["tag_name"], "content_revision": revision,
             "pinned": bool(ref),
             "superseded": [t[1:] for t in stable if semver("v" + lock["app_version"]) < semver(t) < semver(tag)]}
-    if lock["origin"] == "sync" and (lock["release_commit"], lock["content_release"]) == (release_commit, source["tag_name"]):
+    if lock["origin"] == "sync" and (lock["release_commit"], lock["content_release"]) == (release_commit, source["tag_name"]) \
+            and docs_complete(root):
         return {**plan, "state": "up-to-date"}
     name = f"website-content-{version}"
     found = {n: asset(source, n) for n in (f"{name}.manifest.json", f"{name}.zip", f"{name}.zip.sha256")}
@@ -536,12 +637,16 @@ def fetch(gh: GitHub, root: Path, out: Path, ref: str | None = None, attest=gh_a
             (Path(tmp) / n).write_bytes(blobs[n])
             attest(Path(tmp) / n)
     files = unpack(archive, manifest)
-    validate_content(files["content.json"], manifest["contentSchema"], version, manifest["documentation"]["baseUrl"])
+    content = validate_content(files["content.json"], manifest["contentSchema"], version, manifest["documentation"]["baseUrl"])
+    for g in content["docs"]:
+        markdown_text(files.get(g.path), g, manifest)
     if out.exists():
         shutil.rmtree(out)
-    out.mkdir(parents=True)
+    (out / "docs").mkdir(parents=True)
     (out / "manifest.json").write_bytes(raw)
     (out / "content.json").write_bytes(files["content.json"])
+    for g in content["docs"]:
+        (out / "docs" / f"{g.name}.md").write_bytes(files[g.path])
     plan.update(state="update", source_commit=manifest["sourceCommit"], content_schema=manifest["contentSchema"],
                 manifest_sha256=sha256(raw), archive_sha256=manifest["archive"]["sha256"],
                 content_sha256=sha256(files["content.json"]), screenshots=screenshot_report(root, manifest))
@@ -562,10 +667,12 @@ def screenshot_report(root: Path, manifest: dict) -> list[dict]:
             for s in manifest["screenshots"] if old.get(s["path"]) != s["sha256"]]
 
 
-def apply(root: Path, snapshot: Path) -> list[str]:
-    """Re-validate a snapshot (the artifact is not trusted) and write it, the lock and the rendered pages."""
+def apply(root: Path, snapshot: Path, report: dict | None = None) -> list[str]:
+    """Re-validate a snapshot (the artifact is not trusted) and write it, the lock and the rendered pages.
+    report, if given, is filled with what changed in the documentation (for the pull request)."""
     for p in snapshot.iterdir():
-        if p.name not in ("manifest.json", "content.json", "plan.json") or p.is_symlink() or not p.is_file():
+        folder = p.name == "docs" and p.is_dir()
+        if p.is_symlink() or not (folder or (p.name in ("manifest.json", "content.json", "plan.json") and p.is_file())):
             raise SyncError(f"Unexpected snapshot entry: {p.name}")
     plan = json.loads((snapshot / "plan.json").read_text(encoding="utf-8"))
     raw, data = (snapshot / "manifest.json").read_bytes(), (snapshot / "content.json").read_bytes()
@@ -579,28 +686,51 @@ def apply(root: Path, snapshot: Path) -> list[str]:
     if revision == 0 and manifest["sourceCommit"] != plan["release_commit"]:
         raise SyncError("Snapshot manifest is not from the release commit")
     content = validate_content(data, manifest["contentSchema"], version, manifest["documentation"]["baseUrl"])
-    pages = render_site(root, content)
+    guides = content["docs"]
+    expected = {f"{g.name}.md" for g in guides}
+    found = {p.name for p in (snapshot / "docs").iterdir()} if (snapshot / "docs").is_dir() else set()
+    if found != expected or any(p.is_symlink() or not p.is_file() for p in (snapshot / "docs").glob("*")):
+        raise SyncError("Snapshot does not hold exactly the published guides")
+    blobs = {g.path: (snapshot / "docs" / f"{g.name}.md").read_bytes() for g in guides}
+    content["manifest"] = manifest
+    content["markdown"] = {g.path: markdown_text(blobs[g.path], g, manifest) for g in guides}
+    stored = {p.name: p.read_bytes() for p in (root / DOCS_STORE).glob("*.md")}
+    pages = render_site(root, content, prune=True)
     lock = {"schema": 1, "source_repository": SOURCE_REPO, "app_version": version, "release_tag": tag,
             "release_commit": plan["release_commit"], "content_release": plan["content_release"],
             "content_revision": revision, "source_commit": manifest["sourceCommit"],
             "content_schema": manifest["contentSchema"], "manifest_sha256": sha256(raw),
             "archive_sha256": manifest["archive"]["sha256"], "content_sha256": sha256(data), "origin": "sync",
             "note": "Written by tools/site-sync from the attested release assets; the website content is verified against this release."}
-    writes = {(STORE / "manifest.json").as_posix(): raw, (STORE / "content.json").as_posix(): data,
-              LOCK.as_posix(): write_lock(root, lock)}
-    writes.update({k: v.encode("utf-8") for k, v in pages.items()})
+    writes: dict[str, bytes | None] = {(STORE / "manifest.json").as_posix(): raw, (STORE / "content.json").as_posix(): data,
+                                       LOCK.as_posix(): write_lock(root, lock)}
+    new = {f"{g.name}.md": blobs[g.path] for g in guides}
+    writes.update({(DOCS_STORE / n).as_posix(): new.get(n) for n in {*stored, *new}})
+    writes.update({k: None if v is None else v.encode("utf-8") for k, v in pages.items()})
+    if report is not None:
+        report.update(added=sorted(n[:-3] for n in set(new) - set(stored)),
+                      removed=sorted(n[:-3] for n in set(stored) - set(new)),
+                      changed=sorted(n[:-3] for n in set(new) & set(stored) if new[n] != stored[n]),
+                      published=len(guides), temporary_list=content["temporary_list"], notes=content.get("notes", []))
     return write_files(root, writes)
 
 
-def write_files(root: Path, writes: dict[str, bytes]) -> list[str]:
-    changed = []
-    for rel, body in sorted(writes.items()):
-        if rel not in WRITABLE:
-            raise SyncError(f"Refusing to write {rel}")
+def write_files(root: Path, writes: dict[str, bytes | None]) -> list[str]:
+    """Write (or, for None, delete) the allowed files. Every path is checked before anything changes."""
+    for rel, body in writes.items():
+        if not any(p.fullmatch(rel) for p in (DELETABLE if body is None else WRITABLE)) or ".." in rel:
+            raise SyncError(f"Refusing to {'delete' if body is None else 'write'} {rel}")
         target = root / rel
         if target.is_symlink() or not target.resolve().is_relative_to(root.resolve()):
             raise SyncError(f"Refusing to write through a link: {rel}")
-        if not target.exists() or target.read_bytes() != body:
+    changed = []
+    for rel, body in sorted(writes.items()):
+        target = root / rel
+        if body is None:
+            if target.is_file():
+                target.unlink()
+                changed.append(rel)
+        elif not target.exists() or target.read_bytes() != body:
             target.parent.mkdir(parents=True, exist_ok=True)
             with open(target, "wb") as fh:
                 fh.write(body)
@@ -622,8 +752,12 @@ def stored_content(root: Path) -> dict:
         if sha256(raw) != lock["manifest_sha256"]:
             raise SyncError(f"{STORE}/manifest.json does not match the lock")
         m = validate_manifest(raw, lock["app_version"], lock["release_tag"], lock["content_revision"])
-        base = m["documentation"]["baseUrl"]
-    return validate_content(data, lock["content_schema"], lock["app_version"], base)
+        content = validate_content(data, lock["content_schema"], lock["app_version"], m["documentation"]["baseUrl"])
+        content["manifest"], content["markdown"] = m, stored_markdown(root, content["docs"], m)
+        return content
+    content = validate_content(data, lock["content_schema"], lock["app_version"], base)
+    content["docs"] = None  # hand-maintained content has no attested guides: the Documentation pages stay as they are
+    return content
 
 
 def relock_manual(root: Path, version: str | None) -> None:
@@ -643,13 +777,30 @@ def relock_manual(root: Path, version: str | None) -> None:
 
 
 def check(root: Path = ROOT) -> list[str]:
-    """Pages whose generated regions or version markers differ from the stored, locked snapshot."""
+    """Files that differ from what the stored, locked snapshot produces: pages, Documentation pages, sitemap."""
     return sorted(render_site(root, stored_content(root)))
 
 
 # ================================================================ pull request text and branch decisions
 
-def pr_body(plan: dict, changed: list[str]) -> str:
+def docs_summary(report: dict) -> list[str]:
+    lines = ["", f"**Documentation pages** (`/docs/`, {report['published']} guides):"]
+    for key in ("added", "changed", "removed"):
+        if report[key]:
+            lines.append(f"- {key.capitalize()}: " + ", ".join(f"`{n}`" for n in report[key]))
+    if not any(report[k] for k in ("added", "changed", "removed")):
+        lines.append("- No guide was added, changed or removed.")
+    lines.append("- Every guide page is rewritten when the release or the list changes (release line, side list).")
+    if report["temporary_list"]:
+        lines.append("- The list is the temporary default in `tools/site-docs/docs_list.py`: the application's "
+                     "`content.json` has no `site` fields yet.")
+    if report["notes"]:
+        lines += ["", "To look at (shown as a link or as text on the pages):"]
+        lines += ["- `" + n.replace("`", "'").replace("\n", " ")[:200] + "`" for n in report["notes"][:60]]
+    return lines
+
+
+def pr_body(plan: dict, changed: list[str], report: dict | None = None) -> str:
     lines = [f"Website content from **wintelefluxana {plan['target']}**"
              + (f" (documentation-only revision `{plan['content_release']}`)" if plan["content_revision"] else "") + ".", "",
              f"- Latest available release: {plan['latest_available']}" + (" (pinned to an older release: rollback)" if plan["pinned"] else ""),
@@ -660,11 +811,14 @@ def pr_body(plan: dict, changed: list[str]) -> str:
              f"`{plan.get('content_sha256')}`; both assets' build attestations verified against the application's release workflow"]
     if plan.get("superseded"):
         lines.append(f"- Also covers the releases in between: {', '.join(plan['superseded'])}")
+    if report:
+        lines += docs_summary(report)
     lines += ["", "Changed files:"] + [f"- `{c}`" for c in changed]
     shots = plan.get("screenshots") or []
     if shots:
         lines += ["", "**Screenshots changed in the application** (not copied into the site; copy or recapture, review "
-                  "for private details, and record in `security/reviewed-images.json` by exact hash):"]
+                  "for private details, and record in `security/reviewed-images.json` by exact hash; a guide shows a "
+                  "picture only after that, as docs/website-content.md describes):"]
         lines += [f"- `{s['path']}` `{s['sha256'][:12]}`: " + ("an identical image is already reviewed here" if s["reviewed"] else "not reviewed")
                   for s in shots]
     lines += ["", "Generated by `.github/workflows/site-sync.yml`. Before merging: run CI on this branch "
@@ -722,7 +876,9 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--remote-lock", type=Path)
     d.add_argument("--same-tree", action="store_true")
     d.add_argument("--open-pr", action="store_true")
-    for p in (s, f, a_, r, d):
+    c = sub.add_parser("check-reviews", help="the review list only lost unused documentation pictures (used by the workflow)")
+    c.add_argument("--before", type=Path, required=True)
+    for p in (s, f, a_, r, d, c):
         p.add_argument("--repo", type=Path, default=ROOT)
     a = ap.parse_args(argv)
     root = a.repo.resolve()
@@ -754,10 +910,16 @@ def main(argv: list[str] | None = None) -> int:
             print(decision)
             output(decision=decision)
             return 0
+        if a.cmd == "check-reviews":
+            problems = docs_site.review_removals_only(root, a.before.read_bytes())
+            print("\n".join(problems) or "Picture reviews: nothing added or changed.", file=sys.stderr if problems else sys.stdout)
+            return 1 if problems else 0
         if a.cmd == "apply":
-            changed = apply(root, a.snapshot)
+            report: dict = {}
+            changed = apply(root, a.snapshot, report)
             if a.pr_body:
-                a.pr_body.write_text(pr_body(json.loads((a.snapshot / "plan.json").read_text(encoding="utf-8")), changed), encoding="utf-8")
+                plan = json.loads((a.snapshot / "plan.json").read_text(encoding="utf-8"))
+                a.pr_body.write_text(pr_body(plan, changed, report), encoding="utf-8")
             print("\n".join(changed) or "Nothing changed.")
             return 0
         if a.cmd == "render":
@@ -766,17 +928,19 @@ def main(argv: list[str] | None = None) -> int:
                     relock_manual(root, a.version)
                 elif a.version:
                     raise SyncError("--version is only for hand-maintained content")
-            pages = render_site(root, stored_content(root))
+            content = stored_content(root)
+            pages = render_site(root, content)
             if a.check:
                 if pages:
-                    print(f"Generated content differs from the locked snapshot in: {', '.join(sorted(pages))}. Edit "
-                          "content/app/content.json (or let the sync do it), then run site_sync.py render.", file=sys.stderr)
+                    print(f"Generated content differs from the locked snapshot in: {', '.join(sorted(pages))}. Run "
+                          "site_sync.py render (hand-maintained content: edit content/app/content.json first).", file=sys.stderr)
                     return 1
-                print("Generated regions match the locked snapshot.")
+                print("Generated regions and Documentation pages match the locked snapshot.")
                 return 0
-            for rel, text in pages.items():
-                (root / rel).write_text(text, encoding="utf-8", newline="\n")
-            print("\n".join(pages) or "Nothing changed.")
+            for note in content.get("notes", []):
+                print(f"note: {note}", file=sys.stderr)
+            changed = write_files(root, {k: None if v is None else v.encode("utf-8") for k, v in pages.items()})
+            print("\n".join(changed) or "Nothing changed.")
             return 0
     except SyncError as e:
         print(f"site-sync: {e}", file=sys.stderr)

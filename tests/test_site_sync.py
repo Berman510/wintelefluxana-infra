@@ -4,6 +4,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import shutil
 import stat
 import sys
@@ -42,10 +43,11 @@ def content(version, tweak=None):
     return (json.dumps(c, indent=1) + "\n").encode()
 
 
-def build(version, data, revision=0, source=None, images=None, mutate=None, extra_entries=None, entry_mode=0o100644):
+def build(version, data, revision=0, source=None, images=None, mutate=None, extra_entries=None, entry_mode=0o100644, docs=None):
     """The three release assets, as the application's Export-WebsiteContent builds them."""
     files = {"content.json": data, "derived.json": json.dumps({"appVersion": version}).encode(), "docs/roadmap.md": b"# Roadmap\n"}
     files.update(images or {})
+    files.update(docs or {})
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for k in sorted(files):
@@ -492,12 +494,28 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("cron: '11,41 * * * *'", text)
         self.assertIn("render --check", propose)
         allow = next(line for line in propose.splitlines() if "allowed=" in line)
-        for page in ss.PAGES:  # the workflow's own lists must match the tool's
-            self.assertIn(page.removesuffix(".html"), allow)
-            self.assertIn(f"site/{page}", propose)
-        for never in (".github", "iam", "infra", "privacy", "scripts", "tools"):
-            self.assertNotIn(never, allow)
-        self.assertFalse(any(p.startswith((".github", "iam/", "infra/", "scripts/", "tools/")) or "privacy" in p for p in ss.WRITABLE))
+        allowed = re.compile(allow.split("'", 1)[1].rsplit("'", 1)[0])
+        # The workflow's allow-list and the tool's accept the same paths, and neither accepts anything else.
+        inside = ["content/app-content.lock.json", "content/app/manifest.json", "content/app/content.json",
+                  "content/app/docs/installation.md", "content/app/docs/release-notes-2.1.2.md", "site/sitemap.xml",
+                  "site/docs/index.html", "site/docs/installation.html", "security/reviewed-images.json",
+                  *(f"site/{p}" for p in (*ss.PAGES, "faq.html", "guides.html"))]
+        outside = [".github/workflows/site-sync.yml", "iam/x.json", "infra/main.tf", "scripts/publish.py", "tools/site-sync/site_sync.py",
+                   "content/other.json", "content/app/docs/x.sh", "content/app/docs/.hidden.md", "content/app/docs/sub/x.md",
+                   "site/assets/site.js", "site/assets/site.css", "site/docs/x.js", "site/docs/sub/x.html", "site/docs/../privacy.html",
+                   "site/assets/img/gaming.png", "security/components.json", "security/vulnerability-exceptions.json", "README.md"]
+        for path in inside:
+            self.assertTrue(allowed.match(path), path)
+            self.assertTrue(any(p.fullmatch(path) for p in ss.WRITABLE), path)
+        for path in outside:
+            self.assertFalse(allowed.match(path), path)
+            self.assertFalse(any(p.fullmatch(path) for p in ss.WRITABLE + ss.DELETABLE), path)
+        for path in ("site/privacy.html", "site/404.html"):  # refused by a second line of the workflow step
+            self.assertFalse(any(p.fullmatch(path) for p in ss.WRITABLE), path)
+        self.assertIn("'^site/(privacy|404)\\.html$'", propose)
+        self.assertIn("check-reviews --before", propose)
+        for path in ("site/index.html", "content/app-content.lock.json", "security/reviewed-images.json", "site/assets/img/gaming.png"):
+            self.assertFalse(any(p.fullmatch(path) for p in ss.DELETABLE), path)
 
 
 if __name__ == "__main__":

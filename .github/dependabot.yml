@@ -17,6 +17,13 @@ updates:
       codeql-security:
         applies-to: security-updates
         patterns: ["github/codeql-action*"]
+  # The Markdown parser of the Documentation pages (hash-pinned). security/components.json changes with it.
+  - package-ecosystem: pip
+    directory: /tools/site-docs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: terraform
     directory: /infra
     schedule:
