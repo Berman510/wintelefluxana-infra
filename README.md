@@ -249,6 +249,7 @@ root.hcl                     shared Terragrunt settings: backend bucket/region, 
 tools/telemetry-demo/         make the public dataset behind /demo.html from a private recording (its README has the rules)
 tools/overhead/               measure what WTFA's processes use, and how to test the effect on games
 tools/site-sync/site_sync.py  verify the app's website content and render it into marked page regions
+tools/site-docs/              the Documentation pages (/docs/) made from the app's guides; pinned Markdown parser
 iam/
   trust-policy.json.tmpl     OIDC trust (immutable sub, per environment)
   plan-policy.json.tmpl      read-only plan role
