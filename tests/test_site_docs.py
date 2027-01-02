@@ -9,6 +9,7 @@ import importlib.util
 import io
 import json
 import shutil
+import subprocess
 import sys
 import unittest
 
@@ -461,6 +462,12 @@ class SyncTests(Checkout):
 
 class RepositoryPageTests(unittest.TestCase):
     """The committed pages. Read from the files, so they also hold while the content is maintained by hand."""
+
+    def test_git_keeps_the_snapshot_byte_for_byte(self):
+        # A guide with CRLF line endings must be committed as released, or its hash no longer matches.
+        out = subprocess.run(["git", "check-attr", "text", "content/app/docs/x.md", "content/app/manifest.json"],
+                             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+        self.assertEqual([line.rsplit(": ", 1)[1] for line in out.splitlines()], ["unset", "unset"])
 
     def test_every_stored_guide_has_its_page(self):
         names = {p.stem for p in (ROOT / "content/app/docs").glob("*.md")}

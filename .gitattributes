@@ -3,3 +3,5 @@
 *.png binary
 *.ico binary
 *.webp binary
+# The verified snapshot is checked against the release's hashes: git must never convert its bytes.
+content/app/** -text
