@@ -313,6 +313,204 @@
       "reviewed_by": "owner",
       "notes": "Overview row over ten minutes with Overwatch. No host, user, private address, serial, account or token. Display copy (WebP q90) of the reviewed PNG. Owner approved the 2.0 pictures on 2026-12-29."
     },
+    "assets/img/doc-benchmark-regions-1280.webp": {
+      "sha256": "3fd1b822090a15b6d577cf325977ae37a8c8c049de661a79625644a3de0d36c8",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard with benchmark sessions as purple ranges (RDR2). 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-regions-800.webp": {
+      "sha256": "7e5a80a693659a5880b92a4ec6694ea2d6f6ad9c22768aa0a1dbd27b788e13b5",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard with benchmark sessions as purple ranges (RDR2). 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-regions.png": {
+      "sha256": "ba6f2faee348bfb91d05fabe3eb3c74a960862403d728f37a32b18c3d505c55b",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard with benchmark sessions as purple ranges (RDR2). The application's docs/images/benchmark-regions.png at 2.1.2, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-regions.webp": {
+      "sha256": "fdd7025a47b5cee22cfc03b927a5c4af3bfe6614160edf04d7f4290dd2297dd7",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard with benchmark sessions as purple ranges (RDR2). WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-sessions-1280.webp": {
+      "sha256": "232efa71ed116a7241eb8fc6b9778a19773ef159a494a72211a7e06dc2dacf95",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Benchmark sessions table of the author's dashboard: two sessions with names and times. 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-sessions-800.webp": {
+      "sha256": "7e27e66e496a9fa9188201c7b5b1a74e435a9a1548cc2d773eaafbeb31e86089",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Benchmark sessions table of the author's dashboard: two sessions with names and times. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-sessions.png": {
+      "sha256": "8b82a02fc24a2efdd66d2a7f3a3332e79d3ab709c338fe6ad99dd467068b6c94",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Benchmark sessions table of the author's dashboard: two sessions with names and times. The application's docs/images/benchmark-sessions.png at 2.1.2, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-benchmark-sessions.webp": {
+      "sha256": "eaedd0e15732995328975e19574f6f9013437da878683170e6cdc777f5b8752e",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Benchmark sessions table of the author's dashboard: two sessions with names and times. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-critical-1280.webp": {
+      "sha256": "3463859cc39040cf54c27f6898f9038d33d3beb9d6c664007f44b3d56739de65",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, critical, example data. Copy of canvas-critical.png. 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-critical-800.webp": {
+      "sha256": "465c2da944102e3e2510f376ddef4c5b71f2ce657b63cc3d8f7de1e553060593",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, critical, example data. Copy of canvas-critical.png. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-critical.webp": {
+      "sha256": "7c7b5903f8b1eef20c01f338390919fdde16671117794fdab1863e073601cf79",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, critical, example data. Copy of canvas-critical.png. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-healthy-1280.webp": {
+      "sha256": "fb7a166b8ef4054155d51992aafcd6103e62bcf0e5213cd370a4302a7a259f60",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, healthy, example data. Copy of canvas-healthy.png. 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-healthy-800.webp": {
+      "sha256": "2799c64f4d98bb1507e87e7b1f947296012223180274460e81f7b1457821805a",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, healthy, example data. Copy of canvas-healthy.png. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-healthy.webp": {
+      "sha256": "69c1193279fd6c1a9f0211adb79a0d6d7099da5aa26b05e7e4f3f2a6be9b3e2b",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview, healthy, example data. Copy of canvas-healthy.png. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-warning-1280.webp": {
+      "sha256": "4476425c1f273e3c212802acb67b15c04317d9f9074eb3a7901d6380257978dc",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview with warnings, example data. Copy of canvas-warning.png. 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-warning-800.webp": {
+      "sha256": "58383f3884006dd47c56fffbbc0b676f8f1a04bc8d5d46148db6162432f347c0",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview with warnings, example data. Copy of canvas-warning.png. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-canvas-warning.webp": {
+      "sha256": "88df3fdf7b9711ce830f926f8b909a53fa0aadf8d435d9faf9e3b044aab0fd34",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Canvas overview with warnings, example data. Copy of canvas-warning.png. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-gaming-1280.webp": {
+      "sha256": "20838b18d460de2be6467bee2ca557fd44e4ac3b23862beb9950ce6799846b61",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard: Overwatch, frame rate and frame times. 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-gaming-800.webp": {
+      "sha256": "95eefc25ffabd746b8ccb49b8c8de1a2b630c2f7ca0c309a99aab928887bed12",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard: Overwatch, frame rate and frame times. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-gaming.png": {
+      "sha256": "69cee94129531a739e69904244332556a849c9da057ca2ee0636112b4e747ea7",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard: Overwatch, frame rate and frame times. The application's docs/images/gaming.png at 2.1.2, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-gaming.webp": {
+      "sha256": "baf27aaaa088746b3fa3a364fb217fb3418be0807a4ee6805b22e0e98d0ea260",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Gaming row of the author's dashboard: Overwatch, frame rate and frame times. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-live-fail-overview-1280.webp": {
+      "sha256": "43f6cd258d710e34366168155fdb862019a7b8e567042bbd6c39ea378c073b3d",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Overview row with GPU driver faults, from the author's PC. Copy of live-fail-overview.png. 1280 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-live-fail-overview-800.webp": {
+      "sha256": "0561cf2f2c33c0532033c2118eaf0f2697e0bd92606c97ceb121222b994f9dc9",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Overview row with GPU driver faults, from the author's PC. Copy of live-fail-overview.png. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-live-fail-overview.webp": {
+      "sha256": "d77edf557541a2fc1345023fc61e0c23dd351ec5fe1c6537f0053a520ac830b6",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "Overview row with GPU driver faults, from the author's PC. Copy of live-fail-overview.png. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-settings-dashboard-800.webp": {
+      "sha256": "7b278c30a92f60e1f0ee59f649bc068ebe052072f8e9e22e3094f987f7f5dd36",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The settings window, Dashboard tab with the panel list, on the author's PC. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-settings-dashboard.png": {
+      "sha256": "c0795b58d34f28ffd539c0b4ad5b94574d87e72083cdc08512fe6d5c9d3ff57f",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The settings window, Dashboard tab with the panel list, on the author's PC. The application's docs/images/settings-dashboard.png at 2.1.2, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-settings-dashboard.webp": {
+      "sha256": "e0f432040cec45f805e2d28812911b96c0726e5af24d13c1ad6335fe535ff7ec",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The settings window, Dashboard tab with the panel list, on the author's PC. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-settings-general-800.webp": {
+      "sha256": "f20496107e802b221f2b24b18d0e75e504539fd51416c1d5dce423259faa4c73",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The settings window, General tab, on the author's PC. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-settings-general.png": {
+      "sha256": "02dea1ad6176f78b9a33348af7ae92ac7481511deafde16215156220a35b7b9f",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The settings window, General tab, on the author's PC. The application's docs/images/settings-general.png at 2.1.2, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-settings-general.webp": {
+      "sha256": "230dfb517aa8752e99d9c176ab056d1a6c810fa90450efc9464b6e0487426758",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The settings window, General tab, on the author's PC. WebP copy. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-setup-summary-800.webp": {
+      "sha256": "eb01c028d935425f16cc6a45e1786335569d6d2e52c47b6f8f71b711ab429752",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The setup window's Summary page, example data made by the application's own preview. 800 pixels wide. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-setup-summary.png": {
+      "sha256": "04d994163d77d5db9a79b4a291c1fb8388846c4b8c65f7ff4cef14614924b6b7",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The setup window's Summary page, example data made by the application's own preview. The application's docs/images/setup-summary.png at 2.1.2, unedited. No host, user, address, serial, URL or token."
+    },
+    "assets/img/doc-setup-summary.webp": {
+      "sha256": "8266bd25cab750e36f1b0137f0f6d8505364a5461995989e6ee4431acf90c5ea",
+      "reviewed": "2027-01-01",
+      "reviewed_by": "agent",
+      "notes": "The setup window's Summary page, example data made by the application's own preview. WebP copy. No host, user, address, serial, URL or token."
+    },
     "assets/img/gaming-1280.webp": {
       "sha256": "64f3a91a053766a27d9371e90c6bf94a7cfcd8aad50ac050877937e06ea39bd3",
       "reviewed": "2026-12-31",

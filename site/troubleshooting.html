@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -78,7 +79,7 @@
 </ol></nav>
 <!-- /wtfa:shared crumbs -->
 <h1>Troubleshooting</h1>
-<p class="lede">Start with the tray icon: its colour says which part stopped. Then find what you see below. The application's <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/troubleshooting.md">troubleshooting guide</a> has the full list.</p>
+<p class="lede">Start with the tray icon: its colour says which part stopped. Then find what you see below. The application's <a href="/docs/troubleshooting.html">troubleshooting guide</a> has the full list.</p>
 </div></div>
 <div class="wrap doc">
 <!-- wtfa:shared toc -->
@@ -187,7 +188,7 @@
 <dt>A server install shows nothing</dt><dd>Pick the right <b>InfluxDB</b> data source and <b>Host</b> at the top. The data source must use <b>InfluxQL</b>, not Flux or SQL.</dd>
 <dt>A panel is missing</dt><dd>No sensor on your PC provides that reading, or it was turned off or hidden: <b>Sensors</b> and <b>Dashboard</b> tabs of the settings window.</dd>
 <dt>Collector panels say “not collected”</dt><dd>That PC's collector is older than the self-monitoring: run <code>.\install.ps1 -Upgrade</code>.</dd>
-<dt>Benchmarks or notes are missing, but the graphs have data</dt><dd>Up to 2.1.1 this happened on PCs whose name has a lowercase letter or more than 15 characters. Update, then <a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/release-notes-2.1.2.md#benchmarks-recorded-before-the-upgrade">bring back the earlier benchmarks</a>.</dd>
+<dt>Benchmarks or notes are missing, but the graphs have data</dt><dd>Up to 2.1.1 this happened on PCs whose name has a lowercase letter or more than 15 characters. Update, then <a href="/docs/release-notes-2.1.2.html#benchmarks-recorded-before-the-upgrade">bring back the earlier benchmarks</a>.</dd>
 <dt>Windows counter panels are empty on a non-English Windows</dt><dd>A <a href="/faq.html#language">known limitation</a>.</dd>
 </dl>
 
@@ -197,7 +198,7 @@
 <dt>Everything else has data while you play</dt><dd>HWiNFO may record the game under another program's name; the tray says so. Restart HWiNFO.</dd>
 <dt>No game was running during the install</dt><dd>If you did not tick <b>Gaming panels</b>, they were left out. Tick it on the <b>Sensors</b> tab of the settings window.</dd>
 <dt>Gaps in the lines</dt><dd>FPS is only recorded while a game draws frames. Gaps under 15 seconds are bridged; loading screens and a minimized game leave gaps.</dd>
-<dt>A desktop app shows up as a game</dt><dd>Add it to <code>PresentMon.Exclude</code> (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">customization</a>).</dd>
+<dt>A desktop app shows up as a game</dt><dd>Add it to <code>PresentMon.Exclude</code> (<a href="/docs/customization.html">customization</a>).</dd>
 </dl>
 
 <h2 id="after-upgrade">After upgrading to 2.0</h2>
@@ -230,7 +231,7 @@
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html" aria-current="page">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html" aria-current="page">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>

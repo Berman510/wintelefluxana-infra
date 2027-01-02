@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group here" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -176,7 +177,7 @@ Get-Counter -Counter ($p | ForEach-Object { "\Process($_)\% Processor Time"; "\P
 Divide <code>% Processor Time</code> by the number of logical processors to get the share of the whole CPU. The process list was written for 1.x: on 2.x, the sensor collector is a separate program, <code>Wtf.Collector</code>, so add it to the list.</li>
 <li><b>Frame rates</b> need a separate test: an independent frame capture, alternating runs with and without each part. The <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/overhead-protocol.md">gaming overhead protocol</a> describes it. It has not been run yet.</li>
 </ol>
-<p><a class="more" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/performance.md#how-to-measure">The full measurement guide</a></p>
+<p><a class="more" href="/docs/performance.html#how-to-measure">The full measurement guide</a></p>
 
 <h2 id="sources">Where the data comes from</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Where the data comes from (table)"><table>
@@ -257,7 +258,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <li><b>Local install:</b> Grafana 13.4.1 on port 3000, with the dashboards and data source already set up. Usage reporting, update checks and every data source plugin except InfluxDB are off.</li>
 <li><b>Your own Grafana</b> (10 or later, tested with 13.4.1): a <b>WTFA</b> folder with a folder for each PC, and an <b>All PCs</b> overview. The installer sends them with a Grafana token, or you import them by hand. A dashboard you edited is not overwritten without asking.</li>
 </ul>
-<p>Alerts are optional and run in Grafana. <code>.\scripts\New-GrafanaAlerts.ps1</code> adds rules for GPU driver faults, hardware errors, unexpected restarts, temperature limits, the 12 V rail and collector problems. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/alerting.md">Alerting guide</a></p>
+<p>Alerts are optional and run in Grafana. <code>.\scripts\New-GrafanaAlerts.ps1</code> adds rules for GPU driver faults, hardware errors, unexpected restarts, temperature limits, the 12 V rail and collector problems. <a href="/docs/alerting.html">Alerting guide</a></p>
 
 <h2 id="tray">The tray icon</h2>
 <p>A new install adds an icon next to the clock for the signed-in user. It shows whether the collector, the sensors and the database work, opens the dashboards, pauses recording, runs benchmarks and opens the settings. Closing it changes nothing about collection. <a href="/configuration.html#tray">The whole menu</a></p>
@@ -266,7 +267,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <li><b>Not elevated:</b> it runs as you and refuses to run as administrator. Actions that need administrator rights go through the normal Windows prompt, to files that only administrators can change. No privileged helper runs in the background.</li>
 <li><b>Updates:</b> it asks GitHub for the latest release at most once a day. <b>Check for updates</b> opens a window, and <b>Update</b> downloads the release, checks its checksum, signature and version, and installs it. Nothing installs unless you choose it.</li>
 </ul>
-<p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/tray.md">Tray guide</a></p>
+<p><a href="/docs/tray.html">Tray guide</a></p>
 
 <h2 id="installer" data-toc="What the installer changes">What the installer changes</h2>
 <p>The setup window, the settings window and the console questions all run the same installer, <code>install.ps1</code>. It changes nothing that is running until the new version has been checked.</p>
@@ -280,7 +281,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <li><b>Record.</b> It lists everything it created in <code>C:\ProgramData\wintelefluxana\install-manifest.json</code>, without credentials.</li>
 </ol>
 <p>If HWiNFO is the source and is missing, setup offers to install it through WinGet and configure it, asking first and backing up its settings file. With LibreHardwareMonitor it offers the PawnIO driver the same way. It never upgrades or uninstalls either one on its own.</p>
-<p><b>Only show what would be done</b> in setup, or <code>-WhatIf</code>, prints every planned action and changes nothing. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#what-the-installer-does">Installation guide</a></p>
+<p><b>Only show what would be done</b> in setup, or <code>-WhatIf</code>, prints every planned action and changes nothing. <a href="/docs/installation.html#what-the-installer-does">Installation guide</a></p>
 
 <h2 id="security">Security model</h2>
 <ul>
@@ -291,7 +292,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <li><b>Downloads:</b> every file the installer downloads itself is pinned by SHA-256, and Telegraf and PresentMon must also carry their publishers' signatures. HWiNFO and PawnIO come from WinGet's official packages, after asking or with <code>-InstallHWiNFO</code> or <code>-InstallPawnIO</code>.</li>
 <li><b>Privacy:</b> telemetry stays in your InfluxDB. It includes the computer name, hardware names, drive and GPU serial numbers and event messages. Use <code>-Redact</code> on reports and profiles before sharing them.</li>
 </ul>
-<p>More, including how to check where a release came from: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md">security model</a>.</p>
+<p>More, including how to check where a release came from: <a href="/docs/security.html">security model</a>.</p>
 
 <h2 id="lifecycle">Upgrades and removal</h2>
 <p>From 2.1.1 on, choose <b>Check for updates</b> in the tray, then <b>Update</b>. From an older version, run the new <a href="/download.html#upgrade">installer</a>. From an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
@@ -313,7 +314,7 @@ buffer = rate x 60 x OutageMinutes, rounded up to 10 000 (minimum 20 000, maximu
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html" aria-current="page">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>

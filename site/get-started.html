@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -111,7 +112,7 @@
 <li><a href="#requirements"><b>Install on my PC</b><span>Recommended for a first install. Recording, history and dashboards all on this PC, with no server and no account to create.</span></a></li>
 <li><a href="#where"><b>Use my existing server</b><span>You already run InfluxDB and Grafana, for example on a NAS or in Home Assistant. The history stays reachable while the PC is off.</span></a></li>
 </ul>
-<p>Not sure? Install on your PC. You can <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#moving-a-local-install-to-your-server">move to a server later</a>.</p>
+<p>Not sure? Install on your PC. You can <a href="/docs/installation.html#moving-a-local-install-to-your-server">move to a server later</a>.</p>
 <p>A local install puts these on the PC:</p>
 <ul>
 <li><b>HWiNFO64</b> or <b>LibreHardwareMonitor</b> reads the hardware sensors.</li>
@@ -148,7 +149,7 @@
 <pre tabindex="0"><code>irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex</code></pre>
 <p>It downloads the latest release, checks its SHA-256, extracts it to <code>C:\Program Files\wintelefluxana\setup</code> and opens the same setup window. That folder stays, for upgrades, the scripts and the uninstaller. With <a href="/configuration.html#parameters">installer options</a> after it, the installer runs in the console instead.</p>
 <div class="callout warn"><b>This runs a downloaded script as administrator</b>
-<p>The script checks the release ZIP's hash, but <code>irm ... | iex</code> does not verify the build attestation: both files come from the same GitHub release. To check first, download <code>get.ps1</code> and the ZIP and verify both, or use the ZIP steps below. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#the-one-line-installer-irm-getps1--iex">What the script checks</a></p></div>
+<p>The script checks the release ZIP's hash, but <code>irm ... | iex</code> does not verify the build attestation: both files come from the same GitHub release. To check first, download <code>get.ps1</code> and the ZIP and verify both, or use the ZIP steps below. <a href="/docs/security.html#the-one-line-installer-irm-getps1--iex">What the script checks</a></p></div>
 
 <h3 id="install">The ZIP, checked by hand</h3>
 <p>You can read every script before you run it. Do these steps in one PowerShell window <a href="#elevated">opened as administrator</a>.</p>
@@ -168,7 +169,7 @@ Set-Location .\wintelefluxana</code></pre></li>
 <li><p>Optional: check where the release came from. Each release's ZIPs and <code>get.ps1</code> carry a signed build provenance attestation. With the <a href="https://cli.github.com/">GitHub CLI</a>, run this in the download folder (<code>Set-Location ..</code> goes back there), with <code>get.ps1</code> downloaded from the <a href="https://github.com/Berman510/wintelefluxana/releases/latest">release page</a>:</p>
 <pre tabindex="0"><code>gh attestation verify .\wintelefluxana.zip --repo Berman510/wintelefluxana   # or the versioned ZIP you downloaded
 gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
-<p>A file changed after the build, or built anywhere else, fails this check. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">Details</a></p></li>
+<p>A file changed after the build, or built anywhere else, fails this check. <a href="/docs/security.html#checking-where-a-release-came-from">Details</a></p></li>
 </ol>
 </details>
 
@@ -231,7 +232,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <figure class="shot narrow"><a href="/assets/img/setup-case-display.png"><img src="/assets/img/setup-case-display.webp" width="1144" height="1007" alt="The setup window's case display page: Wide (chosen), Tall, Small or None" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-case-display-800.webp 800w, /assets/img/setup-case-display.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Pick the shape of your screen.</figcaption></figure>
 
 <h3 id="ready">Summary</h3>
-<p>Check your choices, then press <b>Install</b>. <b>Only show what would be done</b> lists every planned action and changes nothing (it is not there while HWiNFO still has to be installed or started). While setup works, the window shows the current step and the log. Every question, including those for a server, is in the <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#the-questions">installation guide</a>.</p>
+<p>Check your choices, then press <b>Install</b>. <b>Only show what would be done</b> lists every planned action and changes nothing (it is not there while HWiNFO still has to be installed or started). While setup works, the window shows the current step and the log. Every question, including those for a server, is in the <a href="/docs/installation.html#the-questions">installation guide</a>.</p>
 <figure class="shot narrow"><a href="/assets/img/setup-summary.png"><img src="/assets/img/setup-summary.webp" width="1144" height="1007" alt="The setup window's Summary page: install InfluxDB + Grafana on this PC, keep 30 days, tray icon on, opens first: Canvas overview, case display wide, and a button that only shows what would be done" sizes="(max-width: 620px) 94vw, 560px" loading="lazy" decoding="async" srcset="/assets/img/setup-summary-800.webp 800w, /assets/img/setup-summary.webp 1144w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Nothing has changed on the PC yet.</figcaption></figure>
 
 <h2 id="hwinfo" data-toc="4. HWiNFO setup">HWiNFO setup</h2>
@@ -298,7 +299,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 .\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8086 -Database pcmetrics -Organization home   # 2.x
 .\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8181 -Database pcmetrics                      # 3.x
 .\install.ps1 -SensorSource hwinfo -InfluxUrl https&#x3A;//influx.example.lan:8086 -WhatIf          # prints every planned action</code></pre>
-<p>Private certificate authorities, Docker Compose examples and the accounts to create: <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#2-create-the-database-and-credentials-optional">installation guide</a>.</p>
+<p>Private certificate authorities, Docker Compose examples and the accounts to create: <a href="/docs/installation.html#2-create-the-database-and-credentials-optional">installation guide</a>.</p>
 
 <h2 id="upgrade">Upgrade from 1.x</h2>
 <p>2.0 reads the sensors with a collector of its own and has new dashboards. The upgrade keeps your settings and your history.</p>
@@ -316,7 +317,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <ul>
 <li><b>Nothing is deleted or converted.</b> The 1.x dashboard keeps everything up to the upgrade and gets no new readings.</li>
 <li><b>The 2.0 dashboards start at the upgrade:</b> the Canvas overview and <b>PC Health &amp; Performance</b> (with your own Grafana, the PC's name follows). Its <b>1.x history</b> menu opens the old one. The graphs do not join the two. Delete the 1.x dashboard yourself when you no longer need it.</li>
-<li><b>Your own Grafana:</b> setup sends the new dashboards there if it has a token. Otherwise import <code>dashboard.json</code>, <code>overview.json</code> and <code>canvas.json</code> from <code>C:\ProgramData\wintelefluxana\output</code>, or from <code>output</code> in the setup folder without the Windows installer (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#4-import-the-dashboard">how</a>).</li>
+<li><b>Your own Grafana:</b> setup sends the new dashboards there if it has a token. Otherwise import <code>dashboard.json</code>, <code>overview.json</code> and <code>canvas.json</code> from <code>C:\ProgramData\wintelefluxana\output</code>, or from <code>output</code> in the setup folder without the Windows installer (<a href="/docs/installation.html#4-import-the-dashboard">how</a>).</li>
 <li><b>Alert rules:</b> <a href="/dashboards.html#alerting">install them again</a>, or they keep reading 1.x data only.</li>
 <li><b>Your own panels, queries and alerts</b> on the measurement <code>hwinfo</code> get no new data. The 2.0 readings are in <code>wtf_sensor</code>, under other names (<a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/data-model.md">data model</a>).</li>
 <li><b>Not in 2.0 yet:</b> the classification of PCIe link recoveries, with its panels and its alert.</li>
@@ -329,7 +330,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>To version 1.15.0: <a href="#uninstall">uninstall</a> first, which keeps the local history unless you say otherwise, then install that version. It does not show what 2.0 collected:</p>
 <pre tabindex="0"><code>$get = [scriptblock]::Create((irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1))
 &amp; $get -Version 1.15.0</code></pre>
-<p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/release-notes-2.0.0.md#upgrading-from-1x">Upgrading from 1.x, in the release notes</a></p>
+<p><a href="/docs/release-notes-2.0.0.html#upgrading-from-1x">Upgrading from 1.x, in the release notes</a></p>
 
 <h2 id="later-upgrades">Later upgrades</h2>
 <p>The tray asks GitHub for the latest release at most once a day. Upgrading keeps your settings, your sensor source and your choice of sensors and panels.</p>
@@ -364,7 +365,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 .\uninstall.ps1 -WhatIf                       # show what would be removed</code></pre>
 <p>The local InfluxDB and Grafana cannot be kept without their data: <code>-KeepLocalStack -RemoveData</code> is refused before anything is changed. Benchmark results stay in the sessions when the raw captures go. What is kept is recorded in <code>C:\ProgramData\wintelefluxana\kept-components.json</code>: running <code>.\uninstall.ps1</code> again offers to remove it, and installing again takes it over (a local install upgrades a kept InfluxDB and Grafana in place, with their data).</p>
 <div class="callout good"><b>What stays</b>
-<p>Anything that was on the PC before the install (HWiNFO, PawnIO, PresentMon, an InfluxDB or Grafana) is never listed or removed. HWiNFO is kept by default even when the installer installed it, because other programs often use it too; with <code>-RemoveHWiNFO</code> its own uninstaller opens through WinGet. Its settings and license are never touched. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#uninstall">Uninstall details</a></p></div>
+<p>Anything that was on the PC before the install (HWiNFO, PawnIO, PresentMon, an InfluxDB or Grafana) is never listed or removed. HWiNFO is kept by default even when the installer installed it, because other programs often use it too; with <code>-RemoveHWiNFO</code> its own uninstaller opens through WinGet. Its settings and license are never touched. Data in a remote InfluxDB and dashboards in a remote Grafana are never touched. <a href="/docs/installation.html#uninstall">Uninstall details</a></p></div>
 
 <h2 id="first-run">If something goes wrong</h2>
 <p>The most common first-run problems are HWiNFO not running or not sharing its readings, HWiNFO closing with its window, and an empty dashboard. <a href="/troubleshooting.html">Troubleshooting</a> starts from what you see.</p>
@@ -394,7 +395,7 @@ gh attestation verify .\get.ps1 --repo Berman510/wintelefluxana</code></pre>
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html" aria-current="page">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html" aria-current="page">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>

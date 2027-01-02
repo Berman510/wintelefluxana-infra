@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html" aria-current="page">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -144,7 +145,7 @@
 <h3 id="data-leaves">Does WTFA send my data anywhere?</h3>
 <p>Your telemetry goes only to the InfluxDB you chose: on a local install, the database on this PC. There is no account and no usage tracking. On its own, the installer downloads its pinned components and checks them, and the tray icon asks GitHub for the latest release at most once a day. If you choose <b>Update</b>, the new release is downloaded from GitHub. A local install turns off Grafana's usage reporting and update checks. This website sets no cookies, runs no trackers or third-party scripts, and keeps only aggregate statistics: see <a href="/privacy.html">Privacy</a>.</p>
 <h3 id="identifiers">What personal information is in the recorded data?</h3>
-<p>The computer name, hardware model names, names of installed or updated programs, drive serial numbers, the GPU serial number and UUID, and Windows event messages, which can contain user names and file paths. It stays in your database. Before sharing a report or profile, use <code>-Redact</code>, or the tray's shareable diagnostics export, which leaves out names, messages and serial numbers. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#privacy">Privacy details</a></p>
+<p>The computer name, hardware model names, names of installed or updated programs, drive serial numbers, the GPU serial number and UUID, and Windows event messages, which can contain user names and file paths. It stays in your database. Before sharing a report or profile, use <code>-Redact</code>, or the tray's shareable diagnostics export, which leaves out names, messages and serial numbers. <a href="/docs/security.html#privacy">Privacy details</a></p>
 <h3 id="network-access">Can other people on my network see my dashboard?</h3>
 <p>Not unless you allow it. A local install listens on this PC only, unless you choose <b>Let phones and other PCs on your network open Grafana</b>, which opens it on Private networks. If you also skip signing in, anyone on that network can read all recorded data, and the installer asks you to confirm.</p>
 
@@ -182,7 +183,7 @@
 <li><b>Renaming sensors in HWiNFO</b> can hide them from the dashboard.</li>
 <li><b>Gaps:</b> time the PC was off, asleep or paused is labelled on the graphs. Other gaps, such as HWiNFO closed, are not; the collector health row shows which part stopped.</li>
 </ul>
-<p><a class="more" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/operations.md#known-limitations">The full list in the operations guide</a></p>
+<p><a class="more" href="/docs/operations.html#known-limitations">The full list in the operations guide</a></p>
 
 <h2 id="more-help">More help</h2>
 <ul class="links">
@@ -199,7 +200,7 @@
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html" aria-current="page">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html" aria-current="page">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
