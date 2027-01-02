@@ -190,7 +190,13 @@ class InfrastructureTests(unittest.TestCase):
             block = MAIN_TF.split(address, 1)[1].split("\nresource ", 1)[0]
             self.assertIn("prevent_destroy = true", block, address)
         self.assertNotIn("force_destroy = true", MAIN_TF)
-        self.assertEqual(MAIN_TF.count("allow_overwrite = false"), 2)
+        records = re.findall(r'(?ms)^resource "aws_route53_record" "([a-z_]+)" \{(.*?)^\}', MAIN_TF)
+        self.assertEqual([name for name, _ in records], ["certificate", "certificate_redirect", "site", "redirect"])
+        for name, body in records:
+            self.assertIn("allow_overwrite = false", body, name)
+            if name.startswith("certificate"):   # ACM renewal re-uses them; a new certificate must not replace them
+                self.assertIn("prevent_destroy = true", body, name)
+                self.assertIn("ignore_changes  = [name, type, records]", body, name)
 
     def test_gitignore_excludes_sensitive_terraform_files(self):
         gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
@@ -207,6 +213,7 @@ class InfrastructureTests(unittest.TestCase):
 
 class IamTemplateTests(unittest.TestCase):
     DUMMY = dict(ACCOUNT_ID="123456789012", REGION="us-west-2", HOSTNAME="wtfa.bermanoc.net",
+                 REDIRECT_HOSTNAME="ltfa.bermanoc.net",
                  GITHUB_SUB_PREFIX="repo:o@1/r@2", ENVIRONMENT="production", ZONE_ID="Z0123456789ABC",
                  DISTRIBUTION_ID="E1ABCDEF", OAC_ID="E2ABC", CACHE_POLICY_ID="c-1", RESPONSE_HEADERS_POLICY_ID="r-1",
                  CERTIFICATE_ARN="arn:aws:acm:us-east-1:123456789012:certificate/x", STATE_BUCKET="s", SITE_BUCKET="w")
@@ -262,6 +269,34 @@ class IamTemplateTests(unittest.TestCase):
             eq = cond["ForAllValues:StringEquals"]
             self.assertEqual(eq["route53:ChangeResourceRecordSetsActions"], ["CREATE", "UPSERT"])
 
+    def test_dns_writes_name_exactly_the_two_site_hosts(self):
+        for name in ("deploy-policy.json.tmpl", "bootstrap-deploy-policy.json.tmpl"):
+            by = {s["Sid"]: s for s in self.statements(name)}
+            key = "route53:ChangeResourceRecordSetsNormalizedRecordNames"
+            self.assertEqual(by["DnsSiteAliasRecordsOnly"]["Condition"]["ForAllValues:StringEquals"][key],
+                             ["wtfa.bermanoc.net", "ltfa.bermanoc.net"], name)
+            self.assertEqual(by["DnsCertificateValidationRecordOnly"]["Condition"]["ForAllValues:StringLike"][key],
+                             ["_*.wtfa.bermanoc.net", "_*.ltfa.bermanoc.net"], name)
+
+    def test_function_permissions_name_the_one_function(self):
+        arn = "arn:aws:cloudfront::123456789012:function/wtfa-site-123456789012"
+        self.assertIn('name    = "wtfa-site-${data.aws_caller_identity.current.account_id}"', MAIN_TF)
+        read = {"cloudfront:DescribeFunction", "cloudfront:GetFunction", "cloudfront:ListTagsForResource"}
+        write = {"cloudfront:UpdateFunction", "cloudfront:PublishFunction", "cloudfront:TagResource",
+                 "cloudfront:UntagResource"}
+        for name, sid, actions in (
+                ("plan-policy.json.tmpl", "CloudFrontRedirectFunctionRead", read),
+                ("bootstrap-plan-policy.json.tmpl", "CloudFrontRedirectFunctionRead", read),
+                ("bootstrap-deploy-policy.json.tmpl", "CloudFrontRedirectFunctionRead", read),
+                ("deploy-policy.json.tmpl", "CloudFrontRedirectFunction", read | write)):
+            with self.subTest(name):
+                st = next(s for s in self.statements(name) if s["Sid"] == sid)
+                self.assertEqual((st["Effect"], set(st["Action"]), st["Resource"]), ("Allow", actions, arn))
+        for name in self.IDENTITY:
+            allowed = {a for s in self.statements(name) if s["Effect"] == "Allow" for a in self.as_list(s["Action"])}
+            # Creating needs Resource "*" (AWS offers no narrower form), so it is the administrator's job.
+            self.assertFalse({"cloudfront:CreateFunction", "cloudfront:DeleteFunction"} & allowed, name)
+
     def test_bootstrap_wildcards_are_create_only_and_conditioned(self):
         untaggable = {"cloudfront:CreateOriginAccessControl", "cloudfront:CreateCachePolicy",
                       "cloudfront:CreateResponseHeadersPolicy"}
@@ -285,6 +320,7 @@ class IamTemplateTests(unittest.TestCase):
         for action in ("cloudfront:UpdateDistribution", "cloudfront:UpdateCachePolicy",
                        "cloudfront:UpdateResponseHeadersPolicy", "cloudfront:UpdateOriginAccessControl",
                        "cloudfront:DeleteDistribution", "cloudfront:UntagResource", "acm:DeleteCertificate",
+                       "cloudfront:UpdateFunction", "cloudfront:DeleteFunction",
                        "acm:RemoveTagsFromCertificate", "s3:DeleteBucket", "s3:DeleteObjectVersion", "iam:*"):
             self.assertIn(action, deny["Action"])
         guard = next(s for s in self.statements("bootstrap-deploy-policy.json.tmpl")
@@ -295,7 +331,8 @@ class IamTemplateTests(unittest.TestCase):
     def test_bootstrap_certificate_request_is_limited_to_the_site(self):
         st = next(s for s in self.statements("bootstrap-deploy-policy.json.tmpl")
                   if s["Sid"] == "CertificateRequestForSiteOnly")
-        self.assertEqual(st["Condition"]["ForAllValues:StringEquals"]["acm:DomainNames"], ["wtfa.bermanoc.net"])
+        self.assertEqual(st["Condition"]["ForAllValues:StringEquals"]["acm:DomainNames"],
+                         ["wtfa.bermanoc.net", "ltfa.bermanoc.net"])
         self.assertEqual(st["Condition"]["Null"]["acm:DomainNames"], "false")
         self.assertEqual(st["Condition"]["StringEquals"]["acm:ValidationMethod"], "DNS")
         self.assertEqual(st["Condition"]["StringEquals"]["aws:RequestTag/Project"], "wtfa-site")

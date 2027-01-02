@@ -57,6 +57,12 @@
       ]
     },
     {
+      "Sid": "CloudFrontRedirectFunctionRead",
+      "Effect": "Allow",
+      "Action": ["cloudfront:DescribeFunction", "cloudfront:GetFunction", "cloudfront:ListTagsForResource"],
+      "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:function/wtfa-site-${ACCOUNT_ID}"
+    },
+    {
       "Sid": "CertificateRead",
       "Effect": "Allow",
       "Action": ["acm:DescribeCertificate", "acm:ListTagsForCertificate"],

@@ -4,7 +4,7 @@ import json
 import re
 import unittest
 
-from helpers import ACCOUNT, ROOT, AwsFail, FakeRunner
+from helpers import ACCOUNT, REDIRECT_HOST, ROOT, AwsFail, FakeRunner
 
 import inventory_aws
 
@@ -26,6 +26,7 @@ def trust(sub=None, **kw):
     return {"Version": "2012-10-17", "Statement": [statement(sub, **kw)]}
 SITE = f"wtfa-site-{ACCOUNT}-us-west-2"
 STATE = f"wtfa-tfstate-{ACCOUNT}-us-west-2"
+FUNCTION = f"arn:aws:cloudfront::{ACCOUNT}:function/wtfa-site-{ACCOUNT}"
 
 
 def responses():
@@ -46,6 +47,10 @@ def responses():
         "cloudfront list-cache-policies": {"CachePolicyList": {"Items": [
             {"CachePolicy": {"Id": "CP1", "CachePolicyConfig": {"Name": f"wtfa-site-{ACCOUNT}"}}}]}},
         "cloudfront list-response-headers-policies": {"ResponseHeadersPolicyList": {"Items": []}},
+        "cloudfront list-functions": {"FunctionList": {"Items": [
+            {"Name": f"wtfa-site-{ACCOUNT}", "FunctionMetadata": {"FunctionARN": FUNCTION, "Stage": stage}}
+            for stage in ("DEVELOPMENT", "LIVE")] + [
+            {"Name": "other", "FunctionMetadata": {"FunctionARN": FUNCTION + "-other", "Stage": "LIVE"}}]}},
         "acm list-certificates": {"CertificateSummaryList": [
             {"DomainName": HOST, "CertificateArn": "arn:aws:acm:us-east-1:%s:certificate/a" % ACCOUNT},
             {"DomainName": "shop.bermanoc.net", "CertificateArn": "arn:aws:acm:us-east-1:%s:certificate/b" % ACCOUNT}]},
@@ -57,7 +62,8 @@ def responses():
             {"Name": "bermanoc.net.", "Type": "MX", "ResourceRecords": [{"Value": "10 mx"}]},
             {"Name": f"{HOST}.", "Type": "A", "AliasTarget": {"DNSName": "d1.cloudfront.net."}},
             {"Name": f"_abc.{HOST}.", "Type": "CNAME", "ResourceRecords": [{"Value": "_x.acm-validations.aws."}]},
-            {"Name": f"{HOST}.", "Type": "TXT", "ResourceRecords": [{"Value": "\"hand-made\""}]}]},
+            {"Name": f"{HOST}.", "Type": "TXT", "ResourceRecords": [{"Value": "\"hand-made\""}]},
+            {"Name": f"{REDIRECT_HOST}.", "Type": "AAAA", "AliasTarget": {"DNSName": "d1.cloudfront.net."}}]},
         "iam list-roles": {"Roles": [
             {"RoleName": "wtfa-site-github-deploy", "Arn": "arn:aws:iam::%s:role/wtfa-site-github-deploy" % ACCOUNT,
              "AssumeRolePolicyDocument": trust(f"{SUB_PREFIX}:environment:production")},
@@ -147,9 +153,20 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(records[f"ZPARENT/_abc.{HOST}./CNAME"]["ownership"], "confirmed")
         self.assertEqual(records[f"ZPARENT/{HOST}./TXT"]["ownership"], "uncertain")
         self.assertFalse(any("MX" in k for k in records))
+        self.assertEqual(records[f"ZPARENT/{REDIRECT_HOST}./AAAA"]["ownership"], "confirmed")
+        self.assertEqual([r["id"] for r in report["resources"] if r["type"] == "cloudfront-function"], [FUNCTION])
         self.assertIn(("budget", "wtfa-site-monthly"), by)
         self.assertNotIn(("budget", "household"), by)
         self.assertEqual(by[("tagged-resource", "arn:aws:sns:us-west-2:%s:wtfa-alerts" % ACCOUNT)]["ownership"], "uncertain")
+
+    def test_certificate_with_the_redirect_name_is_still_the_projects(self):
+        r = responses()
+        cert = "arn:aws:acm:us-east-1:%s:certificate/a" % ACCOUNT
+        for names, ownership in (([HOST, REDIRECT_HOST], "confirmed"), ([HOST, "shop.bermanoc.net"], "uncertain")):
+            r["acm describe-certificate"] = {"Certificate": {"SubjectAlternativeNames": names, "Status": "ISSUED"}}
+            code, out, _ = run(["--account", ACCOUNT], r)
+            by = {x["id"]: x for x in json.loads(out)["resources"]}
+            self.assertEqual(by[cert]["ownership"], ownership, names)
 
     def test_shared_resources_are_preserved_not_listed(self):
         report, _ = self.report()

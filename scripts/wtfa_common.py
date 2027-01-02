@@ -11,6 +11,9 @@ import subprocess
 from typing import Callable, Sequence
 
 HOSTNAME = "wtfa.bermanoc.net"
+# The second name on the same certificate and distribution; every request for it is redirected to HOSTNAME.
+REDIRECT_HOSTNAME = "ltfa.bermanoc.net"
+SITE_NAMES = (HOSTNAME, REDIRECT_HOSTNAME)
 ZONE_NAME = "bermanoc.net"
 PROJECT_TAG_KEY = "Project"
 PROJECT_TAG_VALUE = "wtfa-site"

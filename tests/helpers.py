@@ -18,6 +18,7 @@ SITE_BUCKET = f"wtfa-site-{ACCOUNT}-{REGION}"
 DIST_ID = "E1ABCDEF234567"
 DIST_ARN = f"arn:aws:cloudfront::{ACCOUNT}:distribution/{DIST_ID}"
 HOST = "wtfa.bermanoc.net"
+REDIRECT_HOST = "ltfa.bermanoc.net"
 
 ENV = {"AWS_ACCOUNT_ID": ACCOUNT, "AWS_REGION": REGION, "TF_STATE_BUCKET": STATE_BUCKET,
        "TF_STATE_REGION": REGION}

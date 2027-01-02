@@ -5,6 +5,14 @@ output "website_url" {
   value = "https://${var.domain_name}"
 }
 
+output "redirect_url" {
+  value = "https://${var.redirect_domain_name}"
+}
+
+output "redirect_function_arn" {
+  value = aws_cloudfront_function.redirect.arn
+}
+
 output "website_bucket" {
   value = aws_s3_bucket.site.id
 }

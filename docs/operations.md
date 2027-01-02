@@ -2,7 +2,8 @@
 
 Production: `https://wtfa.bermanoc.net`. Private S3 bucket `wtfa-site-<ACCOUNT_ID>-us-west-2` (versioned,
 noncurrent versions kept 30 days) -> CloudFront with Origin Access Control -> ACM certificate in us-east-1 ->
-Route 53 A/AAAA aliases and one ACM validation CNAME in the existing public `bermanoc.net` zone. Terraform
+Route 53 A/AAAA aliases and one ACM validation CNAME in the existing public `bermanoc.net` zone, and the same
+for [`ltfa.bermanoc.net`](#the-second-name-ltfabermanocnet), which redirects to the site. Terraform
 state: `s3://wtfa-tfstate-<ACCOUNT_ID>-us-west-2/wtfa-site/production.tfstate` with a native S3 lock file
 (`.tflock`).
 
@@ -23,8 +24,8 @@ Related: [iam/README.md](../iam/README.md) (roles and policies), [decommission.m
 | Manual `plan` / `publish` / `apply` workflow: read-only `plan` job, `apply` job (infrastructure only, reviewed-digest check, no destroy), `publish` job (content only, separate publisher role) | Apply the state bucket deletion-deny policy (step 2) |
 | Plan guard (rejects CI updates to bucket guardrails: policy, lifecycle, versioning, public access block, ownership), state preflight, publish verification and smoke test (all fail closed) | One-time IAM grant: plan role, publisher role and bootstrap policies (step 3) |
 | Automatic restore of the previous content revision when the post-publish smoke test fails | GitHub variables, `production-plan` / `production` / `production-publish` environments, required reviewer (step 4) |
-| One-time bootstrap IAM templates (simulation: 68 cases including 19 publisher cases) so CI can do the first deployment | Run the first deployment from CI and approve it (step 5) |
-| Pinned steady-state IAM templates, renderer and policy simulation (70 cases including 19 publisher cases); rendered locally only, never printed in the workflow | Pin the policies and remove the bootstrap policies (step 6) |
+| One-time bootstrap IAM templates (simulation: 73 cases including 19 publisher cases) so CI can do the first deployment | Run the first deployment from CI and approve it (step 5) |
+| Pinned steady-state IAM templates, renderer and policy simulation (81 cases including 19 publisher cases); rendered locally only, never printed in the workflow | Pin the policies and remove the bootstrap policies (step 6) |
 | Publisher policy without resource IDs (identical before and after the first deployment, no Terraform state, DNS or ACM access) | Repository hardening settings (step 7), AWS Budget (step 8) |
 | `prevent_destroy` on the site bucket, distribution and validation record; read-only AWS inventory (`scripts/inventory-aws.sh`) | Activate the publisher on the live stack (step 9) |
 
@@ -47,7 +48,7 @@ for example after a decommission; the publisher role and its policy do not chang
 The site is public, static, read-only content with no forms, backend or secrets. What needs protecting:
 
 - **DNS integrity of `bermanoc.net`**: a shared zone. Automation may only create/upsert the A/AAAA records for
-  the hostname and the `_*.wtfa.bermanoc.net` validation CNAME; it can never delete records.
+  `wtfa.bermanoc.net` and `ltfa.bermanoc.net` and their `_*` validation CNAMEs; it can never delete records.
 - **Site content integrity**: only reviewed commits on `master` are published; every file is hash-checked live.
   If the live check fails, the publish job restores the previous revision's recorded S3 versions and verifies
   them live again.
@@ -225,7 +226,7 @@ aws sts get-caller-identity          # must be <ACCOUNT_ID>, your non-root admin
 SUB=$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)
 python3 iam/render.py --bootstrap --out ../wtfa-iam-bootstrap --account "<ACCOUNT_ID>" --zone-id "<ZONE_ID>" \
   --region us-west-2 --github-sub-prefix "$SUB" --validate
-python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap   # 68 cases; expect "0 unexpected decision(s)."
+python3 iam/simulate.py --rendered ../wtfa-iam-bootstrap --bootstrap   # 73 cases; expect "0 unexpected decision(s)."
 
 B=../wtfa-iam-bootstrap
 # Plan role (new): read-only bootstrap policy
@@ -317,11 +318,13 @@ No local Terraform and no admin identity: the workflow creates the stack with th
    than replace a record):
    `aws route53 list-resource-record-sets --hosted-zone-id <ZONE_ID> --query "ResourceRecordSets[?contains(Name, 'wtfa.bermanoc.net')]"`
    should print `[]`.
+   The CI roles may not create the CloudFront function (`cloudfront:CreateFunction` only takes `Resource: "*"`),
+   so re-creating the stack from scratch needs the [local fallback](#fallback-first-deployment-locally-with-an-admin-identity).
 2. Actions -> **Manage production website** -> Run workflow on `master`, operation `apply`
    (or `gh workflow run deploy.yml --repo Berman510/wintelefluxana-infra --ref master -f operation=apply`).
 3. **plan** job (read-only bootstrap plan policy). Review in its log and summary:
-   - Terraform's plan: `Plan: 16 to add, 0 to change, 0 to destroy.`
-   - "Plan guard passed." followed by 16 `create: <address>` lines and the change-set digest (the same list is in
+   - Terraform's plan: `Plan: 20 to add, 0 to change, 0 to destroy.`
+   - "Plan guard passed." followed by 20 `create: <address>` lines and the change-set digest (the same list is in
      the job summary under "Terraform plan guard").
    - Names: only `wtfa-site-*` resources, the bucket `wtfa-site-<ACCOUNT_ID>-us-west-2`, the certificate for
      `wtfa.bermanoc.net`, and in DNS only the `wtfa.bermanoc.net` A/AAAA aliases and one `_*.wtfa.bermanoc.net`
@@ -368,7 +371,7 @@ terragrunt --working-dir infra plan -out=../../wtfa-work/first.tfplan
 terragrunt --working-dir infra show -json ../../wtfa-work/first.tfplan > ../wtfa-work/first.json
 python3 scripts/plan_guard.py ../wtfa-work/first.json --mode apply \
   --account "$AWS_ACCOUNT_ID" --region "$AWS_REGION" --zone-id "$ROUTE53_ZONE_ID"
-# Review: 16 resources to add, 0 to change, 0 to destroy; only wtfa-site-* names and the two DNS names.
+# Review: 20 resources to add, 0 to change, 0 to destroy; only wtfa-site-* names and the DNS names of both hosts.
 terragrunt --working-dir infra apply ../../wtfa-work/first.tfplan
 python3 scripts/publish.py --dry-run
 python3 scripts/publish.py
@@ -394,7 +397,7 @@ terragrunt --working-dir infra output -json > ../wtfa-outputs.json
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate
-python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 70 cases; expect "0 unexpected decision(s)."
+python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 81 cases; expect "0 unexpected decision(s)."
 
 R=../wtfa-iam-rendered
 # Swap one role at a time: delete the bootstrap policy, then put the pinned one. IAM limits a role's inline
@@ -512,7 +515,7 @@ terragrunt --working-dir infra output -json > ../wtfa-outputs.json
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate                                                # expect no Access Analyzer findings
-python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 70 cases (19 publisher); expect "0 unexpected decision(s)."
+python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 81 cases (19 publisher); expect "0 unexpected decision(s)."
 
 R=../wtfa-iam-rendered
 aws iam create-role --role-name wtfa-site-github-publish --assume-role-policy-document file://$R/trust-publish.json \
@@ -543,7 +546,7 @@ git switch master && git pull --ff-only && git status --short
 python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
   --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
   --validate
-python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 70 cases; expect "0 unexpected decision(s)."
+python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 81 cases; expect "0 unexpected decision(s)."
 aws iam put-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy \
   --policy-document file://../wtfa-iam-rendered/deploy-policy.json
 for r in wtfa-site-github-plan wtfa-site-github-deploy wtfa-site-github-publish; do
@@ -654,6 +657,119 @@ the guard in a PR only if the change is permanent. Content is not published by t
 from CI afterwards. New resources also need the plan guard allowlist, [decommission.md](decommission.md) and
 the IAM templates updated in the same PR. If any pinned ID changed, re-render and re-apply the pinned policies
 (checklist step 6).
+
+## The second name: ltfa.bermanoc.net
+
+`ltfa.bermanoc.net` is a second name on the same certificate and distribution, with its own A/AAAA aliases and
+ACM validation record. A CloudFront function (`infra/redirect.js.tftpl`, viewer request) redirects every
+request for it to the website and passes every other request through; `http://` is redirected to `https://`
+first, as for the main name. The target is set by `linux_page_published` in `infra/main.tf`:
+
+| `linux_page_published` | Redirect |
+|---|---|
+| `false` | 302 (temporary) to `https://wtfa.bermanoc.net/` |
+| `true` | 301 (permanent) to `https://wtfa.bermanoc.net/linux.html` |
+
+Keep it `false` until `linux.html` is live: browsers remember a permanent redirect.
+
+**Cost:** alias queries to CloudFront and ACM public certificates are free. CloudFront Functions: 2 million
+invocations a month are free, then $0.10 per million. The function runs on **every** request to the
+distribution, the main name included.
+
+### Adding it to the deployed stack (once, owner, local admin identity)
+
+CI cannot do this. Adding a name to a certificate replaces the certificate, which the plan guard rejects and
+the infrastructure role may not do; the role may not create a CloudFront function either. Between the merge
+and the local apply, `publish` runs fail ("changes are pending"), so do both in one sitting.
+
+1. Check the name is unused. Both must print nothing or `[]`:
+
+   ```bash
+   aws route53 list-resource-record-sets --hosted-zone-id <ZONE_ID> \
+     --query "ResourceRecordSets[?contains(Name, 'ltfa.bermanoc.net')]"
+   aws cloudfront list-distributions \
+     --query "DistributionList.Items[?Aliases.Items && contains(Aliases.Items, 'ltfa.bermanoc.net')].Id" --output text
+   ```
+
+2. Merge the change. On a clean checkout of `master`, set the environment and run `terragrunt --working-dir infra
+   init` as in the [local fallback](#fallback-first-deployment-locally-with-an-admin-identity).
+3. Create the function on its own (nothing uses it yet) and test it in CloudFront:
+
+   ```bash
+   mkdir -p ../wtfa-work
+   terragrunt --working-dir infra plan -target=aws_cloudfront_function.redirect -out=../../wtfa-work/function.tfplan
+   # expect: 1 to add, 0 to change, 0 to destroy
+   terragrunt --working-dir infra apply ../../wtfa-work/function.tfplan
+   F=wtfa-site-<ACCOUNT_ID>
+   for h in ltfa.bermanoc.net wtfa.bermanoc.net; do
+     printf '{"version":"1.0","context":{"eventType":"viewer-request"},"viewer":{"ip":"203.0.113.10"},"request":{"method":"GET","uri":"/download.html","headers":{"host":{"value":"%s"}},"querystring":{},"cookies":{}}}' \
+       "$h" > ../wtfa-work/event.json
+     aws cloudfront test-function --name $F --stage LIVE --event-object fileb://../wtfa-work/event.json \
+       --if-match "$(aws cloudfront describe-function --name $F --stage LIVE --query ETag --output text | tr -d '\r')" \
+       --query 'TestResult.[FunctionErrorMessage,FunctionOutput]' --output text
+   done
+   ```
+
+   No error message; the first output is a response with `statusCode` 302 and the `location` header, the
+   second is the request, unchanged. Stop if not.
+4. Plan everything else and review it:
+
+   ```bash
+   terragrunt --working-dir infra plan -out=../../wtfa-work/ltfa.tfplan
+   ```
+
+   Expected: **5 to add, 1 to change, 2 to destroy**, plus new outputs for the redirect.
+
+   | Plan line | Resource |
+   |---|---|
+   | `+/-` replaced, new before old | `aws_acm_certificate.site` (now with `ltfa.bermanoc.net`) |
+   | `-/+` replaced | `aws_acm_certificate_validation.site` (no AWS object) |
+   | `~` updated in place | `aws_cloudfront_distribution.site`: `aliases`, certificate, `function_association` |
+   | `+` created | `aws_route53_record.certificate_redirect`, `aws_route53_record.redirect["A"]` and `["AAAA"]` |
+
+   **Stop** if `aws_route53_record.certificate`, `aws_route53_record.site[...]`, the bucket or anything else
+   appears. `plan_guard.py` rejects this plan (the replacement), so this review is the check.
+5. `terragrunt --working-dir infra apply ../../wtfa-work/ltfa.tfplan`. Several minutes: ACM validates the
+   certificate, then CloudFront deploys.
+
+   No step takes the site offline. The new certificate is issued and validated before the distribution
+   changes, the distribution is updated in place, and the old certificate is deleted last. If validation
+   fails, the distribution is not touched. If deleting the old certificate fails with
+   `ResourceInUseException` (ACM can lag behind CloudFront), wait and run plan and apply again, locally.
+6. Check:
+
+   ```bash
+   python3 scripts/smoke_test.py --live
+   curl -sI https://ltfa.bermanoc.net/any/path | grep -iE '^(HTTP|location)'    # 302, https://wtfa.bermanoc.net/
+   curl -sI http://ltfa.bermanoc.net/          | grep -iE '^(HTTP|location)'    # 301, https://ltfa.bermanoc.net/
+   ```
+
+7. **Before any CI run**, replace the pinned plan and infrastructure policies: the certificate ARN in them has
+   changed, the plan role must be able to read the function, and the infrastructure role gets the new names.
+
+   ```bash
+   terragrunt --working-dir infra output -json > ../wtfa-outputs.json
+   python3 iam/render.py --out ../wtfa-iam-rendered --terraform-outputs ../wtfa-outputs.json --region us-west-2 \
+     --github-sub-prefix "$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/customization/sub --jq .sub_claim_prefix)" \
+     --validate
+   python3 iam/simulate.py --rendered ../wtfa-iam-rendered     # 81 cases; expect "0 unexpected decision(s)."
+   # put-role-policy replaces the policy of the same name
+   aws iam put-role-policy --role-name wtfa-site-github-plan --policy-name wtfa-site-plan \
+     --policy-document file://../wtfa-iam-rendered/plan-policy.json &&
+   aws iam put-role-policy --role-name wtfa-site-github-deploy --policy-name wtfa-site-deploy \
+     --policy-document file://../wtfa-iam-rendered/deploy-policy.json
+   ```
+
+   Then run the workflow with operation `plan`: it must say "No infrastructure changes."
+
+If the main site fails after step 5, detach the function (CloudFront console, the distribution's default
+behaviour, function associations, viewer request: none), then fix the cause in a PR.
+
+### Pointing it at the Linux page (later, through CI)
+
+After `linux.html` is published: set `linux_page_published = true` in a PR, merge, run `apply`. The plan shows
+one update, `aws_cloudfront_function.redirect`. `curl -sI https://ltfa.bermanoc.net/` then answers 301 to
+`https://wtfa.bermanoc.net/linux.html`.
 
 ## Content rollback
 
@@ -855,7 +971,7 @@ aws cloudtrail lookup-events --region us-east-1 \
 ```
 
 Expected: A and AAAA alias records for `wtfa.bermanoc.net` to the distribution, and one CNAME
-`_<token>.wtfa.bermanoc.net`. A run of `plan` shows drift on these records. A deleted record is recreated by
+`_<token>.wtfa.bermanoc.net`; the same three records for `ltfa.bermanoc.net` (query that name too). A run of `plan` shows drift on these records. A deleted record is recreated by
 `apply`; the deploy role may only CREATE/UPSERT, so if restoring an altered record is denied (for example the
 provider submits it as a delete plus create), run the apply locally with the admin identity. Changes to other records in the zone were not made by this project's roles (they cannot) and belong to
 whoever manages the rest of `bermanoc.net`.
@@ -950,6 +1066,10 @@ Upper-bound assumption: 4 requests and 40 KB per visit (the site is 7 files, abo
 Fixed or per-publish items (all well under $0.01/month): site storage under 1 MB plus 30 days of noncurrent
 versions; state storage (a few KB per version); about 8 PUTs per publish (7 files plus the manifest) and a few
 GET/LIST calls; one invalidation path (`/*`) per publish, inside the free 1,000; logging is off; no KMS key.
+
+CloudFront Functions (the `ltfa.bermanoc.net` redirect, which runs on every request): 2 million invocations a
+month free, then $0.10 per million (page checked 2027-01-01). Four requests per visit reach that at about
+500k visits a month.
 
 Conclusion: below the CloudFront free tier the incremental cost is about **$0/month**. Only sustained or
 abusive traffic costs money, which is what the budget alerts and the Unexpected charges procedure are for.

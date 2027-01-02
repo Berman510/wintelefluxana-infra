@@ -38,8 +38,20 @@ run "intended_public_zone_plans" {
     error_message = "The website bucket must never be force-destroyed."
   }
   assert {
-    condition     = aws_cloudfront_distribution.site.aliases == toset(["wtfa.bermanoc.net"])
-    error_message = "The distribution must serve exactly the production hostname."
+    condition     = aws_cloudfront_distribution.site.aliases == toset(["wtfa.bermanoc.net", "ltfa.bermanoc.net"])
+    error_message = "The distribution must serve exactly the production hostname and the redirect name."
+  }
+  assert {
+    condition     = aws_acm_certificate.site.domain_name == "wtfa.bermanoc.net" && aws_acm_certificate.site.subject_alternative_names == toset(["ltfa.bermanoc.net"])
+    error_message = "The certificate must cover exactly the two names."
+  }
+  assert {
+    condition     = aws_route53_record.redirect["A"].name == "ltfa.bermanoc.net" && aws_route53_record.redirect["AAAA"].name == "ltfa.bermanoc.net" && aws_route53_record.redirect["A"].allow_overwrite == false && aws_route53_record.certificate_redirect.allow_overwrite == false
+    error_message = "The redirect records must be for the redirect name and never overwrite."
+  }
+  assert {
+    condition     = strcontains(aws_cloudfront_function.redirect.code, "host !== 'ltfa.bermanoc.net'") && strcontains(aws_cloudfront_function.redirect.code, "value: 'https://wtfa.bermanoc.net/")
+    error_message = "The function must redirect the redirect name, and only it, to the site."
   }
   assert {
     condition     = aws_route53_record.site["A"].allow_overwrite == false && aws_route53_record.certificate.allow_overwrite == false
@@ -115,4 +127,12 @@ run "malformed_account_id_is_rejected" {
     aws_account_id = "12345"
   }
   expect_failures = [var.aws_account_id]
+}
+
+run "redirect_name_equal_to_the_site_is_flagged" {
+  command = plan
+  variables {
+    redirect_domain_name = "wtfa.bermanoc.net"
+  }
+  expect_failures = [check.hostname_inside_zone]
 }

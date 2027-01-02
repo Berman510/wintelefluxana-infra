@@ -1,5 +1,7 @@
 # Decommissioning wtfa.bermanoc.net (kill switch)
 
+The redirect name `ltfa.bermanoc.net` is part of the same stack and goes with it.
+
 This runbook stops hosting `https://wtfa.bermanoc.net` for good. It removes every AWS resource created for
 this project, including the ones outside Terraform, so the project stops costing money. The GitHub
 repository, its history, issues and pull requests stay. Every command is bash; Git Bash on Windows works.
@@ -15,7 +17,7 @@ inventories or rendered policies.
 
 ## 0. Summary and safety rules
 
-**What gets removed:** the 16 Terraform-managed resources in `infra/main.tf`, every website object version,
+**What gets removed:** the 20 Terraform-managed resources in `infra/main.tf`, every website object version,
 the Terraform state bucket (`scripts/bootstrap-state.sh`), the three GitHub OIDC roles and their inline
 policies (plan and infrastructure roles: bootstrap and/or pinned; publisher role: `wtfa-site-publish`),
 the AWS Budget if one was created, the GitHub OIDC provider only if nothing else uses it, and the GitHub
@@ -23,7 +25,8 @@ environments (`production-plan`, `production`, `production-publish`) and their v
 
 **What must survive (never delete or modify):**
 
-- The public hosted zone `bermanoc.net` and every record in it that is not under `wtfa.bermanoc.net`.
+- The public hosted zone `bermanoc.net` and every record in it that is not under `wtfa.bermanoc.net` or
+  `ltfa.bermanoc.net` (the redirect name).
 - The `deploy.bermanoc.net` zone.
 - Unrelated CloudFront distributions (2 at the time of writing), other ACM certificates (3 in us-east-1),
   other S3 buckets, IAM roles and users.
@@ -88,6 +91,7 @@ export SUB_PREFIX="$(gh api repos/Berman510/wintelefluxana-infra/actions/oidc/cu
 export ZONE_ID=<ZONE_ID>                   # public bermanoc.net zone, verified in 2.1
 export REGION=us-west-2                    # website bucket and state bucket region
 export SITE_HOST=wtfa.bermanoc.net         # not HOSTNAME: bash already sets that variable
+export REDIRECT_HOST=ltfa.bermanoc.net     # second name on the same distribution
 export REPO=Berman510/wintelefluxana-infra
 export SITE_BUCKET="wtfa-site-${ACCOUNT_ID}-${REGION}"
 export STATE_BUCKET="wtfa-tfstate-${ACCOUNT_ID}-${REGION}"
@@ -170,13 +174,16 @@ from the official AWS pages on 2026-12-09. S3 prices were not verified.
 | Website objects, noncurrent versions, delete markers, multipart uploads | `aws s3api list-object-versions` / `list-multipart-uploads` on the site bucket | `deploy-manifest.json` revision equals a commit of this repo | `publish.py` (not in state) | Yes, storage (noncurrent versions expire after 30 days) | None | §3.4 `empty_bucket "$SITE_BUCKET"` | `empty_bucket` prints 0 versions and 0 delete markers |
 | `aws_s3_bucket_ownership_controls`, `aws_s3_bucket_public_access_block`, `aws_s3_bucket_server_side_encryption_configuration`, `aws_s3_bucket_versioning`, `aws_s3_bucket_lifecycle_configuration` | `terragrunt --working-dir infra state list` | Attached to the site bucket | Terraform | No | None (they are removed before the bucket) | §3 destroy plan | They go with the bucket |
 | `aws_s3_bucket_policy` (CloudFront read via OAC, TLS only) | `aws s3api get-bucket-policy --bucket "$SITE_BUCKET"` | `AWS:SourceArn` is the WTFA distribution | Terraform | No | References the distribution, so it is removed before it | §3 destroy plan | Goes with the bucket |
-| `aws_cloudfront_distribution` (alias `wtfa.bermanoc.net`) | `terragrunt --working-dir infra output distribution_id`; `aws cloudfront list-distributions` alias match | Alias is exactly the hostname; origin is the site bucket; comment mentions WTFA | Terraform (`prevent_destroy`) | Usage only (requests, transfer), inside the free tier at this traffic | Route 53 aliases and the bucket policy go first; Terraform disables it, waits, then deletes it | §3 destroy plan | No distribution has the alias (§8) |
+| `aws_cloudfront_distribution` (aliases `wtfa.bermanoc.net`, `ltfa.bermanoc.net`) | `terragrunt --working-dir infra output distribution_id`; `aws cloudfront list-distributions` alias match | Aliases are the two hostnames; origin is the site bucket; comment mentions WTFA | Terraform (`prevent_destroy`) | Usage only (requests, transfer), inside the free tier at this traffic | Route 53 aliases and the bucket policy go first; Terraform disables it, waits, then deletes it | §3 destroy plan | No distribution has the alias (§8) |
 | `aws_cloudfront_origin_access_control` `wtfa-site-<ACCOUNT_ID>` | `terragrunt --working-dir infra output origin_access_control_id`; `list-origin-access-controls` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
 | `aws_cloudfront_cache_policy` `wtfa-site-<ACCOUNT_ID>` | `terragrunt --working-dir infra output cache_policy_id`; `list-cache-policies --type custom` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
 | `aws_cloudfront_response_headers_policy` `wtfa-site-<ACCOUNT_ID>` | `terragrunt --working-dir infra output response_headers_policy_id`; `list-response-headers-policies --type custom` | Exact name; used only by the WTFA distribution | Terraform | No | Distribution deleted first | §3 destroy plan | §8 name query is empty |
-| `aws_acm_certificate` (us-east-1, `wtfa.bermanoc.net` only) | `terragrunt --working-dir infra output certificate_arn`; `aws acm list-certificates --region us-east-1` | Domain is exactly the hostname with no other SANs; `InUseBy` is only the WTFA distribution | Terraform | No (public certificate) | `InUseBy` must be empty, so the distribution is deleted first | §3 destroy plan | No certificate for the hostname (§8) |
+| `aws_cloudfront_function` `wtfa-site-<ACCOUNT_ID>` (redirect for `ltfa.bermanoc.net`) | `aws cloudfront list-functions` | Exact name; associated only with the WTFA distribution | Terraform | Only invocations beyond 2 million a month | Distribution deleted first | §3 destroy plan | §8 name query is empty |
+| `aws_acm_certificate` (us-east-1, `wtfa.bermanoc.net` and `ltfa.bermanoc.net`) | `terragrunt --working-dir infra output certificate_arn`; `aws acm list-certificates --region us-east-1` | Domain is `wtfa.bermanoc.net`, the only other name `ltfa.bermanoc.net`; `InUseBy` is only the WTFA distribution | Terraform | No (public certificate) | `InUseBy` must be empty, so the distribution is deleted first | §3 destroy plan | No certificate for the hostname (§8) |
 | `aws_acm_certificate_validation` | `terragrunt --working-dir infra state list` | Logical resource; it has no AWS object | Terraform | No | None | Removed from state by §3 | Not in `terragrunt --working-dir infra state list` |
 | `aws_route53_record` `site["A"]`, `site["AAAA"]` (alias to CloudFront) | `list-resource-record-sets` in `<ZONE_ID>` | Name is exactly the hostname; alias target is the WTFA distribution domain | Terraform (`allow_overwrite = false`) | No (alias queries to CloudFront are free) | None; removed first | §3 destroy plan | No record under the hostname (§8) |
+| `aws_route53_record` `redirect["A"]`, `redirect["AAAA"]` (alias to CloudFront, `ltfa.bermanoc.net`) | `list-resource-record-sets` in `<ZONE_ID>` | Name is exactly `ltfa.bermanoc.net`; alias target is the WTFA distribution domain | Terraform (`allow_overwrite = false`) | No | None; removed first | §3 destroy plan | No record under the name (§8) |
+| `aws_route53_record` `certificate_redirect` (ACM validation `CNAME _<hash>.ltfa.bermanoc.net`) | Same | `_`-prefixed name under `ltfa.bermanoc.net` | Terraform (`prevent_destroy`) | No | Removed before the certificate | §3 destroy plan | Same |
 | `aws_route53_record` `certificate` (ACM validation `CNAME _<hash>.wtfa.bermanoc.net`) | Same | `_`-prefixed name under the hostname; its value matches the certificate's `DomainValidationOptions` | Terraform (`prevent_destroy`) | No | Removed after validation and before the certificate | §3 destroy plan | Same |
 | State bucket `wtfa-tfstate-<ACCOUNT_ID>-us-west-2` and its bucket policy | `aws s3api list-buckets`; `get-bucket-tagging` | Tags `Project=wtfa-site`, `Purpose=terraform-state`, `ManagedBy=bootstrap-state.sh` | `scripts/bootstrap-state.sh` (outside Terraform) | Yes, storage (KBs; negligible) | **Last.** Terraform state must be empty and backed up. `DenyStateDeletion` blocks deleting versions and the bucket until the policy is removed | §4.4 | `head-bucket` returns 404 |
 | State objects: `wtfa-site/production.tfstate` (all versions), `.tflock` | `list-object-versions --prefix wtfa-site/` | Key and bucket | Terraform backend | In the bucket's storage | Back up first (§2.5) | §4.4 `empty_bucket "$STATE_BUCKET"` | Gone with the bucket |
@@ -232,7 +239,7 @@ On a clean checkout of `master`:
 ```bash
 git status --porcelain                                         # expect no output
 terragrunt --working-dir infra init                            # root.hcl adds -lockfile=readonly and the backend settings
-terragrunt --working-dir infra state list                      # 16 resource addresses + 2 data sources if deployed
+terragrunt --working-dir infra state list                      # 20 resource addresses + 2 data sources if deployed
 terragrunt --working-dir infra output                          # ids only, no secrets
 
 # Distribution: the Terraform output must equal the alias match
@@ -246,9 +253,13 @@ aws acm list-certificates --region us-east-1 \
   --query "CertificateSummaryList[?DomainName=='$SITE_HOST'].[CertificateArn,Status]" --output text
 aws acm describe-certificate --region us-east-1 --certificate-arn <CERT_ARN> \
   --query 'Certificate.{sans: SubjectAlternativeNames, status: Status, in_use_by: InUseBy}'
-# Records under the hostname (expect A + AAAA alias and one _xxx CNAME)
-aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
-  --query "ResourceRecordSets[?Name=='$SITE_HOST.' || ends_with(Name, '.$SITE_HOST.')].[Name,Type,AliasTarget.DNSName]" --output text
+# Records under both hostnames (expect, for each, A + AAAA alias and one _xxx CNAME)
+for h in "$SITE_HOST" "$REDIRECT_HOST"; do
+  aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
+    --query "ResourceRecordSets[?Name=='$h.' || ends_with(Name, '.$h.')].[Name,Type,AliasTarget.DNSName]" --output text
+done
+# The redirect function
+aws cloudfront list-functions --query "FunctionList.Items[?Name=='wtfa-site-$ACCOUNT_ID'].[Name,FunctionMetadata.Stage]" --output text
 # Buckets and roles
 aws s3api list-buckets --query "Buckets[?starts_with(Name, 'wtfa-')].Name" --output text
 aws iam list-roles --query "Roles[?starts_with(RoleName, 'wtfa-site-')].[RoleName,Arn]" --output text
@@ -310,19 +321,19 @@ Optional content backup. The site source is in git, but this keeps exactly what 
 
 ### 3.1 Remove the deletion guards on a local branch
 
-`prevent_destroy` on `aws_s3_bucket.site`, `aws_cloudfront_distribution.site` and
-`aws_route53_record.certificate` exists so that no plan, CI run or accidental change can delete the site's
-content, its distribution or the record ACM renewal depends on. Removing them is a deliberate local edit.
+`prevent_destroy` on `aws_s3_bucket.site`, `aws_cloudfront_distribution.site`,
+`aws_route53_record.certificate` and `aws_route53_record.certificate_redirect` exists so that no plan, CI run
+or accidental change can delete the site's content, its distribution or the records ACM renewal depends on. Removing them is a deliberate local edit.
 **Do not commit or push it.** The code on `master` keeps the guards for a future restore.
 
 ```bash
 git switch master && git pull --ff-only && git switch -c decommission-local
 sed -i '/prevent_destroy = true/d' infra/main.tf
-git diff --stat                                                # infra/main.tf | 3 --- (exactly three deletions)
+git diff --stat                                                # infra/main.tf | 4 ---- (exactly four deletions)
 grep -c prevent_destroy infra/main.tf                          # 0
 ```
 
-Empty `lifecycle {}` blocks are valid.
+Empty `lifecycle {}` blocks are valid (the record blocks keep `ignore_changes`).
 
 ### 3.2 Initialise
 
@@ -348,6 +359,8 @@ EXPECTED = {
     "aws_s3_bucket_lifecycle_configuration.site", "aws_s3_bucket_policy.site", "aws_acm_certificate.site",
     "aws_acm_certificate_validation.site", "aws_route53_record.certificate", 'aws_route53_record.site["A"]',
     'aws_route53_record.site["AAAA"]', "aws_cloudfront_origin_access_control.site",
+    "aws_route53_record.certificate_redirect", 'aws_route53_record.redirect["A"]',
+    'aws_route53_record.redirect["AAAA"]', "aws_cloudfront_function.redirect",
     "aws_cloudfront_cache_policy.site", "aws_cloudfront_response_headers_policy.site",
     "aws_cloudfront_distribution.site",
 }
@@ -371,8 +384,9 @@ PY
 ```
 
 Also read the human-readable plan: `terragrunt --working-dir infra show "$WORK/destroy.tfplan"`. Confirm the
-Route 53 records are only `wtfa.bermanoc.net` A/AAAA and the `_…wtfa.bermanoc.net` CNAME. Confirm the
-distribution has the WTFA alias and the bucket is `$SITE_BUCKET`. A full deployment shows **16 deletes**.
+Route 53 records are only the A/AAAA and `_…` CNAME records of `wtfa.bermanoc.net` and `ltfa.bermanoc.net`.
+Confirm the distribution has the WTFA aliases and the bucket is `$SITE_BUCKET`. A full deployment shows
+**20 deletes**.
 
 ### 3.4 Empty the website bucket (the site goes offline here)
 
@@ -393,12 +407,12 @@ terragrunt --working-dir infra state list                      # expect no outpu
 
 The order comes from dependencies:
 
-1. The Route 53 `A`/`AAAA` aliases go first (seconds).
+1. The Route 53 `A`/`AAAA` aliases of both names go first (seconds).
 2. Then the bucket policy.
 3. Then the CloudFront distribution: disable, wait until Deployed, delete. Expect **5-20+ minutes** for
    this step. It dominates the run.
-4. Then the OAC, cache policy, response headers policy and the certificate validation (state only).
-5. Then the validation `CNAME`, which references the certificate.
+4. Then the OAC, cache policy, response headers policy, function and the certificate validation (state only).
+5. Then the validation `CNAME`s, which reference the certificate.
 6. Then the ACM certificate. It must no longer be `InUseBy` the distribution.
 7. Then the bucket configuration resources, and the bucket last.
 
@@ -645,7 +659,7 @@ exists" (`allow_overwrite = false`); or §5 finds resources that `terragrunt --w
 
 ```bash
 mkdir -p "$WORK/rebuild"
-cp infra/*.tf infra/.terraform.lock.hcl "$WORK/rebuild/"
+cp infra/*.tf infra/*.tftpl infra/.terraform.lock.hcl "$WORK/rebuild/"
 sed -i '/prevent_destroy = true/d' "$WORK/rebuild/main.tf"
 cat > "$WORK/rebuild/backend_override.tf" <<'EOF'
 terraform {
@@ -678,6 +692,10 @@ tfi aws_acm_certificate.site <CERT_ARN>
 tfi 'aws_route53_record.site["A"]'    "${ZONE_ID}_${SITE_HOST}_A"
 tfi 'aws_route53_record.site["AAAA"]' "${ZONE_ID}_${SITE_HOST}_AAAA"
 tfi aws_route53_record.certificate    "${ZONE_ID}__<HASH>.${SITE_HOST}_CNAME"
+tfi aws_cloudfront_function.redirect  "wtfa-site-${ACCOUNT_ID}"
+tfi 'aws_route53_record.redirect["A"]'    "${ZONE_ID}_${REDIRECT_HOST}_A"
+tfi 'aws_route53_record.redirect["AAAA"]' "${ZONE_ID}_${REDIRECT_HOST}_AAAA"
+tfi aws_route53_record.certificate_redirect "${ZONE_ID}__<HASH>.${REDIRECT_HOST}_CNAME"
 # aws_acm_certificate_validation is not importable and has no AWS object; skip it.
 ```
 
@@ -689,14 +707,15 @@ does not include root.hcl). Delete `$WORK/rebuild` afterwards; its state is sens
 records, distribution, policies, certificate, bucket.
 
 ```bash
-# Route 53: build a DELETE batch from the exact live records under the hostname, review it, apply it
-aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
-  --query "ResourceRecordSets[?Name=='$SITE_HOST.' || ends_with(Name, '.$SITE_HOST.')]" --output json > "$WORK/wtfa-records.json"
-"$py" - "$WORK/wtfa-records.json" "$WORK/delete-records.json" "$SITE_HOST" <<'PY'
+# Route 53: build a DELETE batch from the exact live records under both hostnames, review it, apply it
+aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --output json \
+  --query "ResourceRecordSets[?Name=='$SITE_HOST.' || ends_with(Name, '.$SITE_HOST.') || Name=='$REDIRECT_HOST.' || ends_with(Name, '.$REDIRECT_HOST.')]" \
+  > "$WORK/wtfa-records.json"
+"$py" - "$WORK/wtfa-records.json" "$WORK/delete-records.json" "$SITE_HOST" "$REDIRECT_HOST" <<'PY'
 import json, sys
-recs, host = json.load(open(sys.argv[1])), sys.argv[3] + "."
-ok = [r for r in recs if (r["Name"] == host and r["Type"] in ("A", "AAAA") and "AliasTarget" in r)
-      or (r["Name"].startswith("_") and r["Name"].endswith("." + host) and r["Type"] == "CNAME")]
+recs, hosts = json.load(open(sys.argv[1])), [h + "." for h in sys.argv[3:]]
+ok = [r for r in recs if any((r["Name"] == host and r["Type"] in ("A", "AAAA") and "AliasTarget" in r)
+      or (r["Name"].startswith("_") and r["Name"].endswith("." + host) and r["Type"] == "CNAME") for host in hosts)]
 for r in recs:
     print("DELETE" if r in ok else "SKIP  ", r["Name"], r["Type"])
 json.dump({"Comment": "WTFA decommission", "Changes": [{"Action": "DELETE", "ResourceRecordSet": r} for r in ok]},
@@ -708,10 +727,11 @@ right_account && confirm "delete records under $SITE_HOST" && \
 # CloudFront: disable, wait, delete (DIST must have exactly the WTFA alias)
 DIST=<DISTRIBUTION_ID>
 aws cloudfront get-distribution-config --id "$DIST" --output json > "$WORK/dist.json"
-"$py" - "$WORK/dist.json" "$WORK/dist-disabled.json" "$SITE_HOST" <<'PY'
+"$py" - "$WORK/dist.json" "$WORK/dist-disabled.json" "$SITE_HOST" "$REDIRECT_HOST" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1])); c = d["DistributionConfig"]
-assert c["Aliases"].get("Items") == [sys.argv[3]], f"alias mismatch: {c['Aliases']}"
+aliases = set(c["Aliases"].get("Items") or [])
+assert sys.argv[3] in aliases and aliases <= set(sys.argv[3:]), f"alias mismatch: {c['Aliases']}"
 c["Enabled"] = False
 json.dump(c, open(sys.argv[2], "w")); print("ETag", d["ETag"])
 PY
@@ -729,6 +749,10 @@ right_account && confirm <CACHE_POLICY_ID> && aws cloudfront delete-cache-policy
   --if-match "$(aws cloudfront get-cache-policy --id <CACHE_POLICY_ID> --query ETag --output text | nocr)"
 right_account && confirm <RESPONSE_HEADERS_POLICY_ID> && aws cloudfront delete-response-headers-policy --id <RESPONSE_HEADERS_POLICY_ID> \
   --if-match "$(aws cloudfront get-response-headers-policy --id <RESPONSE_HEADERS_POLICY_ID> --query ETag --output text | nocr)"
+
+# Redirect function, after the distribution is gone
+right_account && confirm "wtfa-site-$ACCOUNT_ID" && aws cloudfront delete-function --name "wtfa-site-$ACCOUNT_ID" \
+  --if-match "$(aws cloudfront describe-function --name "wtfa-site-$ACCOUNT_ID" --query ETag --output text | nocr)"
 
 # Certificate (InUseBy must be empty)
 right_account && confirm <CERT_ARN> && aws acm delete-certificate --region us-east-1 --certificate-arn <CERT_ARN>
@@ -824,7 +848,8 @@ runs in CI. See [operations.md](operations.md) and `iam/README.md` for the full 
    reviewer) and `production-publish` environments, all limited to `master`, and the variables, including
    `AWS_PLAN_ROLE_ARN`, `AWS_ROLE_ARN` and `AWS_PUBLISH_ROLE_ARN` (on `production-publish`).
 4. First deployment from CI: Actions, "Manage production website", operation `apply`. The plan job plans
-   the 16 creations; after approval the apply job applies with the infrastructure role, then the publish
+   the creations; the CloudFront function needs an admin identity (the CI roles may not create it);
+   after approval the apply job applies with the infrastructure role, then the publish
    job uploads the site with the publisher role, smoke-tests it and restores the previous revision if
    verification fails (there is no previous revision on the first publish). No IAM policies are printed
    in the job summary.
@@ -853,11 +878,12 @@ aws cloudfront list-cache-policies --type custom \
   --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='wtfa-site-$ACCOUNT_ID'].CachePolicy.Id" --output text   # empty
 aws cloudfront list-response-headers-policies --type custom \
   --query "ResponseHeadersPolicyList.Items[?ResponseHeadersPolicy.ResponseHeadersPolicyConfig.Name=='wtfa-site-$ACCOUNT_ID'].ResponseHeadersPolicy.Id" --output text  # empty
+aws cloudfront list-functions --query "FunctionList.Items[?Name=='wtfa-site-$ACCOUNT_ID'].Name" --output text  # empty
 aws acm list-certificates --region us-east-1 \
   --includes keyTypes=RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1 \
   --query "CertificateSummaryList[?DomainName=='$SITE_HOST'].CertificateArn" --output text                    # empty
 aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
-  --query "ResourceRecordSets[?Name=='$SITE_HOST.' || ends_with(Name, '.$SITE_HOST.')].[Name,Type]" --output text  # empty
+  --query "ResourceRecordSets[?Name=='$SITE_HOST.' || ends_with(Name, '.$SITE_HOST.') || Name=='$REDIRECT_HOST.' || ends_with(Name, '.$REDIRECT_HOST.')].[Name,Type]" --output text  # empty
 aws s3api list-buckets --query "Buckets[?starts_with(Name, 'wtfa-site-') || starts_with(Name, 'wtfa-tfstate-')].Name" --output text  # empty
 aws iam list-roles --query "Roles[?starts_with(RoleName, 'wtfa-site-')].RoleName" --output text               # empty
 for role in wtfa-site-github-plan wtfa-site-github-deploy wtfa-site-github-publish; do
@@ -876,19 +902,19 @@ gh variable list -R "$REPO"                                     # no WTFA variab
 # Shared resources intact: the zone exists and only WTFA records disappeared
 aws route53 get-hosted-zone --id "$ZONE_ID" --query 'HostedZone.Name' --output text   # bermanoc.net.
 aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --output json > "$WORK/zone-after.json"
-"$py" - "$WORK/zone-before.json" "$WORK/zone-after.json" "$SITE_HOST" <<'PY'
+"$py" - "$WORK/zone-before.json" "$WORK/zone-after.json" "$SITE_HOST" "$REDIRECT_HOST" <<'PY'
 import json, sys
-host = sys.argv[3] + "."
+hosts = [h + "." for h in sys.argv[3:]]
 key = lambda r: json.dumps(r, sort_keys=True)
 before = {key(r) for r in json.load(open(sys.argv[1]))["ResourceRecordSets"]}
 after = {key(r) for r in json.load(open(sys.argv[2]))["ResourceRecordSets"]}
 gone = [json.loads(k) for k in before - after]
-foreign = [r for r in gone if not (r["Name"] == host or r["Name"].endswith("." + host))]
+foreign = [r for r in gone if not any(r["Name"] == h or r["Name"].endswith("." + h) for h in hosts)]
 print("removed:", [(r["Name"], r["Type"]) for r in gone], "| added:", len(after - before))
 sys.exit("STOP: non-WTFA records changed: %s" % foreign if foreign else 0)
 PY
 aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,Aliases.Items]' --output text   # unrelated distributions still there
-nslookup "$SITE_HOST"                                           # NXDOMAIN once negative caching expires
+nslookup "$SITE_HOST"; nslookup "$REDIRECT_HOST"                # NXDOMAIN once negative caching expires
 
 scripts/inventory-aws.sh --account "$ACCOUNT_ID" --zone-id "$ZONE_ID" --github-sub-prefix "$SUB_PREFIX" --pretty > "$WORK/inventory-after.json"
 "$py" -c 'import json,sys; d=json.load(open(sys.argv[1])); print("resources:", d["resources"]); print("errors:", d["errors"])' "$WORK/inventory-after.json"

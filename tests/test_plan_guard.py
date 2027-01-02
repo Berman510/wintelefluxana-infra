@@ -4,12 +4,12 @@ import os
 import tempfile
 import unittest
 
-from helpers import ACCOUNT, HOST, REGION, ZONE_ID
+from helpers import ACCOUNT, HOST, REDIRECT_HOST, REGION, ZONE_ID
 
 import plan_guard
 from wtfa_common import GuardError
 
-VARS = {"domain_name": HOST, "hosted_zone_name": "bermanoc.net", "aws_account_id": ACCOUNT,
+VARS = {"domain_name": HOST, "redirect_domain_name": REDIRECT_HOST, "hosted_zone_name": "bermanoc.net", "aws_account_id": ACCOUNT,
         "aws_region": REGION, "hosted_zone_id": ZONE_ID, "price_class": "PriceClass_100"}
 
 
@@ -28,13 +28,16 @@ def first_deploy_plan():
             c["change"]["after"] = {"zone_id": ZONE_ID, "name": HOST, "type": c["address"][-4:-2].strip('"[') or "A",
                                     "allow_overwrite": False}
             c["change"]["after"]["type"] = "AAAA" if "AAAA" in c["address"] else "A"
-        if c["address"] == "aws_route53_record.certificate":
+        if c["address"].startswith('aws_route53_record.redirect['):
+            c["change"]["after"] = {"zone_id": ZONE_ID, "name": REDIRECT_HOST, "allow_overwrite": False,
+                                    "type": "AAAA" if "AAAA" in c["address"] else "A"}
+        if c["address"] in ("aws_route53_record.certificate", "aws_route53_record.certificate_redirect"):
             c["change"]["after"] = {"zone_id": ZONE_ID, "allow_overwrite": False}
             c["change"]["after_unknown"] = {"name": True, "type": True}
         if c["address"] == "aws_cloudfront_distribution.site":
-            c["change"]["after"] = {"aliases": [HOST]}
+            c["change"]["after"] = {"aliases": [HOST, REDIRECT_HOST]}
         if c["address"] == "aws_acm_certificate.site":
-            c["change"]["after"] = {"domain_name": HOST, "subject_alternative_names": [HOST]}
+            c["change"]["after"] = {"domain_name": HOST, "subject_alternative_names": [REDIRECT_HOST, HOST]}
     data = [rc("data.aws_caller_identity.current", ["read"], mode="data"),
             rc("data.aws_route53_zone.site", ["read"], mode="data")]
     return {"format_version": "1.2", "complete": True, "errored": False,
@@ -177,6 +180,41 @@ class PlanGuardTests(unittest.TestCase):
     def test_distribution_alias_rejected(self):
         self.assertRejected(self._with("aws_cloudfront_distribution.site", after={"aliases": [HOST, "evil.example"]}),
                             "aliases")
+
+    def test_distribution_without_the_redirect_name_rejected(self):
+        for aliases in ([HOST], [REDIRECT_HOST]):
+            with self.subTest(aliases=aliases):
+                self.assertRejected(self._with("aws_cloudfront_distribution.site", after={"aliases": aliases}), "aliases")
+
+    def test_certificate_names(self):
+        for sans in ([REDIRECT_HOST], [HOST, REDIRECT_HOST]):   # ACM may or may not list domain_name
+            guard(self._with("aws_acm_certificate.site", after={"domain_name": HOST, "subject_alternative_names": sans}))
+        for sans in ([HOST], [REDIRECT_HOST, "bermanoc.net"], ["*.bermanoc.net"]):
+            with self.subTest(sans=sans):
+                plan = self._with("aws_acm_certificate.site",
+                                  after={"domain_name": HOST, "subject_alternative_names": sans})
+                self.assertRejected(plan, "subject alternative")
+
+    def test_each_record_keeps_to_its_own_name(self):
+        for address, name in (('aws_route53_record.redirect["A"]', HOST), ('aws_route53_record.site["A"]', REDIRECT_HOST)):
+            with self.subTest(address):
+                plan = self._with(address, after={"zone_id": ZONE_ID, "name": name, "type": "A"})
+                self.assertRejected(plan, "record name")
+        for address, name in (("aws_route53_record.certificate_redirect", HOST),
+                              ("aws_route53_record.certificate", REDIRECT_HOST)):
+            with self.subTest(address):
+                plan = self._with(address, after_unknown={},
+                                  after={"zone_id": ZONE_ID, "name": f"_x.{name}.", "type": "CNAME"})
+                self.assertRejected(plan, "validation record")
+
+    def test_redirect_function_may_be_updated_in_ci_but_not_replaced(self):
+        guard(self._with("aws_cloudfront_function.redirect", actions=["update"]))
+        self.assertRejected(self._with("aws_cloudfront_function.redirect", actions=["delete", "create"]), "not allowed")
+
+    def test_wrong_redirect_name_variable_rejected(self):
+        p = first_deploy_plan()
+        p["variables"]["redirect_domain_name"]["value"] = "shop.bermanoc.net"
+        self.assertRejected(p, "redirect_domain_name")
 
     def test_certificate_domain_rejected(self):
         self.assertRejected(self._with("aws_acm_certificate.site", after={"domain_name": "*.bermanoc.net"}),

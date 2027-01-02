@@ -28,8 +28,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(REPO / "scripts"))
-from wtfa_common import (ACCOUNT_RE, HOSTNAME, REGION_RE, ZONE_ID_RE, site_bucket_name,  # noqa: E402
-                         state_bucket_name)
+from wtfa_common import (ACCOUNT_RE, HOSTNAME, REDIRECT_HOSTNAME, REGION_RE, ZONE_ID_RE,  # noqa: E402
+                         site_bucket_name, state_bucket_name)
 
 OUTPUTS = {
     "trust-plan.json": ("trust-policy.json.tmpl", {"ENVIRONMENT": "production-plan"}),
@@ -75,6 +75,7 @@ def values_from(args) -> dict:
         "ACCOUNT_ID": account,
         "REGION": args.region,
         "HOSTNAME": HOSTNAME,
+        "REDIRECT_HOSTNAME": REDIRECT_HOSTNAME,
         "GITHUB_SUB_PREFIX": args.github_sub_prefix,
         "ZONE_ID": args.zone_id or tf.get("hosted_zone_id"),
         "DISTRIBUTION_ID": args.distribution_id or tf.get("distribution_id"),

@@ -27,6 +27,16 @@ variable "domain_name" {
   }
 }
 
+variable "redirect_domain_name" {
+  description = "Second hostname on the same certificate and distribution. Every request for it is redirected to domain_name."
+  type        = string
+  default     = "ltfa.bermanoc.net"
+  validation {
+    condition     = can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", var.redirect_domain_name))
+    error_message = "Supply a lowercase DNS hostname without a scheme, wildcard or trailing dot."
+  }
+}
+
 variable "hosted_zone_name" {
   description = "Existing public Route 53 hosted zone; never created, changed or deleted here."
   type        = string

@@ -275,6 +275,18 @@ class PublishTests(unittest.TestCase):
             with self.subTest(contains):
                 self.assertRejectedBeforeWrites(contains, responses=self._dist(mutate))
 
+    def test_aliases_with_and_without_the_redirect_name(self):
+        # Publishing must work before and after the redirect name is added to the distribution.
+        for items in (["wtfa.bermanoc.net"], ["ltfa.bermanoc.net", "wtfa.bermanoc.net"]):
+            with self.subTest(items=items):
+                r = self._dist(lambda d: d["DistributionConfig"]["Aliases"].update(Items=items))
+                publish.verify_targets(Aws(FakeRunner(r)), dict(ENV))
+        for items in (["ltfa.bermanoc.net"], ["wtfa.bermanoc.net", "shop.bermanoc.net"]):
+            with self.subTest(items=items):
+                r = self._dist(lambda d: d["DistributionConfig"]["Aliases"].update(Items=items))
+                with self.assertRaisesRegex(GuardError, "aliases"):
+                    publish.verify_targets(Aws(FakeRunner(r)), {**ENV, "SITE_DISTRIBUTION_ID": DIST_ID})
+
     def test_bucket_policy_not_scoped_to_distribution(self):
         r = site_bucket_responses()
         p = json.loads(r["s3api get-bucket-policy"]["Policy"])

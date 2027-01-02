@@ -18,6 +18,26 @@ check "hostname_inside_zone" {
     condition     = endswith(var.domain_name, ".${var.hosted_zone_name}")
     error_message = "domain_name must be a name inside hosted_zone_name."
   }
+  assert {
+    condition     = endswith(var.redirect_domain_name, ".${var.hosted_zone_name}") && var.redirect_domain_name != var.domain_name
+    error_message = "redirect_domain_name must be another name inside hosted_zone_name."
+  }
+}
+
+locals {
+  # Where redirect_domain_name sends visitors. Keep false until site/linux.html is published: until then a
+  # temporary redirect to the home page, afterwards a permanent one to the Linux page. Browsers remember a
+  # permanent redirect, so it must not point at a page that does not exist yet.
+  linux_page_published = false
+  redirect = local.linux_page_published ? {
+    status_code        = 301
+    status_description = "Moved Permanently"
+    location           = "https://${var.domain_name}/linux.html"
+    } : {
+    status_code        = 302
+    status_description = "Found"
+    location           = "https://${var.domain_name}/"
+  }
 }
 
 resource "aws_s3_bucket" "site" {
@@ -89,35 +109,72 @@ resource "aws_s3_bucket_lifecycle_configuration" "site" {
 }
 
 resource "aws_acm_certificate" "site" {
-  provider          = aws.use1
-  domain_name       = var.domain_name
-  validation_method = "DNS"
-  key_algorithm     = "RSA_2048"
+  provider                  = aws.use1
+  domain_name               = var.domain_name
+  subject_alternative_names = [var.redirect_domain_name]
+  validation_method         = "DNS"
+  key_algorithm             = "RSA_2048"
 
   lifecycle {
     create_before_destroy = true
   }
 }
 
+# One validation record per certificate name, looked up by that name (known at plan time). ACM gives an account the
+# same record for a name in every certificate, so each is created once and never changed: without ignore_changes,
+# replacing the certificate makes these values unknown, Terraform plans to replace the record and prevent_destroy
+# stops the plan. If a record ever differed, the certificate validation below would fail and nothing would change
+# on the distribution. ACM managed renewal re-uses these records, so they must outlive every renewal.
+locals {
+  certificate_validation = { for o in aws_acm_certificate.site.domain_validation_options : o.domain_name => o }
+}
+
 resource "aws_route53_record" "certificate" {
-  # Single-domain certificate: use a known key at plan time, not an ACM-generated record name.
-  # ACM managed renewal re-uses this record, so it must outlive every renewal.
   zone_id         = local.zone_id
-  name            = one(aws_acm_certificate.site.domain_validation_options).resource_record_name
-  type            = one(aws_acm_certificate.site.domain_validation_options).resource_record_type
-  records         = [one(aws_acm_certificate.site.domain_validation_options).resource_record_value]
+  name            = local.certificate_validation[var.domain_name].resource_record_name
+  type            = local.certificate_validation[var.domain_name].resource_record_type
+  records         = [local.certificate_validation[var.domain_name].resource_record_value]
   ttl             = 300
   allow_overwrite = false
 
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [name, type, records]
+  }
+}
+
+resource "aws_route53_record" "certificate_redirect" {
+  zone_id         = local.zone_id
+  name            = local.certificate_validation[var.redirect_domain_name].resource_record_name
+  type            = local.certificate_validation[var.redirect_domain_name].resource_record_type
+  records         = [local.certificate_validation[var.redirect_domain_name].resource_record_value]
+  ttl             = 300
+  allow_overwrite = false
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [name, type, records]
   }
 }
 
 resource "aws_acm_certificate_validation" "site" {
   provider                = aws.use1
   certificate_arn         = aws_acm_certificate.site.arn
-  validation_record_fqdns = [aws_route53_record.certificate.fqdn]
+  validation_record_fqdns = [aws_route53_record.certificate.fqdn, aws_route53_record.certificate_redirect.fqdn]
+}
+
+# Runs on every request to the distribution and passes all but redirect_domain_name straight through.
+resource "aws_cloudfront_function" "redirect" {
+  name    = "wtfa-site-${data.aws_caller_identity.current.account_id}"
+  runtime = "cloudfront-js-2.0"
+  comment = "Redirect the second WTFA hostname to the website"
+  publish = true
+  code = templatefile("${path.module}/redirect.js.tftpl", {
+    host               = var.redirect_domain_name
+    status_code        = local.redirect.status_code
+    status_description = local.redirect.status_description
+    location           = local.redirect.location
+  })
 }
 
 resource "aws_cloudfront_origin_access_control" "site" {
@@ -193,7 +250,7 @@ resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "WTFA project website (Berman510/wintelefluxana-infra)"
-  aliases             = [var.domain_name]
+  aliases             = [var.domain_name, var.redirect_domain_name]
   default_root_object = "index.html"
   price_class         = var.price_class
   http_version        = "http2and3"
@@ -214,6 +271,11 @@ resource "aws_cloudfront_distribution" "site" {
     compress                   = true
     cache_policy_id            = aws_cloudfront_cache_policy.site.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.redirect.arn
+    }
   }
 
   # Private S3 origins return 403 for absent objects when ListBucket is not granted.
@@ -277,6 +339,21 @@ resource "aws_route53_record" "site" {
   for_each        = toset(["A", "AAAA"])
   zone_id         = local.zone_id
   name            = var.domain_name
+  type            = each.value
+  allow_overwrite = false
+  alias {
+    name                   = aws_cloudfront_distribution.site.domain_name
+    zone_id                = aws_cloudfront_distribution.site.hosted_zone_id
+    evaluate_target_health = false
+  }
+  depends_on = [aws_s3_bucket_policy.site]
+}
+
+# Same distribution: its function answers every request for this name with a redirect.
+resource "aws_route53_record" "redirect" {
+  for_each        = toset(["A", "AAAA"])
+  zone_id         = local.zone_id
+  name            = var.redirect_domain_name
   type            = each.value
   allow_overwrite = false
   alias {
