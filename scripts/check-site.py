@@ -2,7 +2,8 @@
 """Dependency-free checks for the public document root (site/).
 
 - Only allowlisted, non-hidden, non-symlinked files (same rules the publisher uses).
-- Local links and anchors resolve; external links are HTTPS.
+- Local links and anchors resolve; external links are HTTPS. A link to a folder is accepted only for "/": the
+  hosting serves index.html for the root alone, so /docs/ would be a 404 (link /docs/index.html).
 - Content works under the production CSP: no inline scripts, inline styles or event handlers,
   no external scripts, styles, images or fonts.
 - SVGs contain no scripts, event handlers, foreignObject or external references.
@@ -16,6 +17,7 @@
 """
 from __future__ import annotations
 
+import posixpath
 import re
 import sys
 from html.parser import HTMLParser
@@ -144,51 +146,62 @@ def image_size(path: Path) -> tuple[int, int] | None:
     return None
 
 
-def check_html(path: Path, root: Path) -> list[str]:
+def local_path(link_path: str, page: str) -> str:
+    """The site file a local link from this page names, as a path under site/ ("" or "../x" when it names none)."""
+    path = unquote(link_path)
+    if path == "/":
+        return "index.html"
+    base = "" if path.startswith("/") else posixpath.dirname(page)
+    joined = posixpath.normpath(posixpath.join(base, path.lstrip("/")))
+    return joined + "/" if path.endswith("/") and joined != "." else joined
+
+
+def check_html(path: Path, root: Path, name: str) -> list[str]:
+    """name: the page's path under site/, which is also how errors call it."""
     text = path.read_text(encoding="utf-8")
     p = Page()
     p.feed(text)
-    errors = [f"{path.name}: {e}" for e in p.errors]
+    errors = [f"{name}: {e}" for e in p.errors]
     for tag, key, link, rel in p.links:
         u = urlsplit(link)
         if u.scheme.lower() in ("javascript", "data", "vbscript", "file"):
-            errors.append(f"{path.name}: unsafe URL {link}")
+            errors.append(f"{name}: unsafe URL {link}")
             continue
         if u.scheme or u.netloc:
             if u.scheme != "https":
-                errors.append(f"{path.name}: non-HTTPS link {link}")
+                errors.append(f"{name}: non-HTTPS link {link}")
             # CSP only allows same-origin subresources; external ones would silently break.
             loads = tag in ("script", "img", "iframe", "source", "video", "audio", "embed", "object") or (
                 tag == "link" and any(r in rel.split() for r in ("stylesheet", "icon", "preload", "modulepreload", "manifest")))
             if loads:
-                errors.append(f"{path.name}: external subresource {link}")
+                errors.append(f"{name}: external subresource {link}")
             continue
         if not u.path:
             if u.fragment and u.fragment not in p.ids:
-                errors.append(f"{path.name}: missing anchor #{u.fragment}")
+                errors.append(f"{name}: missing anchor #{u.fragment}")
             continue
-        target = (root / unquote(u.path).lstrip("/")).resolve()
+        wanted = local_path(u.path, name)
+        target = (root / wanted).resolve()
         if not target.is_relative_to(root.resolve()):
-            errors.append(f"{path.name}: path escapes site/: {link}")
-            continue
-        if target.is_dir():
-            target /= "index.html"
-        if not target.is_file():
-            errors.append(f"{path.name}: missing local asset {link}")
-    if path.name == "index.html" and p.canonical != f"https://{HOSTNAME}/":
+            errors.append(f"{name}: path escapes site/: {link}")
+        elif target.is_dir():
+            errors.append(f"{name}: link to a folder, which the hosting does not serve: {link} (link its index.html)")
+        elif not target.is_file():
+            errors.append(f"{name}: missing local asset {link}")
+    if name == "index.html" and p.canonical != f"https://{HOSTNAME}/":
         errors.append(f"index.html: canonical URL must be https://{HOSTNAME}/")
     for img in p.imgs:
         if "alt" not in img:
-            errors.append(f"{path.name}: <img src={img.get('src')}> without alt text")
+            errors.append(f"{name}: <img src={img.get('src')}> without alt text")
         if not (img.get("width") and img.get("height")):
-            errors.append(f"{path.name}: <img src={img.get('src')}> without width and height (layout shift)")
+            errors.append(f"{name}: <img src={img.get('src')}> without width and height (layout shift)")
     for link, width, height in p.sized:
         file = root / unquote(urlsplit(link).path).lstrip("/")
         size = image_size(file) if link.startswith("/") and file.is_file() else None
         if size and (width, height) != tuple(map(str, size)):
-            errors.append(f"{path.name}: {link} is {size[0]}x{size[1]} pixels, but the page says {width}x{height}")
-    errors += [f"{path.name}: {e}" for e in sorted(set(p.a11y))]
-    PAGES[path.name] = p
+            errors.append(f"{name}: {link} is {size[0]}x{size[1]} pixels, but the page says {width}x{height}")
+    errors += [f"{name}: {e}" for e in sorted(set(p.a11y))]
+    PAGES[name] = p
     return errors
 
 
@@ -249,7 +262,9 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
         errors.append("robots.txt must point to the sitemap")
     versions = {v.lstrip("v") for p in PAGES.values() for v in p.release}
     # A link to a release file with its version in the name must be of the release the site shows
-    versions |= {v for p in PAGES.values() for _, _, link, _ in p.links for v in RELEASE_FILE.findall(link)}
+    # (the Documentation pages are left out: release notes link the files of their own, older, release)
+    versions |= {v for n, p in PAGES.items() if not n.startswith("docs/") for _, _, link, _ in p.links
+                 for v in RELEASE_FILE.findall(link)}
     if len(versions) > 1:
         errors.append(f"Release version markers disagree: {sorted(versions)}")
     for v in versions:
@@ -257,11 +272,11 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
             errors.append(f"Release version marker is not a version: {v!r}")
     # Every published file must be used: linked or loaded by a page, or a well-known file.
     referenced = {"index.html", "404.html", "robots.txt", "sitemap.xml"}
-    for p in PAGES.values():
+    for name, p in PAGES.items():
         for _, _, link, _ in p.links:
             u = urlsplit(link)
             if not (u.scheme or u.netloc) and u.path:
-                referenced.add(unquote(u.path).lstrip("/") or "index.html")
+                referenced.add(local_path(u.path, name))
         image = p.meta.get("og:image", "")
         if image.startswith(f"https://{HOSTNAME}/"):
             referenced.add(image.split(HOSTNAME + "/", 1)[1])
@@ -273,7 +288,7 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
             u = urlsplit(link)
             if u.scheme or u.netloc or not u.path or not u.fragment:
                 continue
-            target = unquote(u.path).lstrip("/") or "index.html"
+            target = local_path(u.path, name)
             if target in PAGES and u.fragment not in PAGES[target].ids:
                 errors.append(f"{name}: link {link} points to a missing anchor in {target}")
     for e in entries:
@@ -327,7 +342,7 @@ def check(root: Path) -> list[str]:
     for e in entries:
         path = Path(e["path"])
         if path.suffix == ".html":
-            errors += check_html(path, root)
+            errors += check_html(path, root, e["key"])
         elif path.suffix == ".css":
             errors += check_css(path, root)
         elif path.suffix == ".svg":
