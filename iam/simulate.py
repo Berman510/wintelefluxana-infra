@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from render import refuse_root_caller  # noqa: E402
+from render import REDIRECT_HOSTNAME, refuse_root_caller  # noqa: E402
 
 ALLOWED = "allowed"
 
@@ -47,8 +47,15 @@ def cert_ctx(domains, method="DNS", algorithm="RSA_2048", project="wtfa-site"):
     return entries
 
 
+def redirect_targets(account: str) -> tuple[str, str, str]:
+    """The second hostname, its CloudFront function, and a function that is not this project's."""
+    prefix = f"arn:aws:cloudfront::{account}:function/"
+    return REDIRECT_HOSTNAME, f"{prefix}wtfa-site-{account}", f"{prefix}another-function"
+
+
 def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
     acct, zone, host = p["account"], p["zone"], p["host"]
+    redirect, function, other_function = redirect_targets(acct)
     zone_arn = f"arn:aws:route53:::hostedzone/{zone}"
     new_dist = f"arn:aws:cloudfront::{acct}:distribution/ENEWDIST000000"
     other_dist = f"arn:aws:cloudfront::{acct}:distribution/EOTHERDIST00000"
@@ -76,9 +83,10 @@ def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (b, "DENY bootstrap invalidates (publisher's job)", "cloudfront:CreateInvalidation", new_dist, own),
         (b, "DENY invalidate untagged distribution", "cloudfront:CreateInvalidation", other_dist, []),
         (b, "DENY delete a distribution", "cloudfront:DeleteDistribution", new_dist, own),
-        (b, "ALLOW request site certificate", "acm:RequestCertificate", "*", cert_ctx([host])),
+        (b, "ALLOW request site certificate", "acm:RequestCertificate", "*", cert_ctx([host, redirect])),
         (b, "DENY certificate for another name", "acm:RequestCertificate", "*", cert_ctx(["shop.bermanoc.net"])),
-        (b, "DENY certificate with an extra SAN", "acm:RequestCertificate", "*", cert_ctx([host, "bermanoc.net"])),
+        (b, "DENY certificate with an extra SAN", "acm:RequestCertificate", "*",
+         cert_ctx([host, redirect, "bermanoc.net"])),
         (b, "DENY wildcard certificate", "acm:RequestCertificate", "*", cert_ctx(["*.bermanoc.net"])),
         (b, "DENY certificate without domain context", "acm:RequestCertificate", "*", cert_ctx(None)),
         (b, "DENY email-validated certificate", "acm:RequestCertificate", "*", cert_ctx([host], method="EMAIL")),
@@ -98,12 +106,18 @@ def bootstrap_cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (b, "DENY delete state object", "s3:DeleteObject", state_key, []),
         (b, "ALLOW create site A record", rr, zone_arn, ctx([host], ["A"], ["CREATE"])),
         (b, "ALLOW create ACM validation CNAME", rr, zone_arn, ctx([f"_0123abcd.{host}"], ["CNAME"], ["CREATE"])),
+        (b, "ALLOW create redirect A record", rr, zone_arn, ctx([redirect], ["A"], ["CREATE"])),
+        (b, "ALLOW create redirect validation CNAME", rr, zone_arn,
+         ctx([f"_0123abcd.{redirect}"], ["CNAME"], ["CREATE"])),
+        (b, "DENY bootstrap updates the redirect function", "cloudfront:UpdateFunction", function, []),
+        (b, "DENY bootstrap deletes the redirect function", "cloudfront:DeleteFunction", function, []),
         (b, "DENY delete site A record", rr, zone_arn, ctx([host], ["A"], ["DELETE"])),
         (b, "DENY apex MX record", rr, zone_arn, ctx(["bermanoc.net"], ["MX"], ["UPSERT"])),
         (b, "DENY request without record context", rr, zone_arn, []),
         (b, "DENY create IAM role", "iam:CreateRole", "*", []),
         (b, "DENY assume another role", "sts:AssumeRole", "*", []),
         (r, "ALLOW bootstrap plan reads a distribution", "cloudfront:GetDistribution", new_dist, []),
+        (r, "ALLOW bootstrap plan reads the redirect function", "cloudfront:DescribeFunction", function, []),
         (r, "ALLOW bootstrap plan reads state", "s3:GetObject", state_key, []),
         (r, "DENY bootstrap plan writes state", "s3:PutObject", state_key, []),
         (r, "DENY bootstrap plan creates a distribution", "cloudfront:CreateDistribution", "*", [tag("Project", "wtfa-site")]),
@@ -187,6 +201,7 @@ def bootstrap_params(rendered: Path) -> dict:
 def cases(p: dict) -> list[tuple[str, str, str, str, list]]:
     """(policy, description, action, resource, context) -> expected decision is in the description prefix."""
     acct, zone, host = p["account"], p["zone"], p["host"]
+    redirect, function, other_function = redirect_targets(acct)
     zone_arn = f"arn:aws:route53:::hostedzone/{zone}"
     other_zone = "arn:aws:route53:::hostedzone/ZOTHERZONE00000"
     dist = f"arn:aws:cloudfront::{acct}:distribution/{p['distribution']}"
@@ -201,6 +216,16 @@ def cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (d, "ALLOW upsert site A record", rr, zone_arn, ctx([host], ["A"], ["UPSERT"])),
         (d, "ALLOW create site AAAA record", rr, zone_arn, ctx([host], ["AAAA"], ["CREATE"])),
         (d, "ALLOW create ACM validation CNAME", rr, zone_arn, ctx([f"_0123abcd.{host}"], ["CNAME"], ["CREATE"])),
+        (d, "ALLOW upsert redirect A record", rr, zone_arn, ctx([redirect], ["A"], ["UPSERT"])),
+        (d, "ALLOW create redirect validation CNAME", rr, zone_arn,
+         ctx([f"_0123abcd.{redirect}"], ["CNAME"], ["CREATE"])),
+        (d, "DENY delete redirect A record", rr, zone_arn, ctx([redirect], ["A"], ["DELETE"])),
+        (d, "DENY CNAME at the redirect name", rr, zone_arn, ctx([redirect], ["CNAME"], ["CREATE"])),
+        (d, "ALLOW update the redirect function", "cloudfront:UpdateFunction", function, []),
+        (d, "ALLOW publish the redirect function", "cloudfront:PublishFunction", function, []),
+        (d, "DENY update another function", "cloudfront:UpdateFunction", other_function, []),
+        (d, "DENY delete the redirect function", "cloudfront:DeleteFunction", function, []),
+        (d, "DENY create a function", "cloudfront:CreateFunction", "*", []),
         (d, "DENY delete site A record", rr, zone_arn, ctx([host], ["A"], ["DELETE"])),
         (d, "DENY apex MX record", rr, zone_arn, ctx(["bermanoc.net"], ["MX"], ["UPSERT"])),
         (d, "DENY apex NS record", rr, zone_arn, ctx(["bermanoc.net"], ["NS"], ["UPSERT"])),
@@ -246,6 +271,8 @@ def cases(p: dict) -> list[tuple[str, str, str, str, list]]:
         (r, "ALLOW plan reads state", "s3:GetObject", state_key, []),
         (r, "ALLOW plan takes state lock", "s3:PutObject", lock_key, []),
         (r, "DENY plan writes state", "s3:PutObject", state_key, []),
+        (r, "ALLOW plan reads the redirect function", "cloudfront:DescribeFunction", function, []),
+        (r, "DENY plan updates the redirect function", "cloudfront:UpdateFunction", function, []),
         (r, "DENY plan updates distribution", "cloudfront:UpdateDistribution", dist, []),
         (r, "DENY plan changes DNS", rr, zone_arn, ctx([host], ["A"], ["UPSERT"])),
         (r, "DENY plan publishes objects", "s3:PutObject", f"arn:aws:s3:::{site}/index.html", []),

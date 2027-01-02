@@ -53,7 +53,8 @@ GitHub Actions workflow that uses three separate OIDC identities (plan, infrastr
 ```mermaid
 flowchart LR
   Browser -->|HTTPS| CF[CloudFront]
-  DNS["Route 53 A/AAAA alias<br/>(existing bermanoc.net zone)"] --> CF
+  Fn["CloudFront function<br/>ltfa.bermanoc.net → website"] --> CF
+  DNS["Route 53 A/AAAA alias<br/>wtfa and ltfa (existing bermanoc.net zone)"] --> CF
   ACM["ACM certificate<br/>us-east-1, DNS validated"] --> CF
   CF -->|"OAC, SigV4"| S3["Private S3 site bucket<br/>versioned, 30-day noncurrent"]
   subgraph GHA[GitHub Actions: Manage production website]
@@ -75,8 +76,12 @@ create them on first deployment).
 
 - Site bucket `wtfa-site-<ACCOUNT_ID>-us-west-2`: all public access blocked, `BucketOwnerEnforced`, SSE-S3,
   bucket policy allows only this distribution. Versioning keeps replaced objects 30 days for rollback.
+- `ltfa.bermanoc.net`: a second name on the same certificate and distribution. A viewer-request function
+  redirects it to the website and passes every other request through
+  ([operations](docs/operations.md#the-second-name-ltfabermanocnet)). It is added to the deployed stack by a
+  one-time local admin apply, not by CI.
 - CloudFront: PriceClass_100, redirect HTTP to HTTPS, TLSv1.2_2021, security response headers, custom 404.
-- DNS: A/AAAA aliases and the ACM validation CNAME in the **existing** public `bermanoc.net` zone, looked up by
+- DNS: A/AAAA aliases and the ACM validation CNAME for both names in the **existing** public `bermanoc.net` zone, looked up by
   ID. The zone itself is never created or changed; records use `allow_overwrite = false`.
 - State: `wtfa-tfstate-<ACCOUNT_ID>-us-west-2`, key `wtfa-site/production.tfstate`, native S3 lockfile.
   Created once by `scripts/bootstrap-state.sh`, outside Terraform.
@@ -190,10 +195,11 @@ terragrunt state list
 
 ## Changing the domain
 
-Update all of these in one PR:
+The certificate validation records ignore changes (see `infra/main.tf`), so a changed name also needs them
+removed and re-created by hand. Update all of these in one PR:
 
-- `infra/variables.tf`: `domain_name` and `hosted_zone_name` defaults
-- `scripts/wtfa_common.py`: `HOSTNAME`, `ZONE_NAME`
+- `infra/variables.tf`: `domain_name`, `redirect_domain_name` and `hosted_zone_name` defaults
+- `scripts/wtfa_common.py`: `HOSTNAME`, `REDIRECT_HOSTNAME`, `ZONE_NAME`
 - `infra/terraform.tfvars.example`, `infra/tests/guards.tftest.hcl`
 - `site/index.html` (canonical, `og:url`), `site/sitemap.xml`, `site/robots.txt`
 - `.github/workflows/deploy.yml`: `environment.url`
@@ -261,6 +267,7 @@ iam/
   simulate.py                IAM policy simulation cases (--bootstrap for bootstrap policies)
 infra/
   versions.tf  main.tf  variables.tf  outputs.tf
+  redirect.js.tftpl          CloudFront function: redirect ltfa.bermanoc.net to the website
   terragrunt.hcl             production unit: includes root.hcl, runs this module in place
   .terraform.lock.hcl        committed provider lock
   .tflint.hcl                tflint config (AWS ruleset)

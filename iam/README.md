@@ -40,7 +40,7 @@ and re-create.
 | `stats-policy.json.tmpl` | `stats-policy.json` (with `trust-stats.json`, environment `site-stats`) | **Proposed, not applied.** Read-only role for the website statistics workflow: `cloudwatch:GetMetricData` in us-east-1. CloudWatch cannot limit reads to one distribution: see [website-statistics.md](../docs/website-statistics.md#8-iam-requirements-and-limitations) |
 | `state-bucket-policy.json.tmpl` | `state-bucket-policy.json` | State bucket resource policy: TLS only, and nobody may delete the bucket or state history |
 | `render.py` | | Substitutes placeholders, checks values, optional Access Analyzer validation (read-only). `--bootstrap` renders the trust, bootstrap, publisher and state bucket policies; without it, the trust, pinned, publisher and state bucket policies |
-| `simulate.py` | | Allow/deny cases via `aws iam simulate-custom-policy` (read-only, no account data): 70 pinned, 68 with `--bootstrap` (both include the 19 publisher cases) |
+| `simulate.py` | | Allow/deny cases via `aws iam simulate-custom-policy` (read-only, no account data): 81 pinned, 73 with `--bootstrap` (both include the 19 publisher cases). The recorded runs below predate `ltfa.bermanoc.net`: run both again when re-rendering |
 
 ## Placeholders
 
@@ -57,6 +57,7 @@ and re-create.
 | `RESPONSE_HEADERS_POLICY_ID` | Response headers policy ID | `--response-headers-policy-id` or output `response_headers_policy_id` |
 | `CERTIFICATE_ARN` | ACM certificate ARN; must be us-east-1, same account | `--certificate-arn` or output `certificate_arn` |
 | `HOSTNAME` | `wtfa.bermanoc.net` | `scripts/wtfa_common.py` |
+| `REDIRECT_HOSTNAME` | `ltfa.bermanoc.net` | `scripts/wtfa_common.py` |
 | `GITHUB_SUB_PREFIX` | `repo:OWNER@OWNER_ID/REPO@REPO_ID` (immutable form only) | `--github-sub-prefix` |
 | `ENVIRONMENT` | `production-plan`, `production` or `production-publish` | Fixed per trust output file |
 
@@ -170,7 +171,8 @@ Other scoping notes (both phases):
 | `CloudFrontTagNewDistribution` | `TagResource` on `distribution/*` only with request tag `Project=wtfa-site` and only the stack's tag keys. Needed because create-with-tags also authorizes `TagResource`, and the new distribution's ID is unknown |
 | `CloudFrontCreateUntaggablePolicies` | `CreateOriginAccessControl`, `CreateCachePolicy`, `CreateResponseHeadersPolicy` on `*`: AWS has no resource type or condition keys for these creates |
 | `CloudFrontRead` | Get/`ListTagsForResource` on any distribution, OAC, cache policy and response headers policy in the account (IDs unknown) |
-| `CertificateRequestForSiteOnly` | `RequestCertificate` only for exactly `wtfa.bermanoc.net` (no extra SANs, no wildcard; the domain context must be present), DNS validation, `RSA_2048`, request tag `Project=wtfa-site` |
+| `CloudFrontRedirectFunctionRead` | Describe, get and list tags of the one redirect function. There is no `CreateFunction`: it has no resource type, so re-creating the stack from scratch creates the function with an admin identity ([operations](../docs/operations.md#the-second-name-ltfabermanocnet)) |
+| `CertificateRequestForSiteOnly` | `RequestCertificate` only for `wtfa.bermanoc.net` and `ltfa.bermanoc.net` (no other names, no wildcard; the domain context must be present), DNS validation, `RSA_2048`, request tag `Project=wtfa-site` |
 | `CertificateTagNew` | `AddTagsToCertificate` on us-east-1 certificates only with request tag `Project=wtfa-site` and the stack's tag keys |
 | `CertificateRead` | Describe/list tags of us-east-1 certificates in the account |
 | `HostedZoneRead`, `DnsChangeStatus`, `DnsSiteAliasRecordsOnly`, `DnsCertificateValidationRecordOnly` | Identical to the pinned deploy policy: the same record-scoped Route 53 conditions |
@@ -214,11 +216,12 @@ The pinned steady-state policies are unchanged by the bootstrap model.
 | `SiteBucketConfigurationWrite` | Encryption and tags only, so Terraform can update those resources. Bucket policy and lifecycle are admin-only (denied below) |
 | `CloudFrontDistribution` | Read, update and tag this distribution only. No invalidation (publisher's job) |
 | `CloudFrontPolicies` | Read and update this OAC, cache policy and response headers policy only |
+| `CloudFrontRedirectFunction` | Read, update, publish and tag the one function `wtfa-site-<ACCOUNT_ID>`. Not create (AWS only accepts `Resource: "*"` for `CreateFunction`) or delete: an administrator does those |
 | `Certificate` | Describe and tag this certificate only |
 | `HostedZoneRead` | Read the pinned zone and its records |
 | `DnsChangeStatus` | `GetChange` on `change/*` so Terraform can wait for DNS changes |
-| `DnsSiteAliasRecordsOnly` | `ChangeResourceRecordSets` on the zone if every change is a `CREATE`/`UPSERT` of an `A`/`AAAA` record named exactly the hostname |
-| `DnsCertificateValidationRecordOnly` | Same, for `CNAME` records matching `_*.wtfa.bermanoc.net` (the ACM validation record) |
+| `DnsSiteAliasRecordsOnly` | `ChangeResourceRecordSets` on the zone if every change is a `CREATE`/`UPSERT` of an `A`/`AAAA` record named exactly one of the two hostnames |
+| `DnsCertificateValidationRecordOnly` | Same, for `CNAME` records matching `_*.wtfa.bermanoc.net` or `_*.ltfa.bermanoc.net` (the ACM validation records) |
 | `NeverDestroyOrEscalate` | Explicit deny on `*` (see below) |
 | `NoWebsiteContentWrites` | Explicit deny of `s3:PutObject`/`s3:DeleteObject` on the site bucket's objects and `cloudfront:CreateInvalidation` on any distribution: website content belongs to the publisher role only |
 

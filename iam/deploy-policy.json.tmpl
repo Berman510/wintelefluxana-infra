@@ -73,6 +73,20 @@
       ]
     },
     {
+      "Sid": "CloudFrontRedirectFunction",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:DescribeFunction",
+        "cloudfront:GetFunction",
+        "cloudfront:UpdateFunction",
+        "cloudfront:PublishFunction",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:TagResource",
+        "cloudfront:UntagResource"
+      ],
+      "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:function/wtfa-site-${ACCOUNT_ID}"
+    },
+    {
       "Sid": "Certificate",
       "Effect": "Allow",
       "Action": ["acm:DescribeCertificate", "acm:ListTagsForCertificate", "acm:AddTagsToCertificate", "acm:RemoveTagsFromCertificate"],
@@ -97,7 +111,7 @@
       "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}",
       "Condition": {
         "ForAllValues:StringEquals": {
-          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["${HOSTNAME}"],
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["${HOSTNAME}", "${REDIRECT_HOSTNAME}"],
           "route53:ChangeResourceRecordSetsRecordTypes": ["A", "AAAA"],
           "route53:ChangeResourceRecordSetsActions": ["CREATE", "UPSERT"]
         },
@@ -115,7 +129,7 @@
       "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}",
       "Condition": {
         "ForAllValues:StringLike": {
-          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["_*.${HOSTNAME}"]
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["_*.${HOSTNAME}", "_*.${REDIRECT_HOSTNAME}"]
         },
         "ForAllValues:StringEquals": {
           "route53:ChangeResourceRecordSetsRecordTypes": ["CNAME"],
@@ -146,6 +160,7 @@
         "cloudfront:DeleteOriginAccessControl",
         "cloudfront:DeleteCachePolicy",
         "cloudfront:DeleteResponseHeadersPolicy",
+        "cloudfront:DeleteFunction",
         "acm:DeleteCertificate",
         "acm:ExportCertificate",
         "iam:*",

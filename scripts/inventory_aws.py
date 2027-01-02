@@ -19,7 +19,7 @@ import re
 import sys
 from urllib.parse import unquote
 
-from wtfa_common import ACCOUNT_RE, HOSTNAME, PROJECT_TAG_KEY, PROJECT_TAG_VALUE, ZONE_NAME, Aws, AwsError
+from wtfa_common import ACCOUNT_RE, HOSTNAME, PROJECT_TAG_KEY, PROJECT_TAG_VALUE, SITE_NAMES, ZONE_NAME, Aws, AwsError
 
 READ_ONLY_PREFIXES = ("get-", "list-", "describe-", "head-")
 NAME_PREFIXES = ("wtfa-site", "wtfa-tfstate")
@@ -274,6 +274,13 @@ class Inventory:
                 if name == f"wtfa-site-{self.account}":
                     self.add(kind, ident, "likely", [f"name {name}"], "terraform", "no",
                              note="confirm it is referenced only by the WTFA distribution")
+        for fn in self.aws.json("cloudfront", "list-functions").get("FunctionList", {}).get("Items") or []:
+            name, arn = fn.get("Name", ""), fn.get("FunctionMetadata", {}).get("FunctionARN", "")
+            # list-functions lists the DEVELOPMENT and LIVE stage of a published function.
+            if name == f"wtfa-site-{self.account}" and arn not in {r["id"] for r in self.resources}:
+                self.add("cloudfront-function", arn, "likely", [f"name {name}"], "terraform",
+                         "yes (invocations beyond the free tier)",
+                         note="confirm it is associated only with the WTFA distribution")
 
     # --- ACM ----------------------------------------------------------------------------------------
     def acm(self):
@@ -285,8 +292,10 @@ class Inventory:
             desc = self.aws.json("acm", "describe-certificate", "--region", "us-east-1", "--certificate-arn", arn)
             cert = desc.get("Certificate", {})
             sans = cert.get("SubjectAlternativeNames") or []
-            ev = [f"domain {HOSTNAME}"] + (["no other names"] if sans in ([], [HOSTNAME]) else [f"other names {sans}"])
-            self.add("acm-certificate", arn, "confirmed" if sans in ([], [HOSTNAME]) else "uncertain", ev,
+            ours = set(sans) <= set(SITE_NAMES)
+            others = sorted(set(sans) - {HOSTNAME})
+            ev = [f"domain {HOSTNAME}"] + ([f"other names {others}"] if others else ["no other names"])
+            self.add("acm-certificate", arn, "confirmed" if ours else "uncertain", ev,
                      "terraform", "no (public certificate)", in_use_by=cert.get("InUseBy", []),
                      status=cert.get("Status"))
 
@@ -304,12 +313,13 @@ class Inventory:
         records = self.aws.json("route53", "list-resource-record-sets", "--hosted-zone-id", zone_id).get("ResourceRecordSets", [])
         for r in records:
             name = r["Name"].rstrip(".").lower()
-            if name == HOSTNAME or name.endswith("." + HOSTNAME):
+            host = next((h for h in SITE_NAMES if name == h or name.endswith("." + h)), None)
+            if host:
                 validation = name.startswith("_") and r["Type"] == "CNAME"
-                own = "confirmed" if (name == HOSTNAME and r["Type"] in ("A", "AAAA") and "AliasTarget" in r) or validation else "uncertain"
+                own = "confirmed" if (name == host and r["Type"] in ("A", "AAAA") and "AliasTarget" in r) or validation else "uncertain"
                 target = r.get("AliasTarget", {}).get("DNSName") or [v["Value"] for v in r.get("ResourceRecords", [])]
                 self.add("route53-record", f"{zone_id}/{r['Name']}/{r['Type']}", own,
-                         [f"name under {HOSTNAME}", "ACM validation CNAME" if validation else f"type {r['Type']}"],
+                         [f"name under {host}", "ACM validation CNAME" if validation else f"type {r['Type']}"],
                          "terraform", "no (alias queries to CloudFront are free)", target=target)
 
     # --- IAM / OIDC ---------------------------------------------------------------------------------

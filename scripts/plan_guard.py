@@ -21,7 +21,8 @@ import hashlib
 import json
 import sys
 
-from wtfa_common import HOSTNAME, ZONE_NAME, GuardError, require, site_bucket_name
+from wtfa_common import (HOSTNAME, REDIRECT_HOSTNAME, SITE_NAMES, ZONE_NAME, GuardError, require,
+                         site_bucket_name)
 
 ALLOWED_MANAGED = {
     "aws_s3_bucket.site",
@@ -34,8 +35,12 @@ ALLOWED_MANAGED = {
     "aws_acm_certificate.site",
     "aws_acm_certificate_validation.site",
     "aws_route53_record.certificate",
+    "aws_route53_record.certificate_redirect",
     'aws_route53_record.site["A"]',
     'aws_route53_record.site["AAAA"]',
+    'aws_route53_record.redirect["A"]',
+    'aws_route53_record.redirect["AAAA"]',
+    "aws_cloudfront_function.redirect",
     "aws_cloudfront_origin_access_control.site",
     "aws_cloudfront_cache_policy.site",
     "aws_cloudfront_response_headers_policy.site",
@@ -76,12 +81,14 @@ def check_values(rc: dict, account: str, region: str, zone_id: str) -> None:
         require(z in (None, zone_id), f"{address}: DNS change targets another hosted zone.")
         name = (_known(change, "name") or "").rstrip(".").lower()
         rtype_val = _known(change, "type")
-        if address.startswith("aws_route53_record.site["):
-            require(name in ("", HOSTNAME), f"{address}: unexpected record name.")
+        if address.startswith(("aws_route53_record.site[", "aws_route53_record.redirect[")):
+            host = HOSTNAME if address.startswith("aws_route53_record.site[") else REDIRECT_HOSTNAME
+            require(name in ("", host), f"{address}: unexpected record name.")
             require(rtype_val in (None, "A", "AAAA"), f"{address}: unexpected record type.")
         else:
-            require(name == "" or (name.startswith("_") and name.endswith("." + HOSTNAME)),
-                    f"{address}: validation record must be _*.{HOSTNAME}.")
+            host = REDIRECT_HOSTNAME if address == "aws_route53_record.certificate_redirect" else HOSTNAME
+            require(name == "" or (name.startswith("_") and name.endswith("." + host)),
+                    f"{address}: validation record must be _*.{host}.")
             require(rtype_val in (None, "CNAME"), f"{address}: validation record must be a CNAME.")
         require(_known(change, "allow_overwrite") in (None, False), f"{address}: allow_overwrite must be false.")
     elif rtype == "aws_s3_bucket":
@@ -90,12 +97,14 @@ def check_values(rc: dict, account: str, region: str, zone_id: str) -> None:
         require(_known(change, "force_destroy") in (None, False), f"{address}: force_destroy must be false.")
     elif rtype == "aws_cloudfront_distribution":
         aliases = _known(change, "aliases")
-        require(aliases is None or sorted(aliases) == [HOSTNAME], f"{address}: aliases must be [{HOSTNAME}].")
+        require(aliases is None or sorted(aliases) == sorted(SITE_NAMES),
+                f"{address}: aliases must be {sorted(SITE_NAMES)}.")
     elif rtype == "aws_acm_certificate":
         d = _known(change, "domain_name")
         require(d in (None, HOSTNAME), f"{address}: certificate must be for {HOSTNAME}.")
-        require(not _known(change, "subject_alternative_names") or
-                sorted(_known(change, "subject_alternative_names")) == [HOSTNAME],
+        # ACM lists domain_name among the names; the configuration lists only the others.
+        sans = _known(change, "subject_alternative_names")
+        require(not sans or (set(sans) <= set(SITE_NAMES) and REDIRECT_HOSTNAME in sans),
                 f"{address}: unexpected subject alternative names.")
 
 
@@ -105,7 +114,8 @@ def guard(plan: dict, mode: str, account: str, region: str, zone_id: str,
     require(plan.get("errored") is not True, "Terraform reported the plan as errored.")
     require(plan.get("complete", True) is True, "Plan is incomplete (deferred changes); refusing.")
     variables = {k: v.get("value") for k, v in (plan.get("variables") or {}).items()}
-    expected_vars = {"domain_name": HOSTNAME, "hosted_zone_name": ZONE_NAME, "aws_account_id": account,
+    expected_vars = {"domain_name": HOSTNAME, "redirect_domain_name": REDIRECT_HOSTNAME,
+                     "hosted_zone_name": ZONE_NAME, "aws_account_id": account,
                      "aws_region": region, "hosted_zone_id": zone_id}
     for key, want in expected_vars.items():
         require(variables.get(key) == want, f"Plan variable {key} is not the production value.")

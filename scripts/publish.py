@@ -39,8 +39,8 @@ from typing import Callable
 import content_scan
 import site_manifest
 import smoke_test
-from wtfa_common import (HOSTNAME, MANIFEST_KEY, PROJECT_TAG_KEY, PROJECT_TAG_VALUE, Aws, AwsError, GuardError,
-                         require, require_env, site_bucket_name, state_bucket_name, validate_identity_settings)
+from wtfa_common import (HOSTNAME, MANIFEST_KEY, PROJECT_TAG_KEY, PROJECT_TAG_VALUE, SITE_NAMES, Aws, AwsError,
+                         GuardError, require, require_env, site_bucket_name, state_bucket_name, validate_identity_settings)
 
 SMOKE_ATTEMPTS = 10
 SMOKE_DELAY_SECONDS = 15
@@ -94,7 +94,10 @@ def verify_targets(aws: Aws, env: dict) -> dict:
     require(dist.get("ARN") == dist_arn, "Distribution ARN does not match the account and ID.")
     cfg = dist.get("DistributionConfig", {})
     require(cfg.get("Enabled") is True, "Distribution is disabled.")
-    require(cfg.get("Aliases", {}).get("Items") == [HOSTNAME], f"Distribution aliases are not exactly [{HOSTNAME}].")
+    # The redirect name is optional, so publishing works before and after it is added to the distribution.
+    aliases = set(cfg.get("Aliases", {}).get("Items") or [])
+    require(HOSTNAME in aliases and aliases <= set(SITE_NAMES),
+            f"Distribution aliases are not {HOSTNAME}, with or without its redirect name.")
     origins = cfg.get("Origins", {}).get("Items") or []
     require(len(origins) == 1, "Distribution must have exactly one origin.")
     o = origins[0]

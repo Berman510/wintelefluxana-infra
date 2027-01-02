@@ -91,12 +91,18 @@
       ]
     },
     {
+      "Sid": "CloudFrontRedirectFunctionRead",
+      "Effect": "Allow",
+      "Action": ["cloudfront:DescribeFunction", "cloudfront:GetFunction", "cloudfront:ListTagsForResource"],
+      "Resource": "arn:aws:cloudfront::${ACCOUNT_ID}:function/wtfa-site-${ACCOUNT_ID}"
+    },
+    {
       "Sid": "CertificateRequestForSiteOnly",
       "Effect": "Allow",
       "Action": "acm:RequestCertificate",
       "Resource": "*",
       "Condition": {
-        "ForAllValues:StringEquals": {"acm:DomainNames": ["${HOSTNAME}"]},
+        "ForAllValues:StringEquals": {"acm:DomainNames": ["${HOSTNAME}", "${REDIRECT_HOSTNAME}"]},
         "Null": {"acm:DomainNames": "false"},
         "StringEquals": {
           "acm:ValidationMethod": "DNS",
@@ -140,7 +146,7 @@
       "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}",
       "Condition": {
         "ForAllValues:StringEquals": {
-          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["${HOSTNAME}"],
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["${HOSTNAME}", "${REDIRECT_HOSTNAME}"],
           "route53:ChangeResourceRecordSetsRecordTypes": ["A", "AAAA"],
           "route53:ChangeResourceRecordSetsActions": ["CREATE", "UPSERT"]
         },
@@ -158,7 +164,7 @@
       "Resource": "arn:aws:route53:::hostedzone/${ZONE_ID}",
       "Condition": {
         "ForAllValues:StringLike": {
-          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["_*.${HOSTNAME}"]
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["_*.${HOSTNAME}", "_*.${REDIRECT_HOSTNAME}"]
         },
         "ForAllValues:StringEquals": {
           "route53:ChangeResourceRecordSetsRecordTypes": ["CNAME"],
@@ -195,11 +201,13 @@
         "cloudfront:UpdateOriginAccessControl",
         "cloudfront:UpdateCachePolicy",
         "cloudfront:UpdateResponseHeadersPolicy",
+        "cloudfront:UpdateFunction",
         "cloudfront:UntagResource",
         "cloudfront:DeleteDistribution",
         "cloudfront:DeleteOriginAccessControl",
         "cloudfront:DeleteCachePolicy",
         "cloudfront:DeleteResponseHeadersPolicy",
+        "cloudfront:DeleteFunction",
         "acm:DeleteCertificate",
         "acm:ExportCertificate",
         "acm:RemoveTagsFromCertificate",

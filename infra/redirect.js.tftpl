@@ -1,0 +1,19 @@
+// CloudFront viewer-request function: every request for ${host} is redirected to the website.
+// Rendered by templatefile() in main.tf; tests/test_redirect.py runs the rendered code with node.
+function handler(event) {
+    var request = event.request;
+    var header = request.headers.host;
+    var host = header ? header.value.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '') : '';
+    if (host !== '${host}') {
+        return request;
+    }
+    return {
+        statusCode: ${status_code},
+        statusDescription: '${status_description}',
+        headers: {
+            location: { value: '${location}' },
+            'cache-control': { value: 'max-age=3600' },
+            'strict-transport-security': { value: 'max-age=31536000' }
+        }
+    };
+}

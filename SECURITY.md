@@ -6,8 +6,8 @@ This policy covers:
 
 - this repository (`Berman510/wintelefluxana-infra`): Terraform, GitHub Actions workflows, scripts and IAM
   templates;
-- the live website https://wtfa.bermanoc.net and its AWS hosting (S3 origin, CloudFront, certificate, DNS records
-  for that hostname).
+- the live website https://wtfa.bermanoc.net, the redirect name https://ltfa.bermanoc.net and their AWS hosting
+  (S3 origin, CloudFront and its function, certificate, DNS records for those hostnames).
 
 The WTFA application (collector, installer, dashboards, releases) has its own policy in
 [Berman510/wintelefluxana](https://github.com/Berman510/wintelefluxana/security). Report application issues there.
