@@ -30,8 +30,10 @@ CARD_ALT = "WTFA. Your PC. On the record. The logo next to the Canvas overview, 
 PAGES: dict[str, tuple[str, str, str, str]] = {
     "index.html": ("Home", "", "WTFA: your PC, on the record. Hardware monitoring with a history",
                    "Monitor your hardware, investigate crashes and benchmark performance with a complete history of your PC. Free, open source, no account."),
-    "download.html": ("Download", "", "Download WTFA for Windows",
-                      "Download the signed WTFA installer for Windows 10 and 11, see what it installs, choose a sensor source and verify the file."),
+    "download.html": ("Download", "", "Download WTFA for Windows, or LTFA (beta) for Linux",
+                      "Download the signed WTFA installer for Windows 10 and 11, or the LTFA beta for Linux, tested on SteamOS with AMD graphics only."),
+    "linux.html": ("Linux (beta)", "Product", "LTFA (beta): hardware monitoring for Linux and SteamOS | WTFA",
+                   "The Linux edition of WTFA, in beta: records sensors and game frame rates in the background. Tested on SteamOS with AMD graphics only."),
     "features.html": ("Features", "Product", "Features: what WTFA records and why | WTFA",
                       "What WTFA records on a Windows PC: sensors, game performance, Windows errors and configuration changes, and the tools that use them."),
     "dashboards.html": ("Dashboards", "Product", "Dashboards: the Canvas overview and every row | WTFA",
@@ -58,14 +60,14 @@ PAGES: dict[str, tuple[str, str, str, str]] = {
                               "Use frame times, CPU and GPU busy time and limit reasons to see what holds a game back, instead of guessing from load."),
     "guide-cooling.html": ("Compare CPU cooling", "Guides", "How to compare CPU cooling configurations | WTFA",
                            "Compare fan curves, coolers and thermal paste fairly: the same load, the same length, and temperature read next to power."),
-    "get-started.html": ("Getting started", "Documentation", "Getting started: install WTFA step by step | WTFA",
-                         "Install WTFA on your gaming PC step by step, with a picture of every setup page, or connect it to a server you already run."),
+    "get-started.html": ("Getting started", "Documentation", "Getting started: install WTFA on Windows, step by step | WTFA",
+                         "Install WTFA on your Windows gaming PC step by step, with a picture of every setup page, or connect it to a server you already run."),
     "configuration.html": ("Configuration", "Documentation", "Configuration: tray, settings and installer options | WTFA",
                            "Reference for the tray menu, the settings window, the PowerShell scripts, installer options, existing servers and retention."),
     "troubleshooting.html": ("Troubleshooting", "Documentation", "Troubleshooting | WTFA",
                              "Fix a stopped installer, missing sensors, empty graphs or a dashboard that does not open, starting from the tray icon's colour."),
     "compatibility.html": ("Hardware compatibility", "Documentation", "Hardware compatibility | WTFA",
-                           "Which CPUs, graphics cards, Windows versions and databases WTFA has been tested with, and which should work but are untested."),
+                           "Which CPUs, graphics cards, Windows and Linux systems and databases WTFA has been tested with, and what is untested."),
     "faq.html": ("FAQ", "Documentation", "Frequently asked questions | WTFA",
                  "Short answers on HWiNFO Free and Pro, privacy, resource use, FPS impact, anti-cheat, storage and uninstalling."),
     "glossary.html": ("Glossary", "Documentation", "Glossary: the terms explained | WTFA",
@@ -79,7 +81,8 @@ PAGES: dict[str, tuple[str, str, str, str]] = {
 }
 
 NAV = [
-    ("Product", ["features.html", "dashboards.html", "demo.html", "how-it-works.html", "comparison.html"]),
+    ("Product", ["features.html", "dashboards.html", "demo.html", "how-it-works.html", "comparison.html",
+                 ("Windows download", "/download.html"), ("Linux (beta)", "/linux.html")]),
     ("Use cases", ["investigating-failures.html", "benchmarking.html", "hardware-health.html",
                    ("Gaming performance", "/features.html#game-performance"), "guides.html"]),
     ("Documentation", ["get-started.html", "configuration.html", "troubleshooting.html", "compatibility.html",
@@ -103,6 +106,17 @@ GITHUB_ICON = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="currentCol
                '1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42'
                '.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 '
                '0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>')
+# The platform marks beside download and menu links: our own one-colour drawings (a penguin after Tux, by Larry Ewing).
+# Pages copy them unchanged (tests/test_site_pages.py); they never stand without text.
+WINDOWS_ICON = ('<svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="'
+    'M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/></svg>')
+LINUX_ICON = ('<svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path fil'
+    'l-rule="evenodd" d="M12 1.2c-2.9 0-4.6 2.2-4.6 5.1 0 1.7.1 2.6-.5 3.8-1.1 1.8-3 4-3 6.8 0 .9.3 1.7.8 2.3l-1.9 1.4c-.7.5-.4 1.6.5 1'
+    '.7l4.9.6c.9.1 1.6-.3 2-1 .5.1 1.1.2 1.8.2s1.3-.1 1.8-.2c.4.7 1.1 1.1 2 1l4.9-.6c.9-.1 1.2-1.2.5-1.7l-1.9-1.4c.5-.6.8-1.4.8-2.3 0-2'
+    '.8-1.9-5-3-6.8-.6-1.2-.5-2.1-.5-3.8 0-2.9-1.7-5.1-4.6-5.1ZM12 10.8c-1.9 1.1-3.5 3.6-3.5 5.9 0 2 1.5 3.1 3.5 3.1s3.5-1.1 3.5-3.1c0-'
+    '2.3-1.6-4.8-3.5-5.9ZM10.2 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM13.8 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM12 7.2 9.8 8.4 12'
+    ' 10l2.2-1.6Z"/></svg>')
+NAV_ICONS = {"/download.html": WINDOWS_ICON, "/linux.html": LINUX_ICON}
 BRAND = ('<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt="">'
          '<span>WTFA</span></a>')
 
@@ -122,7 +136,7 @@ def url(page: str) -> str:
 def link(item, current: str = "") -> str:
     label, href = item if isinstance(item, tuple) else (PAGES[item][0], url(item))
     here = ' aria-current="page"' if current and href == url(current) else ""
-    return f'<a href="{esc(href)}"{here}>{esc(label)}</a>'
+    return f'<a href="{esc(href)}"{here}>{NAV_ICONS.get(href, "")}{esc(label)}</a>'
 
 
 def group_of(page: str, meta: tuple | None = None) -> str:
@@ -226,7 +240,8 @@ def footer(page: str, _text: str) -> str:
         extra = [("License", REPO + "/blob/master/LICENSE"), ("Sponsor", "https://github.com/sponsors/Berman510")] if name == "Project" else []
         out.append(f"<div><h2>{name}</h2><ul>" + "".join(f"<li>{link(i, page)}</li>" for i in [*items, *extra]) + "</ul></div>")
     out += ["</div>", '<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), '
-            "Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p>"
+            "Intel, NVIDIA, Microsoft or Valve. Windows, Linux and SteamOS are trademarks of their owners. "
+            "HWiNFO is separate software with its own license.</p>"
             "<p>No cookies, trackers or third-party scripts.</p></div></footer>"]
     return "\n".join(out) + "\n"
 

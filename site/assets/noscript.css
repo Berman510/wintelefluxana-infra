@@ -1,6 +1,6 @@
 /* Loaded only without JavaScript: the menu is always open on small screens, and showcase tabs work as links (:target). */
 .menu-button{display:none}
-@media(max-width:1020px){.nav{height:auto;flex-wrap:wrap;padding-block:12px}.menu{display:block;position:static;order:3;width:100%;max-height:none;border:0;padding:0}}
+@media(max-width:1020px){.header{position:static}.nav{height:auto;flex-wrap:wrap;padding-block:12px}.menu{display:block;position:static;order:3;flex:0 0 100%;width:100%;max-height:none;border:0;padding:0}}
 .state-switch{display:none}
 .x-bar,.x-overview,.x-plot,.x-now,.x-nav,.x-more,.x-status,.x-intro{display:none!important}
 .x-steps>li{display:block!important}.x-steps>li+li{margin-top:1.5rem}
