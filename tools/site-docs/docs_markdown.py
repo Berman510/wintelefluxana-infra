@@ -108,6 +108,8 @@ def headings(tokens: list) -> list[Heading]:
 
 
 def anchor_id(anchor: str) -> str:
+    if not anchor:  # a heading of symbols only: GitHub gives it no usable anchor, the page still needs an id
+        return "untitled-section"
     return f"{anchor}-section" if anchor in RESERVED_IDS else anchor
 
 

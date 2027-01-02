@@ -117,6 +117,13 @@ class AnchorTests(unittest.TestCase):
         doc = render("# T\n\n## Main\n\n## Site menu\n")
         self.assertEqual(doc.ids, {"t", "main-section", "site-menu-section"})
 
+    def test_headings_of_symbols_only_still_make_a_contents_list(self):
+        doc = render("# T\n\n## \u2713\n\n## \u2714\n\n## [Linked](x.md) `a<b>`\n", link=lambda h: h)
+        self.assertEqual(doc.ids, {"t", "untitled-section", "-1", "linked-ab"})
+        toc = docs_site.pages.toc("docs/x.html", doc.body)
+        self.assertEqual(toc.count("<li>"), 3)
+        self.assertIn('<a href="#linked-ab">Linked a&lt;b&gt;</a>', toc)
+
 
 class ConverterTests(unittest.TestCase):
     def test_hostile_markdown_stays_text(self):
