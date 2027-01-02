@@ -16,6 +16,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from typing import Callable
+from urllib.parse import unquote
 
 from docs_list import DocsError
 
@@ -35,6 +36,10 @@ BARE_URL = re.compile(r"https://[^\s<>()\[\]`\"']*[^\s<>()\[\]`\"'.,;:!?*_~]")
 HTML_TAG = re.compile(r"<[A-Za-z/!][^<>]*>")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 RESERVED_IDS = {"main", "site-menu"}  # ids every page already has
+CONTENTS_FROM = 3   # second-level headings from which a page has the "On this page" list
+BACK_LINK = "back to the readme"
+CONTENTS_LABELS = {"contents", "table of contents", "in this guide", "in this document", "on this page"}
+LISTS = ("bullet_list_open", "ordered_list_open")
 
 
 def substitute(text: str) -> str:
@@ -98,6 +103,14 @@ class Heading:
     text: str
 
 
+def page_anchors(tokens: list) -> set:
+    """The ids of the headings the page will have: what a link may point at."""
+    found = headings(tokens)
+    title = found[0] if found and found[0].level == 1 else None
+    skip = repeated_navigation(tokens, found, title)
+    return {anchor_id(h.anchor) for h in found if h.token not in skip}
+
+
 def headings(tokens: list) -> list[Heading]:
     slugger, out = Slugger(), []
     for i, t in enumerate(tokens):
@@ -122,6 +135,83 @@ class Document:
     sections: int = 0          # second-level headings, which the "On this page" list shows
 
 
+def page_levels(found: list[Heading], title: Heading | None) -> dict[int, int]:
+    """heading_open token -> its level on the page: second level at the top, never skipping one."""
+    out, stack = {}, []
+    for h in found:
+        if h is title:
+            continue
+        while stack and stack[-1][0] >= h.level:
+            stack.pop()
+        level = min(stack[-1][1] + 1 if stack else 2, 6)
+        stack.append((h.level, level))
+        out[h.token] = level
+    return out
+
+
+def words(inline) -> list:
+    """The children of an inline token that show something."""
+    return [c for c in inline.children or [] if not (c.type == "text" and not c.content.strip())
+            and c.type not in ("softbreak", "hardbreak")]
+
+
+def only_heading_links(tokens: list, anchors: set) -> bool:
+    """Whether a list (its tokens) holds nothing but links to headings of this page, nested lists included."""
+    links = 0
+    for t in tokens:
+        if t.type == "inline":
+            c = words(t)
+            if (len(c) < 2 or c[0].type != "link_open" or c[-1].type != "link_close"
+                    or any(x.type not in ("text", "code_inline", "em_open", "em_close", "strong_open", "strong_close",
+                                          "s_open", "s_close", "softbreak") for x in (c[1:-1]))):
+                return False
+            href = c[0].attrGet("href") or ""
+            if not href.startswith("#") or unquote(href[1:]) not in anchors:
+                return False
+            links += 1
+        elif t.type not in (*LISTS, "bullet_list_close", "ordered_list_close", "list_item_open", "list_item_close",
+                            "paragraph_open", "paragraph_close"):
+            return False
+    return links > 0
+
+
+def repeated_navigation(tokens: list, found: list[Heading], title: Heading | None) -> set[int]:
+    """Tokens that help on GitHub and only repeat the page's own navigation here, so they are left out:
+    a "Back to the README" paragraph directly under the title (the breadcrumbs), and a contents list before the first
+    section that only links to this page's headings, with its label (the "On this page" list, when the page has one).
+    The label is a line such as "Contents" directly above the list, or such a heading whose section is only the list."""
+    skip: set[int] = set()
+    first = title.token + 3 if title else None
+    if first is not None and first + 2 < len(tokens) and tokens[first].type == "paragraph_open":
+        c = words(tokens[first + 1])
+        if (len(c) == 3 and c[0].type == "link_open" and c[1].type == "text" and c[2].type == "link_close"
+                and c[1].content.strip().casefold() == BACK_LINK):
+            skip.update(range(first, first + 3))
+    anchors = {h.anchor for h in found}
+    headings_at = [h.token for h in found if h is not title]
+    contents: set[int] = set()
+    for i, t in enumerate(tokens):
+        if t.type not in LISTS or t.level != 0:
+            continue
+        close = next(j for j in range(i + 1, len(tokens))
+                     if tokens[j].level == 0 and tokens[j].type == t.type.replace("_open", "_close"))
+        above = None
+        if i >= 3 and tokens[i - 3].type in ("paragraph_open", "heading_open") and tokens[i - 3].level == 0 \
+                and not (title and i - 3 == title.token) \
+                and plain(tokens[i - 2]).strip().rstrip(":").strip().casefold() in CONTENTS_LABELS:
+            above = i - 3
+        if any(h < i and h != above for h in headings_at) or not only_heading_links(tokens[i:close + 1], anchors):
+            continue
+        if above is not None and tokens[above].type == "heading_open" and close + 1 < len(tokens) and not (
+                tokens[close + 1].type == "heading_open" and tokens[close + 1].tag <= tokens[above].tag):
+            continue        # the "Contents" section says more than the list
+        contents.update(range(i if above is None else above, close + 1))
+    levels = page_levels(found, title)
+    if sum(level == 2 for token, level in levels.items() if token not in contents) >= CONTENTS_FROM:
+        skip |= contents
+    return skip
+
+
 class Writer:
     """link(href) -> the address to use, or None to leave the text unlinked.
     image(src, alt, block) -> markup; `block` means the picture stands in a paragraph of its own."""
@@ -140,20 +230,21 @@ class Writer:
             doc.title_id = anchor_id(title.anchor)
             doc.ids.add(doc.title_id)
         out: list[str] = []
-        levels: list[tuple[int, int]] = []          # (level in the Markdown, level on the page) of the open headings
+        levels = page_levels(found, title)
+        skip = repeated_navigation(tokens, found, title)
         closers: list[str] = []                     # one per open blockquote
         section, labels = "", {}
         i = 0
         while i < len(tokens):
+            if i in skip:
+                i += 1
+                continue
             t = tokens[i]
             kind = t.type
             if kind == "heading_open":
                 h = by_token[i]
                 if h is not title:
-                    while levels and levels[-1][0] >= h.level:
-                        levels.pop()
-                    level = min(levels[-1][1] + 1 if levels else 2, 6)
-                    levels.append((h.level, level))
+                    level = levels[i]
                     name = anchor_id(h.anchor)
                     doc.ids.add(name)
                     doc.sections += level == 2

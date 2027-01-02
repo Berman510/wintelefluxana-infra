@@ -95,7 +95,7 @@ class Builder:
         self.hashes = {f["path"]: f["sha256"] for f in content["manifest"]["files"]}
         self.pictures = Pictures(root)
         self.tokens = {g.name: md.parse(content["markdown"][g.path]) for g in self.guides}
-        self.anchors = {name: {md.anchor_id(h.anchor) for h in md.headings(t)} for name, t in self.tokens.items()}
+        self.anchors = {name: md.page_anchors(t) for name, t in self.tokens.items()}
         self.notes: list[str] = []
 
     def note(self, text: str) -> None:
@@ -219,7 +219,7 @@ class Builder:
         release = (f'<p class="release">{self.release_line(words)} · '
                    f'<a href="{BLOB}master/{g.path}">Edit on GitHub</a></p>')
         article = f'<article class="prose">\n{doc.body}{self.pager(i)}</article>\n'
-        toc = pages.toc(page, article) if doc.sections >= 3 else ""
+        toc = pages.toc(page, article) if doc.sections >= md.CONTENTS_FROM else ""
         body = (f'<div class="wrap guide">\n{self.sidebar(g.name)}{toc}{article}</div>\n')
         crumbs = [("Home", "/"), ("Documentation", f"/{INDEX}")]
         hero = f'{trail(crumbs, g.title)}{heading}\n<p class="lede">{md.esc(g.description)}</p>\n{release}\n'

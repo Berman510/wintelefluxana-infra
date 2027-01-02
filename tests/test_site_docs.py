@@ -211,6 +211,75 @@ class ConverterTests(unittest.TestCase):
         self.assertNotIn('href="https://evil.example', body)
 
 
+class RepeatedNavigationTests(unittest.TestCase):
+    """What helps on GitHub and repeats the page's own navigation on the web is left out."""
+
+    SECTIONS = "## One\n\ntext\n\n## Two (a `b`)\n\n### Deep ünder\n\n## Three\n"
+    CONTENTS = "- [One](#one)\n- [Two (a `b`)](#two-a-b)\n  - [**Deep**](#deep-ünder)\n- [Three](#three)\n"
+
+    def body(self, markdown):
+        return render(markdown, link=lambda h: h).body
+
+    def test_back_to_the_readme_under_the_title(self):
+        body = self.body("# T\n\n[Back to the README](../README.md)\n\nIntro.\n")
+        self.assertEqual(body, "<p>Intro.</p>\n")
+
+    def test_back_to_the_readme_stays_anywhere_else_or_with_company(self):
+        for source in ("# T\n\nIntro.\n\n[Back to the README](../README.md)\n",
+                       "# T\n\n[Back to the README](../README.md) · [Download](https://github.com/x)\n",
+                       "# T\n\n[Back to the app design](app-design.md)\n",
+                       "# T\n\n## S\n\n[Back to the README](../README.md)\n"):
+            with self.subTest(source):
+                self.assertIn(">Back to the ", self.body(source))
+
+    def test_a_contents_list_before_the_first_section(self):
+        for label in ("", "Contents\n\n", "**Contents:**\n\n", "In this guide:\n\n"):
+            with self.subTest(label):
+                doc = render(f"# T\n\n[Back to the README](../README.md)\n\nIntro.\n\n{label}{self.CONTENTS}\n{self.SECTIONS}",
+                             link=lambda h: h)
+                self.assertTrue(doc.body.startswith('<p>Intro.</p>\n<h2 id="one">'), doc.body)
+                self.assertNotIn("<li>", doc.body)
+        # a numbered list, and percent-encoded fragments, count too
+        body = self.body(f"# T\n\n1. [One](#one)\n2. [Deep](#deep-%C3%BCnder)\n\n{self.SECTIONS}")
+        self.assertTrue(body.startswith('<h2 id="one">'), body)
+
+    def test_a_contents_heading_over_only_the_list(self):
+        source = f"# T\n\nIntro.\n\n- a note\n\n## Contents\n\n{self.CONTENTS}\n{self.SECTIONS}"
+        body = self.body(source)
+        self.assertTrue(body.startswith('<p>Intro.</p>\n<ul>\n<li>a note</li>\n</ul>\n<h2 id="one">'), body[:200])
+        self.assertNotIn("Contents", body)
+        # nothing can link to a heading the page no longer has
+        self.assertEqual(md.page_anchors(md.parse(source)), {"t", "one", "two-a-b", "deep-ünder", "three"})
+        # a section that holds more than the list, or a heading that is not a label, stays with its list
+        for heading, after in (("Contents", "And more."), ("Contents", "### Below it"), ("Index", "")):
+            source = f"# T\n\n## {heading}\n\n{self.CONTENTS}\n{after}\n\n{self.SECTIONS}"
+            with self.subTest(heading=heading, after=after):
+                self.assertIn('<li><a href="#one">One</a></li>', self.body(source))
+                self.assertIn(heading.lower(), md.page_anchors(md.parse(source)))
+
+    def test_other_lists_and_labels_stay(self):
+        for what, extra in {"another page": "- [Installation](installation.md)\n",
+                            "an outside link": "- [HWiNFO](https://www.hwinfo.com/)\n",
+                            "no such heading": "- [Gone](#gone)\n",
+                            "text after the link": "- [One](#one): read this first\n",
+                            "plain text": "- plain\n",
+                            "nested text": "  - and this\n",
+                            "code in the item": "\n  ```\n  x\n  ```\n"}.items():
+            with self.subTest(what):
+                body = self.body(f"# T\n\nContents\n\n{self.CONTENTS}{extra}\n{self.SECTIONS}")
+                self.assertTrue(body.startswith("<p>Contents</p>\n<ul>"), body[:200])
+                self.assertIn('<a href="#three">', body)
+        # after the first section it is ordinary content
+        self.assertIn("<li>", self.body(f"# T\n\n{self.SECTIONS}\n{self.CONTENTS}"))
+        # a sentence above the list is not a label
+        body = self.body(f"# T\n\nRead these:\n\n{self.CONTENTS}\n{self.SECTIONS}")
+        self.assertTrue(body.startswith('<p>Read these:</p>\n<h2 id="one">'), body[:200])
+
+    def test_a_page_without_on_this_page_keeps_its_list(self):
+        body = self.body("# T\n\n- [One](#one)\n- [Two](#two)\n\n## One\n\n## Two\n")
+        self.assertIn('<li><a href="#one">One</a></li>', body)
+
+
 class LinkTests(unittest.TestCase):
     def setUp(self):
         self.builder = docs_site.Builder.__new__(docs_site.Builder)

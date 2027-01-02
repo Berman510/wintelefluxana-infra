@@ -99,13 +99,13 @@ The application's guides are the only source of `/docs/`: one page per published
 | `path` | For a published guide: `docs/<name>.md`, `<name>` in lowercase letters, digits, `.` and `-`, not `index`; the file is in the archive |
 | `title` | One line, at most 80 characters, unique among the published guides: the side list, previous/next and the page title |
 | `site.group` | `Set up`, `Use`, `Analyze`, `Reference` or `Releases` |
-| `site.description` | One line, at most 200 characters: the start page, under the page's heading, and its meta description |
+| `site.description` | One line, at most 200 characters here (the application's schema allows 160): the start page, under the page's heading, and its meta description |
 
 - Pages are ordered by group, then by the order of the list.
 - Adding a guide means adding one entry. Removing the entry (or its `site`) removes the page, and links to it go back
   to GitHub.
-- **The application's `website/content.schema.json` must allow `site`** before the application can ship it: its `docs`
-  items have `"additionalProperties": false` today.
+- The application's `website/content.schema.json` must allow `site` before a release can carry it; application PR 129
+  adds it.
 - **Temporary default.** While no entry of a package has `site` (every release up to 2.1.2), the list is
   `TEMPORARY_DEFAULT` in [`tools/site-docs/docs_list.py`](../tools/site-docs/docs_list.py), plus every release note in
   `docs`. As soon as one entry has `site`, only entries with `site` are published. Delete the default once a release
@@ -131,6 +131,13 @@ The Markdown is verified like everything else and is still untrusted input
 - **Example addresses.** The site publishes no private or loopback address (`scripts/content_scan.py`). On the pages,
   `192.168.1.10` reads `influx.example.lan`; `127.0.0.1` reads `localhost` in a URL or before a port, and "the numeric
   loopback address" elsewhere. Any other private address stops the run: change the guide.
+- **Navigation that only GitHub needs** is left out of the page, so the Markdown can keep it:
+  - a paragraph that is only the link "Back to the README", directly under the title (the breadcrumbs replace it). A
+    line that holds other links or text stays.
+  - a contents list before the first section whose items are only links to headings of the same page, nested ones
+    included, with a label directly above it ("Contents", "Table of contents", "In this guide", "In this document" or
+    "On this page"), also when the label is a heading over nothing but that list. "On this page" replaces it, so a page
+    with fewer than three sections, which has none, keeps its list.
 - **Pictures.** A guide's picture is shown only when the site already has a file with the same bytes (SHA-256) and a
   review of it in `security/reviewed-images.json`; a WebP copy of the same size is used when there is one. Otherwise
   the page links to the picture on GitHub and the pull request says so. To publish one: copy the PNG from the
