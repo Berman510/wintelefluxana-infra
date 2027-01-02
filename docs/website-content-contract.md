@@ -54,6 +54,7 @@ checks against the code. This site renders two sections from it, in this shape:
 | `roadmap.later` | Roadmap, "Later": the list after "Agreed, not scheduled" |
 | `compatibility.pc` / `.software` / `.stack` | Hardware compatibility: the three tables' rows |
 | the manifest's `appVersion` | Every release version marker on the site (`data-release="version"`) |
+| `docs`, and the files it names | The Documentation pages, `/docs/` (next section) |
 
 **Rules for those sections:**
 
@@ -74,6 +75,82 @@ checks against the code. This site renders two sections from it, in this shape:
   ignored here. A renamed, removed or re-typed field means a new schema number, which this renderer refuses
   until it supports it.
 
+## Documentation pages
+
+The application's guides are the only source of `/docs/`: one page per published guide, `/docs/<name>.html` for
+`docs/<name>.md`, and a start page `/docs/index.html`.
+
+### Which guides: `docs[].site`
+
+`content.json` already lists the application's documents in `docs`. An entry with a `site` object is published:
+
+```json
+{
+  "docs": [
+    {"path": "docs/installation.md", "title": "Installation",
+     "site": {"group": "Set up", "description": "Requirements, the installer and its options, upgrades and uninstalling."}},
+    {"path": "docs/roadmap.md", "title": "Roadmap"}
+  ]
+}
+```
+
+| Field | Rules |
+|---|---|
+| `path` | For a published guide: `docs/<name>.md`, `<name>` in lowercase letters, digits, `.` and `-`, not `index`; the file is in the archive |
+| `title` | One line, at most 80 characters, unique among the published guides: the side list, previous/next and the page title |
+| `site.group` | `Set up`, `Use`, `Analyze`, `Reference` or `Releases` |
+| `site.description` | One line, at most 200 characters here (the application's schema allows 160): the start page, under the page's heading, and its meta description |
+
+- Pages are ordered by group, then by the order of the list.
+- Adding a guide means adding one entry. Removing the entry (or its `site`) removes the page, and links to it go back
+  to GitHub.
+- The application's `website/content.schema.json` must allow `site` before a release can carry it; application PR 129
+  adds it.
+- **Temporary default.** While no entry of a package has `site` (every release up to 2.1.2), the list is
+  `TEMPORARY_DEFAULT` in [`tools/site-docs/docs_list.py`](../tools/site-docs/docs_list.py), plus every release note in
+  `docs`. As soon as one entry has `site`, only entries with `site` are published. Delete the default once a release
+  has the fields.
+- A list that publishes nothing while the site has Documentation pages is refused: the last good pages stay.
+
+### What a page is made of
+
+The Markdown is verified like everything else and is still untrusted input
+([`tools/site-docs`](../tools/site-docs/docs_markdown.py)):
+
+- Parsed by `markdown-it-py`, pinned with hashes ([`requirements.txt`](../tools/site-docs/requirements.txt)), raw HTML
+  off. Every tag and attribute is written by this repository from a fixed list of elements; anything else stops the run.
+  UTF-8, no control characters or bidirectional overrides, at most 1 MiB a guide.
+- Headings get GitHub's anchors, so `#anchor` links keep working. (Exceptions: `main` and `site-menu`, which the page
+  itself uses, become `main-section` and `site-menu-section`.)
+- Tables are labelled, keyboard-scrollable regions; code blocks are focusable; GitHub alerts (`> [!NOTE]` and the
+  others) become callouts.
+- **Links.** To a published guide: the site's page. To another file of the application repository: GitHub at the
+  release tag. Outside: `https` to `github.com`, `www.hwinfo.com`, `pawnio.eu`, `semver.org` or `cli.github.com`; any
+  other address shows as text and is reported in the pull request. To allow another host, add it to `LINK_HOSTS` in
+  `docs_site.py` in a reviewed change.
+- **Example addresses.** The site publishes no private or loopback address (`scripts/content_scan.py`). On the pages,
+  `192.168.1.10` reads `influx.example.lan`; `127.0.0.1` reads `localhost` in a URL or before a port, and "the numeric
+  loopback address" elsewhere. Any other private address stops the run: change the guide.
+- **Navigation that only GitHub needs** is left out of the page, so the Markdown can keep it:
+  - a paragraph that is only the link "Back to the README", directly under the title (the breadcrumbs replace it). A
+    line that holds other links or text stays.
+  - a contents list before the first section whose items are only links to headings of the same page, nested ones
+    included, with a label directly above it ("Contents", "Table of contents", "In this guide", "In this document" or
+    "On this page"), also when the label is a heading over nothing but that list. "On this page" replaces it, so a page
+    with fewer than three sections, which has none, keeps its list.
+- **Pictures.** A guide's picture is shown only when the site already has a file with the same bytes (SHA-256) and a
+  review of it in `security/reviewed-images.json`; a WebP copy of the same size is used when there is one. Otherwise
+  the page links to the picture on GitHub and the pull request says so. To publish one: copy the PNG from the
+  application release to `site/assets/img/` (as `doc-<name>.png` when only the guides use it), make its WebP copies,
+  look at every file and record it, then run `site_sync.py render`. The sync removes a `doc-*` file and its review
+  entry once no page shows it; it never adds or changes an entry.
+- **Links from the other pages.** A link to `github.com/.../blob/master/docs/<guide>.md` on a hand-written page becomes
+  a link to the site's page when that guide is published (and goes back when it no longer is). The privacy page is
+  never touched.
+
+The stored Markdown (`content/app/docs/`, byte for byte, checked against the manifest's hashes) makes the pages
+reproducible: `site_sync.py render --check`, part of CI, fails when a page does not match its source.
+
 ## How the website consumes it
 
 `.github/workflows/site-sync.yml` runs every 30 minutes (and by hand):
@@ -82,8 +159,8 @@ checks against the code. This site renders two sections from it, in this shape:
    - The highest `vX.Y.Z` release that is published, not a draft and not a prerelease. GitHub's own "latest
      release" must agree; otherwise the run stops.
    - Unreleased `master` commits are never read.
-   - The tag is resolved to its exact commit. If the lock already records that release and content release,
-     the run stops: 3 API requests and no downloads.
+   - The tag is resolved to its exact commit. If the lock already records that release and content release, and
+     the stored Markdown matches the published list, the run stops: 3 API requests and no downloads.
 2. **Download.** The three assets, from `https://github.com/Berman510/wintelefluxana/releases/download/<tag>/` only.
    - **Missing assets:** a release without the manifest asset means the contract is not adopted for it
      (before 1.13.0); the run reports that and stops.
@@ -102,13 +179,18 @@ checks against the code. This site renders two sections from it, in this shape:
      - each file's size and SHA-256 match.
 
      It is read in memory and never extracted to disk.
-   - `content.json` has the two sections in the shape above.
-4. **Render and propose.** A second job re-validates the snapshot (manifest and `content.json`), renders it with
-   this repository's templates into the marked regions (`<!-- wtfa:generated NAME -->`), and refuses any change
-   outside these paths:
+   - `content.json` has the two sections in the shape above, its `docs` list is valid, and every published guide is
+     in the archive.
+4. **Render and propose.** A second job installs the pinned parser (hash-checked wheels), re-validates the snapshot
+   (manifest, `content.json` and the guides), renders it with this repository's templates into the marked regions
+   (`<!-- wtfa:generated NAME -->`) and the Documentation pages, and refuses any change outside these paths:
    - `content/app-content.lock.json`;
-   - `content/app/manifest.json` and `content/app/content.json`;
-   - `site/index.html`, `site/download.html` (version and installer links), `site/roadmap.html` and `site/compatibility.html`.
+   - `content/app/manifest.json`, `content/app/content.json` and `content/app/docs/*.md`;
+   - `site/*.html` except the privacy and error pages (generated regions, version and installer links, links to
+     guides), `site/docs/*.html` and `site/sitemap.xml`;
+   - deleting `site/assets/img/doc-*` pictures no page shows, with their entries in `security/reviewed-images.json`.
+
+   The pull request lists the guides added, changed and removed.
 
    It runs the render, version, site and content checks, then opens or updates **one** pull request from
    `content-sync/app`. A newer release replaces an older proposal in the same pull request.
@@ -155,13 +237,16 @@ The application's release workflow does not trigger on tags.
 
 - **Fixed source.** One fixed source repository and download prefix. Requests to anything else are refused.
 - **Attestation.** The release's build attestation, checked against the application's release workflow.
-- **Nothing executes.** Nothing from the application is run, imported, evaluated or used as a template.
+- **Nothing executes.** Nothing from the application is run, imported, evaluated or used as a template (the guides
+  are parsed as Markdown with raw HTML off).
   `content.schema.json` is not executed either: the renderer has its own strict checks.
 - **Fetch job permissions:** `contents: read`. Its token is used only for the API rate limit and
   `gh attestation verify`.
 - **Proposing job permissions:** `contents: write` and `pull-requests: write`. It pushes only
   `content-sync/app`, with `--force-with-lease` against the head it read, and never over a head the sync did not
   write.
+- **Third-party code in that job:** `markdown-it-py` and `mdurl` only, as wheels pinned by SHA-256, installed with
+  `--no-deps` into a temporary virtual environment (`security/components.json`).
 - **Neither job** has AWS credentials, `id-token`, secrets or an environment. Nothing merges or publishes.
 - **Never touched by the sync:** workflows, IAM, Terraform and Terragrunt, scripts, tools, the privacy page,
   and every file outside the allow-list.

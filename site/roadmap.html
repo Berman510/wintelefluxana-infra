@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group here" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -98,17 +99,17 @@
 <p>The current release is <b data-release="version">v2.1.2</b>. <a href="https://github.com/Berman510/wintelefluxana/releases">All release notes</a>. Recently released:</p>
 <!-- wtfa:generated roadmap.recent -->
 <ul>
-<li><b>Benchmarks, notes and reports on any PC name</b> (2.1.2): PCs whose name has lowercase letters or more than 15 characters now show them (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/release-notes-2.1.2.md">release notes</a>).</li>
-<li><b>Update from the tray</b> (2.1.1): <b>Check for updates</b> shows the new version, and <b>Update</b> downloads, checks and installs it (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/release-notes-2.1.1.md">release notes</a>).</li>
-<li><b>The Canvas overview opens first</b> (2.1.1): setup makes it, and the full dashboard is one click away (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/canvas-dashboard.md#opening-first">more about it</a>).</li>
-<li><b>Your PC as a picture</b> (2.1.0): the Canvas overview draws your PC's parts with live values, and a status card names the most important problem (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/canvas-dashboard.md">more about it</a>).</li>
-<li><b>A Grafana folder for each PC</b> (2.1.0), shorter dashboard names, and an <b>All PCs</b> dashboard that starts with a table of every PC. Links stay the same after an upgrade (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/release-notes-2.1.0.md">release notes</a>).</li>
+<li><b>Benchmarks, notes and reports on any PC name</b> (2.1.2): PCs whose name has lowercase letters or more than 15 characters now show them (<a href="/docs/release-notes-2.1.2.html">release notes</a>).</li>
+<li><b>Update from the tray</b> (2.1.1): <b>Check for updates</b> shows the new version, and <b>Update</b> downloads, checks and installs it (<a href="/docs/release-notes-2.1.1.html">release notes</a>).</li>
+<li><b>The Canvas overview opens first</b> (2.1.1): setup makes it, and the full dashboard is one click away (<a href="/docs/canvas-dashboard.html#opening-first">more about it</a>).</li>
+<li><b>Your PC as a picture</b> (2.1.0): the Canvas overview draws your PC's parts with live values, and a status card names the most important problem (<a href="/docs/canvas-dashboard.html">more about it</a>).</li>
+<li><b>A Grafana folder for each PC</b> (2.1.0), shorter dashboard names, and an <b>All PCs</b> dashboard that starts with a table of every PC. Links stay the same after an upgrade (<a href="/docs/release-notes-2.1.0.html">release notes</a>).</li>
 <li><b>Security and reliability hardening</b> (2.0.1): stricter checks of who can change what runs with administrator rights, the installed InfluxDB credential is used only for its own server, and benchmarks run with administrator rights keep their sessions in an administrators-only folder.</li>
-<li><b>WTFA 2.0</b> (2.0.0): HWiNFO is no longer required. LibreHardwareMonitor can supply the sensors instead, with fewer of them; HWiNFO stays the default. Setup, settings and the tray are one Windows program, sensors and panels can be turned off, benchmarks find the game by themselves, and the dashboard is new; the 1.x dashboard stays as history (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/release-notes-2.0.0.md">release notes</a>).</li>
-<li><b>A signed Windows installer (MSI)</b> (1.14.0): a normal download from a verified publisher that opens the same setup wizard, with an entry in Windows' installed apps. The package brings the setup files; setup then installs or updates the collector. The one-line install stays (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/installation.md#with-the-windows-installer-package">how to install with it</a>).</li>
-<li><b>The tray for every user</b> (1.13.0): everyone who signs in to the PC can get the tray, with pausing, benchmarks and diagnostics exports for each; actions that need administrator rights still ask (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/tray.md#for-every-user">tray for every user</a>).</li>
-<li><b>Graph lines break where nothing was collected</b> (1.12.3): PC off or asleep, collection paused, outages, instead of a straight line across. The benchmark table says <code>not recorded</code> for a start that older versions did not save (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/dashboard.md">dashboard guide</a>).</li>
-<li><b>A safer uninstaller</b> (1.12.2): it removes only what it can show is WTFA's, and offers HWiNFO for removal only while the copy the installer installed is unchanged (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/installation.md#uninstall">uninstall</a>).</li>
+<li><b>WTFA 2.0</b> (2.0.0): HWiNFO is no longer required. LibreHardwareMonitor can supply the sensors instead, with fewer of them; HWiNFO stays the default. Setup, settings and the tray are one Windows program, sensors and panels can be turned off, benchmarks find the game by themselves, and the dashboard is new; the 1.x dashboard stays as history (<a href="/docs/release-notes-2.0.0.html">release notes</a>).</li>
+<li><b>A signed Windows installer (MSI)</b> (1.14.0): a normal download from a verified publisher that opens the same setup wizard, with an entry in Windows' installed apps. The package brings the setup files; setup then installs or updates the collector. The one-line install stays (<a href="/docs/installation.html#with-the-windows-installer-package">how to install with it</a>).</li>
+<li><b>The tray for every user</b> (1.13.0): everyone who signs in to the PC can get the tray, with pausing, benchmarks and diagnostics exports for each; actions that need administrator rights still ask (<a href="/docs/tray.html#for-every-user">tray for every user</a>).</li>
+<li><b>Graph lines break where nothing was collected</b> (1.12.3): PC off or asleep, collection paused, outages, instead of a straight line across. The benchmark table says <code>not recorded</code> for a start that older versions did not save (<a href="/docs/dashboard.html">dashboard guide</a>).</li>
+<li><b>A safer uninstaller</b> (1.12.2): it removes only what it can show is WTFA's, and offers HWiNFO for removal only while the copy the installer installed is unchanged (<a href="/docs/installation.html#uninstall">uninstall</a>).</li>
 </ul>
 <!-- /wtfa:generated roadmap.recent -->
 
@@ -135,13 +136,13 @@
 <ul>
 <li>Alert rules set up by the installer on a local install, optionally sent to something like Home Assistant.</li>
 <li>Better dashboards for several PCs at once.</li>
-<li><b>Measuring the effect of collection on frame rates</b> during a real game (<a href="https://github.com/Berman510/wintelefluxana/blob/v2.1.2/docs/performance.md">performance</a>).</li>
+<li><b>Measuring the effect of collection on frame rates</b> during a real game (<a href="/docs/performance.html">performance</a>).</li>
 <li>A benchmark comparison dashboard, crash dump details, and smaller fixes from the project's reviews.</li>
 </ul>
 <!-- /wtfa:generated roadmap.later -->
 
 <h2 id="v2">WTFA 2.0</h2>
-<p>2.0 is released. It removed the need for HWiNFO64 (still the default sensor source; LibreHardwareMonitor can give fewer sensors) and added a collector of the project's own, the setup and settings windows, a new dashboard and more. Your 1.x history stays in the 1.x dashboard. Not there yet: the classification of PCIe link recoveries, which only the 1.x plugin has. <a href="/features.html">Features</a>, <a href="/get-started.html#upgrade">upgrading from 1.x</a>, <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/release-notes-2.0.0.md">2.0.0 release notes</a>.</p>
+<p>2.0 is released. It removed the need for HWiNFO64 (still the default sensor source; LibreHardwareMonitor can give fewer sensors) and added a collector of the project's own, the setup and settings windows, a new dashboard and more. Your 1.x history stays in the 1.x dashboard. Not there yet: the classification of PCIe link recoveries, which only the 1.x plugin has. <a href="/features.html">Features</a>, <a href="/get-started.html#upgrade">upgrading from 1.x</a>, <a href="/docs/release-notes-2.0.0.html">2.0.0 release notes</a>.</p>
 
 <h2 id="not-planned">Not planned</h2>
 <p>WTFA records history for troubleshooting. In-game overlays, desktop widgets, per-app internet tracking and other live-only views are not planned.</p>
@@ -156,7 +157,7 @@
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html" aria-current="page">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>

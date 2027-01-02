@@ -110,7 +110,8 @@ deliberately simple patterns, not a general parser:
 - versioned `go install|run`;
 - every provider in `infra/**/*.tf` and in the lock file;
 - every TFLint plugin with a `source`;
-- every `fetch` line in `install-tools.sh` (a line it does not understand fails).
+- every `fetch` line in `install-tools.sh` (a line it does not understand fails);
+- every line of a Python `requirements*.txt` (an exact version with a SHA-256, and nothing else).
 
 Anything else that downloads or runs outside code fails until it is pinned and inventoried, or listed in
 `reviewed_fetches` with a reason. That covers pip, npm/npx, curl, wget, docker, `| sh`, Terragrunt hooks,
@@ -124,6 +125,7 @@ Anything else that downloads or runs outside code fails until it is pinned and i
 | Tools in `scripts/ci/install-tools.sh` (Terragrunt, Gitleaks, Trivy, TFLint, ShellCheck, actionlint) | Manual: weekly warning |
 | TFLint AWS ruleset (`infra/.tflint.hcl`) | Manual: weekly warning |
 | Go toolchain and govulncheck (weekly job only, no credentials) | Manual: weekly warning |
+| `markdown-it-py` and `mdurl` (`tools/site-docs/requirements.txt`, the Documentation pages) | Dependabot, weekly, 7-day cooldown; update the inventory and look at the regenerated pages |
 
 Updating a manually pinned tool:
 

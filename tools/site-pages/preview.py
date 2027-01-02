@@ -26,7 +26,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def send_head(self):
         path, status = Path(self.translate_path(self.path)), 200
-        if path.is_dir():
+        if path == SITE:  # as in production: only the root has a default page, so /docs/ is not found
             path /= "index.html"
         if not path.is_file():
             path, status = SITE / "404.html", 404

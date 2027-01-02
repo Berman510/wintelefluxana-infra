@@ -9,6 +9,9 @@ them. Everything else in a page is written by hand (or by tools/site-sync, in it
   pages.py --check    # change nothing; exit 1 when a page is out of date (tests/test_site_pages.py runs this)
 
 To add a page: add it to PAGES, create the file with the regions it needs, run this tool. Standard library only.
+
+The Documentation pages (site/docs/) are not listed here: tools/site-sync generates them from the application's guides,
+using head(), header() and footer() below. After changing the navigation, run `site_sync.py render` as well.
 """
 from __future__ import annotations
 
@@ -80,7 +83,8 @@ NAV = [
     ("Use cases", ["investigating-failures.html", "benchmarking.html", "hardware-health.html",
                    ("Gaming performance", "/features.html#game-performance"), "guides.html"]),
     ("Documentation", ["get-started.html", "configuration.html", "troubleshooting.html", "compatibility.html",
-                       ("Performance overhead", "/how-it-works.html#overhead"), "faq.html", "glossary.html"]),
+                       ("Performance overhead", "/how-it-works.html#overhead"), "faq.html", "glossary.html",
+                       ("All documentation", "/docs/index.html")]),
     ("Project", ["about.html", "roadmap.html", ("Releases", REPO + "/releases"),
                  ("Contributing", REPO + "/blob/master/.github/CONTRIBUTING.md"),
                  ("Security policy", REPO + "/blob/master/.github/SECURITY.md"), "privacy.html"]),
@@ -117,17 +121,18 @@ def url(page: str) -> str:
 
 def link(item, current: str = "") -> str:
     label, href = item if isinstance(item, tuple) else (PAGES[item][0], url(item))
-    here = ' aria-current="page"' if not isinstance(item, tuple) and item == current else ""
+    here = ' aria-current="page"' if current and href == url(current) else ""
     return f'<a href="{esc(href)}"{here}>{esc(label)}</a>'
 
 
-def group_of(page: str) -> str:
-    group = PAGES[page][1]
+def group_of(page: str, meta: tuple | None = None) -> str:
+    group = (meta or PAGES[page])[1]
     return "Use cases" if group == "Guides" else group
 
 
-def head(page: str, _text: str) -> str:
-    _, _, title, desc = PAGES[page]
+def head(page: str, _text: str, meta: tuple | None = None) -> str:
+    """meta is (label, group, title, description), for a generated page that PAGES does not list."""
+    _, _, title, desc = meta or PAGES[page]
     address = BASE + url(page)
     lines = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">']
     if page == "index.html":
@@ -136,7 +141,7 @@ def head(page: str, _text: str) -> str:
         f"<title>{esc(title)}</title>", f'<meta name="description" content="{esc(desc)}">',
         '<meta name="theme-color" content="#0a0f17">', '<meta name="color-scheme" content="dark">',
         f'<link rel="canonical" href="{address}">',
-        f'<meta property="og:type" content="{"article" if page.startswith("guide-") else "website"}">',
+        f'<meta property="og:type" content="{"article" if page.startswith("guide-") or (meta and not page.endswith("index.html")) else "website"}">',
         '<meta property="og:site_name" content="WTFA">',
         f'<meta property="og:title" content="{esc(title.removesuffix(" | WTFA"))}">',
         f'<meta property="og:description" content="{esc(desc)}">', f'<meta property="og:url" content="{address}">',
@@ -154,13 +159,13 @@ def head(page: str, _text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def header(page: str, _text: str) -> str:
+def header(page: str, _text: str, meta: tuple | None = None) -> str:
     out = ['<a class="skip" href="#main">Skip to content</a>', '<header class="header"><div class="wrap nav">', BRAND,
-           '<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" '
+           '<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" '
            'aria-hidden="true"></span>Menu</button>',
-           '<nav class="menu" id="menu" aria-label="Main">']
+           '<nav class="menu" id="site-menu" aria-label="Main">']
     for name, items in NAV:
-        here = " here" if group_of(page) == name else ""
+        here = " here" if group_of(page, meta) == name else ""
         out.append(f'<details class="group{here}" name="nav"><summary>{name}</summary><ul>')
         out += [f"<li>{link(i, page)}</li>" for i in items]
         out.append("</ul></details>")
@@ -266,9 +271,10 @@ def render(page: str, text: str, site: Path = SITE) -> str:
     return responsive(text, site)
 
 
-def sitemap() -> str:
+def sitemap(generated: list[str] = ()) -> str:
+    """generated: the Documentation pages (docs/x.html)."""
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"<url><loc>{BASE}{url(p)}</loc></url>\n" for p in PAGES) + "</urlset>\n")
+            + "".join(f"<url><loc>{BASE}{url(p)}</loc></url>\n" for p in [*PAGES, *sorted(generated)]) + "</urlset>\n")
 
 
 def outputs(site: Path = SITE) -> dict[Path, str]:
@@ -277,7 +283,7 @@ def outputs(site: Path = SITE) -> dict[Path, str]:
     if found != set(PAGES):
         raise PageError(f"PAGES and site/ differ: only in site/ {sorted(found - set(PAGES))}, only in PAGES {sorted(set(PAGES) - found)}")
     out = {site / p: render(p, (site / p).read_text(encoding="utf-8"), site) for p in PAGES}
-    out[site / "sitemap.xml"] = sitemap()
+    out[site / "sitemap.xml"] = sitemap([p.relative_to(site).as_posix() for p in (site / "docs").glob("*.html")])
     return out
 
 

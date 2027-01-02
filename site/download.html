@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -143,13 +144,13 @@
 <p>Every release is built in public on GitHub, with a SHA-256 checksum and a signed record of the source it was built from. To check the installer, open PowerShell in the download folder:</p>
 <pre tabindex="0"><code>Get-FileHash .\wintelefluxana-*.msi -Algorithm SHA256
 Get-AuthenticodeSignature .\wintelefluxana-*.msi | Format-List Status, SignerCertificate</code></pre>
-<p>Compare the hash with <a href="https://github.com/Berman510/wintelefluxana/releases/download/v2.1.2/wintelefluxana-2.1.2.msi.sha256">the published checksum</a>. The status must be <b>Valid</b> and <b>SignerCertificate</b> must name <b>Charles Berman</b>. If anything differs, do not run the file. To check the build itself, follow <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#checking-where-a-release-came-from">where a release came from</a>.</p>
+<p>Compare the hash with <a href="https://github.com/Berman510/wintelefluxana/releases/download/v2.1.2/wintelefluxana-2.1.2.msi.sha256">the published checksum</a>. The status must be <b>Valid</b> and <b>SignerCertificate</b> must name <b>Charles Berman</b>. If anything differs, do not run the file. To check the build itself, follow <a href="/docs/security.html#checking-where-a-release-came-from">where a release came from</a>.</p>
 
 <h2 id="other-ways" data-toc="Other ways to install">Other ways to install</h2>
 <h3 id="powershell">PowerShell, one line</h3>
 <p>In PowerShell opened as administrator:</p>
 <pre tabindex="0"><code>irm https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1 | iex</code></pre>
-<div class="callout warn"><b>This runs a downloaded script as administrator</b>The script checks the release's SHA-256 checksum. It does not verify its own origin. If you want to read it first, download <a href="https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1">get.ps1</a> or use the ZIP. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/security.md#the-one-line-installer-irm-getps1--iex">What the script does</a></div>
+<div class="callout warn"><b>This runs a downloaded script as administrator</b>The script checks the release's SHA-256 checksum. It does not verify its own origin. If you want to read it first, download <a href="https://github.com/Berman510/wintelefluxana/releases/latest/download/get.ps1">get.ps1</a> or use the ZIP. <a href="/docs/security.html#the-one-line-installer-irm-getps1--iex">What the script does</a></div>
 <h3 id="zip">ZIP, step by step</h3>
 <p>Download <a href="https://github.com/Berman510/wintelefluxana/releases/latest/download/wintelefluxana.zip">wintelefluxana.zip</a> and <a href="https://github.com/Berman510/wintelefluxana/releases/latest/download/wintelefluxana.zip.sha256">its checksum</a>, then follow <a href="/get-started.html#install">Download and verify</a>. You can inspect every script before you run it.</p>
 <h3 id="advanced">Your own server, and unattended installs</h3>
@@ -176,7 +177,7 @@ Get-AuthenticodeSignature .\wintelefluxana-*.msi | Format-List Status, SignerCer
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>

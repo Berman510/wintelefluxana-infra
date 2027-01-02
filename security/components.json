@@ -269,6 +269,34 @@
         "package": "golang.org/x/vuln"
       },
       "upstream": "golang/vuln"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.4.0",
+      "source": "pip-requirements",
+      "pinned_in": "tools/site-docs/requirements.txt",
+      "integrity": "Wheel SHA-256 recorded from PyPI, enforced by pip --require-hashes --only-binary=:all: --no-deps",
+      "aws_credentials": false,
+      "updates": "Dependabot (pip, /tools/site-docs)",
+      "advisories": {
+        "ecosystem": "PyPI",
+        "package": "markdown-it-py"
+      },
+      "upstream": "executablebooks/markdown-it-py"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "source": "pip-requirements",
+      "pinned_in": "tools/site-docs/requirements.txt",
+      "integrity": "Wheel SHA-256 recorded from PyPI, enforced by pip --require-hashes --only-binary=:all: --no-deps",
+      "aws_credentials": false,
+      "updates": "Dependabot (pip, /tools/site-docs)",
+      "advisories": {
+        "ecosystem": "PyPI",
+        "package": "mdurl"
+      },
+      "upstream": "executablebooks/mdurl"
     }
   ],
   "reviewed_fetches": [
@@ -276,12 +304,22 @@
       "file": "scripts/ci/install-tools.sh",
       "contains": "curl --fail",
       "reason": "fetch(): downloads only the release URLs on the fetch lines below it, each pinned by version and SHA-256 and inventoried above; a fetch line the inventory does not understand fails"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "contains": "-m pip install --require-hashes --only-binary=:all: --no-deps -r tools/site-docs/requirements.txt",
+      "reason": "Installs only the two wheels in tools/site-docs/requirements.txt, each pinned by version and SHA-256 and inventoried above, into a virtual environment outside the repository; the job is read-only and holds no secrets"
+    },
+    {
+      "file": ".github/workflows/site-sync.yml",
+      "contains": "-m pip install --require-hashes --only-binary=:all: --no-deps -r tools/site-docs/requirements.txt",
+      "reason": "Installs only the two wheels in tools/site-docs/requirements.txt, each pinned by version and SHA-256 and inventoried above, into a virtual environment outside the repository; the job that renders holds a token that can push the sync branch and open its pull request"
     }
   ],
   "unpinned": [
     {
       "name": "GitHub-hosted runner image ubuntu-24.04",
-      "note": "Maintained and patched by GitHub. Provides python3 (the scripts use the standard library only), node (syntax check of site.js only), git and curl. Not version pinned; the scripts need no third-party Python packages."
+      "note": "Maintained and patched by GitHub. Provides python3 (with venv and pip), node (syntax check of site.js only), git and curl. Not version pinned. The only third-party Python packages are the hash-pinned ones in tools/site-docs/requirements.txt."
     },
     {
       "name": "GitHub Actions runner and OIDC token service",

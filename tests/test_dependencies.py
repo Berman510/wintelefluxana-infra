@@ -155,10 +155,10 @@ class InventoryTests(unittest.TestCase):
 class DiscoveryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        for rel in ("scripts/ci", ".github/workflows", "infra", "security"):
+        for rel in ("scripts/ci", ".github/workflows", "infra", "security", "tools/site-docs"):
             (self.tmp / rel).mkdir(parents=True)
         for rel in ("scripts/ci/install-tools.sh", "infra/versions.tf", "infra/.terraform.lock.hcl",
-                    "infra/.tflint.hcl", "security/components.json"):
+                    "infra/.tflint.hcl", "security/components.json", "tools/site-docs/requirements.txt"):
             shutil.copy(ROOT / rel, self.tmp / rel)
         for wf in (ROOT / ".github/workflows").glob("*.yml"):
             shutil.copy(wf, self.tmp / ".github/workflows" / wf.name)
@@ -173,6 +173,20 @@ class DiscoveryTests(unittest.TestCase):
 
     def errors(self):
         return "\n".join(cd.inventory_errors(self.tmp))
+
+    def test_python_requirements_need_an_exact_version_and_a_hash(self):
+        for line in ("requests>=2", "requests==2.33.0", "-r other.txt", "--index-url https://example.com/simple",
+                     "x==1.0 --hash=sha256:" + "0" * 64 + " ; python_version >= '3'"):
+            with self.subTest(line):
+                (self.tmp / "tools/site-docs/requirements-extra.txt").write_text(line + "\n", encoding="utf-8")
+                self.assertIn("exact version and a sha256 hash", self.errors())
+        (self.tmp / "tools/site-docs/requirements-extra.txt").write_text(
+            "evil==1.0 \\\n    --hash=sha256:" + "0" * 64 + "\n", encoding="utf-8")
+        self.assertIn("evil is pinned in tools/site-docs/requirements-extra.txt but missing", self.errors())
+
+    def test_an_unreviewed_pip_command_is_reported(self):
+        self.append(".github/workflows/ci.yml", "      - run: python3 -m pip install requests\n")
+        self.assertIn("downloads or runs outside code", self.errors())
 
     def test_unpinned_and_uncommented_actions(self):
         self.append(".github/workflows/x.yml", "jobs:\n  a:\n    steps:\n      - uses: evil/action@v1\n"

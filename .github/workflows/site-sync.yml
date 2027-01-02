@@ -1,8 +1,8 @@
 name: Website content sync
 # Proposes website content from the application's latest stable release (docs/website-content-contract.md).
 # Every 30 minutes and by hand. It reads only the application's own release and its attested website content
-# assets, verifies the attestations, hashes and schema, renders the content with this repository's
-# tools/site-sync, and opens or updates ONE pull request from the branch
+# assets, verifies the attestations, hashes and schema, renders the content (the generated page regions and the
+# Documentation pages under site/docs/) with this repository's tools/site-sync, and opens or updates ONE pull request from the branch
 # content-sync/app. It never merges, never publishes and holds no AWS credentials, OIDC token permission or deployment environment.
 # Pull requests opened with the workflow token do not start workflows: run CI on the branch before merging.
 on:
@@ -69,14 +69,26 @@ jobs:
         with:
           name: content-snapshot
           path: ${{ runner.temp }}/snapshot
+      - name: Install the pinned Markdown parser (hash-checked wheels, outside the repository)
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/site-docs/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Apply the snapshot again with this repository's tools (the artifact is not trusted)
         run: python3 tools/site-sync/site_sync.py apply --snapshot "$RUNNER_TEMP/snapshot" --pr-body "$RUNNER_TEMP/body.md"
       - name: Only content files changed
         run: |
           set -euo pipefail
-          allowed='^(content/app-content\.lock\.json|content/app/manifest\.json|content/app/content\.json|site/(index|download|roadmap|compatibility)\.html)$'
-          bad=$(git status --porcelain=v1 --untracked-files=all | cut -c4- | grep -Ev "$allowed" || true)
+          allowed='^(content/app-content\.lock\.json|content/app/(manifest|content)\.json|content/app/docs/[a-z0-9][a-z0-9.-]*\.md|site/[a-z0-9-]+\.html|site/docs/[a-z0-9][a-z0-9.-]*\.html|site/sitemap\.xml|site/assets/img/doc-[a-z0-9-]+\.(png|webp)|security/reviewed-images\.json)$'
+          status=$(git status --porcelain=v1 --untracked-files=all)
+          bad=$(cut -c4- <<< "$status" | grep -Ev "$allowed|^$" || true)
+          # Pages the sync never edits, and pictures it may only remove.
+          bad+=$(cut -c4- <<< "$status" | grep -E '^site/(privacy|404)\.html$' || true)
+          bad+=$(grep -E '^...site/assets/' <<< "$status" | grep -Ev '^ D ' || true)
           if [ -n "$bad" ]; then echo "::error::The sync changed files outside its allow-list:"; echo "$bad"; exit 1; fi
+          git show HEAD:security/reviewed-images.json > "$RUNNER_TEMP/reviews-before.json"
+          python3 tools/site-sync/site_sync.py check-reviews --before "$RUNNER_TEMP/reviews-before.json"
       - name: Site and content checks
         run: |
           python3 tools/site-sync/site_sync.py render --check
@@ -98,8 +110,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B "$BRANCH"
-          git add -- content/app-content.lock.json content/app/manifest.json content/app/content.json \
-            site/index.html site/download.html site/roadmap.html site/compatibility.html
+          git add -A -- content/app-content.lock.json content/app site security/reviewed-images.json
           git commit -q -F - <<MSG
           Website content from wintelefluxana ${TARGET}
 

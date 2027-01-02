@@ -23,6 +23,7 @@ on:
       - scripts/check_exceptions.py
       - scripts/content_scan.py
       - scripts/ci/install-tools.sh
+      - tools/**/requirements*.txt
       - infra/**/*.tf
       - infra/.terraform.lock.hcl
       - infra/.tflint.hcl

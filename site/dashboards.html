@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group here" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html" aria-current="page">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -117,7 +118,7 @@
 <figure class="shot"><a href="/assets/img/canvas-warning.png"><img src="/assets/img/canvas-warning-wide.webp" width="1920" height="918" alt="Canvas overview with warnings, example data: CPU at 88 degrees, GPU memory at 93 degrees, warm memory modules and a warm drive have orange frames" sizes="(max-width: 640px) 94vw, 400px" loading="lazy" decoding="async" srcset="/assets/img/canvas-warning-wide-800.webp 800w, /assets/img/canvas-warning-wide-1280.webp 1280w, /assets/img/canvas-warning-wide.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Warnings: the hot parts have orange frames. Example data.</figcaption></figure>
 <figure class="shot"><a href="/assets/img/canvas-critical.png"><img src="/assets/img/canvas-critical-wide.webp" width="1920" height="918" alt="Canvas overview in a critical state, example data: pin 3 of the GPU power connector carries 9.6 A and is red, and the status card names the pin" sizes="(max-width: 640px) 94vw, 400px" loading="lazy" decoding="async" srcset="/assets/img/canvas-critical-wide-800.webp 800w, /assets/img/canvas-critical-wide-1280.webp 1280w, /assets/img/canvas-critical-wide.webp 1920w"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Critical: one connector pin carries 9.6 A. Example data.</figcaption></figure>
 </div>
-<p>The values are those at the end of the selected time range. The <b>Telemetry</b> label says whether they are <b>Current</b> or <b>Historical</b>. Without current values it says why instead, for example <b>Paused</b>, <b>No collector</b> or <b>Stale</b>. Stale means the database has nothing recent: from here a PC that is off, stopped collection and a lost connection look the same. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/canvas-dashboard.md#what-it-shows">What every value and state means</a></p>
+<p>The values are those at the end of the selected time range. The <b>Telemetry</b> label says whether they are <b>Current</b> or <b>Historical</b>. Without current values it says why instead, for example <b>Paused</b>, <b>No collector</b> or <b>Stale</b>. Stale means the database has nothing recent: from here a PC that is off, stopped collection and a lost connection look the same. <a href="/docs/canvas-dashboard.html#what-it-shows">What every value and state means</a></p>
 
 <h3 id="opens-first">What opens first</h3>
 <p>Setup makes the overview for every PC with the 2.0 collector, on each install and upgrade, and <b>Rescan hardware...</b> redraws it after a change of hardware. It opens from the tray, and as the home page of a Grafana that setup installed. With your own Grafana, setup leaves the home page alone: choose the overview there, in Grafana's preferences (<b>Home Dashboard</b>).</p>
@@ -202,7 +203,7 @@
 <p>WTFA checks for driver, BIOS, hardware, Windows and program changes every 10 minutes. It cannot detect an overclock or a reseated cable. Add those as notes, from an elevated PowerShell in the <a href="/configuration.html#setup-folder">setup folder</a> (<code>C:\Program Files\wintelefluxana-setup</code> with the Windows installer):</p>
 <pre tabindex="0"><code>.\scripts\Add-Annotation.ps1 'Curve Optimizer -20 all cores' -Category overclock
 .\scripts\Add-Annotation.ps1 'Reseated GPU power cable' -Text 'after black screen' -Category hardware</code></pre>
-<p><a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/annotations.md">Change tracking and notes, in full</a></p>
+<p><a href="/docs/annotations.html">Change tracking and notes, in full</a></p>
 
 <h2 id="controls" data-toc="Time range">Time range and menus</h2>
 <p>The full dashboard opens on the last 3 hours and refreshes every 10 seconds. Use Grafana's time picker to zoom in on the minutes around a problem; every count and peak on the Overview row follows the range. To compare weeks, see <a href="/hardware-health.html#trends">hardware health</a>.</p>
@@ -218,7 +219,7 @@
 <li><b>Your own Grafana:</b> each PC gets its own dashboard, built from its own hardware. A shared <b>All PCs</b> dashboard shows them side by side, with when each last sent data, temperatures, load, power, game FPS and crash events. The <b>All PCs</b> menu at the top of every dashboard opens the others.</li>
 <li><b>Local install:</b> one dashboard, with the <b>Host</b> menu.</li>
 </ul>
-<p>On your own Grafana the dashboards are in the folder <b>WTFA</b>, with one folder per PC inside it (Grafana 11 or newer). An upgrade from 2.0.1 or earlier renames the old <code>wintelefluxana</code> folder; links stay the same. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/dashboard.md#multiple-pcs-and-gpus">Several PCs in detail</a></p>
+<p>On your own Grafana the dashboards are in the folder <b>WTFA</b>, with one folder per PC inside it (Grafana 11 or newer). An upgrade from 2.0.1 or earlier renames the old <code>wintelefluxana</code> folder; links stay the same. <a href="/docs/dashboard.html#multiple-pcs-and-gpus">Several PCs in detail</a></p>
 
 <h2 id="case-display" data-toc="Case display and kiosk">Case display</h2>
 <p>A small second dashboard, <b>Case Display</b>, for a screen in the case, a bar monitor or a tablet. Large tiles show CPU and GPU temperature, load and power, and game FPS (<code>no game</code> when none runs), over the last 5 minutes. Tiles the PC has no readings for are left out.</p>
@@ -241,7 +242,7 @@
 .\scripts\Register-CaseDisplay.ps1 -Screen 2 -Url &lt;link&gt;   # another address, as given
 .\scripts\Register-CaseDisplay.ps1 -Unregister</code></pre>
 <p>This opens Microsoft Edge in kiosk mode at logon, with normal rights; Alt+F4 closes it. Without the tray icon, pass <code>-Url</code> with the link setup printed. If it opens on the wrong screen, pass <code>-Position x,y</code>.</p>
-<p><b>Limits:</b> only screens Windows sees as a normal monitor work, so vendor LCDs driven by their own software do not. With HWiNFO Free the tiles stop updating after its 12-hour limit. If public dashboards are turned off on your Grafana, or it is older than 10, see <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/dashboard.md#kiosk-mode-setup">kiosk mode setup</a>.</p>
+<p><b>Limits:</b> only screens Windows sees as a normal monitor work, so vendor LCDs driven by their own software do not. With HWiNFO Free the tiles stop updating after its 12-hour limit. If public dashboards are turned off on your Grafana, or it is older than 10, see <a href="/docs/dashboard.html#kiosk-mode-setup">kiosk mode setup</a>.</p>
 
 <h2 id="choose" data-toc="Choose what is shown">Choosing what is shown</h2>
 <p>The <b>Dashboard</b> tab of the settings window (tray menu, <b>Settings...</b>) lists every row and panel, with a box for each.</p>
@@ -251,7 +252,7 @@
 <li><b>A hidden sensor</b> is in no panel, legend or list.</li>
 <li><b>Hidden is not off:</b> it is still collected. To stop collecting a sensor, untick it in the <b>Sensors</b> tab.</li>
 </ul>
-<p>This needs the 2.0 collector. The case display ignores what is hidden here. If setup does not send dashboards to your Grafana, import the changed <code>dashboard.json</code> yourself. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/installation.md#choosing-sensors-and-panels">The same from scripts</a></p>
+<p>This needs the 2.0 collector. The case display ignores what is hidden here. If setup does not send dashboards to your Grafana, import the changed <code>dashboard.json</code> yourself. <a href="/docs/installation.html#choosing-sensors-and-panels">The same from scripts</a></p>
 
 <h3 id="generated">Built from your sensors</h3>
 <p>Setup scans the sensors into a hardware profile (<code>hardware-profile.json</code>), and a panel is kept only if the profile has its readings. After a hardware change, such as a new graphics card, a WireView or a fan controller, choose <b>Rescan hardware...</b> in the tray, or run <code>.\rescan-hardware.ps1</code> from an elevated PowerShell in the setup folder. One change needs <code>.\install.ps1 -Upgrade</code> instead: an NVIDIA card arriving or leaving. The rescan says so.</p>
@@ -273,7 +274,7 @@
 <pre tabindex="0"><code>.\scripts\New-CaseDisplayDashboard.ps1 -Tiles GpuTemp,Fps,GpuPower `
   -ProfilePath C:\ProgramData\wintelefluxana\telegraf\hardware-profile.json `
   -OutFile "$HOME\Desktop\case-display.json"</code></pre>
-<p>The Canvas overview reads an optional <code>canvas-settings.json</code> for text size, hidden parts, fan names and more; run a rescan after changing it. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/canvas-dashboard.md#settings">Canvas settings</a>. The hardware profile can be edited too, for example to exclude programs that draw frames but are not games. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/customization.md">Customization guide</a></p>
+<p>The Canvas overview reads an optional <code>canvas-settings.json</code> for text size, hidden parts, fan names and more; run a rescan after changing it. <a href="/docs/canvas-dashboard.html#settings">Canvas settings</a>. The hardware profile can be edited too, for example to exclude programs that draw frames but are not games. <a href="/docs/customization.html">Customization guide</a></p>
 
 <h2 id="alerting">Alerting</h2>
 <p>A dashboard is for looking back. Optional Grafana alert rules tell you while it happens, or when you are away from the PC. They are off unless you set them up, and Grafana must be running to check them.</p>
@@ -292,7 +293,7 @@
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html" aria-current="page">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>

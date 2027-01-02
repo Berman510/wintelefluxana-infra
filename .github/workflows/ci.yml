@@ -27,6 +27,14 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Secret scan (full history)
         run: gitleaks git --no-banner --redact --exit-code 1 .
+      - name: Markdown parser for the Documentation pages (pinned, hash-checked, outside the repository)
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/site-docs/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Generated content and Documentation pages match the verified snapshot
+        run: python3 tools/site-sync/site_sync.py render --check
       - name: Static site (includes the published-content scan publish.py repeats on the uploaded bytes)
         run: python3 scripts/check-site.py
       - name: Pinned-component inventory matches the repository; no unreviewed downloads (no network)

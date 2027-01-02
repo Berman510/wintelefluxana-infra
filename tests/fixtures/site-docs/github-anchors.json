@@ -1,0 +1,821 @@
+{
+ "_about": "Heading anchors as github.com renders them: edge cases from its Markdown API, and every heading of the guides of wintelefluxana 2.1.2 as it renders those files.",
+ "edge": {
+  "markdown": "# A\n\n# A\n\n## A-1\n\n## A\n\n## Hello, World!\n\n## `install.ps1` -Upgrade\n\n## 2.0 & 1.x: what's new?\n\n## Über ünïcode µs — dash\n\n## Emoji 🚀 here\n\n## under_score and hy-phen\n\n## [A link](https://example.com) here\n\n## **Bold** *it* ~~strike~~\n\n## Trailing hashes ##\n\n## a  double   space\n\n## InfluxDB (1.x / 2.x)\n\n## ![alt text](images/x.png) picture\n\n## Q&amp;A <tag> §5\n\n## \"Quoted\" ‘smart’ “quotes”\n\n## C:\\Program Files\\x\n\n## 100% ≥ 5×\n\n## ½ ² Ⅻ ①\n\n## main\n\n## Foo_Bar()\n\n## e.g., i.e.; etc...\n\nSetext heading\n---\n",
+  "anchors": [
+   "a",
+   "a-1",
+   "a-1-1",
+   "a-2",
+   "hello-world",
+   "installps1--upgrade",
+   "20--1x-whats-new",
+   "über-ünïcode-µs--dash",
+   "emoji--here",
+   "under_score-and-hy-phen",
+   "a-link-here",
+   "bold-it-strike",
+   "trailing-hashes",
+   "a--double---space",
+   "influxdb-1x--2x",
+   "-picture",
+   "qa--5",
+   "quoted-smart-quotes",
+   "cprogram-filesx",
+   "100--5",
+   "--ⅻ-",
+   "main",
+   "foo_bar",
+   "eg-ie-etc",
+   "setext-heading"
+  ]
+ },
+ "guides": {
+  "alerting": [
+   [
+    "# Alerting (optional)",
+    "alerting-optional"
+   ],
+   [
+    "## The rules",
+    "the-rules"
+   ],
+   [
+    "### 1.x and 2.0 PCs",
+    "1x-and-20-pcs"
+   ],
+   [
+    "### Temperature rules",
+    "temperature-rules"
+   ],
+   [
+    "## Installing the rules",
+    "installing-the-rules"
+   ],
+   [
+    "### Through the Grafana API (recommended)",
+    "through-the-grafana-api-recommended"
+   ],
+   [
+    "### As a provisioning file",
+    "as-a-provisioning-file"
+   ],
+   [
+    "### Options",
+    "options"
+   ],
+   [
+    "## Where alerts go",
+    "where-alerts-go"
+   ],
+   [
+    "## Testing",
+    "testing"
+   ]
+  ],
+  "annotations": [
+   [
+    "# Change tracking and annotations",
+    "change-tracking-and-annotations"
+   ],
+   [
+    "## What is detected",
+    "what-is-detected"
+   ],
+   [
+    "## Adding your own notes",
+    "adding-your-own-notes"
+   ],
+   [
+    "## Data format",
+    "data-format"
+   ]
+  ],
+  "benchmarks": [
+   [
+    "# Benchmark sessions",
+    "benchmark-sessions"
+   ],
+   [
+    "## Running one",
+    "running-one"
+   ],
+   [
+    "### 3DMark and other tests that open their own program",
+    "3dmark-and-other-tests-that-open-their-own-program"
+   ],
+   [
+    "## Exact or sampled FPS",
+    "exact-or-sampled-fps"
+   ],
+   [
+    "### Setting up frame capture",
+    "setting-up-frame-capture"
+   ],
+   [
+    "### Which program is measured",
+    "which-program-is-measured"
+   ],
+   [
+    "## Telemetry recorded with every session",
+    "telemetry-recorded-with-every-session"
+   ],
+   [
+    "## Interrupted sessions",
+    "interrupted-sessions"
+   ],
+   [
+    "## Listing and comparing",
+    "listing-and-comparing"
+   ],
+   [
+    "## Data format",
+    "data-format"
+   ]
+  ],
+  "canvas-dashboard": [
+   [
+    "# Canvas overview",
+    "canvas-overview"
+   ],
+   [
+    "## Opening first",
+    "opening-first"
+   ],
+   [
+    "## Making one",
+    "making-one"
+   ],
+   [
+    "## What it shows",
+    "what-it-shows"
+   ],
+   [
+    "### System status",
+    "system-status"
+   ],
+   [
+    "### Health and the selected range",
+    "health-and-the-selected-range"
+   ],
+   [
+    "### Parts",
+    "parts"
+   ],
+   [
+    "## Settings",
+    "settings"
+   ],
+   [
+    "## If something looks wrong",
+    "if-something-looks-wrong"
+   ],
+   [
+    "## How it is made",
+    "how-it-is-made"
+   ],
+   [
+    "## Checking a change",
+    "checking-a-change"
+   ]
+  ],
+  "customization": [
+   [
+    "# Configuration and customization",
+    "configuration-and-customization"
+   ],
+   [
+    "## Regenerate after hardware or HWiNFO changes",
+    "regenerate-after-hardware-or-hwinfo-changes"
+   ],
+   [
+    "## Hardware profile",
+    "hardware-profile"
+   ],
+   [
+    "## Find sensor and reading names",
+    "find-sensor-and-reading-names"
+   ],
+   [
+    "## Thermal Grizzly WireView Pro II",
+    "thermal-grizzly-wireview-pro-ii"
+   ],
+   [
+    "## Add or change panels",
+    "add-or-change-panels"
+   ],
+   [
+    "## Telegraf",
+    "telegraf"
+   ]
+  ],
+  "dashboard": [
+   [
+    "# Dashboard guide",
+    "dashboard-guide"
+   ],
+   [
+    "## Layout",
+    "layout"
+   ],
+   [
+    "### The 2.0 dashboard",
+    "the-20-dashboard"
+   ],
+   [
+    "### Choosing what it shows (2.0)",
+    "choosing-what-it-shows-20"
+   ],
+   [
+    "## Case display",
+    "case-display"
+   ],
+   [
+    "### Kiosk mode setup",
+    "kiosk-mode-setup"
+   ],
+   [
+    "## Collector health: can I trust what I see?",
+    "collector-health-can-i-trust-what-i-see"
+   ],
+   [
+    "## Investigating a crash, stutter or reboot",
+    "investigating-a-crash-stutter-or-reboot"
+   ],
+   [
+    "### A real example: two GPU driver faults during a game",
+    "a-real-example-two-gpu-driver-faults-during-a-game"
+   ],
+   [
+    "## Gaming, GPU, CPU, memory and power connector rows",
+    "gaming-gpu-cpu-memory-and-power-connector-rows"
+   ],
+   [
+    "## PCIe recoveries",
+    "pcie-recoveries"
+   ],
+   [
+    "## Sampled statistics",
+    "sampled-statistics"
+   ],
+   [
+    "## Multiple PCs and GPUs",
+    "multiple-pcs-and-gpus"
+   ],
+   [
+    "## Data reference",
+    "data-reference"
+   ]
+  ],
+  "features": [
+   [
+    "# Features",
+    "features"
+   ],
+   [
+    "## Contents",
+    "contents"
+   ],
+   [
+    "## Hardware discovery and telemetry",
+    "hardware-discovery-and-telemetry"
+   ],
+   [
+    "### Hardware and system coverage",
+    "hardware-and-system-coverage"
+   ],
+   [
+    "## Dashboards and visualization",
+    "dashboards-and-visualization"
+   ],
+   [
+    "## Gaming performance and benchmarking",
+    "gaming-performance-and-benchmarking"
+   ],
+   [
+    "### Continuous game-performance history",
+    "continuous-game-performance-history"
+   ],
+   [
+    "### Repeatable benchmark sessions",
+    "repeatable-benchmark-sessions"
+   ],
+   [
+    "## Crash investigation and incident reports",
+    "crash-investigation-and-incident-reports"
+   ],
+   [
+    "## Configuration change tracking",
+    "configuration-change-tracking"
+   ],
+   [
+    "## PCIe diagnostics",
+    "pcie-diagnostics"
+   ],
+   [
+    "## GPU power connector monitoring",
+    "gpu-power-connector-monitoring"
+   ],
+   [
+    "## Collector health and data durability",
+    "collector-health-and-data-durability"
+   ],
+   [
+    "## Alerting",
+    "alerting"
+   ],
+   [
+    "## Case displays and kiosk mode",
+    "case-displays-and-kiosk-mode"
+   ],
+   [
+    "## Windows notification-area application",
+    "windows-notification-area-application"
+   ],
+   [
+    "## Multi-PC and multi-GPU monitoring",
+    "multi-pc-and-multi-gpu-monitoring"
+   ],
+   [
+    "## Installation and deployment",
+    "installation-and-deployment"
+   ],
+   [
+    "### Choose where to store and visualize telemetry",
+    "choose-where-to-store-and-visualize-telemetry"
+   ],
+   [
+    "### Guided or automated setup",
+    "guided-or-automated-setup"
+   ],
+   [
+    "## Maintenance and recovery",
+    "maintenance-and-recovery"
+   ],
+   [
+    "## Security and privacy",
+    "security-and-privacy"
+   ],
+   [
+    "## Customization and automation",
+    "customization-and-automation"
+   ],
+   [
+    "## Compatibility and resource use",
+    "compatibility-and-resource-use"
+   ],
+   [
+    "## Release engineering and validation",
+    "release-engineering-and-validation"
+   ]
+  ],
+  "incidents": [
+   [
+    "# Incident reports",
+    "incident-reports"
+   ],
+   [
+    "## What it collects",
+    "what-it-collects"
+   ],
+   [
+    "## When data is missing",
+    "when-data-is-missing"
+   ],
+   [
+    "## Evidence and inference",
+    "evidence-and-inference"
+   ],
+   [
+    "## Sharing a report",
+    "sharing-a-report"
+   ]
+  ],
+  "installation": [
+   [
+    "# Installation, upgrades and removal",
+    "installation-upgrades-and-removal"
+   ],
+   [
+    "## Prerequisites",
+    "prerequisites"
+   ],
+   [
+    "## Where to run InfluxDB and Grafana",
+    "where-to-run-influxdb-and-grafana"
+   ],
+   [
+    "## InfluxDB versions",
+    "influxdb-versions"
+   ],
+   [
+    "## HWiNFO64 settings",
+    "hwinfo64-settings"
+   ],
+   [
+    "## HWiNFO setup by the installer",
+    "hwinfo-setup-by-the-installer"
+   ],
+   [
+    "## HWiNFO Free or Pro: two ways to use wintelefluxana",
+    "hwinfo-free-or-pro-two-ways-to-use-wintelefluxana"
+   ],
+   [
+    "## 1. Get the files",
+    "1-get-the-files"
+   ],
+   [
+    "## 2. Create the database and credentials (optional)",
+    "2-create-the-database-and-credentials-optional"
+   ],
+   [
+    "### Accounts wintelefluxana uses on your servers",
+    "accounts-wintelefluxana-uses-on-your-servers"
+   ],
+   [
+    "## 3. Install",
+    "3-install"
+   ],
+   [
+    "### The questions",
+    "the-questions"
+   ],
+   [
+    "## 4. Import the dashboard",
+    "4-import-the-dashboard"
+   ],
+   [
+    "## Local install: InfluxDB and Grafana on the PC",
+    "local-install-influxdb-and-grafana-on-the-pc"
+   ],
+   [
+    "## What the installer does",
+    "what-the-installer-does"
+   ],
+   [
+    "## Modes, parameters and exit codes",
+    "modes-parameters-and-exit-codes"
+   ],
+   [
+    "## The setup window",
+    "the-setup-window"
+   ],
+   [
+    "## The settings window",
+    "the-settings-window"
+   ],
+   [
+    "## The collector",
+    "the-collector"
+   ],
+   [
+    "## Choosing sensors and panels",
+    "choosing-sensors-and-panels"
+   ],
+   [
+    "## The app",
+    "the-app"
+   ],
+   [
+    "## Upgrade, repair and rollback",
+    "upgrade-repair-and-rollback"
+   ],
+   [
+    "### With the Windows Installer package",
+    "with-the-windows-installer-package"
+   ],
+   [
+    "### Going back to an older version",
+    "going-back-to-an-older-version"
+   ],
+   [
+    "## Moving a local install to your server",
+    "moving-a-local-install-to-your-server"
+   ],
+   [
+    "## Moving an older install (legacy `telegraf` service)",
+    "moving-an-older-install-legacy-telegraf-service"
+   ],
+   [
+    "## Credential rotation",
+    "credential-rotation"
+   ],
+   [
+    "## Backup, restore and retention",
+    "backup-restore-and-retention"
+   ],
+   [
+    "## Uninstall",
+    "uninstall"
+   ]
+  ],
+  "operations": [
+   [
+    "# Operations",
+    "operations"
+   ],
+   [
+    "## Durability and buffering",
+    "durability-and-buffering"
+   ],
+   [
+    "### Windows events while Telegraf is not running",
+    "windows-events-while-telegraf-is-not-running"
+   ],
+   [
+    "## Collector health",
+    "collector-health"
+   ],
+   [
+    "## Supported setups",
+    "supported-setups"
+   ],
+   [
+    "## What has been verified, and how",
+    "what-has-been-verified-and-how"
+   ],
+   [
+    "## Known limitations",
+    "known-limitations"
+   ],
+   [
+    "## Releases and versioning",
+    "releases-and-versioning"
+   ]
+  ],
+  "performance": [
+   [
+    "# Performance overhead",
+    "performance-overhead"
+   ],
+   [
+    "## Last measurement: `-Local`, 2026-12-08",
+    "last-measurement--local-2026-12-08"
+   ],
+   [
+    "## Earlier measurement (server install, before self-monitoring)",
+    "earlier-measurement-server-install-before-self-monitoring"
+   ],
+   [
+    "## How to measure",
+    "how-to-measure"
+   ]
+  ],
+  "release-notes-2.0.0": [
+   [
+    "# Release notes: 2.0.0",
+    "release-notes-200"
+   ],
+   [
+    "### Highlights",
+    "highlights"
+   ],
+   [
+    "### User-facing changes",
+    "user-facing-changes"
+   ],
+   [
+    "### New",
+    "new"
+   ],
+   [
+    "### Changed",
+    "changed"
+   ],
+   [
+    "### Fixed",
+    "fixed"
+   ],
+   [
+    "### Removed",
+    "removed"
+   ],
+   [
+    "### Upgrading from 1.x",
+    "upgrading-from-1x"
+   ],
+   [
+    "### Requirements",
+    "requirements"
+   ],
+   [
+    "### Known limitations",
+    "known-limitations"
+   ]
+  ],
+  "release-notes-2.0.1": [
+   [
+    "# Release notes: 2.0.1",
+    "release-notes-201"
+   ],
+   [
+    "### Highlights",
+    "highlights"
+   ],
+   [
+    "### Before you upgrade",
+    "before-you-upgrade"
+   ],
+   [
+    "### What behaves differently",
+    "what-behaves-differently"
+   ]
+  ],
+  "release-notes-2.1.0": [
+   [
+    "# Release notes: 2.1.0",
+    "release-notes-210"
+   ],
+   [
+    "### Highlights",
+    "highlights"
+   ],
+   [
+    "### What an upgrade changes in Grafana",
+    "what-an-upgrade-changes-in-grafana"
+   ],
+   [
+    "### What you may have to do",
+    "what-you-may-have-to-do"
+   ],
+   [
+    "### Limits of the Canvas overview",
+    "limits-of-the-canvas-overview"
+   ]
+  ],
+  "release-notes-2.1.1": [
+   [
+    "# Release notes: 2.1.1",
+    "release-notes-211"
+   ],
+   [
+    "### Highlights",
+    "highlights"
+   ],
+   [
+    "### What an upgrade changes",
+    "what-an-upgrade-changes"
+   ],
+   [
+    "### Limits",
+    "limits"
+   ]
+  ],
+  "release-notes-2.1.2": [
+   [
+    "# Release notes: 2.1.2",
+    "release-notes-212"
+   ],
+   [
+    "### Fixed",
+    "fixed"
+   ],
+   [
+    "### Benchmarks recorded before the upgrade",
+    "benchmarks-recorded-before-the-upgrade"
+   ],
+   [
+    "### Still hidden",
+    "still-hidden"
+   ]
+  ],
+  "security": [
+   [
+    "# Security model",
+    "security-model"
+   ],
+   [
+    "## What runs with which privileges",
+    "what-runs-with-which-privileges"
+   ],
+   [
+    "## Credentials",
+    "credentials"
+   ],
+   [
+    "## Network",
+    "network"
+   ],
+   [
+    "## Downloads and supply chain",
+    "downloads-and-supply-chain"
+   ],
+   [
+    "### The 2.0 collector package",
+    "the-20-collector-package"
+   ],
+   [
+    "### The 2.0 app package",
+    "the-20-app-package"
+   ],
+   [
+    "### Checking where a release came from",
+    "checking-where-a-release-came-from"
+   ],
+   [
+    "### The one-line installer (`irm .../get.ps1 | iex`)",
+    "the-one-line-installer-irm-getps1--iex"
+   ],
+   [
+    "## Updates from the tray",
+    "updates-from-the-tray"
+   ],
+   [
+    "## Files and folders",
+    "files-and-folders"
+   ],
+   [
+    "### The local InfluxDB and Grafana",
+    "the-local-influxdb-and-grafana"
+   ],
+   [
+    "### An installer that Windows Installer owns",
+    "an-installer-that-windows-installer-owns"
+   ],
+   [
+    "## Privacy",
+    "privacy"
+   ]
+  ],
+  "tray": [
+   [
+    "# Tray icon",
+    "tray-icon"
+   ],
+   [
+    "## Turning it on and off",
+    "turning-it-on-and-off"
+   ],
+   [
+    "### Starting with Windows",
+    "starting-with-windows"
+   ],
+   [
+    "### For every user",
+    "for-every-user"
+   ],
+   [
+    "## What it shows",
+    "what-it-shows"
+   ],
+   [
+    "## Pausing collection",
+    "pausing-collection"
+   ],
+   [
+    "## Benchmarks",
+    "benchmarks"
+   ],
+   [
+    "## Exporting diagnostics",
+    "exporting-diagnostics"
+   ],
+   [
+    "### What a shareable export holds, and what it does not",
+    "what-a-shareable-export-holds-and-what-it-does-not"
+   ],
+   [
+    "### Limits",
+    "limits"
+   ],
+   [
+    "### Where it is kept",
+    "where-it-is-kept"
+   ],
+   [
+    "## Where the numbers come from",
+    "where-the-numbers-come-from"
+   ],
+   [
+    "## Updates",
+    "updates"
+   ],
+   [
+    "## Settings",
+    "settings"
+   ],
+   [
+    "## Without the tray",
+    "without-the-tray"
+   ],
+   [
+    "## Security",
+    "security"
+   ],
+   [
+    "## Limits",
+    "limits-1"
+   ]
+  ],
+  "troubleshooting": [
+   [
+    "# Troubleshooting",
+    "troubleshooting"
+   ],
+   [
+    "## The data of the local InfluxDB and Grafana is refused",
+    "the-data-of-the-local-influxdb-and-grafana-is-refused"
+   ]
+  ]
+ }
+}

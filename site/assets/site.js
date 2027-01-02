@@ -5,7 +5,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 // ---------- Header menus: Escape and a click or focus elsewhere close them; one is open at a time.
-const menu = $('#menu');
+const menu = $('#site-menu');
 const menuButton = $('.menu-button');
 const groups = $$('.group', menu || document);
 const closeGroups = (except) => groups.forEach((g) => { if (g !== except) g.open = false; });
@@ -179,7 +179,7 @@ $$('.table-wrap table').forEach((table) => {
 });
 
 // ---------- Documents: a link on every heading, and the current section in the contents.
-$$('.prose h2[id], .prose h3[id]').forEach((h) => {
+$$('.prose h2[id], .prose h3[id], .prose h4[id]').forEach((h) => {
   const a = document.createElement('a');
   a.className = 'anchor';
   a.href = '#' + h.id;
@@ -194,7 +194,7 @@ if (toc) {
   fold();
   small.addEventListener('change', fold);
   const links = $$('a', toc);
-  const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   let waiting = false;
   const mark = () => {
     waiting = false;
@@ -204,4 +204,13 @@ if (toc) {
   };
   addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }, { passive: true });
   mark();
+}
+
+// ---------- Documentation: the list of guides is open beside the text, folded on small screens.
+const guides = $('.guides details');
+if (guides) {
+  const narrow = matchMedia('(max-width: 1020px)');
+  const fold = () => { guides.open = !narrow.matches; };
+  fold();
+  narrow.addEventListener('change', fold);
 }

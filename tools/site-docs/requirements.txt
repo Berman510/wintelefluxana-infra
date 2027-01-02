@@ -1,0 +1,8 @@
+# The Markdown parser that makes and checks the Documentation pages (tools/site-docs). Nothing else in this repository
+# needs a third-party Python package, and the published site needs none. Wheels only, by exact version and hash:
+#   python3 -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/site-docs/requirements.txt
+# Update version and hash together and security/components.json with them (docs/security-scanning.md).
+markdown-it-py==4.4.0 \
+    --hash=sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad
+mdurl==0.1.2 \
+    --hash=sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8

@@ -30,8 +30,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="menu" id="menu" aria-label="Main">
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <details class="group" name="nav"><summary>Product</summary><ul>
 <li><a href="/features.html">Features</a></li>
 <li><a href="/dashboards.html">Dashboards</a></li>
@@ -54,6 +54,7 @@
 <li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
 <li><a href="/faq.html">FAQ</a></li>
 <li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
 </ul></details>
 <details class="group" name="nav"><summary>Project</summary><ul>
 <li><a href="/about.html">About</a></li>
@@ -139,7 +140,7 @@
 <figure class="shot narrow"><a href="/assets/img/benchmark-which-game.png"><img src="/assets/img/benchmark-which-game.webp" width="820" height="423" alt="The question after a benchmark, Which one was the game: three programs that drew frames, with frames, time drawn and average FPS; the test with 18,432 frames is chosen" loading="lazy" decoding="async"><span class="sr-only">Enlarge this screenshot</span></a><figcaption>Asked after a run in which more than one program drew.</figcaption></figure>
 <p>From PowerShell, while the capture is still kept (the newest 10):</p>
 <pre tabindex="0"><code>.\scripts\Stop-Benchmark.ps1 -Id latest -App 3DMarkTimeSpy      # measure this program instead</code></pre>
-<p>Without frame capture, the game is the application with the most FPS samples, and it cannot be changed afterwards. <a href="https://github.com/Berman510/wintelefluxana/blob/master/docs/benchmarks.md#which-program-is-measured">How the program is chosen</a></p>
+<p>Without frame capture, the game is the application with the most FPS samples, and it cannot be changed afterwards. <a href="/docs/benchmarks.html#which-program-is-measured">How the program is chosen</a></p>
 
 <h2 id="comparing" data-toc="Compare runs">Compare before and after</h2>
 <ol class="steps">
@@ -240,7 +241,7 @@
 <h3 id="overhead">Overhead</h3>
 <p><b>Measured with WTFA 1.x</b>, which read the sensors every second; 2.0 has not been measured over a long run yet. On one PC (Ryzen 7 9850X3D, RTX 5090, Windows 11, everything on the PC, HWiNFO at 2 s polling), Telegraf, InfluxDB and Grafana together used a median of about 0.08% of the CPU and about 460 MB of memory over 3.5 hours, about the same CPU during a 3DMark run. HWiNFO, its plugin and the tray are not in those figures, and HWiNFO costs more than the rest together.</p>
 <p><b>Frame rates were not measured.</b> To check on your PC, compare exact benchmark sessions with the service <code>wintelefluxana-telegraf</code> stopped and running; sampled FPS needs it running. These are numbers from one machine, not guarantees: <a href="/how-it-works.html#overhead">more about overhead</a>.</p>
-<p><a class="more" href="https://github.com/Berman510/wintelefluxana/blob/master/docs/benchmarks.md">Full benchmark reference</a></p>
+<p><a class="more" href="/docs/benchmarks.html">Full benchmark reference</a></p>
 
 <!-- wtfa:shared pager -->
 <nav class="pager" aria-label="Previous and next page">
@@ -256,7 +257,7 @@
 <p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
 <div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li></ul></div>
 <div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html" aria-current="page">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
-<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
 </div>
 <div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA or Microsoft. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
