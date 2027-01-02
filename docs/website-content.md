@@ -49,8 +49,17 @@ another release; it re-renders the regions, records the new hash and sets the ve
   `git -C <app checkout> show vX.Y.Z:docs/installation.md`.
 - **Nothing invented.** No performance numbers, test results, counts, testimonials or comparisons that the
   application's docs do not record. Measurements keep their context, for example "on the author's PC".
-- **Planned is labelled planned.** Today that includes Linux and, for the 2.0 collector, the classification of PCIe link
-  recoveries (only the 1.x plugin has it).
+- **Planned is labelled planned.** Today that includes other Linux distributions than SteamOS and, for the 2.0 collector, the
+  classification of PCIe link recoveries (only the 1.x plugin has it).
+- **Windows and Linux.** Windows is the main, finished edition; LTFA, for Linux, is a beta and is called that. Only a system that ran on
+  real hardware stands under "Tested on"; CachyOS and Bazzite stand under "Planned, not tested yet" until then, and the
+  compatibility page says the same.
+- **Unfinished parts are marked.** A statement about a part that was still being built when it was written has an HTML comment before
+  it, `<!-- check-before-publishing (part): ... -->`. Check each against the release, correct the text, and remove the comment before
+  publishing (`git grep -n check-before-publishing site/`).
+- **Platform marks.** The Windows and penguin drawings beside download and menu links are our own (`WINDOWS_ICON` and `LINUX_ICON` in
+  `tools/site-pages/pages.py`; the penguin is after Tux, by Larry Ewing). Copy them unchanged and never without text. The trademark
+  note is on the About page and in the footer.
 - **Two sensor sources, one per PC.** HWiNFO is the default and recommended. LibreHardwareMonitor is the option without
   HWiNFO: wherever a page offers it, it also says that it can give fewer sensors.
 - **1.x and 2.0 are told apart.** Overhead, memory and disk numbers were measured with 1.x and say so until the application
@@ -89,6 +98,7 @@ another release; it re-renders the regions, records the new hash and sets the ve
 | `get-started.html` | `docs/release-notes-2.0.0.md` (upgrade from 1.x, going back), `src/app/Wtf.Wizard/*` (setup and settings windows: page order, titles and labels), `src/scripts/Install-Wizard.ps1` and `src/scripts/Wtf.Tui.psm1` (console questions and their screenshots: recapture with `tools/wizard-capture/` when they change), `src/scripts/Install-LocalStack.ps1` (Grafana sign-in), `README.md` (download and verify commands), `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/troubleshooting.md`, `docs/performance.md`, `src/get.ps1`, `src/install.ps1`, `src/uninstall.ps1`, `src/scripts/Uninstall.psm1`, `src/scripts/Start-Tray.ps1`, `src/scripts/Tray.psm1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Get-HwinfoStatus.ps1`, `src/scripts/HWiNFO.Setup.psm1` |
 | `configuration.html` | `docs/tray.md`, `docs/installation.md`, `docs/sensor-choices.md`, `docs/security.md`, `docs/operations.md`, `docs/performance.md`, `docs/canvas-dashboard.md`, `src/app/Wtf.Wizard/*`, `src/install.ps1`, `src/scripts/Set-Collection.ps1`, `src/scripts/Start-Tray.ps1` |
 | `download.html` | `README.md`, `docs/installation.md`, `docs/security.md`, `docs/tray.md`, `docs/release-notes-*.md`, `src/get.ps1` |
+| `linux.html` | `linux/DESIGN.md`, `linux/dependencies.json`, `linux/*`, `docs/linux*.md`, `tools/build_linux.py` |
 | `hardware-health.html` | `docs/alerting.md`, `docs/dashboard.md`, `docs/canvas-dashboard.md`, `src/scripts/New-GrafanaAlerts.ps1` |
 | `guides.html` | `docs/benchmarks.md`, `docs/incidents.md` |
 | `guide-gaming-crash.html` | `docs/incidents.md`, `docs/dashboard.md`, `docs/tray.md`, `src/scripts/Get-IncidentReport.ps1` |
@@ -118,6 +128,12 @@ The Windows installer's file name contains its version, so `download.html` links
 link, but visitors get it only when the site is published again; until then "Newest release on GitHub" next to the button leads to the new one.
 Publish soon after every release, at once after a security fix. When the application attaches `wintelefluxana.msi` and
 `wintelefluxana.msi.sha256` to its releases, link to `releases/latest/download/` instead and this step goes away.
+
+## The Linux package link
+
+`download.html` and `linux.html` link to `releases/latest/download/wintelefluxana-linux-x64.tar.gz`, a fixed name, so no version
+is updated. The file exists only from the first release with LTFA on: **publish the pages that link it after that release, not
+before.** `scripts/check-site.py` checks the name against the files a release publishes; it does not ask GitHub whether the file is there.
 
 ## Building or checking the Documentation pages
 

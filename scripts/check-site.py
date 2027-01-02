@@ -13,6 +13,7 @@
 - Accessibility basics the browser audit found: images have alt, width and height; scrollable code blocks and
   tables are keyboard-focusable (tables as labelled regions); no empty table header cells.
 - sitemap.xml lists exactly the indexable pages; robots.txt points to it; release-version markers agree;
+  links to files of the newest release use the names a release publishes;
   every published file is referenced by a page (no stray publishable files).
 """
 from __future__ import annotations
@@ -208,6 +209,11 @@ def check_html(path: Path, root: Path, name: str) -> list[str]:
 PAGES: dict[str, "Page"] = {}
 RELEASE_FILE = re.compile(r"/releases/download/v(\d+\.\d+\.\d+)/")
 SEMVER = re.compile(r"^v?\d+\.\d+\.\d+$")
+# Links to the newest release carry no version, only a file name, so a wrong name is a 404 nothing else would notice.
+# These are the names a release publishes. The Linux package is published from the first release with LTFA on.
+LATEST_FILE = re.compile(r"^https://github\.com/Berman510/wintelefluxana/releases/latest/download/([^?#]*)")
+LATEST_NAMES = frozenset({"get.ps1", "wintelefluxana.zip", "wintelefluxana.zip.sha256",
+                          "wintelefluxana-linux-x64.tar.gz", "wintelefluxana-linux-x64.tar.gz.sha256"})
 
 
 def page_url(name: str) -> str:
@@ -260,6 +266,11 @@ def check_site_wide(root: Path, entries: list[dict]) -> list[str]:
     robots = (root / "robots.txt").read_text(encoding="utf-8") if (root / "robots.txt").is_file() else ""
     if f"Sitemap: https://{HOSTNAME}/sitemap.xml" not in robots:
         errors.append("robots.txt must point to the sitemap")
+    for name, p in sorted(PAGES.items()):
+        for _, _, link, _ in p.links:
+            latest = LATEST_FILE.match(link)
+            if latest and latest.group(1) not in LATEST_NAMES:
+                errors.append(f"{name}: no release file is called {latest.group(1)!r}: {link}")
     versions = {v.lstrip("v") for p in PAGES.values() for v in p.release}
     # A link to a release file with its version in the name must be of the release the site shows
     # (the Documentation pages are left out: release notes link the files of their own, older, release)

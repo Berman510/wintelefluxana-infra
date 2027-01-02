@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- wtfa:shared head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTFA (beta): hardware monitoring for Linux and SteamOS | WTFA</title>
+<meta name="description" content="The Linux edition of WTFA, in beta: records sensors and game frame rates in the background. Tested on SteamOS with AMD graphics only.">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wtfa.bermanoc.net/linux.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WTFA">
+<meta property="og:title" content="LTFA (beta): hardware monitoring for Linux and SteamOS">
+<meta property="og:description" content="The Linux edition of WTFA, in beta: records sensors and game frame rates in the background. Tested on SteamOS with AMD graphics only.">
+<meta property="og:url" content="https://wtfa.bermanoc.net/linux.html">
+<meta property="og:image" content="https://wtfa.bermanoc.net/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WTFA. Your PC. On the record. The logo next to the Canvas overview, a picture of a PC with live readings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+<script src="/assets/site.js" defer></script>
+<!-- /wtfa:shared head -->
+</head>
+<body>
+<!-- wtfa:shared header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav">
+<a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="menu" id="site-menu" aria-label="Main">
+<details class="group here" name="nav"><summary>Product</summary><ul>
+<li><a href="/features.html">Features</a></li>
+<li><a href="/dashboards.html">Dashboards</a></li>
+<li><a href="/demo.html">Explore a recording</a></li>
+<li><a href="/how-it-works.html">How it works</a></li>
+<li><a href="/comparison.html">Compare</a></li>
+<li><a href="/download.html"><svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/></svg>Windows download</a></li>
+<li><a href="/linux.html" aria-current="page"><svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 1.2c-2.9 0-4.6 2.2-4.6 5.1 0 1.7.1 2.6-.5 3.8-1.1 1.8-3 4-3 6.8 0 .9.3 1.7.8 2.3l-1.9 1.4c-.7.5-.4 1.6.5 1.7l4.9.6c.9.1 1.6-.3 2-1 .5.1 1.1.2 1.8.2s1.3-.1 1.8-.2c.4.7 1.1 1.1 2 1l4.9-.6c.9-.1 1.2-1.2.5-1.7l-1.9-1.4c.5-.6.8-1.4.8-2.3 0-2.8-1.9-5-3-6.8-.6-1.2-.5-2.1-.5-3.8 0-2.9-1.7-5.1-4.6-5.1ZM12 10.8c-1.9 1.1-3.5 3.6-3.5 5.9 0 2 1.5 3.1 3.5 3.1s3.5-1.1 3.5-3.1c0-2.3-1.6-4.8-3.5-5.9ZM10.2 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM13.8 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM12 7.2 9.8 8.4 12 10l2.2-1.6Z"/></svg>Linux (beta)</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Use cases</summary><ul>
+<li><a href="/investigating-failures.html">Crashes and freezes</a></li>
+<li><a href="/benchmarking.html">Benchmarks and undervolts</a></li>
+<li><a href="/hardware-health.html">Hardware health</a></li>
+<li><a href="/features.html#game-performance">Gaming performance</a></li>
+<li><a href="/guides.html">Guides</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Documentation</summary><ul>
+<li><a href="/get-started.html">Getting started</a></li>
+<li><a href="/configuration.html">Configuration</a></li>
+<li><a href="/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="/compatibility.html">Hardware compatibility</a></li>
+<li><a href="/how-it-works.html#overhead">Performance overhead</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/glossary.html">Glossary</a></li>
+<li><a href="/docs/index.html">All documentation</a></li>
+</ul></details>
+<details class="group" name="nav"><summary>Project</summary><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/roadmap.html">Roadmap</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul></details>
+<a class="menu-github" href="https://github.com/Berman510/wintelefluxana"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span></a>
+</nav>
+<a class="button primary small nav-download" href="/download.html">Download</a>
+</div></header>
+<!-- /wtfa:shared header -->
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<!-- wtfa:shared crumbs -->
+<nav class="crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li><span>Product</span></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">Linux (beta)</span><meta itemprop="position" content="2"></li>
+</ol></nav>
+<!-- /wtfa:shared crumbs -->
+<h1>LTFA for Linux <span class="badge">Beta</span></h1>
+<p class="lede">The Linux edition of WTFA. It records your PC's sensors and game frame rates in the background, so you can look back at them. The Windows edition remains the main, finished one.</p>
+<!-- check-before-publishing (package): this file exists only once the first release with LTFA is published -->
+<div class="platforms">
+<div class="platform"><a class="button primary" href="https://github.com/Berman510/wintelefluxana/releases/latest/download/wintelefluxana-linux-x64.tar.gz"><svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 1.2c-2.9 0-4.6 2.2-4.6 5.1 0 1.7.1 2.6-.5 3.8-1.1 1.8-3 4-3 6.8 0 .9.3 1.7.8 2.3l-1.9 1.4c-.7.5-.4 1.6.5 1.7l4.9.6c.9.1 1.6-.3 2-1 .5.1 1.1.2 1.8.2s1.3-.1 1.8-.2c.4.7 1.1 1.1 2 1l4.9-.6c.9-.1 1.2-1.2.5-1.7l-1.9-1.4c.5-.6.8-1.4.8-2.3 0-2.8-1.9-5-3-6.8-.6-1.2-.5-2.1-.5-3.8 0-2.9-1.7-5.1-4.6-5.1ZM12 10.8c-1.9 1.1-3.5 3.6-3.5 5.9 0 2 1.5 3.1 3.5 3.1s3.5-1.1 3.5-3.1c0-2.3-1.6-4.8-3.5-5.9ZM10.2 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM13.8 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM12 7.2 9.8 8.4 12 10l2.2-1.6Z"/></svg><span>Download for Linux (beta)</span></a><a class="more" href="#install">Install guide</a></div>
+</div>
+<p class="platform-note">Tested on SteamOS with AMD graphics only. On Windows? <a href="/download.html">Download WTFA</a></p>
+</div></div>
+<div class="wrap doc">
+<!-- wtfa:shared toc -->
+<nav class="toc" aria-label="On this page">
+<details><summary>On this page</summary>
+<ul>
+<li><a href="#what">What it is</a></li>
+<li><a href="#download">Download</a></li>
+<li><a href="#install">Install guide</a></li>
+<li><a href="#works">What works</a></li>
+<li><a href="#missing">Not yet</a></li>
+<li><a href="#tested">Tested on</a></li>
+</ul></details>
+</nav>
+<!-- /wtfa:shared toc -->
+<article class="prose">
+<h2 id="what">What it is</h2>
+<!-- check-before-publishing (setup): installed once by setup, which also connects InfluxDB and Grafana, on this PC or existing ones -->
+<p>LTFA is WTFA for a Linux gaming PC, starting with SteamOS. You install it once. After that it records in Game Mode and Desktop Mode, and starts again after a restart.</p>
+<ul>
+<li><b>Nothing is loaded into games,</b> and you set no launch options.</li>
+<li><b>The history is yours.</b> It is kept in InfluxDB and shown by Grafana, on this PC or on servers you already have.</li>
+<!-- check-before-publishing (dashboards): dashboard generator for Linux readings; the phone overview comes from a change that is not released yet -->
+<li><b>The same dashboards as on Windows:</b> the full dashboard, the <a href="/dashboards.html#canvas">Canvas overview</a>, a phone overview and the case display.</li>
+</ul>
+
+<h2 id="download">Download</h2>
+<!-- check-before-publishing (package): file names, and that the checksum file works with sha256sum -c -->
+<p><a href="https://github.com/Berman510/wintelefluxana/releases/latest/download/wintelefluxana-linux-x64.tar.gz">wintelefluxana-linux-x64.tar.gz</a> and <a href="https://github.com/Berman510/wintelefluxana/releases/latest/download/wintelefluxana-linux-x64.tar.gz.sha256">its checksum</a> are part of the same GitHub release as the Windows files. Check the download before you run anything, in a terminal in your download folder:</p>
+<pre tabindex="0"><code>sha256sum -c wintelefluxana-linux-x64.tar.gz.sha256</code></pre>
+<p>It must answer <b>OK</b>. If it does not, do not run the file.</p>
+
+<h2 id="install" data-toc="Install guide">Install in six steps</h2>
+<!-- check-before-publishing (setup): the whole install guide; setup is still being built -->
+<div class="callout warn"><b>The administrator password</b>
+<p>Frame rates, CPU power, motherboard sensors and drive health need a part that is installed with the administrator password. SteamOS has none until you set one: setup says how. Without it, setup goes on and lists what is missing.</p></div>
+<ol class="steps">
+<li><b>Switch to Desktop Mode</b> and download the package and its checksum.</li>
+<li><b>Check the download</b> with the command above, then extract the package.</li>
+<li><b>Open LTFA Setup</b> from the extracted folder. It checks the PC first.</li>
+<li><b>Choose where the history goes.</b> <b>On this PC</b> is chosen for a first install: setup puts InfluxDB and Grafana on the PC, which is about 550 MB more to download. Or use <b>existing servers</b>, and only the collector runs on this PC.</li>
+<li><b>Enter the administrator password</b> when the system asks for it.</li>
+<li><b>Open the dashboard.</b> Setup scans the sensors, makes the dashboards and shows the link.</li>
+</ol>
+<p>The same setup is also available as a command. Running it again repairs the install or changes its settings.</p>
+<h3 id="updates">Updates and uninstall</h3>
+<!-- check-before-publishing (tray, setup): update check, updater and uninstaller are still being built -->
+<p>Nothing updates by itself. The tray tells you about a new release and asks for the password before it installs it. Uninstalling removes the services and files; your recorded history and dashboards stay unless you ask for them to go.</p>
+
+<h2 id="works">What works</h2>
+<ul>
+<li><b>Sensors:</b> CPU, graphics card, drive, memory module and network temperatures; graphics card power, clocks, load and video memory; CPU clocks and load; PCIe errors.</li>
+<li><b>With the administrator password:</b> CPU power, drive health, and motherboard fans, voltages and temperatures where the board's sensor chip is supported.</li>
+<li><b>Game frame rates,</b> with the part installed with the administrator password. Checked in Game Mode with Direct3D 12, Direct3D 11 and native games, and in Desktop Mode with a Direct3D 12 game.</li>
+<!-- check-before-publishing (setup): existing servers and the shared database with Windows PCs -->
+<li><b>Your existing database:</b> InfluxDB 1.x, 2.x or 3.x. A Linux PC can record next to your Windows PCs and shows up on the All PCs overview.</li>
+<!-- check-before-publishing (tray): the Desktop Mode tray icon is still being built -->
+<li><b>A tray icon in Desktop Mode:</b> status, pause, sensor rescan, update check, settings and the dashboards.</li>
+<!-- check-before-publishing (Steam menu): the entry in Steam's "..." menu is still being built and its buttons are not proven -->
+<li><b>An entry in Steam's "..." menu in Game Mode,</b> if you want it: status, live values and pause. It is off until you turn it on. It works through Steam's debugging port on this PC, which other programs on the PC can reach too; setup says so before you turn it on.</li>
+<!-- check-before-publishing (benchmarks): benchmark sessions on Linux are still being built -->
+<li><b>Benchmarks:</b> name a run, start and stop it, and compare it on the dashboard with other runs, also with runs of a Windows PC.</li>
+<!-- check-before-publishing (exports): exports on Linux are still being built -->
+<li><b>Exports</b> of a time range. A shareable export is checked for the PC's names, addresses, serial numbers and passwords before it is saved.</li>
+</ul>
+
+<h2 id="missing" data-toc="Not yet">What does not work yet</h2>
+<ul>
+<li><b>NVIDIA and Intel graphics are not supported.</b></li>
+<li><b>No system events.</b> The Linux journal is not read, so there are no crash markers, and GPU driver faults and crashes read "Not known". Exports have no incident report.</li>
+<li><b>Fewer game readings than on Windows:</b> 17 of 23. CPU busy, CPU wait, GPU wait, animation error and two displayed frame-time measures are missing.</li>
+<li><b>Some games are unchecked or not counted:</b> OpenGL games and Windows games that use Vulkan have not been checked. A native game started outside Steam is not counted.</li>
+<li><b>Untested:</b> sleep and wake, and a SteamOS system update.</li>
+<li><b>Not built:</b> arm64 PCs and a Flathub package.</li>
+</ul>
+
+<h2 id="tested">Tested on</h2>
+<!-- check-before-publishing (package): repeat the test with the released package and update this list -->
+<ul>
+<li><span class="status ok">SteamOS with AMD graphics</span></li>
+</ul>
+<p>The tests so far ran on one desktop PC with a Radeon RX 9070 XT. The Steam Deck has not been tested yet.</p>
+<h3 id="planned">Planned, not tested yet</h3>
+<ul>
+<li><span class="status none">CachyOS</span></li>
+<li><span class="status none">Bazzite</span></li>
+</ul>
+<p>Neither is supported today. If something is wrong on your PC, or you tried another system, <a href="https://github.com/Berman510/wintelefluxana/issues">tell us on GitHub</a>.</p>
+</article></div>
+</main>
+<!-- wtfa:shared footer -->
+<footer class="footer"><div class="wrap footer-grid">
+<div><a class="brand" href="/" aria-label="WTFA home"><img src="/assets/logo.svg" width="32" height="32" alt=""><span>WTFA</span></a>
+<p>Windows Telemetry &amp; Failure Analysis. Free and open source under the MIT license.</p></div>
+<div><h2>Product</h2><ul><li><a href="/features.html">Features</a></li><li><a href="/dashboards.html">Dashboards</a></li><li><a href="/demo.html">Explore a recording</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="/comparison.html">Compare</a></li><li><a href="/download.html"><svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/></svg>Windows download</a></li><li><a href="/linux.html" aria-current="page"><svg class="os-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 1.2c-2.9 0-4.6 2.2-4.6 5.1 0 1.7.1 2.6-.5 3.8-1.1 1.8-3 4-3 6.8 0 .9.3 1.7.8 2.3l-1.9 1.4c-.7.5-.4 1.6.5 1.7l4.9.6c.9.1 1.6-.3 2-1 .5.1 1.1.2 1.8.2s1.3-.1 1.8-.2c.4.7 1.1 1.1 2 1l4.9-.6c.9-.1 1.2-1.2.5-1.7l-1.9-1.4c.5-.6.8-1.4.8-2.3 0-2.8-1.9-5-3-6.8-.6-1.2-.5-2.1-.5-3.8 0-2.9-1.7-5.1-4.6-5.1ZM12 10.8c-1.9 1.1-3.5 3.6-3.5 5.9 0 2 1.5 3.1 3.5 3.1s3.5-1.1 3.5-3.1c0-2.3-1.6-4.8-3.5-5.9ZM10.2 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM13.8 4.4a1 1.2 0 1 0 0 2.4 1 1.2 0 0 0 0-2.4ZM12 7.2 9.8 8.4 12 10l2.2-1.6Z"/></svg>Linux (beta)</a></li></ul></div>
+<div><h2>Use cases</h2><ul><li><a href="/investigating-failures.html">Crashes and freezes</a></li><li><a href="/benchmarking.html">Benchmarks and undervolts</a></li><li><a href="/hardware-health.html">Hardware health</a></li><li><a href="/features.html#game-performance">Gaming performance</a></li><li><a href="/guides.html">Guides</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="/get-started.html">Getting started</a></li><li><a href="/configuration.html">Configuration</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/compatibility.html">Hardware compatibility</a></li><li><a href="/how-it-works.html#overhead">Performance overhead</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/docs/index.html">All documentation</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="/about.html">About</a></li><li><a href="/roadmap.html">Roadmap</a></li><li><a href="https://github.com/Berman510/wintelefluxana/releases">Releases</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/.github/SECURITY.md">Security policy</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="https://github.com/Berman510/wintelefluxana/blob/master/LICENSE">License</a></li><li><a href="https://github.com/sponsors/Berman510">Sponsor</a></li></ul></div>
+</div>
+<div class="wrap footer-end"><p>Independent project, not affiliated with Grafana Labs, InfluxData, REALiX (HWiNFO), Intel, NVIDIA, Microsoft or Valve. Windows, Linux and SteamOS are trademarks of their owners. HWiNFO is separate software with its own license.</p><p>No cookies, trackers or third-party scripts.</p></div></footer>
+<!-- /wtfa:shared footer -->
+</body>
+</html>

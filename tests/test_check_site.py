@@ -198,6 +198,10 @@ class SiteWideChecksTests(unittest.TestCase):
         self.edit("download.html", "/releases/download/v", "/releases/download/v9")
         self.assertRejected("Release version markers disagree")
 
+    def test_newest_release_links_must_name_a_published_file(self):
+        self.edit("linux.html", "latest/download/wintelefluxana-linux-x64.tar.gz\"", "latest/download/wintelefluxana-linux.tar.gz\"")
+        self.assertRejected("no release file is called 'wintelefluxana-linux.tar.gz'")
+
     def test_unreferenced_publishable_file_rejected(self):
         (self.site / "assets" / "img" / "stray.png").write_bytes(
             (self.site / "assets" / "img" / "gpu-row.png").read_bytes())
